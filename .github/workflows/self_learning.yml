@@ -1,1 +1,31 @@
+name: Weekly Self-Learning Loop
 
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 10 * * 0"
+
+permissions:
+  contents: write
+
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Learn weights
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_CHAT_KV_ID: ${{ secrets.CF_CHAT_KV_ID }}
+          CF_CATALOG_KV_ID: ${{ secrets.CF_CATALOG_KV_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: python learn_weights.py
+      - name: Commit updated catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add catalog.json weights_history
+          git diff --cached --quiet || (git commit -m "chore: update learned catalog weights" && git push)
