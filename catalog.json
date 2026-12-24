@@ -1,1 +1,29 @@
-
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "hp-1",
+      "name": "سماعة لاسلكية للمكالمات",
+      "price_display": "$120",
+      "pro": "عزل ضوضاء واضح للمكالمات",
+      "con": "البطارية متوسطة مقارنة بالمنافسين",
+      "tags": ["سماعة", "مكالمات", "لاسلكية", "headset"],
+      "url": "https://example.com/offer/hp-1",
+      "priority": 1.2,
+      "dynamic_score": 1.2,
+      "active": true
+    },
+    {
+      "id": "cf-1",
+      "name": "ماكينة قهوة مقطرة منزلية",
+      "price_display": "$95",
+      "pro": "تحضير سريع وسهل التنظيف",
+      "con": "تحتاج فلاتر ورقية دورية",
+      "tags": ["قهوة", "مقطرة", "coffee"],
+      "url": "https://example.com/offer/cf-1",
+      "priority": 1.0,
+      "dynamic_score": 1.0,
+      "active": true
+    }
+  ]
+}
