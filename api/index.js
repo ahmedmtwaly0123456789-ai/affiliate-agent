@@ -129,7 +129,7 @@ function buildFallbackReply(catalog, text, base) {
     .slice(0, 3)
     .map(
       (it) =>
-        `• ${it.name} (${it.price_display || ""})\n  ميزة: ${it.pro || "-"} | عيب: ${it.con || "-"}\n  الرابط: ${base}/api/r?id=${it.id}`
+        `• ${it.name} (${it.price_display || ""})\n  ميزة: ${it.pro || "-"} | عيب: ${it.con || "-"}\n  الرابط: ${base}/api/r?id=${it.id}&ch=telegram`
     )
     .join("\n\n");
 
@@ -146,7 +146,7 @@ async function askGeminiForReply(catalog, text, base) {
   const catalogText = catalog
     .map(
       (it) =>
-        `- id: ${it.id} | التصنيف: ${it.category || "general"} | اللغة: ${it.lang || "en"} | الاسم: ${it.name} | السعر: ${it.price_display || ""} | ميزة: ${it.pro || ""} | عيب: ${it.con || ""} | رابط التحويل: ${base}/api/r?id=${it.id}`
+        `- id: ${it.id} | التصنيف: ${it.category || "general"} | اللغة: ${it.lang || "en"} | الاسم: ${it.name} | السعر: ${it.price_display || ""} | ميزة: ${it.pro || ""} | عيب: ${it.con || ""} | رابط التحويل: ${base}/api/r?id=${it.id}&ch=telegram`
     )
     .join("\n");
 
@@ -214,6 +214,18 @@ export default async function handler(req, res) {
     const catalog = await getCatalog();
     const item = catalog.find((x) => x.id === id);
     if (!item || !item.url) return res.status(404).send("Not found");
+
+    console.log(
+      "CLICK",
+      JSON.stringify({
+        id: item.id,
+        name: item.name || "",
+        ch: url.searchParams.get("ch") || "direct",
+        sub: url.searchParams.get("sub") || "-",
+        time: new Date().toISOString()
+      })
+    );
+
     return res.redirect(302, item.url);
   }
 
