@@ -2,6 +2,7 @@ const CATALOG = [
   {
     id: "hp-1",
     name: "سماعة لاسلكية للمكالمات",
+    category: "audio",
     price_display: "$120",
     pro: "عزل ضوضاء واضح للمكالمات",
     con: "البطارية متوسطة",
@@ -10,6 +11,7 @@ const CATALOG = [
   {
     id: "cf-1",
     name: "ماكينة قهوة مقطرة منزلية",
+    category: "coffee",
     price_display: "$95",
     pro: "تحضير سريع وسهل التنظيف",
     con: "تحتاج فلاتر ورقية",
@@ -45,6 +47,72 @@ async function readJsonBody(req) {
   }
 }
 
+function buildFallbackReply(text, base) {
+  const q = text.toLowerCase();
+  let matches = CATALOG;
+
+  if (q.includes("سماعة") || q.includes("مكالمات") || q.includes("صوت") || q.includes("headset")) {
+    matches = CATALOG.filter((it) => it.id === "hp-1");
+  } else if (q.includes("قهوة") || q.includes("مقطرة") || q.includes("coffee")) {
+    matches = CATALOG.filter((it) => it.id === "cf-1");
+  }
+
+  const lines = matches
+    .map(
+      (it) =>
+        `• ${it.name} (${it.price_display})\n  ميزة: ${it.pro} | عيب: ${it.con}\n  الرابط: ${base}/api/r?id=${it.id}`
+    )
+    .join("\n\n");
+
+  return `ترشيحاتنا حسب طلبك:\n\n${lines}\n\n${DISCLOSURE}`;
+}
+
+async function askGeminiForReply(text, base) {
+  const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_FALLBACK].filter(Boolean);
+  if (!keys.length) return null;
+
+  const catalogText = CATALOG.map(
+    (it) =>
+      `- id: ${it.id} | الاسم: ${it.name} | السعر: ${it.price_display} | ميزة: ${it.pro} | عيب: ${it.con} | رابط التحويل: ${base}/api/r?id=${it.id}`
+  ).join("\n");
+
+  const prompt = [
+    "أنت مساعد ترشيح منتجات بالعربية بأسلوب مختصر ومباشر.",
+    "اختر المنتج الأنسب من الكتالوج فقط بناءً على رسالة المستخدم (وإذا كانت الرسالة عامة مثل 'مرحبا' أو 'أريد ترشيح' اطرح سؤالًا واحدًا قصيرًا عن الميزانية أو الاستخدام مع ذكر أقرب خيار).",
+    "استخدم روابط التحويل المذكورة في الكتالوج حرفيًا ولا تخترع روابط جديدة.",
+    "اختم الرد دائمًا بجملة الإفصاح التالية حرفيًا:",
+    DISCLOSURE,
+    "\nالكتالوج:\n" + catalogText,
+    "\nرسالة المستخدم: " + text
+  ].join("\n");
+
+  for (const apiKey of keys) {
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }]
+          })
+        }
+      );
+
+      if (!response.ok) continue;
+      const data = await response.json();
+      const candidate = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (candidate && candidate.trim()) {
+        return candidate.trim();
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return null;
+}
+
 export default async function handler(req, res) {
   const host = req.headers.host || "localhost";
   const url = new URL(req.url || "/", `https://${host}`);
@@ -52,7 +120,7 @@ export default async function handler(req, res) {
   const pathname = url.pathname.replace(/\/+$/, "") || "/";
 
   if (pathname === "/api/health" || pathname === "/health" || route === "health") {
-    return res.status(200).json({ ok: true });
+    return res.status(200).json({ ok: true, ai: Boolean(process.env.GEMINI_API_KEY) });
   }
 
   if (pathname === "/api/r" || pathname === "/r" || route === "r") {
@@ -76,11 +144,8 @@ export default async function handler(req, res) {
     }
 
     const base = `https://${host}`;
-    const lines = CATALOG.map(
-      (it) => `• ${it.name} (${it.price_display})\n${base}/api/r?id=${it.id}`
-    ).join("\n");
-
-    const reply = `ترشيحاتنا:\n${lines}\n${DISCLOSURE}`;
+    const aiReply = await askGeminiForReply(text, base);
+    const reply = aiReply || buildFallbackReply(text, base);
     const token = process.env.TELEGRAM_BOT_TOKEN;
 
     if (token) {
