@@ -186,28 +186,30 @@ async function askGeminiForReply(catalog, text, base) {
 
 export default async function handler(req, res) {
   const host = req.headers.host || "localhost";
-  const url = new URL(req.url || "/", `https://${host}`);
+  const rawUrl = req.url || "/";
+  const cleanPath = rawUrl.split("?")[0].replace(/\/+$/, "") || "/";
+  const url = new URL(rawUrl, `https://${host}`);
   const route = url.searchParams.get("route");
-  const pathname = url.pathname.replace(/\/+$/, "") || "/";
-  const isIndexPath = pathname === "/api/index.js" || pathname === "/index.js";
+  const isIndexPath = cleanPath === "/api/index.js" || cleanPath === "/index.js";
 
   if (
-    pathname === "/api/health" ||
-    pathname === "/health" ||
+    cleanPath === "/api/health" ||
+    cleanPath === "/health" ||
     route === "health" ||
     (isIndexPath && !route && req.method === "GET")
   ) {
     const catalog = await getCatalog();
     return res.status(200).json({
       ok: true,
-      path: pathname,
+      rawUrl,
+      cleanPath,
       ai: Boolean(process.env.GEMINI_API_KEY),
       catalog_count: catalog.length,
       affiliate_id: AFFILIATE_ID
     });
   }
 
-  if (pathname === "/api/r" || pathname === "/r" || route === "r") {
+  if (cleanPath === "/api/r" || cleanPath === "/r" || route === "r") {
     const id = url.searchParams.get("id");
     const catalog = await getCatalog();
     const item = catalog.find((x) => x.id === id);
@@ -216,8 +218,8 @@ export default async function handler(req, res) {
   }
 
   if (
-    (pathname === "/api/telegram" ||
-      pathname === "/telegram" ||
+    (cleanPath === "/api/telegram" ||
+      cleanPath === "/telegram" ||
       route === "telegram" ||
       (isIndexPath && req.method === "POST")) &&
     req.method === "POST"
