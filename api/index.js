@@ -42,6 +42,16 @@ export function isAutomatedRequest(req) {
   return req.method === "HEAD" || BOT_UA.test(ua);
 }
 
+export function scrubQuestion(text) {
+  return String(text || "")
+    .replace(/https?:\/\/\S+/g, "[رابط]")
+    .replace(/\S+@\S+/g, "[بريد]")
+    .replace(/@\w+/g, "[مستخدم]")
+    .replace(/\+?[\d٠-٩][\d٠-٩\s-]{5,}[\d٠-٩]/g, "[رقم]")
+    .slice(0, 200)
+    .trim();
+}
+
 async function readBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
   if (typeof req.body === "string") {
@@ -597,6 +607,12 @@ export default async function handler(req, res) {
         `✨ ترشيح اليوم: ${pick.name} (${pick.price_display || ""})\n\n✅ ${pick.pro || ""}\n⚠️ ${pick.con || ""}\n\n🔗 ${trackLink}\n\n${DEFAULT_DISCLOSURE_AR}`;
       await sendTelegram("sendMessage", { chat_id: chatId, text: generated });
       return res.status(200).send("OK");
+    }
+
+    // Keep an anonymised copy (no chat id) for 30 days to suggest article topics
+    if (!isAdmin && !text.startsWith("/")) {
+      const key = `q:${Date.now().toString(36)}_${crypto.randomBytes(4).toString("hex")}`;
+      await kvSetJson(key, { text: scrubQuestion(text) }, { scope: "events", ttlSeconds: 30 * 86400 });
     }
 
     // Standard AI or keyword recommendation

@@ -1,3 +1,4 @@
+import { loadArticles, pickArticles } from "./articles.js";
 import { DEFAULT_DISCLOSURE_AR } from "./catalog.js";
 
 export function isGeminiEnabled() {
@@ -50,6 +51,10 @@ export async function askGeminiForRecommendation(catalog, userText, baseUrl) {
     )
     .join("\n");
 
+  const articleText = pickArticles(loadArticles(), userText)
+    .map((a) => `### ${a.title}\n${a.body.slice(0, 2000)}\nرابط المقال: ${baseUrl}/articles/${a.slug}`)
+    .join("\n\n");
+
   const prompt = [
     "أنت مساعد ترشيح منتجات ذكي وأمين بالعربية بأسلوب مختصر وواضح.",
     "اختر أفضل منتج واحد أو منتجين فقط من الكتالوج التالي يناسبان طلب المستخدم (يفضل الأعلى أداءً).",
@@ -61,6 +66,9 @@ export async function askGeminiForRecommendation(catalog, userText, baseUrl) {
     "الكتالوج:",
     catalogText,
     "",
+    ...(articleText
+      ? ["مقالات راجعها صاحب الموقع (اعتمد عليها أولاً وأشر إلى رابط المقال):", articleText, ""]
+      : []),
     `رسالة المستخدم: ${userText}`
   ].join("\n");
 

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import handler, { isAutomatedRequest } from "../api/index.js";
+import handler, { isAutomatedRequest, scrubQuestion } from "../api/index.js";
+import { pickArticles } from "../api/lib/articles.js";
 import {
   buildAffiliateRedirectUrl,
   matchCatalogByQuery,
@@ -198,4 +199,14 @@ test("bots and HEAD requests are not counted as clicks", () => {
   assert.equal(isAutomatedRequest(req("TelegramBot (like TwitterBot)")), true);
   assert.equal(isAutomatedRequest(req("Mozilla/5.0", "HEAD")), true);
   assert.equal(isAutomatedRequest(req("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/604.1")), false);
+});
+
+test("visitor questions are scrubbed of contact details", () => {
+  const out = scrubQuestion("راسلني a@b.com أو +20 100 123 4567 أو @user https://x.io/a");
+  assert.doesNotMatch(out, /a@b|4567|@user|x\.io/);
+});
+
+test("pickArticles returns only related articles", () => {
+  const articles = [{ slug: "a", title: "العمل الحر", body: "نصائح" }, { slug: "b", title: "اللياقة", body: "تمارين" }];
+  assert.deepEqual(pickArticles(articles, "أريد تمارين؟").map((a) => a.slug), ["b"]);
 });

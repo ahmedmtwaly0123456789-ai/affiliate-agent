@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import kv_list_json, load_catalog, load_posts, send_telegram_message, storage_mode
+from common import generate_with_gemini, kv_list_json, load_catalog, load_posts, send_telegram_message, storage_mode
 
 
 def main() -> None:
@@ -56,6 +56,16 @@ def main() -> None:
             top_ch,
         ]
     )
+
+    if len(clicks) >= 30:
+        advice = generate_with_gemini(
+            "اقترح تحسيناً واحداً عملياً بناءً على هذه الأرقام فقط، في 3 أسطر، دون افتراض ما ليس فيها:\n" + msg,
+            max_tokens=2048,
+        )
+        if advice:
+            msg += f"\n\n🧭 اقتراح الأسبوع:\n{advice}"
+    else:
+        msg += "\n\n🧭 البيانات قليلة (أقل من 30 نقرة) ولا تكفي لاقتراح موثوق."
 
     if bot_token and chat_id:
         sent = send_telegram_message(chat_id, msg, bot_token=bot_token)

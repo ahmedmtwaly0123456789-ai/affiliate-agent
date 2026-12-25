@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_articles
 import common
 import draft_article
+import monitor_products
 import discover_products
 import generate_and_publish
 
@@ -87,6 +88,12 @@ class AffiliateScriptsTests(unittest.TestCase):
             page = (out / "a-review.html").read_text(encoding="utf-8")
             self.assertNotIn("<script>", page)
             self.assertIn("https://example.org/go", page)
+
+    def test_monitor_detects_price_change(self):
+        self.assertEqual(monitor_products.extract_prices("now $49 or 37,00 €"), ["$49", "37,00€"])
+        old = {"reachable": True, "prices": ["$49"]}
+        self.assertIsNone(monitor_products.compare(old, dict(old)))
+        self.assertIsNotNone(monitor_products.compare(old, {"reachable": True, "prices": ["$59"]}))
 
 
 if __name__ == "__main__":

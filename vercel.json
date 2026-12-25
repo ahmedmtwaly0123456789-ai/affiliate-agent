@@ -2,7 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {
-    "api/index.js": { "includeFiles": "{catalog.json,data/posts.json}" }
+    "api/index.js": { "includeFiles": "{catalog.json,data/posts.json,content/articles/*.md}" }
   },
   "headers": [
     {

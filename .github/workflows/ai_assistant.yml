@@ -1,0 +1,49 @@
+name: AI Assistant
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 12 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-writes
+  cancel-in-progress: false
+
+jobs:
+  assist:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+      KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+      KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+      UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+      UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_CHAT_KV_ID: ${{ secrets.CF_CHAT_KV_ID }}
+      CF_CATALOG_KV_ID: ${{ secrets.CF_CATALOG_KV_ID }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check product pages
+        run: python scripts/monitor_products.py
+      - name: Social posts for reviewed articles
+        run: python scripts/social_pack.py
+      - name: Topic ideas from visitor questions
+        run: python scripts/suggest_topics.py
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/product_snapshots.json
+          if [ -d content/social ]; then git add content/social; fi
+          git diff --cached --quiet || (git commit -m "chore(auto): assistant results" && git pull --rebase --autostash origin "$GITHUB_REF_NAME" && git push)

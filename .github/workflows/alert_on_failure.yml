@@ -9,6 +9,7 @@ on:
       - "Weekly Self-Learning Loop"
       - "Draft Review Article"
       - "Publish Reviewed Articles"
+      - "AI Assistant"
     types:
       - completed
 

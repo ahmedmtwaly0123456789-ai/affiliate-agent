@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check api/index.js && node --check api/lib/storage.js && node --check api/lib/catalog.js && node --check api/lib/gemini.js && node --check public/app.js && node --check public/dashboard.js",
+    "check": "node --check api/index.js && node --check api/lib/storage.js && node --check api/lib/catalog.js && node --check api/lib/gemini.js && node --check api/lib/articles.js && node --check public/app.js && node --check public/dashboard.js",
     "test:node": "node --test tests/api.test.mjs"
   }
 }
