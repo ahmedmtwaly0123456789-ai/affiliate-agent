@@ -26,7 +26,7 @@ def pending(articles_dir: Path, social_dir: Path) -> list[Path]:
 def main() -> None:
     for path in pending(ARTICLES_DIR, SOCIAL_DIR)[:3]:
         meta, body = parse_article(path.read_text(encoding="utf-8"))
-        if not meta.get("title"):
+        if not meta.get("title") or meta.get("lang") == "en":
             continue
         url = f"{get_site_base_url()}/articles/{path.stem}"
         prompt = "\n".join(

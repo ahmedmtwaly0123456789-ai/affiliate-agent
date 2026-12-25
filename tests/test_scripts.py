@@ -10,6 +10,8 @@ import build_articles
 import common
 import draft_article
 import monitor_products
+import update_article
+import weekly_report
 import discover_products
 import generate_and_publish
 
@@ -94,6 +96,31 @@ class AffiliateScriptsTests(unittest.TestCase):
         old = {"reachable": True, "prices": ["$49"]}
         self.assertIsNone(monitor_products.compare(old, dict(old)))
         self.assertIsNotNone(monitor_products.compare(old, {"reachable": True, "prices": ["$59"]}))
+
+    def test_extras_wait_for_reviewed_articles(self):
+        data = {"topics": [{"slug": "one", "english": True}], "comparisons": [{"slug": "vs", "question": "q", "articles": ["one", "two"]}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "one.md").write_text(draft_article.REVIEW_MARKER, encoding="utf-8")
+            self.assertIsNone(draft_article.next_extra(data, folder, set()))
+            (folder / "one.md").write_text("reviewed", encoding="utf-8")
+            self.assertEqual(draft_article.next_extra(data, folder, set())[0]["slug"], "one-en")
+            (folder / "two.md").write_text("reviewed", encoding="utf-8")
+            self.assertEqual(draft_article.next_extra(data, folder, {"one-en"})[0]["slug"], "vs")
+
+    def test_update_keeps_owner_opinion(self):
+        article = "---\ntitle: t\n---\n\nold price\n\n## رأيي وتجربتي\n\nmine\n"
+        out = update_article.merge_update(article, "new price\n\n## رأيي وتجربتي\nfake")
+        self.assertIn("new price", out)
+        self.assertIn("mine", out)
+        self.assertNotIn("fake", out)
+        self.assertNotIn("old price", out)
+
+    def test_title_test_needs_enough_clicks(self):
+        few = [{"ch": "article", "sub": "x.a"}] * 10
+        self.assertIn("لا فائز", weekly_report.title_results(few)[0])
+        many = [{"ch": "article", "sub": "x.a"}] * 150 + [{"ch": "article", "sub": "x.b"}] * 50
+        self.assertIn("الأصلي", weekly_report.title_results(many)[0].split("—")[1])
 
 
 if __name__ == "__main__":

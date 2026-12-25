@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import os
 import re
 import sys
@@ -21,6 +22,7 @@ from common import (
     send_telegram_message,
 )
 from draft_article import ARTICLES_DIR, REVIEW_MARKER, SLUG_RE
+from og_images import make_image
 
 OUT_DIR = PUBLIC_DIR / "articles"
 
@@ -68,20 +70,22 @@ def markdown_to_html(body: str) -> str:
     return "\n".join(out)
 
 
-def page(title: str, content: str) -> str:
+def page(title: str, content: str, lang: str = "ar", head: str = "") -> str:
+    lang = "en" if lang == "en" else "ar"
+    direction = "ltr" if lang == "en" else "rtl"
     return f"""<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{lang}" dir="{direction}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{html.escape(title)} — مُختار</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css" />{head}
 </head>
 <body>
   <main class="section">
     <div class="container">
       <p><a href="/">الرئيسية</a> · <a href="/articles">المقالات</a></p>
-      <h1>{html.escape(title)}</h1>
+      <h1 id="article-title">{html.escape(title)}</h1>
 {content}
     </div>
   </main>
@@ -97,6 +101,22 @@ def offer_link(meta: dict[str, str], catalog_ids: set[str]) -> str:
     return link if link.startswith("https://") else ""
 
 
+def title_test(slug: str, title_b: str) -> str:
+    """Show one of two titles per browser and tag the offer link with .a or .b."""
+    other = json.dumps(title_b, ensure_ascii=False).replace("<", "\\u003c")
+    return f"""<script>
+(() => {{
+  let v;
+  try {{ v = localStorage.getItem("t:{slug}"); }} catch {{}}
+  if (v !== "a" && v !== "b") v = Math.random() < 0.5 ? "a" : "b";
+  try {{ localStorage.setItem("t:{slug}", v); }} catch {{}}
+  if (v === "b") document.getElementById("article-title").textContent = {other};
+  const link = document.getElementById("offer-link");
+  if (link && link.getAttribute("href").startsWith("/api/r")) link.href += "." + v;
+}})();
+</script>"""
+
+
 def build(articles_dir: Path, out_dir: Path, catalog_ids: set[str]) -> list[dict[str, str]]:
     """Build every reviewed article and return the ones that are new."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -108,14 +128,31 @@ def build(articles_dir: Path, out_dir: Path, catalog_ids: set[str]) -> list[dict
             print(f"[build] Skipped {path.name}: not reviewed yet or missing title.")
             continue
         meta["slug"] = slug
-        content = f"<p><em>{html.escape(DEFAULT_DISCLOSURE_AR)}</em></p>\n{markdown_to_html(body)}"
+        lang = meta.get("lang") or "ar"
+        disclosure = (
+            "Disclosure: we may earn a commission from purchases through links on this page, at no extra cost to you."
+            if lang == "en"
+            else DEFAULT_DISCLOSURE_AR
+        )
+        content = f"<p><em>{html.escape(disclosure)}</em></p>\n{markdown_to_html(body)}"
         link = offer_link(meta, catalog_ids)
         if link:
-            content += f'\n<p><a class="btn btn-primary" rel="sponsored noopener" href="{html.escape(link)}">عرض المنتج</a></p>'
+            content += f'\n<p><a class="btn btn-primary" rel="sponsored noopener" id="offer-link" href="{html.escape(link)}">{"View offer" if lang == "en" else "عرض المنتج"}</a></p>'
         target = out_dir / f"{slug}.html"
         if not target.exists():
             new.append(meta)
-        target.write_text(page(meta["title"], content), encoding="utf-8")
+        if link.startswith("/api/r") and meta.get("title_b"):
+            content += "\n" + title_test(slug, meta["title_b"])
+        head = ""
+        image = out_dir.parent / "assets" / "og" / f"{slug}.png"
+        if make_image(meta["title"], image, lang) and os.environ.get("SITE_BASE_URL"):
+            url = f"{get_site_base_url()}/assets/og/{slug}.png"
+            head = (
+                f'\n  <meta property="og:title" content="{html.escape(meta["title"])}" />'
+                f'\n  <meta property="og:image" content="{html.escape(url)}" />'
+                '\n  <meta name="twitter:card" content="summary_large_image" />'
+            )
+        target.write_text(page(meta["title"], content, lang, head), encoding="utf-8")
         listed.append(meta)
 
     items = "\n".join(f'<li><a href="/articles/{m["slug"]}">{html.escape(m["title"])}</a></li>' for m in listed)

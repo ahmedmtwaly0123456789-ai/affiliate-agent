@@ -11,6 +11,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import generate_with_gemini, kv_list_json, load_catalog, load_posts, send_telegram_message, storage_mode
 
 
+def title_results(clicks: list[dict]) -> list[str]:
+    counts: dict[str, dict[str, int]] = {}
+    for c in clicks:
+        slug, _, variant = str(c.get("sub") or "").rpartition(".")
+        if c.get("ch") == "article" and slug and variant in ("a", "b"):
+            counts.setdefault(slug, {"a": 0, "b": 0})[variant] += 1
+    lines = []
+    for slug, n in counts.items():
+        total = n["a"] + n["b"]
+        # below 100 clicks, or a gap within normal chance, no winner is named
+        if total < 100 or abs(n["a"] - n["b"]) < 2 * total**0.5:
+            verdict = "لا فائز بعد"
+        else:
+            verdict = "الأفضل: " + ("الأصلي" if n["a"] > n["b"] else "البديل")
+        lines.append(f"• {slug}: الأصلي {n['a']} / البديل {n['b']} — {verdict}")
+    return lines
+
+
 def main() -> None:
     chat_id = (os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
     bot_token = (os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
@@ -56,6 +74,10 @@ def main() -> None:
             top_ch,
         ]
     )
+
+    tests = title_results(clicks)
+    if tests:
+        msg += "\n\n🔤 تجربة العناوين:\n" + "\n".join(tests)
 
     if len(clicks) >= 30:
         advice = generate_with_gemini(

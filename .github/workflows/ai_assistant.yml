@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: repo-writes
@@ -35,6 +36,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Check product pages
+        id: monitor
         run: python scripts/monitor_products.py
       - name: Social posts for reviewed articles
         run: python scripts/social_pack.py
@@ -47,3 +49,20 @@ jobs:
           git add data/product_snapshots.json
           if [ -d content/social ]; then git add content/social; fi
           git diff --cached --quiet || (git commit -m "chore(auto): assistant results" && git pull --rebase --autostash origin "$GITHUB_REF_NAME" && git push)
+      - name: Propose article updates
+        if: steps.monitor.outputs.changed != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.monitor.outputs.changed }}
+        run: |
+          for slug in $CHANGED; do
+            git checkout -q "$GITHUB_REF_NAME"
+            python scripts/update_article.py "$slug"
+            git diff --quiet -- content/articles && continue
+            branch="update/$slug-$(date +%Y%m%d)"
+            git checkout -q -b "$branch"
+            git add content/articles
+            git commit -m "update: $slug"
+            git push origin "$branch"
+            gh pr create --base "$GITHUB_REF_NAME" --head "$branch" --title "تحديث مقترح: $slug" --body "تغيرت صفحة المنتج. قارن التعديلات بالصفحة الرسمية قبل الدمج."
+          done
