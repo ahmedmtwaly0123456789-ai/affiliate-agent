@@ -5,4 +5,4 @@ Disallow: /api/stats
 Disallow: /api/postback
 Disallow: /api/telegram
 
-Sitemap: /sitemap.xml
+Sitemap: https://affiliate-agent-eight.vercel.app/sitemap.xml
