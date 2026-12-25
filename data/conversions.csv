@@ -1,3 +1,1 @@
-product_id,conversions,revenue_usd
-hp-1,1,120.00
-cf-1,0,0.00
+product_id,conversions,revenue_usd,date,note

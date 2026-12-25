@@ -1,0 +1,66 @@
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import common
+import discover_products
+import generate_and_publish
+
+
+class AffiliateScriptsTests(unittest.TestCase):
+    def test_normalize_catalog_legacy_list(self):
+        legacy = [{"id": "x-1", "product_id": "111", "name": "Legacy", "priority": 1.4}]
+        norm = common.normalize_catalog(legacy, affiliate_id="aff123")
+        self.assertEqual(norm["version"], 2)
+        self.assertEqual(len(norm["items"]), 1)
+        self.assertEqual(norm["items"][0]["url"], "https://www.digistore24.com/redir/111/aff123/")
+        self.assertTrue(norm["items"][0]["active"])
+
+    def test_normalize_catalog_v2_dict(self):
+        data = common.load_catalog()
+        self.assertEqual(data["version"], 2)
+        self.assertGreaterEqual(len(data["items"]), 1)
+        for item in data["items"]:
+            self.assertIn("dynamic_score", item)
+            self.assertIn("url", item)
+
+    def test_score_marketplace_entry(self):
+        high = discover_products.score_marketplace_entry(
+            {"affiliate_commission": 75, "earning_per_sale": 80, "popularity": 90, "refund_rate": 2}
+        )
+        low = discover_products.score_marketplace_entry(
+            {"affiliate_commission": 15, "earning_per_sale": 10, "popularity": 5, "refund_rate": 25}
+        )
+        self.assertGreater(high, low)
+
+    def test_pick_next_product_rotates(self):
+        items = [
+            {"id": "a", "name": "A", "active": True, "dynamic_score": 2.0},
+            {"id": "b", "name": "B", "active": True, "dynamic_score": 1.5},
+        ]
+        first = generate_and_publish.pick_next_product(items, [])
+        self.assertEqual(first["id"], "a")
+        second = generate_and_publish.pick_next_product(items, [{"product_id": "a"}])
+        self.assertEqual(second["id"], "b")
+
+    def test_build_template_post_includes_disclosure_and_link(self):
+        product = {
+            "id": "fit-1",
+            "name": "برنامج تجريبي",
+            "price_display": "$49",
+            "pro": "عملي",
+            "con": "بالإنجليزية",
+            "description": "وصف قصير",
+        }
+        text = generate_and_publish.build_template_post(
+            product, "https://example.vercel.app/api/r?id=fit-1&ch=tg_channel", "ترشيح اليوم"
+        )
+        self.assertIn("إفصاح", text)
+        self.assertIn("https://example.vercel.app/api/r?id=fit-1&ch=tg_channel", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

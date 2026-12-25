@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>مُختار — ترشيحات وأدوات رقمية منتقاة</title>
+    <link>https://affiliate-agent.vercel.app</link>
+    <description>مراجعات مختصرة وترشيحات ذكية محدثة تلقائياً لأفضل الدورات والأدوات الرقمية.</description>
+    <language>ar</language>
+    <lastBuildDate>Fri, 25 Dec 2026 15:55:19 +0000</lastBuildDate>
+    <atom:link href="https://affiliate-agent.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>دورة وأدوات بناء العمل الحر أونلاين ($67)</title>
+      <link>https://affiliate-agent.vercel.app/api/r?id=biz-1&amp;ch=rss</link>
+      <guid isPermaLink="false">offer-biz-1</guid>
+      <pubDate>Fri, 25 Dec 2026 15:55:19 +0000</pubDate>
+      <category>business</category>
+      <description>حزمة تدريبية عملية تشمل قوالب جاهزة وخارطة طريق لإطلاق خدمات ومنتجات رقمية. — ميزة: شرح عملي خطوة بخطوة لبناء مشروع رقمي وزيادة الدخل | ملاحظة: يتطلب وقتاً والتزاماً بالتطبيق العملي لتحقيق نتائج | إفصاح: قد نحصل على عمولة صغيرة عند الشراء عبر الروابط التالية دون أي تكلفة إضافية عليك.</description>
+    </item>
+    <item>
+      <title>برنامج لياقة وتغذية منزلية متكامل ($49)</title>
+      <link>https://affiliate-agent.vercel.app/api/r?id=fit-1&amp;ch=rss</link>
+      <guid isPermaLink="false">offer-fit-1</guid>
+      <pubDate>Fri, 25 Dec 2026 15:55:19 +0000</pubDate>
+      <category>health</category>
+      <description>دليل رقمي يجمع بين تمارين منزلية منظمة وخطط تغذية مرنة للمتابعة اليومية. — ميزة: خطة عملية يومية ومناسبة للمبتدئين بدون الحاجة لمعدات معقدة | ملاحظة: المحتوى الأساسي متوفر باللغة الإنجليزية | إفصاح: قد نحصل على عمولة صغيرة عند الشراء عبر الروابط التالية دون أي تكلفة إضافية عليك.</description>
+    </item>
+    <item>
+      <title>نظام تنظيم الوقت ورفع الإنتاجية ($37)</title>
+      <link>https://affiliate-agent.vercel.app/api/r?id=prod-1&amp;ch=rss</link>
+      <guid isPermaLink="false">offer-prod-1</guid>
+      <pubDate>Fri, 25 Dec 2026 15:55:19 +0000</pubDate>
+      <category>productivity</category>
+      <description>أدوات وقوالب جاهزة لترتيب الأولويات اليومية وتقليل التشتت في العمل والدراسة. — ميزة: واجهة بسيطة وسريعة تساعدك على توفير ساعات أسبوعياً | ملاحظة: بعض القوالب والميزات المتقدمة تتطلب ترقية مدفوعة | إفصاح: قد نحصل على عمولة صغيرة عند الشراء عبر الروابط التالية دون أي تكلفة إضافية عليك.</description>
+    </item>
+  </channel>
+</rss>

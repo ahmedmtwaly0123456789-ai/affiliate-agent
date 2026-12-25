@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /api/stats
+Disallow: /api/postback
+Disallow: /api/telegram
+
+Sitemap: /sitemap.xml

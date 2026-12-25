@@ -1,0 +1,69 @@
+"""Generate and send weekly affiliate performance report to Telegram."""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from common import kv_list_json, load_catalog, load_posts, send_telegram_message, storage_mode
+
+
+def main() -> None:
+    chat_id = (os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
+    bot_token = (os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
+    mode = storage_mode()
+    catalog = load_catalog()
+    posts = load_posts()
+
+    clicks = kv_list_json("click:", scope="events", limit=1000) if mode != "none" else []
+    convs = kv_list_json("conv:", scope="events", limit=500) if mode != "none" else []
+    valid_convs = [c for c in convs if not c.get("refunded")]
+    rev = sum(float(c.get("revenue_usd") or 0) for c in valid_convs)
+
+    by_prod: dict[str, int] = {}
+    by_ch: dict[str, int] = {}
+    for c in clicks:
+        pid = str(c.get("product_id") or c.get("id") or "unknown")
+        ch = str(c.get("ch") or "direct")
+        by_prod[pid] = by_prod.get(pid, 0) + 1
+        by_ch[ch] = by_ch.get(ch, 0) + 1
+
+    active_cnt = sum(1 for x in catalog["items"] if x.get("active") is not False)
+    top_prod = "\n".join(
+        f"• {k}: {v} نقرة" for k, v in sorted(by_prod.items(), key=lambda x: -x[1])[:5]
+    ) or "لا توجد نقرات مسجّلة بعد"
+    top_ch = "\n".join(
+        f"• {k}: {v}" for k, v in sorted(by_ch.items(), key=lambda x: -x[1])[:5]
+    ) or "لا توجد قنوات مسجّلة بعد"
+
+    msg = "\n".join(
+        [
+            "📊 التقرير الأسبوعي — مُختار",
+            f"التخزين السحابي: {mode}",
+            f"المنتجات النشطة: {active_cnt}/{len(catalog['items'])}",
+            f"المنشورات التلقائية: {len(posts.get('posts', []))}",
+            f"إجمالي النقرات: {len(clicks)}",
+            f"التحويلات: {len(valid_convs)}",
+            f"الإيرادات: ${rev:.2f}",
+            "",
+            "أكثر المنتجات نقراً:",
+            top_prod,
+            "",
+            "النقرات حسب القناة:",
+            top_ch,
+        ]
+    )
+
+    if bot_token and chat_id:
+        sent = send_telegram_message(chat_id, msg, bot_token=bot_token)
+        print(f"[report] Telegram send: {'OK' if sent else 'FAILED'}")
+    else:
+        print("[report] Telegram secrets not configured — printing report only:")
+        print(msg)
+
+
+if __name__ == "__main__":
+    main()

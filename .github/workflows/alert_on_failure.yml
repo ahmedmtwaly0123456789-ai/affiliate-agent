@@ -3,7 +3,8 @@ name: Alert on Workflow Failure
 on:
   workflow_run:
     workflows:
-      - "Sync Catalog to Cloudflare KV"
+      - "Sync Catalog & Auto-Discover"
+      - "Auto Publish Content (Multi-Channel)"
       - "Weekly Affiliate Clicks Report"
       - "Weekly Self-Learning Loop"
     types:
@@ -23,11 +24,17 @@ jobs:
         run: |
           python - <<'EOF'
           import os, urllib.request, json
+          token = (os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
+          chat_id = (os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
+          if not token or not chat_id:
+              print("Telegram secrets not configured — skipping failure alert.")
+              raise SystemExit(0)
           msg = f"🚨 فشل Workflow: {os.environ['WF_NAME']}\n{os.environ['WF_URL']}"
           req = urllib.request.Request(
-              f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage",
-              data=json.dumps({"chat_id": os.environ["TELEGRAM_CHAT_ID"], "text": msg}).encode("utf-8"),
+              f"https://api.telegram.org/bot{token}/sendMessage",
+              data=json.dumps({"chat_id": chat_id, "text": msg}).encode("utf-8"),
               headers={"Content-Type": "application/json"},
           )
           urllib.request.urlopen(req, timeout=15).read()
+          print("Failure alert sent.")
           EOF

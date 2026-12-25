@@ -1,0 +1,7 @@
+{
+  "description": "أضف أرقام منتجات Digistore24 هنا ليتم فحصها وإثراؤها وإضافتها تلقائياً للكتالوج (بجانب الاكتشاف التلقائي عبر DIGISTORE24_API_KEY).",
+  "min_commission_pct": 40,
+  "max_items": 12,
+  "categories": ["health", "business", "productivity", "software", "education"],
+  "candidates": []
+}

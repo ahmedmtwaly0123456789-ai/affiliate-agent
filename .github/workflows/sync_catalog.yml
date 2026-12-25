@@ -1,21 +1,48 @@
-name: Sync Catalog to Cloudflare KV
+name: Sync Catalog & Auto-Discover
 
 on:
   workflow_dispatch:
   schedule:
     - cron: "0 6 * * *"
 
+permissions:
+  contents: write
+
 jobs:
-  sync:
+  discover_and_sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Sync catalog
+      - name: Discover and enrich Digistore24 products
         env:
+          DIGISTORE24_ID: ${{ secrets.DIGISTORE24_ID }}
+          DIGISTORE24_API_KEY: ${{ secrets.DIGISTORE24_API_KEY }}
+          DIGISTORE24_MIN_COMMISSION: ${{ secrets.DIGISTORE24_MIN_COMMISSION }}
+          DISCOVERY_PRODUCT_IDS: ${{ secrets.DISCOVERY_PRODUCT_IDS }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}
+        run: python scripts/discover_products.py
+      - name: Verify links, sync KV, and rebuild feeds
+        env:
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          DIGISTORE24_ID: ${{ secrets.DIGISTORE24_ID }}
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_CATALOG_KV_ID: ${{ secrets.CF_CATALOG_KV_ID }}
+          CF_CHAT_KV_ID: ${{ secrets.CF_CHAT_KV_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-        run: python sync_catalog.py
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/sync_catalog.py
+      - name: Commit updated catalog and feeds
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add catalog.json public/feed.xml public/sitemap.xml
+          git diff --cached --quiet || (git commit -m "chore(auto): discover & sync catalog" && git push)

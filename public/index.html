@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُختار — ترشيحات ذكية لأفضل الدورات والأدوات الرقمية</title>
+  <meta name="description" content="دليل متجدد تلقائياً يضم ترشيحات عملية ومقارنات صريحة لأفضل الدورات والأدوات الرقمية مع تحديث مستمر للروابط والأداء." />
+  <meta property="og:title" content="مُختار — ترشيحات ذكية لأفضل الأدوات والدورات الرقمية" />
+  <meta property="og:description" content="توصيات أمينة ومراجعات مختصرة محدثة تلقائياً مع تتبّع الأداء الفعلي." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/assets/hero.jpg" />
+  <link rel="alternate" type="application/rss+xml" title="مُختار RSS Feed" href="/feed.xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "مُختار — ترشيحات رقمية منتقاة",
+      "inLanguage": "ar",
+      "description": "دليل متجدد تلقائياً لأفضل الدورات والأدوات الرقمية بمزايا وعيوب واضحة."
+    }
+  </script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand" id="brand-logo">
+        <span class="brand-mark" aria-hidden="true">م</span>
+        <span data-i18n="brandName">مُختار</span>
+      </a>
+
+      <nav class="site-nav" aria-label="التنقل الرئيسي">
+        <a href="#offers" data-i18n="navOffers">الترشيحات</a>
+        <a href="#posts" data-i18n="navPosts">أحدث المراجعات</a>
+        <a href="#channels" data-i18n="navChannels">القنوات</a>
+        <a href="/dashboard" data-i18n="navDashboard">لوحة الإحصائيات</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="lang-toggle" id="lang-toggle" aria-label="تبديل اللغة">EN</button>
+        <a href="#offers" class="btn btn-primary btn-sm" id="header-cta" data-i18n="headerCta">تصفّح العروض</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <p class="hero-kicker" data-i18n="heroKicker">اختيارات محدثة تلقائياً · مزايا وعيوب بصراحة</p>
+          <h1 data-i18n="heroTitle">أفضل الدورات والأدوات الرقمية في مكان واحد</h1>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">
+            نرشّح لك منتجات مختارة بعناية من سوق Digistore24 مع فحص يومي لصلاحية الروابط وترتيب ذكي يقدّم الأفضل أداءً أولاً.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#offers" class="btn btn-primary" id="hero-browse-btn" data-i18n="heroPrimaryBtn">استكشف الترشيحات</a>
+            <a href="/feed.xml" class="btn btn-secondary" id="hero-rss-btn" data-i18n="heroSecondaryBtn">اشترك عبر RSS</a>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric-item">
+              <strong id="metric-active-count">—</strong>
+              <span data-i18n="metricActiveLabel">عرض نشط ومفحوص</span>
+            </div>
+            <div class="metric-item">
+              <strong id="metric-categories-count">—</strong>
+              <span data-i18n="metricCatLabel">تصنيفات متنوعة</span>
+            </div>
+            <div class="metric-item">
+              <strong id="metric-posts-count">—</strong>
+              <span data-i18n="metricPostsLabel">مراجعة منشورة تلقائياً</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-image-frame">
+            <img src="/assets/hero.jpg" alt="مختارات رقمية منظمة تشمل سماعات ودفتر ملاحظات وفنجان قهوة" width="960" height="720" loading="eager" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Offers Catalog -->
+    <section class="section" id="offers">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="offersTitle">الترشيحات النشطة</h2>
+            <p data-i18n="offersSubtitle">مرتّبة تلقائياً حسب الأداء الفعلي ومحدّثة عبر فحص يومي للروابط.</p>
+          </div>
+        </div>
+
+        <div class="toolbar" role="region" aria-label="أدوات التصفية والبحث">
+          <div class="category-tabs" id="category-tabs"></div>
+          <div class="toolbar-controls">
+            <input type="search" id="search-input" class="input-control" placeholder="ابحث عن منتج أو مجال..." aria-label="بحث في المنتجات" />
+            <select id="sort-select" class="input-control" aria-label="ترتيب المنتجات">
+              <option value="score" data-i18n="sortScore">الأعلى أداءً</option>
+              <option value="price-asc" data-i18n="sortPriceAsc">السعر: الأقل أولاً</option>
+              <option value="price-desc" data-i18n="sortPriceDesc">السعر: الأعلى أولاً</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="catalog-grid" id="catalog-grid" aria-live="polite">
+          <div class="state-box" data-i18n="loadingOffers">جاري تحميل الترشيحات...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Auto-Generated Posts -->
+    <section class="section posts-section" id="posts">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="postsTitle">أحدث المراجعات والمنشورات التلقائية</h2>
+            <p data-i18n="postsSubtitle">محتوى قصير ومباشر يُولَّد ويُنشر تلقائياً عبر الموقع وقناة تيليجرام وRSS.</p>
+          </div>
+          <a href="/api/feed" class="btn btn-secondary btn-sm" id="posts-rss-link" data-i18n="openRssBtn">رابط RSS المباشر</a>
+        </div>
+
+        <div class="posts-grid" id="posts-grid">
+          <div class="state-box" data-i18n="loadingPosts">جاري تحميل المنشورات...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Channels -->
+    <section class="section" id="channels">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="channelsTitle">تابعنا عبر قناتك المفضلة</h2>
+            <p data-i18n="channelsSubtitle">نظام نشر متعدد القنوات يصل إليك تلقائياً دون إزعاج.</p>
+          </div>
+        </div>
+
+        <div class="channels-grid">
+          <article class="channel-card">
+            <h3 data-i18n="chRssTitle">خلاصة RSS</h3>
+            <p data-i18n="chRssDesc">مثالية لقراء الأخبار أو الربط التلقائي مع Make وZapier وBuffer وPinterest.</p>
+            <a href="/feed.xml" class="btn btn-secondary btn-sm" id="ch-rss-btn" data-i18n="chRssCta">فتح الخلاصة</a>
+          </article>
+
+          <article class="channel-card">
+            <h3 data-i18n="chApiTitle">واجهة JSON المفتوحة</h3>
+            <p data-i18n="chApiDesc">استخدم الكتالوج والمنشورات مباشرة في أي أتمتة خارجية أو تطبيق.</p>
+            <a href="/api/catalog" class="btn btn-secondary btn-sm" id="ch-api-btn" data-i18n="chApiCta">عرض JSON</a>
+          </article>
+
+          <article class="channel-card">
+            <h3 data-i18n="chPostsTitle">أرشيف المنشورات</h3>
+            <p data-i18n="chPostsDesc">وصول مباشر إلى آخر المراجعات المولّدة للمشاركة على الشبكات الاجتماعية.</p>
+            <a href="/api/posts" class="btn btn-secondary btn-sm" id="ch-posts-btn" data-i18n="chPostsCta">تصفّح البيانات</a>
+          </article>
+
+          <article class="channel-card">
+            <h3 data-i18n="chDashTitle">إدارة النظام</h3>
+            <p data-i18n="chDashDesc">لوحة خاصة لعرض النقرات والتحويلات وحالة التشغيل السحابي.</p>
+            <a href="/dashboard" class="btn btn-ghost btn-sm" id="ch-dash-btn" data-i18n="chDashCta">فتح اللوحة ←</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong data-i18n="brandName">مُختار</strong>
+        <p class="footer-disclosure" id="disclosure-text" data-i18n="disclosure">
+          إفصاح: قد نحصل على عمولة صغيرة عند الشراء عبر الروابط الموجودة في الموقع دون أي تكلفة إضافية عليك. نحرص دائماً على ذكر المزايا والعيوب بوضوح.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="/feed.xml">RSS</a>
+        <a href="/sitemap.xml">Sitemap</a>
+        <a href="/api/health" data-i18n="footerHealth">حالة النظام</a>
+        <a href="/dashboard" data-i18n="navDashboard">لوحة الإحصائيات</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

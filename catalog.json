@@ -1,35 +1,103 @@
-[
-  {
-    "id": "fit-1",
-    "product_id": "283791",
-    "name": "برنامج لياقة وتغذية منزلية (مثال - استبدل الرقم)",
-    "category": "health",
-    "lang": "en",
-    "price_display": "$49",
-    "pro": "خطة عملية يومية ومناسبة للمبتدئين",
-    "con": "المحتوى الأساسي باللغة الإنجليزية",
-    "url": "https://www.digistore24.com/redir/283791/ahmedmtwaly012345678a793/"
-  },
-  {
-    "id": "biz-1",
-    "product_id": "461466",
-    "name": "دورة وأدوات بدء العمل الحر أونلاين (مثال - استبدل الرقم)",
-    "category": "business",
-    "lang": "en",
-    "price_display": "$67",
-    "pro": "شرح خطوة بخطوة لبناء مصدر دخل رقمي",
-    "con": "يتطلب وقتًا وتطبيقًا عمليًا",
-    "url": "https://www.digistore24.com/redir/461466/ahmedmtwaly012345678a793/"
-  },
-  {
-    "id": "prod-1",
-    "product_id": "399234",
-    "name": "أداة تنظيم الوقت والإنتاجية (مثال - استبدل الرقم)",
-    "category": "productivity",
-    "lang": "en",
-    "price_display": "$37",
-    "pro": "سهل الاستخدام ويوفر ساعات أسبوعيًا",
-    "con": "بعض الميزات الإضافية مدفوعة",
-    "url": "https://www.digistore24.com/redir/399234/ahmedmtwaly012345678a793/"
-  }
-]
+{
+  "version": 2,
+  "updated_at": "2026-12-25T15:55:19Z",
+  "affiliate_id": "ahmedmtwaly012345678a793",
+  "items": [
+    {
+      "id": "fit-1",
+      "product_id": "283791",
+      "name": "برنامج لياقة وتغذية منزلية متكامل",
+      "name_en": "Home Fitness & Nutrition Program",
+      "category": "health",
+      "lang": "en",
+      "price_display": "$49",
+      "commission_pct": 50,
+      "pro": "خطة عملية يومية ومناسبة للمبتدئين بدون الحاجة لمعدات معقدة",
+      "pro_en": "Practical daily plan suitable for beginners with minimal equipment",
+      "con": "المحتوى الأساسي متوفر باللغة الإنجليزية",
+      "con_en": "Primary course materials are in English",
+      "description": "دليل رقمي يجمع بين تمارين منزلية منظمة وخطط تغذية مرنة للمتابعة اليومية.",
+      "description_en": "Digital guide combining structured home workouts with flexible daily meal plans.",
+      "tags": [
+        "لياقة",
+        "صحة",
+        "تغذية",
+        "وزن",
+        "تمارين",
+        "fitness",
+        "health",
+        "nutrition"
+      ],
+      "url": "https://www.digistore24.com/redir/283791/ahmedmtwaly012345678a793/",
+      "priority": 1.1,
+      "dynamic_score": 1.1,
+      "active": true,
+      "featured": true,
+      "source": "seed"
+    },
+    {
+      "id": "biz-1",
+      "product_id": "461466",
+      "name": "دورة وأدوات بناء العمل الحر أونلاين",
+      "name_en": "Online Freelance & Digital Business Kit",
+      "category": "business",
+      "lang": "en",
+      "price_display": "$67",
+      "commission_pct": 50,
+      "pro": "شرح عملي خطوة بخطوة لبناء مشروع رقمي وزيادة الدخل",
+      "pro_en": "Step-by-step practical framework for launching a digital income stream",
+      "con": "يتطلب وقتاً والتزاماً بالتطبيق العملي لتحقيق نتائج",
+      "con_en": "Requires consistent effort and execution to see results",
+      "description": "حزمة تدريبية عملية تشمل قوالب جاهزة وخارطة طريق لإطلاق خدمات ومنتجات رقمية.",
+      "description_en": "Training bundle with ready-to-use templates and a roadmap for digital services.",
+      "tags": [
+        "عمل",
+        "ربح",
+        "بيزنس",
+        "تسويق",
+        "عمل حر",
+        "business",
+        "income",
+        "marketing"
+      ],
+      "url": "https://www.digistore24.com/redir/461466/ahmedmtwaly012345678a793/",
+      "priority": 1.2,
+      "dynamic_score": 1.2,
+      "active": true,
+      "featured": true,
+      "source": "seed"
+    },
+    {
+      "id": "prod-1",
+      "product_id": "399234",
+      "name": "نظام تنظيم الوقت ورفع الإنتاجية",
+      "name_en": "Time Management & Productivity System",
+      "category": "productivity",
+      "lang": "en",
+      "price_display": "$37",
+      "commission_pct": 45,
+      "pro": "واجهة بسيطة وسريعة تساعدك على توفير ساعات أسبوعياً",
+      "pro_en": "Clean workflow designed to save several hours every week",
+      "con": "بعض القوالب والميزات المتقدمة تتطلب ترقية مدفوعة",
+      "con_en": "Some advanced templates and add-ons require a paid upgrade",
+      "description": "أدوات وقوالب جاهزة لترتيب الأولويات اليومية وتقليل التشتت في العمل والدراسة.",
+      "description_en": "Templates and frameworks for prioritizing tasks and reducing daily distractions.",
+      "tags": [
+        "وقت",
+        "إنتاجية",
+        "تنظيم",
+        "مهام",
+        "تركيز",
+        "productivity",
+        "focus",
+        "time"
+      ],
+      "url": "https://www.digistore24.com/redir/399234/ahmedmtwaly012345678a793/",
+      "priority": 1.0,
+      "dynamic_score": 1.0,
+      "active": true,
+      "featured": false,
+      "source": "seed"
+    }
+  ]
+}

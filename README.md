@@ -1,0 +1,94 @@
+# مُختار — نظام التسويق بالعمولة السحابي والأوتوماتيكي
+
+نظام متكامل يعمل سحابياً عبر **Vercel + GitHub Actions** بدون خادم خاص، ويغطي:
+- **اختيار وتحديث المنتجات تلقائياً** من سوق **Digistore24** (أو من `data/watchlist.json`) مع فحص يومي للروابط وتعطيل المعطّل.
+- **صفحة هبوط عربية/إنجليزية متجاوبة (Link Hub)** على Vercel تُحدَّث تلقائياً من `catalog.json` ومنشورات الذكاء الاصطناعي.
+- **بوت تيليجرام ذكي (Gemini)** يرد على استفسارات المستخدمين بأزرار تصنيفات + أوامر إدارة للمشرف (`/stats`, `/top`, `/post`).
+- **نشر تلقائي متعدد القنوات** مرتين يومياً:
+  - الموقع (`data/posts.json`)
+  - خلاصة RSS 2.0 (`/feed.xml` و`/api/feed`) للربط مع **Make / Zapier / IFTTT / Buffer / Pinterest**
+  - قناة تيليجرام (`TELEGRAM_CHANNEL_ID`)
+  - Webhook عام (`AUTO_POST_WEBHOOK_URL`) للنشر التلقائي على X / Facebook / LinkedIn / Instagram / n8n
+  - Discord (`DISCORD_WEBHOOK_URL`) اختياري
+- **تتبّع حقيقي للنقرات والمبيعات**:
+  - كل رابط يمر عبر `/api/r?id=...&ch=...` ويحفظ النقرة في **Upstash Redis / Vercel KV** أو **Cloudflare KV** مع تمرير `cid` و`sid1` و`sid2` إلى Digistore24.
+  - نقطة استقبال **S2S Postback / IPN** جاهزة على `/api/postback` لتسجيل المبيعات تلقائياً وإرسال إشعار فوري على تيليجرام.
+- **حلقة تعلم ذاتي أسبوعية** تعيد حساب `dynamic_score` تلقائياً لترتيب المنتجات الأعلى أداءً في المقدمة.
+- **لوحة إحصائيات محمية** على `/dashboard`.
+
+---
+
+## هيكل المشروع
+```text
+api/
+  index.js              # الموجه الرئيسي (health, catalog, posts, feed, r, postback, stats, telegram)
+  lib/storage.js        # طبقة تخزين موحدة (Upstash Redis / Vercel KV أو Cloudflare KV)
+  lib/catalog.js        # قراءة وتوحيد وترتيب الكتالوج وبناء روابط تتبع Digistore24
+  lib/gemini.js         # تكامل Gemini 2.5 Flash مع إفصاح إلزامي
+public/
+  index.html            # صفحة الهبوط (عربي RTL + زر تبديل إنجليزي)
+  styles.css            # تصميم تحريري نظيف (Vanilla CSS)
+  app.js                # فلترة وبحث وترتيب وتحميل حي للمنتجات والمنشورات
+  dashboard.html / .js  # لوحة إحصائيات محمية بـ ADMIN_SECRET
+  feed.xml / sitemap.xml / robots.txt
+scripts/
+  common.py             # أدوات مشتركة بدون أي مكتبات خارجية
+  discover_products.py  # اكتشاف المنتجات من Digistore24 وإثرائها عبر Gemini
+  sync_catalog.py       # فحص الروابط ومزامنة KV وتوليد RSS/sitemap
+  generate_and_publish.py # توليد ونشر المحتوى متعدد القنوات
+  weekly_report.py      # التقرير الأسبوعي على تيليجرام
+  learn_weights.py      # التعلم الذاتي وتحديث dynamic_score
+```
+
+---
+
+## 1. إعداد المتغيرات السرية (Secrets)
+
+أضف المفاتيح التالية في **GitHub** (`Settings → Secrets and variables → Actions`) وفي **Vercel** (`Project Settings → Environment Variables`). راجع `.env.example`.
+
+| المتغير | مطلوب في | الوصف |
+|---|---|---|
+| `DIGISTORE24_ID` | Vercel + GitHub | معرّف الأفلييت الخاص بك |
+| `SITE_BASE_URL` | GitHub | رابط مشروعك على Vercel (مثال: `https://affiliate-agent.vercel.app`) |
+| `GEMINI_API_KEY` | Vercel + GitHub | مفتاح Google Gemini لتوليد الردود والمراجعات |
+| `TELEGRAM_BOT_TOKEN` | Vercel + GitHub | توكن البوت من `@BotFather` |
+| `TELEGRAM_CHAT_ID` | Vercel + GitHub | رقم محادثتك لاستلام التقارير وتنبيهات المبيعات وأوامر المشرف |
+| `TELEGRAM_CHANNEL_ID` | GitHub (اختياري) | معرّف قناة تيليجرام للنشر التلقائي (مثال: `@mychannel`) |
+| `ADMIN_SECRET` | Vercel | كلمة سر لوحة `/dashboard` وواجهة `/api/stats` |
+| `POSTBACK_SECRET` | Vercel | رمز سري لحماية رابط `/api/postback` |
+| `DIGISTORE24_API_KEY` | GitHub (لاكتشاف المنتجات تلقائياً) | مفتاح Digistore24 API لاختيار أفضل عروض السوق تلقائياً |
+| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Vercel + GitHub | الأسهل مع Vercel (إضافة **Upstash Redis** بنقرة واحدة من Vercel Marketplace) |
+| `CF_ACCOUNT_ID` / `CF_CATALOG_KV_ID` / `CF_CHAT_KV_ID` / `CF_API_TOKEN` | Vercel + GitHub | بديل إذا كنت تفضل **Cloudflare KV** |
+| `AUTO_POST_WEBHOOK_URL` | GitHub (اختياري) | رابط Webhook لـ Make / n8n / Zapier للنشر على بقية الشبكات |
+| `DISCORD_WEBHOOK_URL` | GitHub (اختياري) | رابط Discord Webhook للنشر التلقائي في سيرفر Discord |
+
+---
+
+## 2. تفعيل Webhook بوت تيليجرام (مرة واحدة)
+استبدل القيم وافتح الرابط في المتصفح أو عبر `curl`:
+```bash
+curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
+  -d "url=https://<YOUR_VERCEL_DOMAIN>/api/telegram" \
+  -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>"
+```
+وللنشر التلقائي في قناة تيليجرام: أضف البوت كمشرف (**Admin**) في القناة بصلاحية **Post Messages**.
+
+---
+
+## 3. ربط تتبع المبيعات التلقائي (Digistore24 S2S Postback)
+في حساب Digistore24 انتقل إلى: `Sales & partners → Integrations → Add New Integration → S2S Postback` وضع الرابط التالي:
+```text
+https://<YOUR_VERCEL_DOMAIN>/api/postback?secret=<POSTBACK_SECRET>&event=payment&product_id={product_id}&amount={earning_amount}&cid={cid}&sid1={sid1}&tx={transaction_id}
+```
+عند كل عملية بيع أو استرداد سيتم تسجيلها سحابياً، وتحديث أوزان التعلم الذاتي، وإرسال إشعار فوري لك على تيليجرام.
+
+---
+
+## 4. تشغيل الاختبارات محلياً
+```bash
+npm run check
+npm run test:node
+python3 -m unittest discover -s tests -p "test_*.py" -v
+```
+
+> **ملاحظة:** جميع الـ Workflows مصممة لتعمل بأمان بدون فشل متسلسل حتى قبل إضافة جميع المفاتيح الاختيارية؛ وبمجرد إضافة المفتاح تعمل القناة الخاصة به تلقائياً في الدورة التالية.

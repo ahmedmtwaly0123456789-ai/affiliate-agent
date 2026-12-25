@@ -1,0 +1,29 @@
+name: CI Checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - "public/**"
+      - "scripts/**"
+      - "tests/**"
+      - "catalog.json"
+      - "vercel.json"
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check JS syntax & run Node tests
+        run: npm run check && npm run test:node
+      - name: Run Python unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v

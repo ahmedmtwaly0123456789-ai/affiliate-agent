@@ -3,7 +3,7 @@ name: Weekly Self-Learning Loop
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 10 * * 0"
+    - cron: "0 11 * * 0"
 
 permissions:
   contents: write
@@ -18,14 +18,19 @@ jobs:
           python-version: "3.12"
       - name: Learn weights
         env:
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_CHAT_KV_ID: ${{ secrets.CF_CHAT_KV_ID }}
           CF_CATALOG_KV_ID: ${{ secrets.CF_CATALOG_KV_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-        run: python learn_weights.py
+        run: python scripts/learn_weights.py
       - name: Commit updated catalog
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add catalog.json weights_history
-          git diff --cached --quiet || (git commit -m "chore: update learned catalog weights" && git push)
+          git add catalog.json weights_history public/feed.xml public/sitemap.xml
+          git diff --cached --quiet || (git commit -m "chore(auto): update learned catalog weights" && git push)

@@ -1,0 +1,73 @@
+import { DEFAULT_DISCLOSURE_AR } from "./catalog.js";
+
+export function isGeminiEnabled() {
+  return Boolean(process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY_FALLBACK);
+}
+
+export async function generateWithGemini(prompt) {
+  const keys = [
+    process.env.GEMINI_API_KEY,
+    process.env.GEMINI_API_KEY_FALLBACK
+  ].filter(Boolean);
+
+  if (!keys.length) return null;
+
+  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+
+  for (const apiKey of keys) {
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.65,
+              maxOutputTokens: 700
+            }
+          })
+        }
+      );
+      if (!response.ok) continue;
+      const data = await response.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text && text.trim()) return text.trim();
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+export async function askGeminiForRecommendation(catalog, userText, baseUrl) {
+  const catalogText = catalog
+    .slice(0, 12)
+    .map(
+      (it) =>
+        `- id: ${it.id} | التصنيف: ${it.category} | الأداء: ${(it.dynamic_score ?? 1).toFixed(2)} | الاسم: ${it.name} | السعر: ${it.price_display || "-"} | ميزة: ${it.pro || "-"} | عيب: ${it.con || "-"} | الرابط: ${baseUrl}/api/r?id=${encodeURIComponent(it.id)}&ch=telegram`
+    )
+    .join("\n");
+
+  const prompt = [
+    "أنت مساعد ترشيح منتجات ذكي وأمين بالعربية بأسلوب مختصر وواضح.",
+    "اختر أفضل منتج واحد أو منتجين فقط من الكتالوج التالي يناسبان طلب المستخدم (يفضل الأعلى أداءً).",
+    "اذكر ميزة حقيقية وعيباً بصراحة لكل منتج.",
+    "استخدم روابط التحويل كما هي حرفياً ولا تخترع أي رابط أو سعر غير موجود.",
+    "لا تستخدم Markdown معقد. اختم دائماً بجملة الإفصاح التالية حرفياً:",
+    DEFAULT_DISCLOSURE_AR,
+    "",
+    "الكتالوج:",
+    catalogText,
+    "",
+    `رسالة المستخدم: ${userText}`
+  ].join("\n");
+
+  const answer = await generateWithGemini(prompt);
+  if (!answer) return null;
+  if (!answer.includes("إفصاح")) {
+    return `${answer}\n\n${DEFAULT_DISCLOSURE_AR}`;
+  }
+  return answer;
+}
