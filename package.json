@@ -1,1 +1,5 @@
-
+{
+  "name": "affiliate-agent-vercel",
+  "private": true,
+  "type": "module"
+}
