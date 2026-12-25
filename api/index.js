@@ -1,21 +1,18 @@
-const CATALOG = [
+const AFFILIATE_ID = process.env.DIGISTORE24_ID || "ahmedmtwaly012345678a793";
+const CATALOG_URL =
+  process.env.CATALOG_URL ||
+  "https://raw.githubusercontent.com/ahmedmtwaly0123456789-ai/affiliate-agent/main/catalog.json";
+
+const FALLBACK_CATALOG = [
   {
-    id: "hp-1",
-    name: "سماعة لاسلكية للمكالمات",
-    category: "audio",
-    price_display: "$120",
-    pro: "عزل ضوضاء واضح للمكالمات",
-    con: "البطارية متوسطة",
-    url: "https://example.com/offer/hp-1"
-  },
-  {
-    id: "cf-1",
-    name: "ماكينة قهوة مقطرة منزلية",
-    category: "coffee",
-    price_display: "$95",
-    pro: "تحضير سريع وسهل التنظيف",
-    con: "تحتاج فلاتر ورقية",
-    url: "https://example.com/offer/cf-1"
+    id: "fit-1",
+    name: "برنامج لياقة وتغذية منزلية",
+    category: "health",
+    lang: "en",
+    price_display: "$49",
+    pro: "خطة عملية يومية ومناسبة للمبتدئين",
+    con: "المحتوى الأساسي بالإنجليزية",
+    url: `https://www.digistore24.com/redir/283791/${AFFILIATE_ID}/`
   }
 ];
 
@@ -23,10 +20,39 @@ const DISCLOSURE =
   process.env.DEFAULT_DISCLOSURE_AR ||
   "إفصاح: قد نحصل على عمولة عند الشراء عبر الروابط التالية.";
 
-async function readJsonBody(req) {
-  if (req.body && typeof req.body === "object") {
-    return req.body;
+let cachedCatalog = null;
+let cacheTime = 0;
+
+async function getCatalog() {
+  const now = Date.now();
+  if (cachedCatalog && now - cacheTime < 5 * 60 * 1000) {
+    return cachedCatalog;
   }
+  try {
+    const res = await fetch(CATALOG_URL, { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        cachedCatalog = data.map((item) => ({
+          ...item,
+          url:
+            item.url ||
+            (item.product_id
+              ? `https://www.digistore24.com/redir/${item.product_id}/${AFFILIATE_ID}/`
+              : "")
+        }));
+        cacheTime = now;
+        return cachedCatalog;
+      }
+    }
+  } catch {
+    // Fallback to local catalog if GitHub raw is unreachable
+  }
+  return FALLBACK_CATALOG;
+}
+
+async function readJsonBody(req) {
+  if (req.body && typeof req.body === "object") return req.body;
   if (typeof req.body === "string") {
     try {
       return JSON.parse(req.body || "{}");
@@ -35,9 +61,7 @@ async function readJsonBody(req) {
     }
   }
   const chunks = [];
-  for await (const chunk of req) {
-    chunks.push(chunk);
-  }
+  for await (const chunk of req) chunks.push(chunk);
   const raw = Buffer.concat(chunks).toString("utf8").trim();
   if (!raw) return {};
   try {
@@ -47,17 +71,22 @@ async function readJsonBody(req) {
   }
 }
 
-function buildFallbackReply(text, base) {
+function buildFallbackReply(catalog, text, base) {
   const q = text.toLowerCase();
-  let matches = CATALOG;
+  let matches = catalog;
 
-  if (q.includes("سماعة") || q.includes("مكالمات") || q.includes("صوت") || q.includes("headset")) {
-    matches = CATALOG.filter((it) => it.id === "hp-1");
-  } else if (q.includes("قهوة") || q.includes("مقطرة") || q.includes("coffee")) {
-    matches = CATALOG.filter((it) => it.id === "cf-1");
+  if (q.includes("لياقة") || q.includes("صحة") || q.includes("وزن") || q.includes("health") || q.includes("fit")) {
+    matches = catalog.filter((it) => it.category === "health");
+  } else if (q.includes("ربح") || q.includes("عمل") || q.includes("بيزنس") || q.includes("business")) {
+    matches = catalog.filter((it) => it.category === "business");
+  } else if (q.includes("وقت") || q.includes("إنتاجية") || q.includes("تنظيم") || q.includes("productivity")) {
+    matches = catalog.filter((it) => it.category === "productivity");
   }
 
+  if (!matches.length) matches = catalog;
+
   const lines = matches
+    .slice(0, 3)
     .map(
       (it) =>
         `• ${it.name} (${it.price_display})\n  ميزة: ${it.pro} | عيب: ${it.con}\n  الرابط: ${base}/api/r?id=${it.id}`
@@ -67,18 +96,20 @@ function buildFallbackReply(text, base) {
   return `ترشيحاتنا حسب طلبك:\n\n${lines}\n\n${DISCLOSURE}`;
 }
 
-async function askGeminiForReply(text, base) {
+async function askGeminiForReply(catalog, text, base) {
   const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_FALLBACK].filter(Boolean);
   if (!keys.length) return null;
 
-  const catalogText = CATALOG.map(
-    (it) =>
-      `- id: ${it.id} | الاسم: ${it.name} | السعر: ${it.price_display} | ميزة: ${it.pro} | عيب: ${it.con} | رابط التحويل: ${base}/api/r?id=${it.id}`
-  ).join("\n");
+  const catalogText = catalog
+    .map(
+      (it) =>
+        `- id: ${it.id} | التصنيف: ${it.category || "general"} | اللغة: ${it.lang || "en"} | الاسم: ${it.name} | السعر: ${it.price_display} | ميزة: ${it.pro} | عيب: ${it.con} | رابط التحويل: ${base}/api/r?id=${it.id}`
+    )
+    .join("\n");
 
   const prompt = [
     "أنت مساعد ترشيح منتجات بالعربية بأسلوب مختصر ومباشر.",
-    "اختر المنتج الأنسب من الكتالوج فقط بناءً على رسالة المستخدم (وإذا كانت الرسالة عامة مثل 'مرحبا' أو 'أريد ترشيح' اطرح سؤالًا واحدًا قصيرًا عن الميزانية أو الاستخدام مع ذكر أقرب خيار).",
+    "اختر المنتج الأنسب من الكتالوج فقط بناءً على رسالة المستخدم.",
     "استخدم روابط التحويل المذكورة في الكتالوج حرفيًا ولا تخترع روابط جديدة.",
     "اختم الرد دائمًا بجملة الإفصاح التالية حرفيًا:",
     DISCLOSURE,
@@ -102,14 +133,11 @@ async function askGeminiForReply(text, base) {
       if (!response.ok) continue;
       const data = await response.json();
       const candidate = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (candidate && candidate.trim()) {
-        return candidate.trim();
-      }
+      if (candidate && candidate.trim()) return candidate.trim();
     } catch {
       continue;
     }
   }
-
   return null;
 }
 
@@ -120,13 +148,20 @@ export default async function handler(req, res) {
   const pathname = url.pathname.replace(/\/+$/, "") || "/";
 
   if (pathname === "/api/health" || pathname === "/health" || route === "health") {
-    return res.status(200).json({ ok: true, ai: Boolean(process.env.GEMINI_API_KEY) });
+    const catalog = await getCatalog();
+    return res.status(200).json({
+      ok: true,
+      ai: Boolean(process.env.GEMINI_API_KEY),
+      catalog_count: catalog.length,
+      affiliate_id: AFFILIATE_ID
+    });
   }
 
   if (pathname === "/api/r" || pathname === "/r" || route === "r") {
     const id = url.searchParams.get("id");
-    const item = CATALOG.find((x) => x.id === id);
-    if (!item) return res.status(404).send("Not found");
+    const catalog = await getCatalog();
+    const item = catalog.find((x) => x.id === id);
+    if (!item || !item.url) return res.status(404).send("Not found");
     return res.redirect(302, item.url);
   }
 
@@ -139,13 +174,12 @@ export default async function handler(req, res) {
     const chatId = msg?.chat?.id;
     const text = String(msg?.text || "").trim();
 
-    if (!chatId || !text) {
-      return res.status(200).send("OK");
-    }
+    if (!chatId || !text) return res.status(200).send("OK");
 
     const base = `https://${host}`;
-    const aiReply = await askGeminiForReply(text, base);
-    const reply = aiReply || buildFallbackReply(text, base);
+    const catalog = await getCatalog();
+    const aiReply = await askGeminiForReply(catalog, text, base);
+    const reply = aiReply || buildFallbackReply(catalog, text, base);
     const token = process.env.TELEGRAM_BOT_TOKEN;
 
     if (token) {
