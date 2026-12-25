@@ -7,6 +7,8 @@ on:
       - "Auto Publish Content (Multi-Channel)"
       - "Weekly Affiliate Clicks Report"
       - "Weekly Self-Learning Loop"
+      - "Draft Review Article"
+      - "Publish Reviewed Articles"
     types:
       - completed
 

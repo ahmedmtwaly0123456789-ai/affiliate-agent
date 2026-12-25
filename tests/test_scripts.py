@@ -6,7 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import build_articles
 import common
+import draft_article
 import discover_products
 import generate_and_publish
 
@@ -70,6 +72,21 @@ class AffiliateScriptsTests(unittest.TestCase):
             common.apply_site_url("https://example.com", public)
             self.assertIn("Sitemap: https://example.com/sitemap.xml", (public / "robots.txt").read_text(encoding="utf-8"))
             self.assertIn('content="https://example.com/assets/hero.jpg"', (public / "index.html").read_text(encoding="utf-8"))
+
+    def test_unreviewed_article_is_not_published(self):
+        topic = {"slug": "a-review", "question": "سؤال؟", "source_url": "https://example.org", "link": "https://example.org/go"}
+        draft = draft_article.render_draft(topic, "## الخلاصة\n- <script>x</script>")
+        with tempfile.TemporaryDirectory() as tmp:
+            src, out = Path(tmp) / "src", Path(tmp) / "out"
+            src.mkdir()
+            (src / "a-review.md").write_text(draft, encoding="utf-8")
+            self.assertEqual(build_articles.build(src, out, set()), [])
+            self.assertFalse((out / "a-review.html").exists())
+            (src / "a-review.md").write_text(draft.replace(draft_article.REVIEW_MARKER, "رأيي"), encoding="utf-8")
+            self.assertEqual(len(build_articles.build(src, out, set())), 1)
+            page = (out / "a-review.html").read_text(encoding="utf-8")
+            self.assertNotIn("<script>", page)
+            self.assertIn("https://example.org/go", page)
 
 
 if __name__ == "__main__":

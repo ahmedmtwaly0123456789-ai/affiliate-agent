@@ -53,6 +53,7 @@
       chDashCta: "فتح اللوحة ←",
       footerHealth: "حالة النظام",
       privacy: "الخصوصية",
+      articles: "المقالات",
       disclosure:
         "إفصاح: قد نحصل على عمولة صغيرة عند الشراء عبر الروابط الموجودة في الموقع دون أي تكلفة إضافية عليك. نحرص دائماً على ذكر المزايا والعيوب بوضوح.",
       categories: {
@@ -118,6 +119,7 @@
       chDashCta: "Open Console →",
       footerHealth: "Health",
       privacy: "Privacy",
+      articles: "Articles",
       disclosure:
         "Disclosure: We may earn a small commission if you purchase through links on this site at no extra cost to you. Every listing includes honest pros and caveats.",
       categories: {

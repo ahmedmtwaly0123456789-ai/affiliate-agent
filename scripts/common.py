@@ -296,15 +296,15 @@ def kv_list_json(prefix: str, scope: str = "events", limit: int = 500) -> list[d
 # --- AI & Notifications ---
 
 
-def generate_with_gemini(prompt: str, temperature: float = 0.65) -> str | None:
+def generate_with_gemini(prompt: str, temperature: float = 0.65, max_tokens: int = 2048) -> str | None:
     keys = [k for k in (os.environ.get("GEMINI_API_KEY"), os.environ.get("GEMINI_API_KEY_FALLBACK")) if k]
     if not keys:
         return None
-    model = os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash"
+    model = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
     body = json.dumps(
         {
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": temperature, "maxOutputTokens": 900},
+            "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
         }
     ).encode("utf-8")
 
@@ -453,6 +453,11 @@ def regenerate_feeds(catalog_data: dict[str, Any], posts_data: dict[str, Any]) -
     <priority>0.6</priority>
   </url>""",
     ]
+    for article in sorted((PUBLIC_DIR / "articles").glob("*.html")):
+        path = "articles" if article.stem == "index" else f"articles/{article.stem}"
+        urls_xml.append(f"""  <url>
+    <loc>{xml_escape(base_url)}/{path}</loc>
+  </url>""")
     sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {chr(10).join(urls_xml)}

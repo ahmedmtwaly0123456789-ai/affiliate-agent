@@ -24,7 +24,7 @@ api/
   index.js              # الموجه الرئيسي (health, catalog, posts, feed, r, postback, stats, telegram)
   lib/storage.js        # طبقة تخزين موحدة (Upstash Redis / Vercel KV أو Cloudflare KV)
   lib/catalog.js        # قراءة وتوحيد وترتيب الكتالوج وبناء روابط تتبع Digistore24
-  lib/gemini.js         # تكامل Gemini 2.5 Flash مع إفصاح إلزامي
+  lib/gemini.js         # تكامل Gemini مع إفصاح إلزامي
 public/
   index.html            # صفحة الهبوط (عربي RTL + زر تبديل إنجليزي)
   styles.css            # تصميم تحريري نظيف (Vanilla CSS)
@@ -93,3 +93,26 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 ```
 
 > **ملاحظة:** جميع الـ Workflows مصممة لتعمل بأمان بدون فشل متسلسل حتى قبل إضافة جميع المفاتيح الاختيارية؛ وبمجرد إضافة المفتاح تعمل القناة الخاصة به تلقائياً في الدورة التالية.
+
+---
+
+## 5. المقالات (مسودة آلية ومراجعة منك)
+
+أضف موضوعاً في `data/topics.json`:
+```json
+{ "topics": [ {
+  "slug": "example-product-review",
+  "question": "هل يناسب المنتج (كذا) المبتدئين؟",
+  "source_url": "https://رابط-صفحة-المنتج-الرسمية",
+  "catalog_id": "",
+  "link": "https://رابط-العمولة-الخاص-بك"
+} ] }
+```
+- `slug`: حروف إنجليزية صغيرة وأرقام وشرطات.
+- `catalog_id`: رقم المنتج في `catalog.json` لتُحسب النقرات. إن تركته فارغاً يُستخدم `link`.
+
+1. من تبويب **Actions** شغّل **Draft Review Article** (أو انتظر يوم الإثنين).
+2. افتح الـ Pull Request، وصحح المعلومات، واكتب رأيك مكان السطر المحدد، ثم **Merge**.
+3. تُنشر الصفحة على `/articles`. لا يُنشر مقال ما دام السطر المحدد موجوداً.
+
+مرة واحدة: فعّل `Settings → Actions → General → Allow GitHub Actions to create and approve pull requests`.

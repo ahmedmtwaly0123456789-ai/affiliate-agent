@@ -12,7 +12,7 @@ export async function generateWithGemini(prompt) {
 
   if (!keys.length) return null;
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
   for (const apiKey of keys) {
     try {
@@ -25,7 +25,7 @@ export async function generateWithGemini(prompt) {
             contents: [{ role: "user", parts: [{ text: prompt }] }],
             generationConfig: {
               temperature: 0.65,
-              maxOutputTokens: 700
+              maxOutputTokens: 2048
             }
           })
         }

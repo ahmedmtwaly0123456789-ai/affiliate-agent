@@ -1,0 +1,41 @@
+name: Draft Review Article
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 8 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Write draft
+        id: draft
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}
+        run: |
+          # Topics that already have a draft branch are waiting for review
+          export SKIP_SLUGS="$(git ls-remote --heads origin 'draft/*' | sed 's#.*refs/heads/draft/##' | tr '\n' ' ')"
+          python scripts/draft_article.py
+      - name: Open pull request
+        if: steps.draft.outputs.slug != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.draft.outputs.slug }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "draft/$SLUG"
+          git add "content/articles/$SLUG.md"
+          git commit -m "draft: $SLUG"
+          git push origin "draft/$SLUG"
+          gh pr create --base main --head "draft/$SLUG" --title "مسودة: $SLUG" --body "راجع المعلومات من الصفحة الرسمية، واكتب رأيك مكان السطر المحدد، ثم اضغط Merge."
