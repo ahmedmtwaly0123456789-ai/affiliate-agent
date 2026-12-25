@@ -1,6 +1,9 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "functions": {
+    "api/index.js": { "includeFiles": "{catalog.json,data/posts.json}" }
+  },
   "headers": [
     {
       "source": "/api/(.*)",

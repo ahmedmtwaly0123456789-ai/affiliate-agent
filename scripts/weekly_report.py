@@ -18,8 +18,8 @@ def main() -> None:
     catalog = load_catalog()
     posts = load_posts()
 
-    clicks = kv_list_json("click:", scope="events", limit=1000) if mode != "none" else []
-    convs = kv_list_json("conv:", scope="events", limit=500) if mode != "none" else []
+    clicks = kv_list_json("click:", scope="events", limit=20000) if mode != "none" else []
+    convs = kv_list_json("conv:", scope="events", limit=5000) if mode != "none" else []
     valid_convs = [c for c in convs if not c.get("refunded")]
     rev = sum(float(c.get("revenue_usd") or 0) for c in valid_convs)
 

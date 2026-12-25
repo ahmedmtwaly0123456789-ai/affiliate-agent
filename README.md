@@ -55,7 +55,8 @@ scripts/
 | `TELEGRAM_CHAT_ID` | Vercel + GitHub | رقم محادثتك لاستلام التقارير وتنبيهات المبيعات وأوامر المشرف |
 | `TELEGRAM_CHANNEL_ID` | GitHub (اختياري) | معرّف قناة تيليجرام للنشر التلقائي (مثال: `@mychannel`) |
 | `ADMIN_SECRET` | Vercel | كلمة سر لوحة `/dashboard` وواجهة `/api/stats` |
-| `POSTBACK_SECRET` | Vercel | رمز سري لحماية رابط `/api/postback` |
+| `POSTBACK_SECRET` | Vercel (إلزامي) | رمز سري لحماية رابط `/api/postback`، وبدونه تُرفض الطلبات |
+| `TELEGRAM_WEBHOOK_SECRET` | Vercel (إلزامي للبوت) | يجب أن يطابق `secret_token` المرسل عند تفعيل الـ Webhook |
 | `DIGISTORE24_API_KEY` | GitHub (لاكتشاف المنتجات تلقائياً) | مفتاح Digistore24 API لاختيار أفضل عروض السوق تلقائياً |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Vercel + GitHub | الأسهل مع Vercel (إضافة **Upstash Redis** بنقرة واحدة من Vercel Marketplace) |
 | `CF_ACCOUNT_ID` / `CF_CATALOG_KV_ID` / `CF_CHAT_KV_ID` / `CF_API_TOKEN` | Vercel + GitHub | بديل إذا كنت تفضل **Cloudflare KV** |

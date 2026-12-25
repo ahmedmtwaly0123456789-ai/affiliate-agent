@@ -1,4 +1,5 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -60,6 +61,15 @@ class AffiliateScriptsTests(unittest.TestCase):
         )
         self.assertIn("إفصاح", text)
         self.assertIn("https://example.vercel.app/api/r?id=fit-1&ch=tg_channel", text)
+
+    def test_apply_site_url_makes_links_absolute(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            public = Path(tmp)
+            (public / "robots.txt").write_text("Sitemap: /sitemap.xml\n", encoding="utf-8")
+            (public / "index.html").write_text('<meta property="og:image" content="/assets/hero.jpg" />', encoding="utf-8")
+            common.apply_site_url("https://example.com", public)
+            self.assertIn("Sitemap: https://example.com/sitemap.xml", (public / "robots.txt").read_text(encoding="utf-8"))
+            self.assertIn('content="https://example.com/assets/hero.jpg"', (public / "index.html").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

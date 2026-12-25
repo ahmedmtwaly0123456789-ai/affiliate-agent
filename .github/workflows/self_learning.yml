@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: repo-writes
+  cancel-in-progress: false
+
 jobs:
   learn:
     runs-on: ubuntu-latest
@@ -32,5 +36,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add catalog.json weights_history public/feed.xml public/sitemap.xml
-          git diff --cached --quiet || (git commit -m "chore(auto): update learned catalog weights" && git push)
+          git add catalog.json weights_history public/feed.xml public/sitemap.xml public/robots.txt public/index.html
+          git diff --cached --quiet || (git commit -m "chore(auto): update learned catalog weights" && git pull --rebase --autostash origin "$GITHUB_REF_NAME" && git push)

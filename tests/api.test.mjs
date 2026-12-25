@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import handler from "../api/index.js";
+import handler, { isAutomatedRequest } from "../api/index.js";
 import {
   buildAffiliateRedirectUrl,
   matchCatalogByQuery,
@@ -174,4 +174,28 @@ test("GET /api/postback validates POSTBACK_SECRET and handles test ping", async 
     if (prev === undefined) delete process.env.POSTBACK_SECRET;
     else process.env.POSTBACK_SECRET = prev;
   }
+});
+
+test("postback and telegram webhook are refused when their secrets are unset", async () => {
+  const prev = [process.env.POSTBACK_SECRET, process.env.TELEGRAM_WEBHOOK_SECRET];
+  delete process.env.POSTBACK_SECRET;
+  delete process.env.TELEGRAM_WEBHOOK_SECRET;
+  try {
+    for (const [method, url] of [["GET", "/api/postback?event=payment"], ["POST", "/api/telegram"]]) {
+      const res = makeMockRes();
+      await handler({ method, url, headers: { host: "example.vercel.app" }, body: {} }, res);
+      assert.equal(res.statusCode, 503);
+    }
+  } finally {
+    if (prev[0] !== undefined) process.env.POSTBACK_SECRET = prev[0];
+    if (prev[1] !== undefined) process.env.TELEGRAM_WEBHOOK_SECRET = prev[1];
+  }
+});
+
+test("bots and HEAD requests are not counted as clicks", () => {
+  const req = (ua, method = "GET") => ({ method, headers: { "user-agent": ua } });
+  assert.equal(isAutomatedRequest(req("Mozilla/5.0 (compatible; Googlebot/2.1)")), true);
+  assert.equal(isAutomatedRequest(req("TelegramBot (like TwitterBot)")), true);
+  assert.equal(isAutomatedRequest(req("Mozilla/5.0", "HEAD")), true);
+  assert.equal(isAutomatedRequest(req("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/604.1")), false);
 });

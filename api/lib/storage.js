@@ -129,7 +129,7 @@ export async function kvListJson(prefix, { scope = "events", limit = 500 } = {})
   const upstash = getUpstashConfig();
   if (upstash) {
     try {
-      const keys = [];
+      const found = new Set(); // SCAN may return a key more than once
       let cursor = "0";
       do {
         const res = await upstashCommand(upstash, [
@@ -143,14 +143,19 @@ export async function kvListJson(prefix, { scope = "events", limit = 500 } = {})
         cursor = String(res?.[0] ?? "0");
         const batch = Array.isArray(res?.[1]) ? res[1] : [];
         for (const k of batch) {
-          if (keys.length < limit) keys.push(k);
+          if (found.size < limit) found.add(k);
         }
-      } while (cursor !== "0" && keys.length < limit);
+      } while (cursor !== "0" && found.size < limit);
+      const keys = [...found];
 
       if (!keys.length) return [];
-      const values = await upstashCommand(upstash, ["MGET", ...keys]);
+      const values = [];
+      for (let i = 0; i < keys.length; i += 500) {
+        const chunk = await upstashCommand(upstash, ["MGET", ...keys.slice(i, i + 500)]);
+        if (Array.isArray(chunk)) values.push(...chunk);
+      }
       const rows = [];
-      for (const raw of Array.isArray(values) ? values : []) {
+      for (const raw of values) {
         if (!raw) continue;
         try {
           rows.push(typeof raw === "string" ? JSON.parse(raw) : raw);
@@ -169,8 +174,9 @@ export async function kvListJson(prefix, { scope = "events", limit = 500 } = {})
     try {
       const keys = [];
       let cursor = "";
-      while (keys.length < limit) {
-        const pageLimit = Math.min(1000, limit - keys.length);
+      const cfLimit = Math.min(limit, 1000);
+      while (keys.length < cfLimit) {
+        const pageLimit = Math.max(10, cfLimit - keys.length);
         const query = cursor
           ? `?prefix=${encodeURIComponent(prefix)}&limit=${pageLimit}&cursor=${encodeURIComponent(cursor)}`
           : `?prefix=${encodeURIComponent(prefix)}&limit=${pageLimit}`;
@@ -179,7 +185,7 @@ export async function kvListJson(prefix, { scope = "events", limit = 500 } = {})
         const json = await res.json();
         const batch = Array.isArray(json?.result) ? json.result : [];
         for (const entry of batch) {
-          if (entry?.name && keys.length < limit) keys.push(entry.name);
+          if (entry?.name && keys.length < cfLimit) keys.push(entry.name);
         }
         cursor = json?.result_info?.cursor || "";
         if (!cursor || !batch.length) break;

@@ -34,6 +34,14 @@ function getBaseUrl(req) {
   return `${proto}://${host}`;
 }
 
+const BOT_UA =
+  /bot\b|bot\/|crawler|spider|slurp|preview|facebookexternalhit|whatsapp|curl|wget|python-|headless|monitor/i;
+
+export function isAutomatedRequest(req) {
+  const ua = String(req.headers["user-agent"] || "");
+  return req.method === "HEAD" || BOT_UA.test(ua);
+}
+
 async function readBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
   if (typeof req.body === "string") {
@@ -117,8 +125,8 @@ function formatFallbackReply(items, baseUrl, channel = "telegram") {
 async function computeStats() {
   const [catalog, clicks, convs] = await Promise.all([
     getCatalog({ includeInactive: true }),
-    kvListJson("click:", { scope: "events", limit: 1000 }),
-    kvListJson("conv:", { scope: "events", limit: 500 })
+    kvListJson("click:", { scope: "events", limit: 20000 }),
+    kvListJson("conv:", { scope: "events", limit: 5000 })
   ]);
 
   const clicksByProduct = {};
@@ -341,9 +349,12 @@ export default async function handler(req, res) {
       time: new Date().toISOString()
     };
 
-    console.log("CLICK", JSON.stringify(event));
-    // Persist click (TTL 120 days so storage stays lean)
-    await kvSetJson(`click:${clickId}`, event, { scope: "events", ttlSeconds: 120 * 86400 });
+    // Bots and link previews are redirected but not counted
+    if (!isAutomatedRequest(req)) {
+      console.log("CLICK", JSON.stringify(event));
+      // Persist click (TTL 120 days so storage stays lean)
+      await kvSetJson(`click:${clickId}`, event, { scope: "events", ttlSeconds: 120 * 86400 });
+    }
 
     const targetUrl = buildAffiliateRedirectUrl(item, { clickId, channel, sub });
     res.setHeader("Cache-Control", "no-store");
@@ -363,7 +374,10 @@ export default async function handler(req, res) {
 
     const configuredSecret = process.env.POSTBACK_SECRET || "";
     const providedSecret = String(params.secret || params.token || req.headers["x-postback-secret"] || "");
-    if (configuredSecret && !safeCompare(providedSecret, configuredSecret)) {
+    if (!configuredSecret) {
+      return res.status(503).send("POSTBACK_SECRET is not configured");
+    }
+    if (!safeCompare(providedSecret, configuredSecret)) {
       return res.status(401).send("Unauthorized");
     }
 
@@ -457,7 +471,10 @@ export default async function handler(req, res) {
   ) {
     const expectedWebhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET || "";
     const providedWebhookSecret = String(req.headers["x-telegram-bot-api-secret-token"] || "");
-    if (expectedWebhookSecret && !safeCompare(providedWebhookSecret, expectedWebhookSecret)) {
+    if (!expectedWebhookSecret) {
+      return res.status(503).send("TELEGRAM_WEBHOOK_SECRET is not configured");
+    }
+    if (!safeCompare(providedWebhookSecret, expectedWebhookSecret)) {
       return res.status(401).send("Unauthorized");
     }
 

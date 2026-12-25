@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -218,19 +219,23 @@ def kv_list_json(prefix: str, scope: str = "events", limit: int = 500) -> list[d
     if up:
         try:
             keys: list[str] = []
+            seen: set[str] = set()  # SCAN may return a key more than once
             cursor = "0"
             while len(keys) < limit:
                 res = _upstash_cmd(up, ["SCAN", cursor, "MATCH", f"{prefix}*", "COUNT", "200"])
                 cursor = str(res[0] if isinstance(res, list) and res else "0")
                 batch = res[1] if isinstance(res, list) and len(res) > 1 and isinstance(res[1], list) else []
                 for k in batch:
-                    if len(keys) < limit:
+                    if len(keys) < limit and str(k) not in seen:
+                        seen.add(str(k))
                         keys.append(str(k))
                 if cursor == "0":
                     break
             if not keys:
                 return []
-            values = _upstash_cmd(up, ["MGET", *keys]) or []
+            values: list[Any] = []
+            for i in range(0, len(keys), 500):
+                values.extend(_upstash_cmd(up, ["MGET", *keys[i : i + 500]]) or [])
             rows: list[dict[str, Any]] = []
             for raw in values:
                 if not raw:
@@ -251,9 +256,10 @@ def kv_list_json(prefix: str, scope: str = "events", limit: int = 500) -> list[d
         account, ns_id, token = cf
         rows = []
         cursor = ""
+        limit = min(limit, 1000)  # one request per value
         try:
             while len(rows) < limit:
-                params = {"prefix": prefix, "limit": str(min(1000, limit - len(rows)))}
+                params = {"prefix": prefix, "limit": str(max(10, min(1000, limit - len(rows))))}
                 if cursor:
                     params["cursor"] = cursor
                 keys_url = f"https://api.cloudflare.com/client/v4/accounts/{account}/storage/kv/namespaces/{ns_id}/keys?{urllib.parse.urlencode(params)}"
@@ -453,3 +459,25 @@ def regenerate_feeds(catalog_data: dict[str, Any], posts_data: dict[str, Any]) -
 </urlset>
 """
     SITEMAP_PATH.write_text(sitemap_xml, encoding="utf-8")
+    if os.environ.get("SITE_BASE_URL") or os.environ.get("VERCEL_PROJECT_URL"):
+        apply_site_url(base_url)
+    else:
+        print("[warn] SITE_BASE_URL is not set; feed and sitemap use a placeholder domain.")
+
+
+def apply_site_url(base_url: str, public_dir: Path | None = None) -> None:
+    """Make the sitemap line in robots.txt and the og:image tag absolute."""
+    target = public_dir or PUBLIC_DIR
+    edits = (
+        ("robots.txt", r"(?m)^Sitemap: .*$", f"Sitemap: {base_url}/sitemap.xml"),
+        (
+            "index.html",
+            r'(<meta property="og:image" content=")[^"]*(")',
+            rf"\g<1>{base_url}/assets/hero.jpg\g<2>",
+        ),
+    )
+    for name, pattern, replacement in edits:
+        path = target / name
+        if path.exists():
+            text = path.read_text(encoding="utf-8")
+            path.write_text(re.sub(pattern, replacement, text), encoding="utf-8")

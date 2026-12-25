@@ -35,7 +35,7 @@ def load_conversions() -> dict[str, float]:
                 r = float(row.get("revenue_usd") or 0)
                 conv[pid] = conv.get(pid, 0.0) + c + (r * 0.02)
 
-    for rec in kv_list_json("conv:", scope="events", limit=500):
+    for rec in kv_list_json("conv:", scope="events", limit=5000):
         if rec.get("refunded"):
             continue
         pid = str(rec.get("catalog_id") or rec.get("product_id") or "").strip()
@@ -54,7 +54,7 @@ def main() -> None:
     shutil.copy2(Path(__file__).resolve().parent.parent / "catalog.json", HISTORY_DIR / f"catalog_{stamp}.json")
 
     mode = storage_mode()
-    clicks = kv_list_json("click:", scope="events", limit=1000) if mode != "none" else []
+    clicks = kv_list_json("click:", scope="events", limit=20000) if mode != "none" else []
     conv_scores = load_conversions() if mode != "none" or CONVERSIONS_PATH.exists() else {}
 
     click_counts: dict[str, int] = {}

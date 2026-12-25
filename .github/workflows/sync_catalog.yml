@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: repo-writes
+  cancel-in-progress: false
+
 jobs:
   discover_and_sync:
     runs-on: ubuntu-latest
@@ -44,5 +48,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add catalog.json public/feed.xml public/sitemap.xml
-          git diff --cached --quiet || (git commit -m "chore(auto): discover & sync catalog" && git push)
+          git add catalog.json public/feed.xml public/sitemap.xml public/robots.txt public/index.html
+          git diff --cached --quiet || (git commit -m "chore(auto): discover & sync catalog" && git pull --rebase --autostash origin "$GITHUB_REF_NAME" && git push)
