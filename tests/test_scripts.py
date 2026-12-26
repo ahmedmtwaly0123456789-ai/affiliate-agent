@@ -114,18 +114,6 @@ class AffiliateScriptsTests(unittest.TestCase):
             ):
                 report = agent_eval.run_evals()
         self.assertEqual(report["passed"], 1)
-    def test_awin_normalization_requires_tracking_link(self):
-        entry = {
-            "uniqueProductId": "en_GB:gtin:123",
-            "locale": "en_GB",
-            "trackingLink": "https://awin.example/link",
-            "product": {"title": "Demo", "description": "Description", "googleProductCategory": "Software"},
-        }
-        normalized = affiliate_networks.normalize_awin_entry(entry)
-        self.assertEqual(normalized["network"], "awin")
-        self.assertEqual(normalized["product_id"], "en_GB:gtin:123")
-        self.assertTrue(normalized["url"])
-
     def test_partnerstack_normalization_requires_active_link(self):
         entry = {
             "status": "active",

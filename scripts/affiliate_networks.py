@@ -29,74 +29,6 @@ def _safe_id(value: Any, prefix: str) -> str:
     return f"{prefix}-{cleaned}" if cleaned else ""
 
 
-def fetch_awin_products(
-    api_token: str,
-    publisher_id: str,
-    *,
-    query: str,
-    max_pages: int = 5,
-    limit: int = 100,
-) -> list[dict[str, Any]]:
-    if not api_token or not publisher_id:
-        return []
-    query = str(query or "").strip()
-    if not query:
-        raise RuntimeError("AWIN_DISCOVERY_QUERY is required")
-    products: list[dict[str, Any]] = []
-    page_token = ""
-    for _ in range(max(1, max_pages)):
-        params = {
-            "text": query,
-            "limit": str(min(100, max(1, limit))),
-        }
-        if page_token:
-            params["pageToken"] = page_token
-        url = (
-            "https://api.awin.com/public/v1/publishers/"
-            f"{urllib.parse.quote(publisher_id, safe='')}/products?"
-            f"{urllib.parse.urlencode(params)}"
-        )
-        payload = _json_request(
-            url,
-            {"Authorization": f"Bearer {api_token}", "Accept": "application/json"},
-        )
-        batch = payload.get("results")
-        if isinstance(batch, list):
-            products.extend(item for item in batch if isinstance(item, dict))
-        page_token = str(payload.get("nextPageToken") or "").strip()
-        if not page_token:
-            break
-    return products
-
-
-def normalize_awin_entry(entry: dict[str, Any]) -> dict[str, Any] | None:
-    product = entry.get("product")
-    if not isinstance(product, dict):
-        return None
-    tracking_link = str(entry.get("trackingLink") or "").strip()
-    unique_id = str(entry.get("uniqueProductId") or "").strip()
-    title = str(product.get("title") or "").strip()
-    if not tracking_link or not unique_id or not title:
-        return None
-    return {
-        "network": "awin",
-        "source": "awin_api",
-        "product_id": unique_id,
-        "id": _safe_id(unique_id, "awin"),
-        "name": title,
-        "name_en": title,
-        "category": str(product.get("googleProductCategory") or product.get("productType") or "general"),
-        "lang": str(entry.get("locale") or "en").split("_")[0].lower(),
-        "price_display": str(product.get("price") or ""),
-        "commission_pct": 0,
-        "description": str(product.get("description") or ""),
-        "url": tracking_link,
-        "priority": 1.1,
-        "tags": ["awin", str(product.get("brand") or "").strip()],
-        "raw": entry,
-    }
-
-
 def fetch_partnerstack_partnerships(
     api_key: str,
     *,
@@ -195,10 +127,8 @@ def discovery_settings() -> dict[str, Any]:
     return {
         "networks": [
             network.strip().lower()
-            for network in (os.environ.get("AFFILIATE_NETWORKS") or "digistore24,awin,partnerstack").split(",")
+            for network in (os.environ.get("AFFILIATE_NETWORKS") or "digistore24,partnerstack").split(",")
             if network.strip()
         ],
-        "awin_query": os.environ.get("AWIN_DISCOVERY_QUERY") or "software",
-        "awin_max_pages": int(os.environ.get("AWIN_DISCOVERY_MAX_PAGES") or 5),
         "partnerstack_max_pages": int(os.environ.get("PARTNERSTACK_DISCOVERY_MAX_PAGES") or 5),
     }

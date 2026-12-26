@@ -2,7 +2,7 @@
 
 نظام متكامل يعمل سحابياً عبر **Vercel + GitHub Actions** بدون خادم خاص، ويغطي:
 - **اختيار وتحديث المنتجات تلقائياً** من سوق **Digistore24** (أو من `data/watchlist.json`) مع فحص يومي للروابط وتعطيل المعطّل.
-- **اكتشاف متعدد الشبكات** من Digistore24 وAwin وPartnerStack عبر APIs رسمية، مع فحص الروابط ودمج المنتجات في الكتالوج.
+- **اكتشاف متعدد الشبكات** من Digistore24 وPartnerStack عبر APIs رسمية، مع فحص الروابط ودمج المنتجات في الكتالوج.
 - **صفحة هبوط عربية/إنجليزية متجاوبة (Link Hub)** على Vercel تُحدَّث تلقائياً من `catalog.json` ومنشورات الذكاء الاصطناعي.
 - **بوت تيليجرام ذكي (Gemini)** يرد على استفسارات المستخدمين بأزرار تصنيفات + أوامر إدارة للمشرف (`/stats`, `/top`, `/post`).
 - **نشر تلقائي متعدد القنوات** مرتين يومياً:
@@ -43,7 +43,7 @@ scripts/
   common.py             # أدوات مشتركة بدون أي مكتبات خارجية
   agent_runtime.py      # Runtime الوكلاء الحقيقي مع Gemini tool-calling
   mcp_server.py         # MCP server لسجل الأدوات
-  affiliate_networks.py # محولات Digistore24 وAwin وPartnerStack
+  affiliate_networks.py # محولات Digistore24 وPartnerStack
   discover_products.py  # اكتشاف المنتجات وإثرائها عبر Gemini
   content_quality.py    # بوابة الجودة والامتثال
   seo_agent.py          # تحليل Niches وSEO
@@ -75,8 +75,6 @@ scripts/
 | `POSTBACK_SECRET` | Vercel (إلزامي) | رمز سري لحماية رابط `/api/postback`، وبدونه تُرفض الطلبات |
 | `TELEGRAM_WEBHOOK_SECRET` | Vercel (إلزامي للبوت) | يجب أن يطابق `secret_token` المرسل عند تفعيل الـ Webhook |
 | `DIGISTORE24_API_KEY` | GitHub (لاكتشاف المنتجات تلقائياً) | مفتاح Digistore24 API لاختيار أفضل عروض السوق تلقائياً |
-| `AWIN_API_TOKEN` | GitHub | Personal Access Token من Awin للبحث عن المنتجات |
-| `AWIN_PUBLISHER_ID` | GitHub | رقم حساب Publisher في Awin |
 | `PARTNERSTACK_API_KEY` | GitHub | مفتاح PartnerStack Partner API |
 | `DATABASE_URL` | Vercel + GitHub | connection string من Neon PostgreSQL |
 | `CRM_ADMIN_SECRET` | Vercel + GitHub | سر حماية واجهات CRM والحملات |
@@ -241,7 +239,6 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 يدعم `scripts/discover_products.py` اكتشافاً تلقائياً من:
 
 - Digistore24 Marketplace.
-- Awin Publisher Product Search.
 - PartnerStack active partnerships.
 
 يتم اختيار الشبكات عبر `AFFILIATE_NETWORKS`، ويُضاف فقط رابط قابل للتتبع
@@ -251,17 +248,13 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 
 ```text
 DIGISTORE24_API_KEY
-AWIN_API_TOKEN
-AWIN_PUBLISHER_ID
 PARTNERSTACK_API_KEY
 ```
 
 إعدادات اختيارية:
 
 ```text
-AFFILIATE_NETWORKS=digistore24,awin,partnerstack
-AWIN_DISCOVERY_QUERY=software
-AWIN_DISCOVERY_MAX_PAGES=5
+AFFILIATE_NETWORKS=digistore24,partnerstack
 PARTNERSTACK_DISCOVERY_MAX_PAGES=5
 DIGISTORE24_MIN_COMMISSION=40
 DISCOVERY_MAX_ITEMS=12

@@ -31,9 +31,7 @@ from common import (
 )
 from affiliate_networks import (
     discovery_settings,
-    fetch_awin_products,
     fetch_partnerstack_partnerships,
-    normalize_awin_entry,
     normalize_partnerstack_entry,
 )
 
@@ -273,16 +271,6 @@ def main() -> None:
         print("[discover] DIGISTORE24_API_KEY not set — skipping live Marketplace API scan.")
 
     network_fetchers = [
-        (
-            "awin",
-            lambda: fetch_awin_products(
-                (os.environ.get("AWIN_API_TOKEN") or "").strip(),
-                (os.environ.get("AWIN_PUBLISHER_ID") or "").strip(),
-                query=settings["awin_query"],
-                max_pages=settings["awin_max_pages"],
-            ),
-            normalize_awin_entry,
-        ),
         (
             "partnerstack",
             lambda: fetch_partnerstack_partnerships(
