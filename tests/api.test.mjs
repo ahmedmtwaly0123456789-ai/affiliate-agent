@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import handler, { isAutomatedRequest, scrubQuestion } from "../api/index.js";
+import handler, { isAutomatedRequest, scrubQuestion } from "../api/[...path].js";
 import { pickArticles } from "../lib/articles.js";
 import { guardWrite } from "../lib/crm-b2b.js";
 import fs from "node:fs";
@@ -385,10 +385,12 @@ test("tenant keys cannot change billing, plans or widen their own scopes", () =>
   guardWrite({ actor: "admin", scopes: ["*"] }, "invoices", "PATCH", { status: "paid" });
 });
 
-test("api folder stays within the Vercel Hobby function limit and every route is rewritten", () => {
-  assert.deepEqual(fs.readdirSync("api"), ["index.js"]);
-  const { rewrites } = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
-  for (const name of ["health", "catalog", "r", "telegram", "crm", "b2b", "campaigns", "links", "go"]) {
-    assert.ok(rewrites.some((r) => r.source === `/api/${name}`), name);
+test("api is one catch-all function and the short public paths are rewritten to it", () => {
+  assert.deepEqual(fs.readdirSync("api"), ["[...path].js"]);
+  const { rewrites, functions } = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
+  assert.ok(functions["api/[...path].js"]);
+  for (const name of ["r", "health", "telegram", "postback"]) {
+    assert.ok(rewrites.some((r) => r.source === `/${name}` && r.destination === `/api/${name}`), name);
   }
+  assert.ok(rewrites.some((r) => r.source === "/go/:code"));
 });

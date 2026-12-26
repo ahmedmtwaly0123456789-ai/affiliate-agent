@@ -15,7 +15,7 @@ class AgentTests(unittest.TestCase):
         for path in (".github/workflows/ci_check.yml", "tests/api.test.mjs", "scripts/agents/fixer.py", "api/../package.json", "vercel.json"):
             self.assertFalse(fixer.allowed(path), path)
         self.assertTrue(fixer.allowed("lib/catalog.js"))
-        for path in ("lib/crm-b2b.js", "scripts/safety_controls.py", "api/index.js"):
+        for path in ("lib/crm-b2b.js", "scripts/safety_controls.py", "api/[...path].js"):
             self.assertFalse(fixer.allowed(path), path)
 
     def test_edits_are_all_or_nothing(self):

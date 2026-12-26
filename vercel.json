@@ -2,7 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {
-    "api/index.js": {
+    "api/[...path].js": {
       "includeFiles": "{catalog.json,data/posts.json,content/articles/*.md}"
     }
   },
@@ -32,84 +32,24 @@
   ],
   "rewrites": [
     {
-      "source": "/api/health",
-      "destination": "/api/index.js?route=health"
-    },
-    {
-      "source": "/api/catalog",
-      "destination": "/api/index.js?route=catalog"
-    },
-    {
-      "source": "/api/posts",
-      "destination": "/api/index.js?route=posts"
-    },
-    {
-      "source": "/api/feed",
-      "destination": "/api/index.js?route=feed"
-    },
-    {
-      "source": "/api/r",
-      "destination": "/api/index.js?route=r"
-    },
-    {
-      "source": "/api/postback",
-      "destination": "/api/index.js?route=postback"
-    },
-    {
-      "source": "/api/stats",
-      "destination": "/api/index.js?route=stats"
-    },
-    {
-      "source": "/api/telegram",
-      "destination": "/api/index.js?route=telegram"
-    },
-    {
-      "source": "/api/crm",
-      "destination": "/api/index.js?route=crm"
-    },
-    {
-      "source": "/api/b2b",
-      "destination": "/api/index.js?route=b2b"
-    },
-    {
-      "source": "/api/campaigns",
-      "destination": "/api/index.js?route=campaigns"
-    },
-    {
-      "source": "/api/links",
-      "destination": "/api/index.js?route=links"
-    },
-    {
-      "source": "/api/go",
-      "destination": "/api/index.js?route=go"
-    },
-    {
-      "source": "/api/crm/:resource",
-      "destination": "/api/index.js?route=crm&resource=:resource"
-    },
-    {
-      "source": "/api/b2b/:resource",
-      "destination": "/api/index.js?route=b2b&resource=:resource"
-    },
-    {
       "source": "/r",
-      "destination": "/api/index.js?route=r"
+      "destination": "/api/r"
     },
     {
       "source": "/health",
-      "destination": "/api/index.js?route=health"
+      "destination": "/api/health"
     },
     {
       "source": "/telegram",
-      "destination": "/api/index.js?route=telegram"
+      "destination": "/api/telegram"
     },
     {
       "source": "/postback",
-      "destination": "/api/index.js?route=postback"
+      "destination": "/api/postback"
     },
     {
       "source": "/go/:code",
-      "destination": "/api/index.js?route=go&code=:code"
+      "destination": "/api/go?code=:code"
     }
   ]
 }
