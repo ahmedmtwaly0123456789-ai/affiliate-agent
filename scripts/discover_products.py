@@ -29,6 +29,13 @@ from common import (
     save_catalog,
     utc_now_iso,
 )
+from affiliate_networks import (
+    discovery_settings,
+    fetch_awin_products,
+    fetch_partnerstack_partnerships,
+    normalize_awin_entry,
+    normalize_partnerstack_entry,
+)
 
 CATEGORY_MAP = {
     "fitness": "health",
@@ -178,9 +185,16 @@ def main() -> None:
     }
     added = 0
     updated = 0
+    settings = discovery_settings()
+    networks = set(settings["networks"])
+    existing_by_network_pid = {
+        f"{it.get('source')}:{it.get('product_id')}": it
+        for it in catalog["items"]
+        if it.get("source") and it.get("product_id")
+    }
 
     api_key = (os.environ.get("DIGISTORE24_API_KEY") or "").strip()
-    if api_key:
+    if "digistore24" in networks and api_key:
         print("[discover] Calling Digistore24 Marketplace API...")
         try:
             entries = fetch_ds24_marketplace(api_key)
@@ -255,8 +269,90 @@ def main() -> None:
                 added += 1
         except Exception as exc:
             print(f"[warn] Digistore24 API discovery failed (continuing safely): {exc}")
-    else:
+    elif "digistore24" in networks:
         print("[discover] DIGISTORE24_API_KEY not set — skipping live Marketplace API scan.")
+
+    network_fetchers = [
+        (
+            "awin",
+            lambda: fetch_awin_products(
+                (os.environ.get("AWIN_API_TOKEN") or "").strip(),
+                (os.environ.get("AWIN_PUBLISHER_ID") or "").strip(),
+                query=settings["awin_query"],
+                max_pages=settings["awin_max_pages"],
+            ),
+            normalize_awin_entry,
+        ),
+        (
+            "partnerstack",
+            lambda: fetch_partnerstack_partnerships(
+                (os.environ.get("PARTNERSTACK_API_KEY") or "").strip(),
+                max_pages=settings["partnerstack_max_pages"],
+            ),
+            normalize_partnerstack_entry,
+        ),
+    ]
+
+    for network, fetcher, normalizer in network_fetchers:
+        if network not in networks:
+            continue
+        try:
+            entries = fetcher()
+            print(f"[discover] Retrieved {len(entries)} {network} entries.")
+            for raw_entry in entries:
+                normalized = normalizer(raw_entry)
+                if not normalized:
+                    continue
+                key = f"{normalized['source']}:{normalized['product_id']}"
+                existing = existing_by_network_pid.get(key)
+                if existing:
+                    existing["active"] = True
+                    existing["last_discovered"] = utc_now_iso()
+                    existing["url"] = normalized["url"]
+                    if normalized["commission_pct"]:
+                        existing["commission_pct"] = normalized["commission_pct"]
+                    updated += 1
+                    continue
+                if len(catalog["items"]) >= max_items:
+                    break
+                if not check_url(normalized["url"]):
+                    continue
+
+                raw_title = normalized["name"]
+                raw_desc = normalized["description"]
+                cat = map_category(normalized["category"])
+                enriched = enrich_with_gemini(raw_title, raw_desc, cat)
+                item = {
+                    "id": normalized["id"],
+                    "product_id": normalized["product_id"],
+                    "name": enriched.get("name") or raw_title,
+                    "name_en": enriched.get("name_en") or normalized["name_en"],
+                    "category": enriched.get("category") or cat,
+                    "lang": normalized["lang"],
+                    "price_display": normalized["price_display"],
+                    "commission_pct": normalized["commission_pct"],
+                    "commission_display": normalized.get("commission_display", ""),
+                    "pro": enriched.get("pro") or "منتج متاح للترويج عبر منصة معتمدة",
+                    "pro_en": enriched.get("pro_en") or "Available through a connected affiliate network",
+                    "con": enriched.get("con") or "راجع شروط البرنامج والعمولة قبل الترويج",
+                    "con_en": enriched.get("con_en") or "Review program terms and commission before promoting",
+                    "description": enriched.get("description") or raw_desc[:180],
+                    "description_en": enriched.get("description_en") or raw_desc[:180],
+                    "tags": enriched.get("tags") or normalized["tags"],
+                    "url": normalized["url"],
+                    "priority": normalized["priority"],
+                    "dynamic_score": normalized["priority"],
+                    "active": True,
+                    "featured": normalized["priority"] >= 1.7,
+                    "source": normalized["source"],
+                    "network": normalized["network"],
+                    "last_discovered": utc_now_iso(),
+                }
+                catalog["items"].append(item)
+                existing_by_network_pid[key] = item
+                added += 1
+        except Exception as exc:
+            print(f"[warn] {network} discovery failed (continuing safely): {exc}")
 
     # Process manual watchlist candidates & env DISCOVERY_PRODUCT_IDS
     env_ids = [x.strip() for x in (os.environ.get("DISCOVERY_PRODUCT_IDS") or "").split(",") if x.strip()]

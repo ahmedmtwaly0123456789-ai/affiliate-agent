@@ -208,6 +208,40 @@ python scripts/publish_approved.py
 - تنفيذ أدوات ثابتة فقط؛ لا ينفذ shell مولداً من الذكاء الاصطناعي.
 - Workflow السحابي يشغل Runtime، ويتحقق من سجل MCP قبل commit/deploy.
 
+## 4.10 اكتشاف المنتجات عبر عدة شبكات
+
+يدعم `scripts/discover_products.py` اكتشافاً تلقائياً من:
+
+- Digistore24 Marketplace.
+- Awin Publisher Product Search.
+- PartnerStack active partnerships.
+
+يتم اختيار الشبكات عبر `AFFILIATE_NETWORKS`، ويُضاف فقط رابط قابل للتتبع
+ويُفحص قبل إدراجه في `catalog.json`.
+
+المفاتيح المطلوبة:
+
+```text
+DIGISTORE24_API_KEY
+AWIN_API_TOKEN
+AWIN_PUBLISHER_ID
+PARTNERSTACK_API_KEY
+```
+
+إعدادات اختيارية:
+
+```text
+AFFILIATE_NETWORKS=digistore24,awin,partnerstack
+AWIN_DISCOVERY_QUERY=software
+AWIN_DISCOVERY_MAX_PAGES=5
+PARTNERSTACK_DISCOVERY_MAX_PAGES=5
+DIGISTORE24_MIN_COMMISSION=40
+DISCOVERY_MAX_ITEMS=12
+```
+
+تُضاف مفاتيح API إلى GitHub Secrets، بينما تُضاف القيم غير السرية إلى GitHub Variables.
+لا يمكن إنشاء API Key تلقائياً؛ يجب إنشاءه مرة واحدة من حساب كل منصة.
+
 > **ملاحظة:** جميع الـ Workflows مصممة لتعمل بأمان بدون فشل متسلسل حتى قبل إضافة جميع المفاتيح الاختيارية؛ وبمجرد إضافة المفتاح تعمل القناة الخاصة به تلقائياً في الدورة التالية.
 
 ---

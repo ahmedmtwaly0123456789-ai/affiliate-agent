@@ -20,10 +20,34 @@ import content_quality
 import seo_agent
 import audience_agent
 import ab_hooks
+import affiliate_networks
 import agent_runtime
 
 
 class AffiliateScriptsTests(unittest.TestCase):
+    def test_awin_normalization_requires_tracking_link(self):
+        entry = {
+            "uniqueProductId": "en_GB:gtin:123",
+            "locale": "en_GB",
+            "trackingLink": "https://awin.example/link",
+            "product": {"title": "Demo", "description": "Description", "googleProductCategory": "Software"},
+        }
+        normalized = affiliate_networks.normalize_awin_entry(entry)
+        self.assertEqual(normalized["network"], "awin")
+        self.assertEqual(normalized["product_id"], "en_GB:gtin:123")
+        self.assertTrue(normalized["url"])
+
+    def test_partnerstack_normalization_requires_active_link(self):
+        entry = {
+            "status": "active",
+            "company": {"key": "comp_123", "name": "Demo Company"},
+            "link": {"url": "https://demo.grsm.io/ref"},
+            "offers": [{"base_rate": "25%", "type": "recurring", "description": "Recurring commission"}],
+        }
+        normalized = affiliate_networks.normalize_partnerstack_entry(entry)
+        self.assertEqual(normalized["network"], "partnerstack")
+        self.assertEqual(normalized["commission_pct"], 25)
+        self.assertEqual(normalized["url"], "https://demo.grsm.io/ref")
     def test_agent_runtime_permission_denies_unknown_tool(self):
         result = agent_runtime.execute_tool(
             "publish",
