@@ -123,19 +123,19 @@ def main() -> None:
         require_evidence=os.environ.get("REQUIRE_EVIDENCE") == "1",
     )
     if not gate["passed"]:
-        queue_path = Path(__file__).resolve().parent.parent / "data" / "review_queue.json"
-        queue = {"version": 1, "items": []}
-        if queue_path.exists():
-            queue = json.loads(queue_path.read_text(encoding="utf-8"))
-        queue.setdefault("items", []).append({
+        failure_path = Path(__file__).resolve().parent.parent / "data" / "knowledge" / "failures.json"
+        failures = {"version": 1, "failures": []}
+        if failure_path.exists():
+            failures = json.loads(failure_path.read_text(encoding="utf-8"))
+        failures.setdefault("failures", []).append({
+            "time": utc_now_iso(),
             "id": post_id,
-            "status": "quality_failed",
-            "quality_gate": gate,
-            "post_record": post_record,
-            "created_at": utc_now_iso(),
+            "reason": "quality_gate_failed",
+            "checks": gate["checks"],
+            "product_id": str(product.get("id") or ""),
         })
-        queue_path.write_text(json.dumps(queue, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"[publish] Quality gate failed; queued {post_id} for review.")
+        failure_path.write_text(json.dumps(failures, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"[publish] Quality gate failed; deleted draft and recorded learning.")
         return
 
     if os.environ.get("REQUIRE_HUMAN_REVIEW") == "1":

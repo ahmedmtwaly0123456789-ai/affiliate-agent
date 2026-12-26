@@ -1,4 +1,4 @@
-"""Turn reviewed articles in content/articles into static pages under public/articles."""
+"""Turn automatic short articles in content/articles into static pages under public/articles."""
 
 from __future__ import annotations
 
@@ -118,14 +118,14 @@ def title_test(slug: str, title_b: str) -> str:
 
 
 def build(articles_dir: Path, out_dir: Path, catalog_ids: set[str]) -> list[dict[str, str]]:
-    """Build every reviewed article and return the ones that are new."""
+    """Build every approved-format article and return the ones that are new."""
     out_dir.mkdir(parents=True, exist_ok=True)
     listed, new = [], []
     for path in sorted(articles_dir.glob("*.md")):
         meta, body = parse_article(path.read_text(encoding="utf-8"))
         slug = path.stem
         if not SLUG_RE.match(slug) or not meta.get("title") or REVIEW_MARKER in body:
-            print(f"[build] Skipped {path.name}: not reviewed yet or missing title.")
+            print(f"[build] Skipped {path.name}: missing title or legacy review marker.")
             continue
         meta["slug"] = slug
         lang = meta.get("lang") or "ar"

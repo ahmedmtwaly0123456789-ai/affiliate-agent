@@ -1,4 +1,4 @@
-name: Publish Reviewed Articles
+name: Publish Automatic Articles
 
 on:
   workflow_dispatch:

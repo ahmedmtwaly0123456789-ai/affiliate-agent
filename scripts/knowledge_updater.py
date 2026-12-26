@@ -55,6 +55,14 @@ def main() -> int:
                 "instruction": "Increase evidence and reduce unsupported claims.",
             })
 
+    for failure in failures.get("failures", []):
+        if failure.get("reason") == "quality_gate_failed":
+            patterns.setdefault("patterns", []).append({
+                "time": failure.get("time"),
+                "pattern": "quality_gate_failure",
+                "instruction": "Avoid the failed checks and preserve disclosure, tracked URL, and one CTA.",
+            })
+
     patterns["updated_at"] = utc_now_iso()
     failures["updated_at"] = utc_now_iso()
     PATTERN_PATH.write_text(json.dumps(patterns, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
