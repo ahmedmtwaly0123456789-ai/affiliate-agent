@@ -190,7 +190,29 @@
       "metadata": {
         "commands": 1
       }
+    },
+    {
+      "time": "2026-12-26T14:33:09Z",
+      "correlation_id": "eca472e5fa184c7180f378b98721c078",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "status": "passed",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 3
+      }
+    },
+    {
+      "time": "2026-12-26T14:33:09Z",
+      "correlation_id": "6104c6442c0d4eaf919395212017c8ea",
+      "agent": "affiliate-testing",
+      "tool": "publish",
+      "status": "denied",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {}
     }
   ],
-  "updated_at": "2026-12-26T14:31:47Z"
+  "updated_at": "2026-12-26T14:33:09Z"
 }
