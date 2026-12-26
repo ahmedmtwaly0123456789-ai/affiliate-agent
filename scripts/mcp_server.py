@@ -39,7 +39,7 @@ def handle(message: dict) -> dict | None:
             {
                 "name": declaration["name"],
                 "description": declaration["description"],
-                "inputSchema": declaration["parameters"],
+                "inputSchema": declaration.get("parameters", {"type": "object", "properties": {}}),
             }
             for declaration in tool_declarations()
         ]

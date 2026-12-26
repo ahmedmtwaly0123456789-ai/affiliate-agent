@@ -296,7 +296,7 @@ def gemini_tool_call(prompt: str, declarations: list[dict[str, Any]], contents: 
             headers={"Content-Type": "application/json"},
         )
         try:
-            with urllib.request.urlopen(req, timeout=30) as response:
+            with urllib.request.urlopen(req, timeout=120) as response:
                 data = json.loads(response.read().decode("utf-8"))
             parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
             for part in parts:
