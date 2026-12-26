@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-26T14:44:19Z",
+  "updated_at": "2026-12-26T14:57:00Z",
   "runs": [
     {
       "started_at": "2026-12-26T09:15:15Z",
@@ -881,6 +881,91 @@
                           "exit_code": 0,
                           "stdout": "[warn] Gemini request failed: HTTP Error 503: Service Unavailable\n",
                           "stderr": ") ... ok\ntest_agent_eval_fixture_results (test_scripts.AffiliateScriptsTests.test_agent_eval_fixture_results) ... ok\ntest_agent_fallback_filters_unknown_actions (test_scripts.AffiliateScriptsTests.test_agent_fallback_filters_unknown_actions) ... ok\ntest_agent_plan_filters_unknown_actions (test_scripts.AffiliateScriptsTests.test_agent_plan_filters_unknown_actions) ... ok\ntest_agent_runtime_fallback_tool_is_allowed (test_scripts.AffiliateScriptsTests.test_agent_runtime_fallback_tool_is_allowed) ... ok\ntest_agent_runtime_permission_denies_unknown_tool (test_scripts.AffiliateScriptsTests.test_agent_runtime_permission_denies_unknown_tool) ... ok\ntest_apply_site_url_makes_links_absolute (test_scripts.AffiliateScriptsTests.test_apply_site_url_makes_links_absolute) ... ok\ntest_audience_fallback_avoids_guarantees (test_scripts.AffiliateScriptsTests.test_audience_fallback_avoids_guarantees) ... ok\ntest_awin_normalization_requires_tracking_link (test_scripts.AffiliateScriptsTests.test_awin_normalization_requires_tracking_link) ... ok\ntest_build_template_post_includes_disclosure_and_link (test_scripts.AffiliateScriptsTests.test_build_template_post_includes_disclosure_and_link) ... ok\ntest_evidence_freshness_status (test_scripts.AffiliateScriptsTests.test_evidence_freshness_status) ... ok\ntest_evidence_registry_requires_evidence (test_scripts.AffiliateScriptsTests.test_evidence_registry_requires_evidence) ... ok\ntest_experiment_promotion_requires_samples (test_scripts.AffiliateScriptsTests.test_experiment_promotion_requires_samples) ... ok\ntest_experiment_rollback_when_variant_is_worse (test_scripts.AffiliateScriptsTests.test_experiment_rollback_when_variant_is_worse) ... ok\ntest_extras_wait_for_reviewed_articles (test_scripts.AffiliateScriptsTests.test_extras_wait_for_reviewed_articles) ... ok\ntest_knowledge_engine_signatures (test_scripts.AffiliateScriptsTests.test_knowledge_engine_signatures) ... ok\ntest_mcp_tool_declarations_are_valid (test_scripts.AffiliateScriptsTests.test_mcp_tool_declarations_are_valid) ... ok\ntest_monitor_detects_price_change (test_scripts.AffiliateScriptsTests.test_monitor_detects_price_change) ... ok\ntest_normalize_catalog_legacy_list (test_scripts.AffiliateScriptsTests.test_normalize_catalog_legacy_list) ... ok\ntest_normalize_catalog_v2_dict (test_scripts.AffiliateScriptsTests.test_normalize_catalog_v2_dict) ... ok\ntest_partnerstack_normalization_requires_active_link (test_scripts.AffiliateScriptsTests.test_partnerstack_normalization_requires_active_link) ... ok\ntest_pick_next_product_rotates (test_scripts.AffiliateScriptsTests.test_pick_next_product_rotates) ... ok\ntest_platform_policy_requires_visible_disclosure (test_scripts.AffiliateScriptsTests.test_platform_policy_requires_visible_disclosure) ... ok\ntest_publish_guard_blocks_duplicate_content (test_scripts.AffiliateScriptsTests.test_publish_guard_blocks_duplicate_content) ... ok\ntest_quality_gate_passes_disclosure_and_single_cta (test_scripts.AffiliateScriptsTests.test_quality_gate_passes_disclosure_and_single_cta) ... ok\ntest_quality_gate_rejects_prohibited_claim (test_scripts.AffiliateScriptsTests.test_quality_gate_rejects_prohibited_claim) ... ok\ntest_score_marketplace_entry (test_scripts.AffiliateScriptsTests.test_score_marketplace_entry) ... ok\ntest_seo_agent_fallback_analysis (test_scripts.AffiliateScriptsTests.test_seo_agent_fallback_analysis) ... ok\ntest_short_article_is_published_without_review_marker (test_scripts.AffiliateScriptsTests.test_short_article_is_published_without_review_marker) ... ok\ntest_title_test_needs_enough_clicks (test_scripts.AffiliateScriptsTests.test_title_test_needs_enough_clicks) ... ok\ntest_update_keeps_owner_opinion (test_scripts.AffiliateScriptsTests.test_update_keeps_owner_opinion) ... ok\ntest_webhook_security_rejects_private_target (test_scripts.AffiliateScriptsTests.test_webhook_security_rejects_private_target) ... ok\n\n----------------------------------------------------------------------\nRan 32 tests in 5.291s\n\nOK\n"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "evaluation": {
+                "passed": true,
+                "reason": "Result is internally consistent"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "started_at": "2026-12-26T14:56:59Z",
+      "finished_at": "2026-12-26T14:57:00Z",
+      "mode": "cloud",
+      "task": "Run tests, sync catalog, learn, publish approved content, and update knowledge.",
+      "status": "passed",
+      "result": {
+        "status": "passed",
+        "mode": "fallback",
+        "reason": "HTTP 429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exce",
+        "result": {
+          "status": "passed",
+          "agent": "affiliate-testing",
+          "task": "Run all project tests and report failures.",
+          "attempts": [
+            {
+              "attempt": 1,
+              "result": {
+                "status": "passed",
+                "summary": "Deterministic fallback executed run_tests",
+                "tool_calls": [
+                  {
+                    "name": "run_tests",
+                    "result": {
+                      "status": "passed",
+                      "commands": [
+                        {
+                          "command": [
+                            "npm",
+                            "run",
+                            "check"
+                          ],
+                          "started_at": "2026-12-26T14:56:59Z",
+                          "finished_at": "2026-12-26T14:56:59Z",
+                          "status": "passed",
+                          "exit_code": 0,
+                          "stdout": "\n> affiliate-agent-cloud@2.0.0 check\n> node --check api/index.js && node --check lib/affiliate-campaigns.js && node --check lib/articles.js && node --check lib/catalog.js && node --check lib/crm-b2b.js && node --check lib/database.js && node --check lib/gemini.js && node --check lib/storage.js && node --check scripts/migrate-db.js && node --check public/app.js && node --check public/dashboard.js && node --check public/crm-b2b.js && node --check public/campaigns.js\n\n",
+                          "stderr": ""
+                        },
+                        {
+                          "command": [
+                            "npm",
+                            "run",
+                            "test:node"
+                          ],
+                          "started_at": "2026-12-26T14:56:59Z",
+                          "finished_at": "2026-12-26T14:57:00Z",
+                          "status": "passed",
+                          "exit_code": 0,
+                          "stdout": "nal/test_runner/test:744:7)\n# }\n# Subtest: normalizeCatalogPayload supports both v2 object and legacy array\nok 1 - normalizeCatalogPayload supports both v2 object and legacy array\n  ---\n  duration_ms: 0.7638\n  type: 'test'\n  ...\n# Subtest: buildAffiliateRedirectUrl appends sanitized Digistore24 tracking params\nok 2 - buildAffiliateRedirectUrl appends sanitized Digistore24 tracking params\n  ---\n  duration_ms: 0.33289\n  type: 'test'\n  ...\n# Subtest: matchCatalogByQuery favors matching category\nok 3 - matchCatalogByQuery favors matching category\n  ---\n  duration_ms: 0.322113\n  type: 'test'\n  ...\n# Subtest: GET /api/health returns structured status\nok 4 - GET /api/health returns structured status\n  ---\n  duration_ms: 1.259398\n  type: 'test'\n  ...\n# Subtest: GET /api/catalog returns active ranked offers with track_url\nok 5 - GET /api/catalog returns active ranked offers with track_url\n  ---\n  duration_ms: 0.322254\n  type: 'test'\n  ...\n# Subtest: direct /api/catalog wrapper uses the main handler\nok 6 - direct /api/catalog wrapper uses the main handler\n  ---\n  duration_ms: 0.128489\n  type: 'test'\n  ...\n# Subtest: GET /api/feed returns valid RSS 2.0 XML\nok 7 - GET /api/feed returns valid RSS 2.0 XML\n  ---\n  duration_ms: 0.403647\n  type: 'test'\n  ...\n# Subtest: GET /api/r redirects to Digistore24 with tracking params\nok 8 - GET /api/r redirects to Digistore24 with tracking params\n  ---\n  duration_ms: 1.619942\n  type: 'test'\n  ...\n# Subtest: GET /api/stats enforces ADMIN_SECRET\nok 9 - GET /api/stats enforces ADMIN_SECRET\n  ---\n  duration_ms: 0.758928\n  type: 'test'\n  ...\n# Subtest: GET /api/postback validates POSTBACK_SECRET and handles test ping\nok 10 - GET /api/postback validates POSTBACK_SECRET and handles test ping\n  ---\n  duration_ms: 0.396718\n  type: 'test'\n  ...\n# Subtest: postback and telegram webhook are refused when their secrets are unset\nok 11 - postback and telegram webhook are refused when their secrets are unset\n  ---\n  duration_ms: 0.260155\n  type: 'test'\n  ...\n# Subtest: configured storage failures throw an explicit StorageError\nok 12 - configured storage failures throw an explicit StorageError\n  ---\n  duration_ms: 0.430732\n  type: 'test'\n  ...\n# Subtest: CRM and B2B APIs report an unavailable database explicitly\nok 13 - CRM and B2B APIs report an unavailable database explicitly\n  ---\n  duration_ms: 1.009839\n  type: 'test'\n  ...\n# Subtest: campaign and short-link APIs enforce admin authentication\nok 14 - campaign and short-link APIs enforce admin authentication\n  ---\n  duration_ms: 0.467782\n  type: 'test'\n  ...\n# Subtest: campaign API reports unavailable database with valid admin secret\nok 15 - campaign API reports unavailable database with valid admin secret\n  ---\n  duration_ms: 0.474901\n  type: 'test'\n  ...\n# Subtest: postback returns 503 when configured storage cannot be read\nok 16 - postback returns 503 when configured storage cannot be read\n  ---\n  duration_ms: 0.875772\n  type: 'test'\n  ...\n# Subtest: bots and HEAD requests are not counted as clicks\nok 17 - bots and HEAD requests are not counted as clicks\n  ---\n  duration_ms: 0.238657\n  type: 'test'\n  ...\n# Subtest: visitor questions are scrubbed of contact details\nok 18 - visitor questions are scrubbed of contact details\n  ---\n  duration_ms: 0.393733\n  type: 'test'\n  ...\n# Subtest: pickArticles returns only related articles\nok 19 - pickArticles returns only related articles\n  ---\n  duration_ms: 1.063334\n  type: 'test'\n  ...\n# Subtest: tenant keys cannot change billing, plans or widen their own scopes\nok 20 - tenant keys cannot change billing, plans or widen their own scopes\n  ---\n  duration_ms: 0.228375\n  type: 'test'\n  ...\n# Subtest: api folder stays within the Vercel Hobby function limit and every route is rewritten\nok 21 - api folder stays within the Vercel Hobby function limit and every route is rewritten\n  ---\n  duration_ms: 0.157488\n  type: 'test'\n  ...\n1..21\n# tests 21\n# suites 0\n# pass 21\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 70.485345\n",
+                          "stderr": ""
+                        },
+                        {
+                          "command": [
+                            "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+                            "-m",
+                            "unittest",
+                            "discover",
+                            "-s",
+                            "tests",
+                            "-p",
+                            "test_*.py",
+                            "-v"
+                          ],
+                          "started_at": "2026-12-26T14:57:00Z",
+                          "finished_at": "2026-12-26T14:57:00Z",
+                          "status": "passed",
+                          "exit_code": 0,
+                          "stdout": "[warn] Gemini request failed: HTTP Error 429: Too Many Requests\n",
+                          "stderr": ") ... ok\ntest_agent_eval_fixture_results (test_scripts.AffiliateScriptsTests.test_agent_eval_fixture_results) ... ok\ntest_agent_fallback_filters_unknown_actions (test_scripts.AffiliateScriptsTests.test_agent_fallback_filters_unknown_actions) ... ok\ntest_agent_plan_filters_unknown_actions (test_scripts.AffiliateScriptsTests.test_agent_plan_filters_unknown_actions) ... ok\ntest_agent_runtime_fallback_tool_is_allowed (test_scripts.AffiliateScriptsTests.test_agent_runtime_fallback_tool_is_allowed) ... ok\ntest_agent_runtime_permission_denies_unknown_tool (test_scripts.AffiliateScriptsTests.test_agent_runtime_permission_denies_unknown_tool) ... ok\ntest_apply_site_url_makes_links_absolute (test_scripts.AffiliateScriptsTests.test_apply_site_url_makes_links_absolute) ... ok\ntest_audience_fallback_avoids_guarantees (test_scripts.AffiliateScriptsTests.test_audience_fallback_avoids_guarantees) ... ok\ntest_awin_normalization_requires_tracking_link (test_scripts.AffiliateScriptsTests.test_awin_normalization_requires_tracking_link) ... ok\ntest_build_template_post_includes_disclosure_and_link (test_scripts.AffiliateScriptsTests.test_build_template_post_includes_disclosure_and_link) ... ok\ntest_evidence_freshness_status (test_scripts.AffiliateScriptsTests.test_evidence_freshness_status) ... ok\ntest_evidence_registry_requires_evidence (test_scripts.AffiliateScriptsTests.test_evidence_registry_requires_evidence) ... ok\ntest_experiment_promotion_requires_samples (test_scripts.AffiliateScriptsTests.test_experiment_promotion_requires_samples) ... ok\ntest_experiment_rollback_when_variant_is_worse (test_scripts.AffiliateScriptsTests.test_experiment_rollback_when_variant_is_worse) ... ok\ntest_extras_wait_for_reviewed_articles (test_scripts.AffiliateScriptsTests.test_extras_wait_for_reviewed_articles) ... ok\ntest_knowledge_engine_signatures (test_scripts.AffiliateScriptsTests.test_knowledge_engine_signatures) ... ok\ntest_mcp_tool_declarations_are_valid (test_scripts.AffiliateScriptsTests.test_mcp_tool_declarations_are_valid) ... ok\ntest_monitor_detects_price_change (test_scripts.AffiliateScriptsTests.test_monitor_detects_price_change) ... ok\ntest_normalize_catalog_legacy_list (test_scripts.AffiliateScriptsTests.test_normalize_catalog_legacy_list) ... ok\ntest_normalize_catalog_v2_dict (test_scripts.AffiliateScriptsTests.test_normalize_catalog_v2_dict) ... ok\ntest_partnerstack_normalization_requires_active_link (test_scripts.AffiliateScriptsTests.test_partnerstack_normalization_requires_active_link) ... ok\ntest_pick_next_product_rotates (test_scripts.AffiliateScriptsTests.test_pick_next_product_rotates) ... ok\ntest_platform_policy_requires_visible_disclosure (test_scripts.AffiliateScriptsTests.test_platform_policy_requires_visible_disclosure) ... ok\ntest_publish_guard_blocks_duplicate_content (test_scripts.AffiliateScriptsTests.test_publish_guard_blocks_duplicate_content) ... ok\ntest_quality_gate_passes_disclosure_and_single_cta (test_scripts.AffiliateScriptsTests.test_quality_gate_passes_disclosure_and_single_cta) ... ok\ntest_quality_gate_rejects_prohibited_claim (test_scripts.AffiliateScriptsTests.test_quality_gate_rejects_prohibited_claim) ... ok\ntest_score_marketplace_entry (test_scripts.AffiliateScriptsTests.test_score_marketplace_entry) ... ok\ntest_seo_agent_fallback_analysis (test_scripts.AffiliateScriptsTests.test_seo_agent_fallback_analysis) ... ok\ntest_short_article_is_published_without_review_marker (test_scripts.AffiliateScriptsTests.test_short_article_is_published_without_review_marker) ... ok\ntest_title_test_needs_enough_clicks (test_scripts.AffiliateScriptsTests.test_title_test_needs_enough_clicks) ... ok\ntest_update_keeps_owner_opinion (test_scripts.AffiliateScriptsTests.test_update_keeps_owner_opinion) ... ok\ntest_webhook_security_rejects_private_target (test_scripts.AffiliateScriptsTests.test_webhook_security_rejects_private_target) ... ok\n\n----------------------------------------------------------------------\nRan 32 tests in 0.103s\n\nOK\n"
                         }
                       ]
                     }
