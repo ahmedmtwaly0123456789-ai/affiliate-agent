@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install Node dependencies
+        run: npm ci
       - name: Check JS syntax & run Node tests
         run: npm run check && npm run test:node
       - name: Run Python unit tests
