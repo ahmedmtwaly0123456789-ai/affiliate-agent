@@ -7,10 +7,12 @@ on:
       - "Auto Publish Content (Multi-Channel)"
       - "Weekly Affiliate Clicks Report"
       - "Weekly Self-Learning Loop"
-      - "Draft Review Article"
-      - "Publish Reviewed Articles"
+      - "Draft Automatic Short Article"
+      - "Publish Automatic Articles"
       - "AI Assistant"
       - "AI Agent Orchestration"
+      - "Agents: Monitor"
+      - "Agents: Fix"
     types:
       - completed
 

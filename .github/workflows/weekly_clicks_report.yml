@@ -2,8 +2,6 @@ name: Weekly Affiliate Clicks Report
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 9 * * 0"
 
 jobs:
   report:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.error
@@ -50,15 +51,15 @@ def load_permissions() -> dict[str, list[str]]:
         "affiliate-orchestrator": ["delegate", "read_memory", "write_memory", "run_tests"],
         "affiliate-deployment": ["run_tests", "sync_catalog", "db_migrate", "read_memory", "write_memory"],
         "affiliate-storage": ["run_tests", "read_memory", "write_memory"],
-        "affiliate-testing": ["run_tests", "agent_eval", "read_memory", "write_memory"],
-        "affiliate-content": ["quality", "publish", "publish_approved", "social", "audience", "ab_hooks", "read_memory", "write_memory"],
+        "affiliate-testing": ["run_tests", "agent_eval", "read_memory", "write_memory", "monitor", "fix"],
+        "affiliate-content": ["quality", "publish", "publish_approved", "social", "audience", "ab_hooks", "read_memory", "write_memory", "draft_article", "build_articles"],
         "affiliate-crm-b2b": ["run_tests", "db_migrate", "read_memory", "write_memory"],
         "affiliate-niche-seo": ["seo_niche", "audience", "ab_hooks", "read_memory", "write_memory"],
         "affiliate-compliance": ["quality", "read_memory", "write_memory"],
-        "affiliate-performance": ["performance", "read_memory", "write_memory"],
+        "affiliate-performance": ["performance", "read_memory", "write_memory", "learn", "weekly_report"],
         "affiliate-campaigns": ["campaigns", "read_memory", "write_memory"],
         "affiliate-human-review": ["publish_approved", "read_memory", "write_memory"],
-        "affiliate-knowledge": ["knowledge", "knowledge_engine", "experiment", "evidence", "read_memory", "write_memory"],
+        "affiliate-knowledge": ["knowledge", "knowledge_engine", "experiment", "evidence", "read_memory", "write_memory", "assistant"],
         "affiliate-social-publisher": ["social", "quality", "read_memory", "write_memory"],
         "affiliate-audience-hooks": ["audience", "ab_hooks", "quality", "read_memory", "write_memory"],
     }
@@ -197,10 +198,18 @@ def tool_declarations() -> list[dict[str, Any]]:
     return declarations
 
 
-def execute_command(command: list[str]) -> dict[str, Any]:
+SECRET_NAME_RE = re.compile(r"(TOKEN|KEY|SECRET|PASSWORD|DATABASE_URL|WEBHOOK_URL|_API_)")
+
+
+def test_environment() -> dict[str, str]:
+    """Tests run code that agents may have changed, so they get no credentials."""
+    return {name: value for name, value in os.environ.items() if not SECRET_NAME_RE.search(name)}
+
+
+def execute_command(command: list[str], env: dict[str, str] | None = None) -> dict[str, Any]:
     started_at = utc_now_iso()
     try:
-        result = subprocess.run(command, cwd=ROOT, check=False, capture_output=True, text=True)
+        result = subprocess.run(command, cwd=ROOT, check=False, capture_output=True, text=True, env=env)
         return {
             "command": command,
             "started_at": started_at,
@@ -227,7 +236,8 @@ def execute_tool(name: str, args: dict[str, Any] | None = None, agent: str = "af
     started = time.monotonic()
     correlation = correlation_id()
     enabled, pause_reason = check_kill_switch()
-    if not enabled:
+    # tests are read-only and are how the system recovers, so a failure pause does not block them
+    if not enabled and (name != "run_tests" or pause_reason == "AUTOMATION_ENABLED=0"):
         append_trace(correlation=correlation, agent=agent, tool=name, status="paused", duration_ms=0)
         return {"status": "paused", "reason": pause_reason}
     if name not in allowed:
@@ -240,7 +250,8 @@ def execute_tool(name: str, args: dict[str, Any] | None = None, agent: str = "af
                 return {"status": "paused", "reason": quota_reason}
         if name == "db_migrate" and not os.environ.get("DATABASE_URL"):
             return {"status": "skipped", "reason": "DATABASE_URL is not configured"}
-        results = [execute_command(command) for command in TOOL_COMMANDS[name]]
+        env = test_environment() if name == "run_tests" else None
+        results = [execute_command(command, env) for command in TOOL_COMMANDS[name]]
         result = {
             "status": "passed" if all(item["status"] == "passed" for item in results) else "failed",
             "commands": results,
@@ -284,9 +295,10 @@ def gemini_tool_call(prompt: str, declarations: list[dict[str, Any]], contents: 
     message_contents = contents or [{"role": "user", "parts": [{"text": prompt}]}]
     body = {
         "contents": message_contents,
-        "tools": [{"functionDeclarations": declarations}],
         "generationConfig": {"temperature": 0.1, "maxOutputTokens": 2048},
     }
+    if declarations:
+        body["tools"] = [{"functionDeclarations": declarations}]
     for api_key in keys:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
         req = urllib.request.Request(
@@ -433,16 +445,22 @@ def save_report(report: dict[str, Any]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--task", default="Run tests, sync catalog, learn, publish approved content, and update knowledge.")
+    parser.add_argument("--task", default="", help="delegate one ad-hoc task instead of running the scheduled cycle")
+    parser.add_argument("--slot", choices=["morning", "evening", "check"], default="morning")
     parser.add_argument("--mode", choices=["cloud", "local"], default="cloud")
     args = parser.parse_args()
     started_at = utc_now_iso()
-    result = run_orchestrator(args.task)
+    if args.task:
+        result = run_orchestrator(args.task)
+    else:
+        from agent_jobs import run_cycle
+
+        result = run_cycle(args.slot)
     report = {
         "started_at": started_at,
         "finished_at": utc_now_iso(),
         "mode": args.mode,
-        "task": args.task,
+        "task": args.task or f"{args.slot} cycle",
         "status": result["status"],
         "result": result,
     }
@@ -452,4 +470,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.modules.setdefault("agent_runtime", sys.modules[__name__])
     raise SystemExit(main())

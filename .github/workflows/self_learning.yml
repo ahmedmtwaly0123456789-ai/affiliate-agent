@@ -2,8 +2,6 @@ name: Weekly Self-Learning Loop
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 11 * * 0"
 
 permissions:
   contents: write

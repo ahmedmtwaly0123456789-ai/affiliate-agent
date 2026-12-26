@@ -2,12 +2,13 @@ name: Draft Automatic Short Article
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 8 * * 1"
 
 permissions:
   contents: write
-  pull-requests: write
+
+concurrency:
+  group: repo-writes
+  cancel-in-progress: false
 
 jobs:
   draft:
@@ -24,18 +25,20 @@ jobs:
           GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}
         run: |
           python scripts/draft_article.py
-      - name: Open pull request
+      - uses: actions/setup-node@v4
+        if: steps.draft.outputs.slug != ''
+        with:
+          node-version: "22"
+      - name: Test, then publish the draft
         if: steps.draft.outputs.slug != ''
         env:
-          GH_TOKEN: ${{ github.token }}
           SLUG: ${{ steps.draft.outputs.slug }}
         run: |
+          npm ci
+          npm run check && npm run test:node
+          python -m unittest discover -s tests -p "test_*.py"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout -b "article/$SLUG"
           git add "content/articles/$SLUG.md"
           git commit -m "draft: $SLUG"
-          git push origin "article/$SLUG"
-          PR_URL="$(gh pr create --base main --head "article/$SLUG" --title "مقال قصير آلي: $SLUG" --body "مقال قصير مولد آلياً. اجتاز فحص البناء وسيُدمج تلقائياً بعد نجاح الاختبارات.")"
-          gh pr checks "$PR_URL" --watch --fail-fast
-          gh pr merge "$PR_URL" --squash --delete-branch
+          git pull --rebase --autostash origin "$GITHUB_REF_NAME" && git push

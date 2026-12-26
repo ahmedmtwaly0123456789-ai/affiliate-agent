@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "api/**"
+      - "lib/**"
       - "public/**"
       - "scripts/**"
       - "tests/**"
@@ -12,6 +13,7 @@ on:
       - "catalog.json"
       - "vercel.json"
   pull_request:
+  workflow_dispatch:
 
 jobs:
   verify:

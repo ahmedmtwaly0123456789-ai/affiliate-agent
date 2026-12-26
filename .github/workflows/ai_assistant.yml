@@ -2,8 +2,6 @@ name: AI Assistant
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 12 * * 1"
 
 permissions:
   contents: write

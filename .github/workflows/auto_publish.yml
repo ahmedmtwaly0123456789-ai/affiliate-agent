@@ -2,8 +2,6 @@ name: Auto Publish Content (Multi-Channel)
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 10,18 * * *"
 
 permissions:
   contents: write

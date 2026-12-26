@@ -1,34 +1,37 @@
 name: AI Agent Orchestration
 
+# The only scheduler: every other automation is started and awaited by the agents here.
 on:
   workflow_dispatch:
+    inputs:
+      slot:
+        type: choice
+        options: [morning, evening, check]
+        default: morning
   schedule:
-    - cron: "0 2 * * *"
+    - cron: "0 10 * * *"
+    - cron: "0 18 * * *"
+  # Only a change to the orchestrator itself starts a safe "check" cycle; code pushes do not.
   push:
     branches: [main]
     paths:
-      - ".github/agents/**"
       - ".github/workflows/agent_orchestration.yml"
-      - "api/**"
-      - "db/**"
-      - "scripts/**"
-      - "public/**"
-      - "tests/**"
-      - "catalog.json"
-      - "package.json"
-      - "package-lock.json"
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
-  group: repo-writes
-  cancel-in-progress: true
+  group: agent-orchestrator
+  cancel-in-progress: false
 
 jobs:
   orchestrate:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     env:
+      GH_TOKEN: ${{ github.token }}
+      SLOT: ${{ inputs.slot || (github.event_name == 'push' && 'check') || (github.event.schedule == '0 18 * * *' && 'evening') || 'morning' }}
       AGENT_ACTIONS: ${{ vars.AGENT_ACTIONS }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}
@@ -93,14 +96,17 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
       - name: Run AI agent orchestration
-        run: python scripts/agent_runtime.py --mode cloud
+        run: python scripts/agent_runtime.py --mode cloud --slot "$SLOT"
       - name: Verify MCP agent registry
+        if: always()
         run: |
           printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' | python scripts/mcp_server.py > /tmp/mcp-output.jsonl
           grep -q '"delegate"' /tmp/mcp-output.jsonl
       - name: Evaluate agent runtime
+        if: always()
         run: python scripts/agent_eval.py
       - name: Commit automated outputs
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
