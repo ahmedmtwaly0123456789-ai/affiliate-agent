@@ -2,6 +2,7 @@
 
 نظام متكامل يعمل سحابياً عبر **Vercel + GitHub Actions** بدون خادم خاص، ويغطي:
 - **اختيار وتحديث المنتجات تلقائياً** من سوق **Digistore24** (أو من `data/watchlist.json`) مع فحص يومي للروابط وتعطيل المعطّل.
+- **اكتشاف متعدد الشبكات** من Digistore24 وAwin وPartnerStack عبر APIs رسمية، مع فحص الروابط ودمج المنتجات في الكتالوج.
 - **صفحة هبوط عربية/إنجليزية متجاوبة (Link Hub)** على Vercel تُحدَّث تلقائياً من `catalog.json` ومنشورات الذكاء الاصطناعي.
 - **بوت تيليجرام ذكي (Gemini)** يرد على استفسارات المستخدمين بأزرار تصنيفات + أوامر إدارة للمشرف (`/stats`, `/top`, `/post`).
 - **نشر تلقائي متعدد القنوات** مرتين يومياً:
@@ -15,6 +16,9 @@
   - نقطة استقبال **S2S Postback / IPN** جاهزة على `/api/postback` لتسجيل المبيعات تلقائياً وإرسال إشعار فوري على تيليجرام.
 - **حلقة تعلم ذاتي أسبوعية** تعيد حساب `dynamic_score` تلقائياً لترتيب المنتجات الأعلى أداءً في المقدمة.
 - **لوحة إحصائيات محمية** على `/dashboard`.
+- **CRM وB2B على Neon PostgreSQL** مع مصادقة، عزل بيانات الشركات، اشتراكات، فواتير، مفاتيح API، وwebhooks.
+- **وكلاء ذكاء اصطناعي حقيقيون** عبر Gemini tool-calling، تفويض، صلاحيات، ذاكرة، تقييم ذاتي، MCP، وإعادة محاولة.
+- **حملات وروابط مختصرة** مع تتبع النقرات والتحويلات والإيرادات.
 
 ---
 
@@ -22,9 +26,14 @@
 ```text
 api/
   index.js              # الموجه الرئيسي (health, catalog, posts, feed, r, postback, stats, telegram)
+  crm.js / b2b.js       # واجهات CRM وB2B
+  campaigns.js / links.js / go.js # الحملات والروابط المختصرة
   lib/storage.js        # طبقة تخزين موحدة (Upstash Redis / Vercel KV أو Cloudflare KV)
   lib/catalog.js        # قراءة وتوحيد وترتيب الكتالوج وبناء روابط تتبع Digistore24
   lib/gemini.js         # تكامل Gemini مع إفصاح إلزامي
+  lib/database.js       # عميل Neon PostgreSQL
+  lib/crm-b2b.js        # منطق CRM/B2B والمصادقة والعزل
+  lib/affiliate-campaigns.js # الحملات والروابط والتتبع
 public/
   index.html            # صفحة الهبوط (عربي RTL + زر تبديل إنجليزي)
   styles.css            # تصميم تحريري نظيف (Vanilla CSS)
@@ -33,7 +42,16 @@ public/
   feed.xml / sitemap.xml / robots.txt
 scripts/
   common.py             # أدوات مشتركة بدون أي مكتبات خارجية
-  discover_products.py  # اكتشاف المنتجات من Digistore24 وإثرائها عبر Gemini
+  agent_runtime.py      # Runtime الوكلاء الحقيقي مع Gemini tool-calling
+  mcp_server.py         # MCP server لسجل الأدوات
+  affiliate_networks.py # محولات Digistore24 وAwin وPartnerStack
+  discover_products.py  # اكتشاف المنتجات وإثرائها عبر Gemini
+  content_quality.py    # بوابة الجودة والامتثال
+  seo_agent.py          # تحليل Niches وSEO
+  audience_agent.py     # شخصيات الجمهور
+  ab_hooks.py           # Hooks للاختبار
+  performance_agent.py  # EPC والتحويل والإيرادات والـ ROI
+  social_publisher.py   # TikTok/Facebook/Instagram عبر OAuth
   sync_catalog.py       # فحص الروابط ومزامنة KV وتوليد RSS/sitemap
   generate_and_publish.py # توليد ونشر المحتوى متعدد القنوات
   weekly_report.py      # التقرير الأسبوعي على تيليجرام
@@ -58,6 +76,13 @@ scripts/
 | `POSTBACK_SECRET` | Vercel (إلزامي) | رمز سري لحماية رابط `/api/postback`، وبدونه تُرفض الطلبات |
 | `TELEGRAM_WEBHOOK_SECRET` | Vercel (إلزامي للبوت) | يجب أن يطابق `secret_token` المرسل عند تفعيل الـ Webhook |
 | `DIGISTORE24_API_KEY` | GitHub (لاكتشاف المنتجات تلقائياً) | مفتاح Digistore24 API لاختيار أفضل عروض السوق تلقائياً |
+| `AWIN_API_TOKEN` | GitHub | Personal Access Token من Awin للبحث عن المنتجات |
+| `AWIN_PUBLISHER_ID` | GitHub | رقم حساب Publisher في Awin |
+| `PARTNERSTACK_API_KEY` | GitHub | مفتاح PartnerStack Partner API |
+| `DATABASE_URL` | Vercel + GitHub | connection string من Neon PostgreSQL |
+| `CRM_ADMIN_SECRET` | Vercel + GitHub | سر حماية واجهات CRM والحملات |
+| `VERCEL_TOKEN` | GitHub | توكن نشر Vercel الآلي |
+| `VERCEL_ORG_ID` / `VERCEL_PROJECT_ID` | GitHub | معرفات مشروع Vercel للنشر الآلي |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Vercel + GitHub | الأسهل مع Vercel (إضافة **Upstash Redis** بنقرة واحدة من Vercel Marketplace) |
 | `CF_ACCOUNT_ID` / `CF_CATALOG_KV_ID` / `CF_CHAT_KV_ID` / `CF_API_TOKEN` | Vercel + GitHub | بديل إذا كنت تفضل **Cloudflare KV** |
 | `AUTO_POST_WEBHOOK_URL` | GitHub (اختياري) | رابط Webhook لـ Make / n8n / Zapier للنشر على بقية الشبكات |
@@ -129,18 +154,21 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 و`PUT/PATCH&id=<uuid>` للتعديل، و`DELETE&id=<uuid>` للحذف. تُعرض مفاتيح API الخام
 مرة واحدة عند الإنشاء، ويُحفظ hash منها فقط في قاعدة البيانات.
 
-> **تنبيه أمني:** المصادقة الحالية مُعطلة حسب إعداد هذا الإصدار. لا تنشر هذه المسارات
-> للعامة قبل إضافة مصادقة وتفويض على مستوى الشركة والمستخدم.
+يتم حماية واجهات CRM والحملات بـ `CRM_ADMIN_SECRET`، ويُستخدم `company_id`
+لعزل سجلات الشركات. مفاتيح B2B تُستخدم كـ Bearer tokens وتدعم scopes.
+لا تنشر هذه المسارات دون ضبط الأسرار وتهيئة Neon.
 
 ## 4.3 أتمتة الوكلاء الكاملة
 
 يوجد Workflow باسم `AI Agent Orchestration` يعمل يومياً، وعند كل push إلى `main`
-وعند التشغيل اليدوي. يختار الوكلاء إجراءً آمناً عبر Gemini، ويستخدم fallback حتمياً
-عند غياب Gemini، ويشغل الاختبارات قبل أي مزامنة أو نشر.
+وعند التشغيل اليدوي. يستخدم `scripts/agent_runtime.py` Gemini function-calling
+لتفويض المهام إلى وكلاء متخصصين، ويستخدم fallback حتمياً عند غياب Gemini.
+يُشغل الاختبارات قبل أي مزامنة أو نشر.
 
-الإجراءات المسموحة: اختبارات، مزامنة الكتالوج، نشر المحتوى، التعلم الذاتي،
-مراقبة المنتجات، التقرير الأسبوعي، وترحيل قاعدة البيانات. لا ينفذ المنسق أوامر
-shell مولدة من الذكاء الاصطناعي؛ جميع الأوامر موجودة في allowlist ثابتة.
+الإجراءات المسموحة تشمل الاختبارات، مزامنة الكتالوج، نشر المحتوى، التعلم الذاتي،
+مراقبة المنتجات، التقرير الأسبوعي، ترحيل قاعدة البيانات، SEO، الجودة،
+المعرفة، الأداء، الحملات، النشر المعتمد، والنشر الاجتماعي.
+لا ينفذ المنسق أوامر shell مولدة من الذكاء الاصطناعي؛ جميع الأوامر موجودة في allowlist ثابتة.
 
 تُحفظ آخر 30 دورة في `data/agent_runs.json`. عند ضبط أسرار Vercel، ينشر Workflow
 الإصدار الإنتاجي تلقائياً بعد commit. عند غياب الأسرار، تستمر العمليات المحلية
@@ -154,7 +182,7 @@ shell مولدة من الذكاء الاصطناعي؛ جميع الأوامر 
 - ربط النقرات بالحملات والمنتجات، وقياس التحويلات والإيرادات.
 - واجهة إدارة في `/campaigns`.
 
-## 4.5 بوابة جودة ومراجعة بشرية
+## 4.5 بوابة جودة والتعلم من الفشل
 
 يجب أن يجتاز المحتوى بوابة الجودة قبل النشر:
 
@@ -164,13 +192,13 @@ shell مولدة من الذكاء الاصطناعي؛ جميع الأوامر 
 - منع ادعاءات الربح والنتائج الطبية والمالية المضمونة.
 - مراجعة أدلة اختيارية عبر Gemini.
 
-عند `REQUIRE_HUMAN_REVIEW=1` تُحفظ المسودات في `data/review_queue.json`.
-اعتمادها عبر:
+القيمة الافتراضية هي `REQUIRE_HUMAN_REVIEW=0`، لذلك يجتاز المحتوى بوابة الجودة
+ويُنشر تلقائياً من دون موافقة بشرية.
 
-```bash
-python scripts/review_content.py approve <item_id>
-python scripts/publish_approved.py
-```
+إذا فشل المحتوى، تُحذف المسودة ولا يُنشر، ويُسجل سبب الفشل في
+`data/knowledge/failures.json` ليستخدمه وكيل المعرفة في منع تكرار الخطأ.
+يمكن إعادة تفعيل المراجعة البشرية مؤقتاً بإضافة GitHub Variable باسم
+`REQUIRE_HUMAN_REVIEW` بقيمة `1`.
 
 ## 4.6 SEO، الجمهور، وA/B hooks
 
