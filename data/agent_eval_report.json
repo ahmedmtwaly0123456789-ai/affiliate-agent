@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "total": 3,
+  "passed": 3,
+  "failed": 0,
+  "results": [
+    {
+      "id": "testing-permission",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "expected": "passed",
+      "actual": "passed",
+      "passed": true
+    },
+    {
+      "id": "testing-denial",
+      "agent": "affiliate-testing",
+      "tool": "publish",
+      "expected": "denied",
+      "actual": "denied",
+      "passed": true
+    },
+    {
+      "id": "content-quality",
+      "agent": "affiliate-content",
+      "tool": "quality",
+      "expected": "passed",
+      "actual": "passed",
+      "passed": true
+    }
+  ]
+}

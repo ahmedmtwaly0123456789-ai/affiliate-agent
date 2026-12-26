@@ -323,7 +323,8 @@ export async function handleGo(req, res) {
     await databaseQuery(
       `INSERT INTO affiliate_click_events
        (click_id, short_link_id, campaign_id, product_id, ip_hash, country, user_agent, referrer)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       ON CONFLICT (click_id) DO NOTHING`,
       [
         clickId,
         link.id,

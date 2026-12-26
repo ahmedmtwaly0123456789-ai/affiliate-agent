@@ -4,10 +4,15 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from safety_controls import claim_publish, finish_publish
 
 ROOT = Path(__file__).resolve().parent.parent
 POSTS_PATH = ROOT / "data" / "posts.json"
@@ -99,6 +104,10 @@ def main() -> int:
         return 0
     text = str(post.get("text") or "")
     link = str(post.get("track_url") or "")
+    allowed, guard_key, reason = claim_publish(text, "social", str(post.get("product_id") or ""))
+    if not allowed:
+        print(f"[social] Publish guard blocked: {reason}")
+        return 0
     media_url = (os.environ.get("META_MEDIA_URL") or "").strip()
     results = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -108,6 +117,7 @@ def main() -> int:
         "instagram": post_instagram(text, media_url),
     }
     LOG_PATH.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    finish_publish(guard_key, "published", str(post.get("id") or ""))
     print(json.dumps(results, ensure_ascii=False, indent=2))
     return 0
 

@@ -9,8 +9,13 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
+from safety_controls import check_quota
+
 
 def _json_request(url: str, headers: dict[str, str], *, method: str = "GET", timeout: int = 25) -> dict[str, Any]:
+    ok, reason = check_quota("network_request")
+    if not ok:
+        raise RuntimeError(reason)
     request = urllib.request.Request(url, headers=headers, method=method)
     with urllib.request.urlopen(request, timeout=timeout) as response:
         payload = json.loads(response.read().decode("utf-8"))

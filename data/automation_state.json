@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "days": {
+    "2026-12-26": {
+      "agent_run": 1
+    }
+  },
+  "publish_attempts": {},
+  "consecutive_failures": 0
+}

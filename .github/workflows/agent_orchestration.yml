@@ -65,6 +65,13 @@ jobs:
       SKIP_LINK_CHECK: ${{ vars.SKIP_LINK_CHECK || '0' }}
       AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH || '1' }}
       AFFILIATE_CAMPAIGN_COST: ${{ vars.AFFILIATE_CAMPAIGN_COST || '0' }}
+      AUTOMATION_ENABLED: ${{ vars.AUTOMATION_ENABLED || '1' }}
+      MAX_PUBLISHES_PER_DAY: ${{ vars.MAX_PUBLISHES_PER_DAY || '5' }}
+      MAX_AGENT_RUNS_PER_DAY: ${{ vars.MAX_AGENT_RUNS_PER_DAY || '10' }}
+      MAX_NETWORK_REQUESTS_PER_HOUR: ${{ vars.MAX_NETWORK_REQUESTS_PER_HOUR || '100' }}
+      MAX_FAILURES_BEFORE_PAUSE: ${{ vars.MAX_FAILURES_BEFORE_PAUSE || '3' }}
+      WEBHOOK_SIGNING_SECRET: ${{ secrets.WEBHOOK_SIGNING_SECRET }}
+      WEBHOOK_MAX_ATTEMPTS: ${{ vars.WEBHOOK_MAX_ATTEMPTS || '4' }}
       SEO_NICHES: ${{ vars.SEO_NICHES }}
       TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
       TIKTOK_VIDEO_URL: ${{ secrets.TIKTOK_VIDEO_URL }}
@@ -91,6 +98,8 @@ jobs:
         run: |
           printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' | python scripts/mcp_server.py > /tmp/mcp-output.jsonl
           grep -q '"delegate"' /tmp/mcp-output.jsonl
+      - name: Evaluate agent runtime
+        run: python scripts/agent_eval.py
       - name: Commit automated outputs
         run: |
           git config user.name "github-actions[bot]"

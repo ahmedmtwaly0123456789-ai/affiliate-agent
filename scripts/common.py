@@ -350,20 +350,8 @@ def send_telegram_message(chat_id: str, text: str, bot_token: str | None = None)
 
 
 def post_webhook_json(url: str, payload: dict[str, Any]) -> bool:
-    if not url or not url.startswith(("http://", "https://")):
-        return False
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        method="POST",
-        headers={"Content-Type": "application/json", "User-Agent": "AffiliateAgentBot/2.0"},
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            return 200 <= resp.status < 300
-    except Exception as exc:
-        print(f"[warn] Webhook dispatch failed: {exc}")
-        return False
+    from webhook_security import post_secure_webhook
+    return post_secure_webhook(url, payload)
 
 
 def regenerate_feeds(catalog_data: dict[str, Any], posts_data: dict[str, Any]) -> None:

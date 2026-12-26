@@ -229,6 +229,55 @@ CREATE TABLE IF NOT EXISTS affiliate_conversions (
   converted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS publish_attempts (
+  content_hash TEXT PRIMARY KEY,
+  channel TEXT NOT NULL,
+  campaign TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL,
+  post_id TEXT,
+  reason TEXT,
+  attempt_count INTEGER NOT NULL DEFAULT 0,
+  next_attempt_at TIMESTAMPTZ,
+  processing_state TEXT NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS agent_run_events (
+  run_id TEXT PRIMARY KEY,
+  correlation_id TEXT NOT NULL,
+  agent TEXT NOT NULL,
+  tool TEXT NOT NULL,
+  status TEXT NOT NULL,
+  duration_ms INTEGER NOT NULL DEFAULT 0,
+  cost_usd NUMERIC(12,6) NOT NULL DEFAULT 0,
+  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS evidence_claims (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  claim TEXT NOT NULL,
+  source_url TEXT NOT NULL,
+  source_title TEXT,
+  published_at TIMESTAMPTZ,
+  evidence_excerpt TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS experiments (
+  id TEXT PRIMARY KEY,
+  hypothesis TEXT NOT NULL,
+  control_successes INTEGER NOT NULL DEFAULT 0,
+  control_trials INTEGER NOT NULL DEFAULT 0,
+  variant_successes INTEGER NOT NULL DEFAULT 0,
+  variant_trials INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'collecting',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_crm_deals_stage ON crm_deals(stage);
 CREATE INDEX IF NOT EXISTS idx_crm_deals_status ON crm_deals(status);
 CREATE INDEX IF NOT EXISTS idx_crm_tasks_status ON crm_tasks(status);

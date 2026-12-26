@@ -21,9 +21,17 @@ export function createDatabaseClient() {
 
 export async function databaseQuery(query, params = []) {
   const sql = createDatabaseClient();
-  try {
-    return await sql.query(query, params);
-  } catch (error) {
-    throw new DatabaseError("Database query failed", { cause: error });
+  const retryable = new Set(["40P01", "40001"]);
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      return await sql.query(query, params);
+    } catch (error) {
+      const code = error?.code || error?.cause?.code;
+      if (attempt < 3 && retryable.has(String(code))) {
+        await new Promise((resolve) => setTimeout(resolve, 10 + Math.random() * 40 * (2 ** attempt)));
+        continue;
+      }
+      throw new DatabaseError("Database query failed", { cause: error });
+    }
   }
 }

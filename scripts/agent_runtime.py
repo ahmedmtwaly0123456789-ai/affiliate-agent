@@ -10,6 +10,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -22,6 +23,8 @@ REPORT_PATH = ROOT / "data" / "agent_runs.json"
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from common import generate_with_gemini  # noqa: E402
+from observability import append_trace, correlation_id
+from safety_controls import check_kill_switch, check_quota, record_failure, record_success
 
 
 def utc_now_iso() -> str:
@@ -47,7 +50,7 @@ def load_permissions() -> dict[str, list[str]]:
         "affiliate-orchestrator": ["delegate", "read_memory", "write_memory", "run_tests"],
         "affiliate-deployment": ["run_tests", "sync_catalog", "db_migrate", "read_memory", "write_memory"],
         "affiliate-storage": ["run_tests", "read_memory", "write_memory"],
-        "affiliate-testing": ["run_tests", "read_memory", "write_memory"],
+        "affiliate-testing": ["run_tests", "agent_eval", "read_memory", "write_memory"],
         "affiliate-content": ["quality", "publish", "publish_approved", "social", "audience", "ab_hooks", "read_memory", "write_memory"],
         "affiliate-crm-b2b": ["run_tests", "db_migrate", "read_memory", "write_memory"],
         "affiliate-niche-seo": ["seo_niche", "audience", "ab_hooks", "read_memory", "write_memory"],
@@ -55,7 +58,7 @@ def load_permissions() -> dict[str, list[str]]:
         "affiliate-performance": ["performance", "read_memory", "write_memory"],
         "affiliate-campaigns": ["campaigns", "read_memory", "write_memory"],
         "affiliate-human-review": ["publish_approved", "read_memory", "write_memory"],
-        "affiliate-knowledge": ["knowledge", "read_memory", "write_memory"],
+        "affiliate-knowledge": ["knowledge", "knowledge_engine", "experiment", "evidence", "read_memory", "write_memory"],
         "affiliate-social-publisher": ["social", "quality", "read_memory", "write_memory"],
         "affiliate-audience-hooks": ["audience", "ab_hooks", "quality", "read_memory", "write_memory"],
     }
@@ -130,6 +133,10 @@ TOOL_COMMANDS = {
     "social": [[sys.executable, "scripts/social_publisher.py"]],
     "audience": [[sys.executable, "scripts/audience_agent.py"]],
     "ab_hooks": [[sys.executable, "scripts/ab_hooks.py"]],
+    "experiment": [[sys.executable, "scripts/experiment_engine.py"]],
+    "knowledge_engine": [[sys.executable, "scripts/knowledge_engine.py"]],
+    "evidence": [[sys.executable, "scripts/evidence_registry.py"]],
+    "agent_eval": [[sys.executable, "scripts/agent_eval.py"]],
 }
 
 FALLBACK_TOOLS = {
@@ -221,25 +228,54 @@ def execute_tool(name: str, args: dict[str, Any] | None = None, agent: str = "af
     args = args or {}
     permissions = load_permissions()
     allowed = permissions.get(agent, [])
+    started = time.monotonic()
+    correlation = correlation_id()
+    enabled, pause_reason = check_kill_switch()
+    if not enabled:
+        append_trace(correlation=correlation, agent=agent, tool=name, status="paused", duration_ms=0)
+        return {"status": "paused", "reason": pause_reason}
     if name not in allowed:
+        append_trace(correlation=correlation, agent=agent, tool=name, status="denied", duration_ms=0)
         return {"status": "denied", "error": f"{agent} lacks permission for {name}"}
     if name in TOOL_COMMANDS:
+        if name != "run_tests":
+            ok, quota_reason = check_quota("agent_run")
+            if not ok:
+                return {"status": "paused", "reason": quota_reason}
         if name == "db_migrate" and not os.environ.get("DATABASE_URL"):
             return {"status": "skipped", "reason": "DATABASE_URL is not configured"}
         results = [execute_command(command) for command in TOOL_COMMANDS[name]]
-        return {
+        result = {
             "status": "passed" if all(item["status"] == "passed" for item in results) else "failed",
             "commands": results,
         }
+        append_trace(
+            correlation=correlation,
+            agent=agent,
+            tool=name,
+            status=result["status"],
+            duration_ms=int((time.monotonic() - started) * 1000),
+            metadata={"commands": len(results)},
+        )
+        if result["status"] == "passed":
+            record_success()
+        else:
+            record_failure()
+        return result
     if name == "read_memory":
-        return {"status": "passed", "memory": load_memory()}
+        result = {"status": "passed", "memory": load_memory()}
+        append_trace(correlation=correlation, agent=agent, tool=name, status="passed", duration_ms=int((time.monotonic() - started) * 1000))
+        return result
     if name == "write_memory":
         append_memory(agent, str(args.get("kind", "note")), args.get("content", ""))
+        append_trace(correlation=correlation, agent=agent, tool=name, status="passed", duration_ms=int((time.monotonic() - started) * 1000))
         return {"status": "passed"}
     if name == "delegate":
         target = str(args.get("agent", "")).strip()
         task = str(args.get("task", "")).strip()
-        return run_specialized_agent(target, task)
+        result = run_specialized_agent(target, task)
+        append_trace(correlation=correlation, agent=agent, tool=name, status=result["status"], duration_ms=int((time.monotonic() - started) * 1000))
+        return result
     return {"status": "failed", "error": f"Unknown tool: {name}"}
 
 

@@ -22,9 +22,86 @@ import audience_agent
 import ab_hooks
 import affiliate_networks
 import agent_runtime
+import safety_controls
+import knowledge_engine
+import evidence_registry
+import webhook_security
+import agent_eval
+import experiment_engine
 
 
 class AffiliateScriptsTests(unittest.TestCase):
+    def test_publish_guard_blocks_duplicate_content(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with unittest.mock.patch.object(safety_controls, "STATE_PATH", Path(tmp) / "state.json"):
+                allowed, key, reason = safety_controls.claim_publish("same text", "web")
+                self.assertTrue(allowed)
+                self.assertEqual(reason, "")
+                allowed2, key2, reason2 = safety_controls.claim_publish("same text", "web")
+                self.assertFalse(allowed2)
+                self.assertEqual(key, key2)
+                self.assertIn("Duplicate", reason2)
+
+    def test_experiment_promotion_requires_samples(self):
+        experiment = {
+            "control": {"successes": 2, "trials": 30},
+            "variant": {"successes": 5, "trials": 30},
+        }
+        self.assertEqual(experiment_engine.evaluate_experiment(experiment), "collecting")
+
+    def test_experiment_rollback_when_variant_is_worse(self):
+        experiment = {
+            "control": {"successes": 20, "trials": 100},
+            "variant": {"successes": 10, "trials": 100},
+        }
+        self.assertEqual(experiment_engine.evaluate_experiment(experiment), "rollback")
+
+    def test_knowledge_engine_signatures(self):
+        failure = {
+            "reason": "quality_gate_failed",
+            "checks": {
+                "disclosure": {"passed": False},
+                "single_cta": {"passed": True},
+            },
+        }
+        self.assertEqual(
+            knowledge_engine.signature(failure),
+            "quality_gate_failed|disclosure",
+        )
+
+    def test_evidence_registry_requires_evidence(self):
+        with self.assertRaises(ValueError):
+            evidence_registry.register_claim(
+                claim="Claim",
+                source_url="",
+                source_title="",
+                published_at="",
+                evidence_excerpt="",
+            )
+
+    def test_webhook_security_rejects_private_target(self):
+        ok, reason = webhook_security.validate_target("https://127.0.0.1/hook")
+        self.assertFalse(ok)
+        self.assertIn("Private", reason)
+
+    def test_agent_eval_fixture_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with unittest.mock.patch.object(
+                agent_eval,
+                "load_cases",
+                return_value=[
+                    {"id": "denied", "agent": "affiliate-testing", "tool": "publish", "expected": "denied"}
+                ],
+            ), unittest.mock.patch.object(
+                agent_eval,
+                "REPORT_PATH",
+                Path(tmp) / "agent_eval_report.json",
+            ), unittest.mock.patch(
+                "agent_runtime.execute_tool",
+                return_value={"status": "denied"},
+            ):
+                report = agent_eval.run_evals()
+        self.assertEqual(report["passed"], 1)
     def test_awin_normalization_requires_tracking_link(self):
         entry = {
             "uniqueProductId": "en_GB:gtin:123",

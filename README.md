@@ -270,6 +270,38 @@ DISCOVERY_MAX_ITEMS=12
 تُضاف مفاتيح API إلى GitHub Secrets، بينما تُضاف القيم غير السرية إلى GitHub Variables.
 لا يمكن إنشاء API Key تلقائياً؛ يجب إنشاءه مرة واحدة من حساب كل منصة.
 
+## 4.11 الحماية والتعلم الذاتي المتقدم
+
+يتضمن المشروع طبقات حماية وتشغيل إضافية:
+
+- **Publish Guard:** يمنع النشر المكرر ويحتفظ بحالات publishing/published/verification_pending.
+- **Kill Switch:** تعطيل كل الأتمتة عبر `AUTOMATION_ENABLED=0`.
+- **Quotas:** حدود يومية للنشر وتشغيل الوكلاء والطلبات الشبكية.
+- **Idempotency:** منع تكرار النقرات والتحويلات عبر مفاتيح فريدة.
+- **Database retries:** إعادة محاولة deadlock وserialization failures.
+- **Webhook security:** HTTPS فقط، حظر IP الداخلي، توقيع HMAC، retries.
+- **Experiment engine:** تقييم التجارب، confidence threshold، promotion وrollback.
+- **Knowledge engine:** إنشاء failure signatures وقواعد تعلم من الأخطاء المتكررة.
+- **Evidence registry:** تسجيل الادعاءات والمصادر وأجزاء الأدلة.
+- **Agent evals:** اختبار صلاحيات الوكلاء واختيار الأدوات.
+- **Observability:** correlation IDs، durations، tool calls، and cost fields.
+
+المتغيرات المرتبطة:
+
+```text
+AUTOMATION_ENABLED=1
+MAX_PUBLISHES_PER_DAY=5
+MAX_AGENT_RUNS_PER_DAY=10
+MAX_NETWORK_REQUESTS_PER_HOUR=100
+MAX_FAILURES_BEFORE_PAUSE=3
+WEBHOOK_SIGNING_SECRET=
+WEBHOOK_MAX_ATTEMPTS=4
+```
+
+يُحفظ سجل التشغيل في `data/agent_trace.json`، وحالة الحماية في
+`data/automation_state.json`، والتجارب في `data/experiments.json`,
+والقواعد المتعلمة في `data/learned_rules.json`.
+
 > **ملاحظة:** جميع الـ Workflows مصممة لتعمل بأمان بدون فشل متسلسل حتى قبل إضافة جميع المفاتيح الاختيارية؛ وبمجرد إضافة المفتاح تعمل القناة الخاصة به تلقائياً في الدورة التالية.
 
 ---

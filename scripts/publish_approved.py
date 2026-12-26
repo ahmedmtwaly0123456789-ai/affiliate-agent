@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from common import load_catalog, load_posts, regenerate_feeds, save_posts, send_telegram_message, post_webhook_json
+from safety_controls import claim_publish, finish_publish
 
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE_PATH = ROOT / "data" / "review_queue.json"
@@ -17,6 +18,10 @@ QUEUE_PATH = ROOT / "data" / "review_queue.json"
 
 def publish_record(record: dict) -> None:
     text = str(record.get("text") or "")
+    allowed, key, reason = claim_publish(text, "approved", str(record.get("product_id") or ""))
+    if not allowed:
+        print(f"[review] Publish guard blocked: {reason}")
+        return
     channel_id = (os.environ.get("TELEGRAM_CHANNEL_ID") or "").strip()
     if channel_id and send_telegram_message(channel_id, text):
         record.setdefault("channels", []).append("telegram_channel")
@@ -26,6 +31,7 @@ def publish_record(record: dict) -> None:
     discord_url = (os.environ.get("DISCORD_WEBHOOK_URL") or "").strip()
     if discord_url and post_webhook_json(discord_url, {"content": text[:1950]}):
         record.setdefault("channels", []).append("discord")
+    finish_publish(key, "published", str(record.get("id") or ""))
 
 
 def main() -> int:

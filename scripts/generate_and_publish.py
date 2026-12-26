@@ -25,6 +25,7 @@ from common import (
     utc_now_iso,
 )
 from content_quality import quality_gate
+from safety_controls import claim_publish, finish_publish, record_failure, record_success
 
 ANGLES = [
     ("مراجعة مختصرة", "اكتب مراجعة صريحة ومختصرة من 4-6 أسطر تشرح لمن يناسب المنتج."),
@@ -62,6 +63,9 @@ def build_template_post(product: dict[str, Any], track_url: str, angle_label: st
 
 
 def main() -> None:
+    if os.environ.get("AUTOMATION_ENABLED", "1") == "0":
+        print("[publish] Automation disabled by kill switch.")
+        return
     catalog = load_catalog()
     posts_data = load_posts()
     existing_posts = posts_data.get("posts", [])
@@ -115,6 +119,11 @@ def main() -> None:
         "channels": ["web", "rss"],
     }
 
+    allowed, publish_guard_key, guard_reason = claim_publish(text, "web", str(product.get("id") or ""))
+    if not allowed:
+        print(f"[publish] Publish guard blocked: {guard_reason}")
+        return
+
     gate = quality_gate(
         text,
         product,
@@ -135,6 +144,8 @@ def main() -> None:
             "product_id": str(product.get("id") or ""),
         })
         failure_path.write_text(json.dumps(failures, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        finish_publish(publish_guard_key, "failed", reason="quality_gate_failed")
+        record_failure()
         print(f"[publish] Quality gate failed; deleted draft and recorded learning.")
         return
 
@@ -177,6 +188,8 @@ def main() -> None:
     posts_data["posts"] = [post_record, *existing_posts][:50]
     save_posts(posts_data)
     regenerate_feeds(catalog, posts_data)
+    finish_publish(publish_guard_key, "published", post_id)
+    record_success()
     print(f"[publish] Saved {post_id} and regenerated RSS/sitemap. Channels: {', '.join(post_record['channels'])}")
 
 

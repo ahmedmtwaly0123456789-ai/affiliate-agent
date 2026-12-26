@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "time": "2026-12-26T14:29:43Z",
+      "correlation_id": "808d7475122346198282529346060cbf",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "status": "passed",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 3
+      }
+    },
+    {
+      "time": "2026-12-26T14:29:43Z",
+      "correlation_id": "75b5ddc985c943db8abc7b9b840e0941",
+      "agent": "affiliate-testing",
+      "tool": "publish",
+      "status": "denied",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {}
+    },
+    {
+      "time": "2026-12-26T14:30:08Z",
+      "correlation_id": "b9aa43d766394d3dbfb2f691b0d94a1a",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "status": "passed",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 3
+      }
+    },
+    {
+      "time": "2026-12-26T14:30:08Z",
+      "correlation_id": "7736b2856e684f089256570f123be44f",
+      "agent": "affiliate-testing",
+      "tool": "publish",
+      "status": "denied",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {}
+    },
+    {
+      "time": "2026-12-26T14:30:08Z",
+      "correlation_id": "8cf427acccf444d5aef5ed669797f2d9",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "status": "passed",
+      "duration_ms": 1289,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 3
+      }
+    },
+    {
+      "time": "2026-12-26T14:30:08Z",
+      "correlation_id": "afc8cd536f3e49f7b090457731e6ae44",
+      "agent": "affiliate-testing",
+      "tool": "publish",
+      "status": "denied",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {}
+    },
+    {
+      "time": "2026-12-26T14:30:08Z",
+      "correlation_id": "19791e158b784fdb8e79be4111053b61",
+      "agent": "affiliate-content",
+      "tool": "quality",
+      "status": "passed",
+      "duration_ms": 73,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 1
+      }
+    },
+    {
+      "time": "2026-12-26T14:30:41Z",
+      "correlation_id": "c671819062e2407b8b75314c8f181c36",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "status": "passed",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 3
+      }
+    },
+    {
+      "time": "2026-12-26T14:30:41Z",
+      "correlation_id": "e77d32c75b9d401186bf7a2cb92e8684",
+      "agent": "affiliate-testing",
+      "tool": "publish",
+      "status": "denied",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {}
+    }
+  ],
+  "updated_at": "2026-12-26T14:30:41Z"
+}
