@@ -56,11 +56,17 @@ class AffiliateScriptsTests(unittest.TestCase):
         self.assertEqual(result["status"], "denied")
 
     def test_agent_runtime_fallback_tool_is_allowed(self):
-        result = agent_runtime.execute_tool(
-            "run_tests",
-            agent="affiliate-testing",
-        )
-        self.assertIn(result["status"], {"passed", "failed"})
+        with unittest.mock.patch.object(
+            agent_runtime,
+            "execute_command",
+            return_value={"status": "passed", "exit_code": 0},
+        ) as execute_command:
+            result = agent_runtime.execute_tool(
+                "run_tests",
+                agent="affiliate-testing",
+            )
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(execute_command.call_count, 3)
 
     def test_mcp_tool_declarations_are_valid(self):
         declarations = agent_runtime.tool_declarations()
