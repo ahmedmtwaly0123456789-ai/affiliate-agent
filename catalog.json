@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated_at": "2026-12-26T12:00:22Z",
+  "updated_at": "2026-12-25T15:55:19Z",
   "affiliate_id": "ahmedmtwaly012345678a793",
   "items": [
     {
@@ -33,9 +33,7 @@
       "dynamic_score": 1.1,
       "active": true,
       "featured": true,
-      "source": "seed",
-      "last_checked": "2026-12-26T12:00:20Z",
-      "fail_count": 1
+      "source": "seed"
     },
     {
       "id": "biz-1",
@@ -67,9 +65,7 @@
       "dynamic_score": 1.2,
       "active": true,
       "featured": true,
-      "source": "seed",
-      "last_checked": "2026-12-26T12:00:20Z",
-      "fail_count": 1
+      "source": "seed"
     },
     {
       "id": "prod-1",
@@ -101,9 +97,7 @@
       "dynamic_score": 1.0,
       "active": true,
       "featured": false,
-      "source": "seed",
-      "last_checked": "2026-12-26T12:00:22Z",
-      "fail_count": 1
+      "source": "seed"
     }
   ]
 }
