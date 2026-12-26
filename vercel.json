@@ -2,28 +2,114 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {
-    "api/index.js": { "includeFiles": "{catalog.json,data/posts.json,content/articles/*.md}" }
+    "api/index.js": {
+      "includeFiles": "{catalog.json,data/posts.json,content/articles/*.md}"
+    }
   },
   "headers": [
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
       ]
     },
     {
       "source": "/feed.xml",
       "headers": [
-        { "key": "Content-Type", "value": "application/rss+xml; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=900" }
+        {
+          "key": "Content-Type",
+          "value": "application/rss+xml; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=900"
+        }
       ]
     }
   ],
   "rewrites": [
-    { "source": "/r", "destination": "/api/index.js?route=r" },
-    { "source": "/health", "destination": "/api/index.js?route=health" },
-    { "source": "/telegram", "destination": "/api/index.js?route=telegram" },
-    { "source": "/postback", "destination": "/api/index.js?route=postback" },
-    { "source": "/go/:code", "destination": "/api/go.js?code=:code" }
+    {
+      "source": "/api/health",
+      "destination": "/api/index.js?route=health"
+    },
+    {
+      "source": "/api/catalog",
+      "destination": "/api/index.js?route=catalog"
+    },
+    {
+      "source": "/api/posts",
+      "destination": "/api/index.js?route=posts"
+    },
+    {
+      "source": "/api/feed",
+      "destination": "/api/index.js?route=feed"
+    },
+    {
+      "source": "/api/r",
+      "destination": "/api/index.js?route=r"
+    },
+    {
+      "source": "/api/postback",
+      "destination": "/api/index.js?route=postback"
+    },
+    {
+      "source": "/api/stats",
+      "destination": "/api/index.js?route=stats"
+    },
+    {
+      "source": "/api/telegram",
+      "destination": "/api/index.js?route=telegram"
+    },
+    {
+      "source": "/api/crm",
+      "destination": "/api/index.js?route=crm"
+    },
+    {
+      "source": "/api/b2b",
+      "destination": "/api/index.js?route=b2b"
+    },
+    {
+      "source": "/api/campaigns",
+      "destination": "/api/index.js?route=campaigns"
+    },
+    {
+      "source": "/api/links",
+      "destination": "/api/index.js?route=links"
+    },
+    {
+      "source": "/api/go",
+      "destination": "/api/index.js?route=go"
+    },
+    {
+      "source": "/api/crm/:resource",
+      "destination": "/api/index.js?route=crm&resource=:resource"
+    },
+    {
+      "source": "/api/b2b/:resource",
+      "destination": "/api/index.js?route=b2b&resource=:resource"
+    },
+    {
+      "source": "/r",
+      "destination": "/api/index.js?route=r"
+    },
+    {
+      "source": "/health",
+      "destination": "/api/index.js?route=health"
+    },
+    {
+      "source": "/telegram",
+      "destination": "/api/index.js?route=telegram"
+    },
+    {
+      "source": "/postback",
+      "destination": "/api/index.js?route=postback"
+    },
+    {
+      "source": "/go/:code",
+      "destination": "/api/index.js?route=go&code=:code"
+    }
   ]
 }

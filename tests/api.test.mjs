@@ -1,21 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import handler, { isAutomatedRequest, scrubQuestion } from "../api/index.js";
-import catalogHandler from "../api/catalog.js";
-import crmHandler from "../api/crm.js";
-import b2bHandler from "../api/b2b.js";
-import campaignsHandler from "../api/campaigns.js";
-import linksHandler from "../api/links.js";
-import goHandler from "../api/go.js";
-import { pickArticles } from "../api/lib/articles.js";
+import { pickArticles } from "../lib/articles.js";
+import { guardWrite } from "../lib/crm-b2b.js";
+import fs from "node:fs";
 import {
   buildAffiliateRedirectUrl,
   matchCatalogByQuery,
   normalizeCatalogPayload,
   rankActiveCatalog,
   sanitizeTrackingToken
-} from "../api/lib/catalog.js";
-import { kvSetJson, StorageError } from "../api/lib/storage.js";
+} from "../lib/catalog.js";
+import { kvSetJson, StorageError } from "../lib/storage.js";
 
 function makeMockRes() {
   const res = {
@@ -113,7 +109,7 @@ test("GET /api/catalog returns active ranked offers with track_url", async () =>
 
 test("direct /api/catalog wrapper uses the main handler", async () => {
   const res = makeMockRes();
-  await catalogHandler(
+  await handler(
     { method: "GET", url: "/api/catalog", headers: { host: "example.vercel.app" } },
     res
   );
@@ -239,7 +235,7 @@ test("CRM and B2B APIs report an unavailable database explicitly", async () => {
   process.env.CRM_ADMIN_SECRET = "test-crm-admin";
   try {
     const crmRes = makeMockRes();
-    await crmHandler(
+    await handler(
       {
         method: "GET",
         url: "/api/crm?resource=contacts&company_id=11111111-1111-1111-1111-111111111111",
@@ -251,7 +247,7 @@ test("CRM and B2B APIs report an unavailable database explicitly", async () => {
     assert.equal(crmRes.body.error, "Database temporarily unavailable");
 
     const b2bRes = makeMockRes();
-    await b2bHandler(
+    await handler(
       {
         method: "GET",
         url: "/api/b2b?resource=companies&company_id=11111111-1111-1111-1111-111111111111",
@@ -273,14 +269,14 @@ test("campaign and short-link APIs enforce admin authentication", async () => {
   delete process.env.CRM_ADMIN_SECRET;
   try {
     const campaignsRes = makeMockRes();
-    await campaignsHandler(
+    await handler(
       { method: "GET", url: "/api/campaigns", headers: { host: "example.vercel.app" } },
       campaignsRes
     );
     assert.equal(campaignsRes.statusCode, 503);
 
     const linksRes = makeMockRes();
-    await linksHandler(
+    await handler(
       { method: "GET", url: "/api/links", headers: { host: "example.vercel.app" } },
       linksRes
     );
@@ -298,7 +294,7 @@ test("campaign API reports unavailable database with valid admin secret", async 
   delete process.env.DATABASE_URL;
   try {
     const res = makeMockRes();
-    await campaignsHandler(
+    await handler(
       {
         method: "GET",
         url: "/api/campaigns",
@@ -309,7 +305,7 @@ test("campaign API reports unavailable database with valid admin secret", async 
     assert.equal(res.statusCode, 503);
 
     const goRes = makeMockRes();
-    await goHandler(
+    await handler(
       { method: "GET", url: "/api/go?code=demo", headers: { host: "example.vercel.app" } },
       goRes
     );
@@ -370,4 +366,29 @@ test("visitor questions are scrubbed of contact details", () => {
 test("pickArticles returns only related articles", () => {
   const articles = [{ slug: "a", title: "العمل الحر", body: "نصائح" }, { slug: "b", title: "اللياقة", body: "تمارين" }];
   assert.deepEqual(pickArticles(articles, "أريد تمارين؟").map((a) => a.slug), ["b"]);
+});
+
+test("tenant keys cannot change billing, plans or widen their own scopes", () => {
+  const tenant = { actor: "api-key:A", scopes: ["api_keys:write", "companies:write"] };
+  for (const args of [
+    ["invoices", "PATCH", { status: "paid" }],
+    ["companies", "PATCH", { plan: "enterprise" }],
+    ["companies", "PATCH", { limits: {} }],
+    ["companies", "POST", { name: "x" }],
+    ["api_keys", "POST", { scopes: ["*"] }],
+    ["api_keys", "PATCH", { scopes: ["invoices:write"] }]
+  ]) {
+    assert.throws(() => guardWrite(tenant, ...args), /Forbidden/, JSON.stringify(args));
+  }
+  guardWrite(tenant, "companies", "PATCH", { name: "new" });
+  guardWrite(tenant, "api_keys", "POST", { scopes: ["companies:write"] });
+  guardWrite({ actor: "admin", scopes: ["*"] }, "invoices", "PATCH", { status: "paid" });
+});
+
+test("api folder stays within the Vercel Hobby function limit and every route is rewritten", () => {
+  assert.deepEqual(fs.readdirSync("api"), ["index.js"]);
+  const { rewrites } = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
+  for (const name of ["health", "catalog", "r", "telegram", "crm", "b2b", "campaigns", "links", "go"]) {
+    assert.ok(rewrites.some((r) => r.source === `/api/${name}`), name);
+  }
 });

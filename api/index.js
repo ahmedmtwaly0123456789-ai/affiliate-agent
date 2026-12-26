@@ -7,16 +7,18 @@ import {
   getPosts,
   matchCatalogByQuery,
   sanitizeTrackingToken
-} from "./lib/catalog.js";
-import { askGeminiForRecommendation, generateWithGemini, isGeminiEnabled } from "./lib/gemini.js";
+} from "../lib/catalog.js";
+import { askGeminiForRecommendation, generateWithGemini, isGeminiEnabled } from "../lib/gemini.js";
 import {
   getStorageMode,
   kvGetJson,
   kvListJson,
   kvSetJson,
   StorageError
-} from "./lib/storage.js";
-import { databaseQuery, DatabaseError, getDatabaseUrl } from "./lib/database.js";
+} from "../lib/storage.js";
+import { databaseQuery, DatabaseError, getDatabaseUrl } from "../lib/database.js";
+import { handleCrmB2b } from "../lib/crm-b2b.js";
+import { handleCampaigns, handleLinks, handleGo } from "../lib/affiliate-campaigns.js";
 
 function safeCompare(a, b) {
   if (!a || !b) return false;
@@ -292,6 +294,13 @@ export default async function handler(req, res) {
   const url = new URL(rawUrl, baseUrl);
   const route = url.searchParams.get("route");
   const isIndexPath = cleanPath === "/api/index.js" || cleanPath === "/index.js";
+
+  // All endpoints share this one function (Vercel Hobby allows at most 12 per deployment)
+  const section = route || cleanPath.match(/^\/(?:api\/)?(crm|b2b|campaigns|links|go)(?:\/|$)/)?.[1];
+  if (section === "crm" || section === "b2b") return handleCrmB2b(req, res, section);
+  if (section === "campaigns") return handleCampaigns(req, res);
+  if (section === "links") return handleLinks(req, res);
+  if (section === "go") return handleGo(req, res);
 
   // 1. Health check
   if (

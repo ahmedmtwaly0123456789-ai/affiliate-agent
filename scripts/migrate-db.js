@@ -10,8 +10,15 @@ if (!databaseUrl) {
 const schema = fs.readFileSync(new URL("../db/schema.sql", import.meta.url), "utf8");
 const sql = neon(databaseUrl);
 
+// Neon's HTTP driver accepts one statement per query
+const statements = schema
+  .replace(/^\s*--.*$/gm, "")
+  .split(/;\s*$/m)
+  .map((s) => s.trim())
+  .filter(Boolean);
+
 try {
-  await sql.query(schema);
+  for (const statement of statements) await sql.query(statement);
   console.log("CRM/B2B database schema applied.");
 } catch (error) {
   console.error("Database migration failed:", error);

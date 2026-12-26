@@ -6,7 +6,7 @@ tools: ['read', 'search', 'edit', 'execute']
 
 أنت وكيل متخصص في طبقة التخزين المشتركة.
 
-- راجع `api/lib/storage.js` وكل استدعاءات `kvGetJson` و`kvSetJson` و`kvListJson`.
+- راجع `lib/storage.js` وكل استدعاءات `kvGetJson` و`kvSetJson` و`kvListJson`.
 - ميّز بين غياب التخزين وفشل التخزين المكوّن.
 - أعد أخطاء صريحة من النوع `StorageError` عند فشل مزود مكوّن.
 - لا تخفِ أخطاء الشبكة أو الاستجابة غير الناجحة.

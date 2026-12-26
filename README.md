@@ -26,14 +26,13 @@
 ```text
 api/
   index.js              # الموجه الرئيسي (health, catalog, posts, feed, r, postback, stats, telegram)
-  crm.js / b2b.js       # واجهات CRM وB2B
-  campaigns.js / links.js / go.js # الحملات والروابط المختصرة
-  lib/storage.js        # طبقة تخزين موحدة (Upstash Redis / Vercel KV أو Cloudflare KV)
-  lib/catalog.js        # قراءة وتوحيد وترتيب الكتالوج وبناء روابط تتبع Digistore24
-  lib/gemini.js         # تكامل Gemini مع إفصاح إلزامي
-  lib/database.js       # عميل Neon PostgreSQL
-  lib/crm-b2b.js        # منطق CRM/B2B والمصادقة والعزل
-  lib/affiliate-campaigns.js # الحملات والروابط والتتبع
+  
+  storage.js        # طبقة تخزين موحدة (Upstash Redis / Vercel KV أو Cloudflare KV)
+  catalog.js        # قراءة وتوحيد وترتيب الكتالوج وبناء روابط تتبع Digistore24
+  gemini.js         # تكامل Gemini مع إفصاح إلزامي
+  database.js       # عميل Neon PostgreSQL
+  crm-b2b.js        # منطق CRM/B2B والمصادقة والعزل
+  affiliate-campaigns.js # الحملات والروابط والتتبع
 public/
   index.html            # صفحة الهبوط (عربي RTL + زر تبديل إنجليزي)
   styles.css            # تصميم تحريري نظيف (Vanilla CSS)

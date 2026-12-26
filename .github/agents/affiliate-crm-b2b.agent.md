@@ -6,7 +6,7 @@ tools: ['read', 'search', 'edit', 'execute']
 
 أنت وكيل متخصص في CRM وB2B لهذا المستودع.
 
-- راجع `api/lib/crm-b2b.js` و`db/schema.sql` قبل أي تعديل.
+- راجع `lib/crm-b2b.js` و`db/schema.sql` قبل أي تعديل.
 - استخدم allowlist للجداول والحقول ولا تنشئ SQL ديناميكياً من مدخلات غير موثقة.
 - حافظ على فصل CRM عن B2B، مع ربط الشركات بالاشتراكات والفواتير ومفاتيح API.
 - لا تخزن مفاتيح API الخام؛ خزّن hash وprefix فقط.
