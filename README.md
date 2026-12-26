@@ -92,6 +92,122 @@ npm run test:node
 python3 -m unittest discover -s tests -p "test_*.py" -v
 ```
 
+## 4.1 مسارات API المباشرة
+
+تعرض ملفات `api/*.js` مسارات Vercel المباشرة مثل `/api/catalog` و`/api/health` و`/api/feed`
+بدلاً من الاعتماد على rewrite عام. هذا يجعل التوجيه مستقلاً عن إعدادات إعادة الكتابة في Vercel.
+
+عندما يكون تخزين KV مضبوطاً، تفشل عمليات الكتابة أو القراءة ذات الصلة بخطأ صريح
+بدلاً من إخفاء الفشل والرد بنجاح. في وضع عدم وجود تخزين، تستمر المسارات العامة
+في العمل، بينما تتطلب مسارات تتبع المبيعات والتقارير تخزيناً فعّالاً.
+
+## 4.2 CRM وB2B على Neon PostgreSQL
+
+يتضمن المشروع واجهات CRM وB2B تعمل على قاعدة بيانات PostgreSQL عبر Neon:
+
+- CRM: جهات الاتصال، الصفقات، خط المبيعات، المهام، الملاحظات، الحملات، والتحليلات.
+- B2B: الشركات، أعضاء الفرق، الاشتراكات، الفواتير، مفاتيح API، ولوحة الشريك.
+- ضبط `DATABASE_URL` إلى connection string الخاص بـ Neon.
+- تشغيل `npm run db:migrate` لإنشاء الجداول والفهارس.
+
+المسارات الأساسية:
+
+```text
+/api/crm?resource=contacts
+/api/crm?resource=deals
+/api/crm?resource=pipeline
+/api/crm?resource=analytics
+/api/b2b?resource=companies
+/api/b2b?resource=team_members
+/api/b2b?resource=subscriptions
+/api/b2b?resource=invoices
+/api/b2b?resource=api_keys
+/api/b2b?resource=partner_dashboard&company_id=<uuid>
+```
+
+تدعم الموارد العامة `GET` للقائمة أو `GET&id=<uuid>` للسجل، و`POST` لإنشاء سجل،
+و`PUT/PATCH&id=<uuid>` للتعديل، و`DELETE&id=<uuid>` للحذف. تُعرض مفاتيح API الخام
+مرة واحدة عند الإنشاء، ويُحفظ hash منها فقط في قاعدة البيانات.
+
+> **تنبيه أمني:** المصادقة الحالية مُعطلة حسب إعداد هذا الإصدار. لا تنشر هذه المسارات
+> للعامة قبل إضافة مصادقة وتفويض على مستوى الشركة والمستخدم.
+
+## 4.3 أتمتة الوكلاء الكاملة
+
+يوجد Workflow باسم `AI Agent Orchestration` يعمل يومياً، وعند كل push إلى `main`
+وعند التشغيل اليدوي. يختار الوكلاء إجراءً آمناً عبر Gemini، ويستخدم fallback حتمياً
+عند غياب Gemini، ويشغل الاختبارات قبل أي مزامنة أو نشر.
+
+الإجراءات المسموحة: اختبارات، مزامنة الكتالوج، نشر المحتوى، التعلم الذاتي،
+مراقبة المنتجات، التقرير الأسبوعي، وترحيل قاعدة البيانات. لا ينفذ المنسق أوامر
+shell مولدة من الذكاء الاصطناعي؛ جميع الأوامر موجودة في allowlist ثابتة.
+
+تُحفظ آخر 30 دورة في `data/agent_runs.json`. عند ضبط أسرار Vercel، ينشر Workflow
+الإصدار الإنتاجي تلقائياً بعد commit. عند غياب الأسرار، تستمر العمليات المحلية
+ويتم تخطي خطوات السحابة بأمان.
+
+## 4.4 الحملات والروابط المختصرة
+
+- إنشاء حملات عبر `/api/campaigns`.
+- إنشاء رابط مختصر عبر `/api/links`.
+- تحويل `/go/<code>` مع تسجيل النقرات والبلد والجهاز بشكل مجهّل.
+- ربط النقرات بالحملات والمنتجات، وقياس التحويلات والإيرادات.
+- واجهة إدارة في `/campaigns`.
+
+## 4.5 بوابة جودة ومراجعة بشرية
+
+يجب أن يجتاز المحتوى بوابة الجودة قبل النشر:
+
+- إفصاح واضح.
+- رابط تتبع موجود.
+- CTA واحد.
+- منع ادعاءات الربح والنتائج الطبية والمالية المضمونة.
+- مراجعة أدلة اختيارية عبر Gemini.
+
+عند `REQUIRE_HUMAN_REVIEW=1` تُحفظ المسودات في `data/review_queue.json`.
+اعتمادها عبر:
+
+```bash
+python scripts/review_content.py approve <item_id>
+python scripts/publish_approved.py
+```
+
+## 4.6 SEO، الجمهور، وA/B hooks
+
+تولد الوكلاء الآلية:
+
+- شخصيات جمهور ونقاط ألم ودوافع في `data/audience_personas.json`.
+- Hooks للاختبار في `data/ab_hooks.json`.
+- تحليل niche وكلمات مفتاحية ومخططات SEO في `data/seo_briefs.json`.
+- تقارير EPC والتحويل والإيرادات والـ ROI في `data/performance_reports.json`.
+
+## 4.7 النشر الاجتماعي عبر OAuth
+
+يدعم `scripts/social_publisher.py` TikTok وFacebook وInstagram عند ضبط
+اعتماديات OAuth. عند غياب الاعتماديات، يسجل الحالة `skipped` ولا يوقف المنسق.
+
+## 4.8 CRM/B2B والأمان
+
+- `CRM_ADMIN_SECRET` يحمي واجهات CRM والحملات.
+- مفاتيح B2B تُحفظ كـ hash وتدعم scopes.
+- جميع سجلات CRM وB2B تُعزل حسب `company_id`.
+- سجل تدقيق في `crm_audit_log`.
+- حدود اشتراك عبر `limits` و`b2b_usage`.
+- Webhooks مع سر يظهر مرة واحدة عند الإنشاء.
+
+## 4.9 Runtime الوكلاء الحقيقي
+
+يستخدم `scripts/agent_runtime.py` Gemini function-calling لتفويض المهام إلى وكلاء
+متخصصين، ويستبدل Gemini بخطة حتمية آمنة عند غياب المفتاح.
+
+- تفويض بين الوكلاء وفق تعليمات `.github/agents`.
+- صلاحيات لكل وكيل في `data/agent_permissions.json`.
+- ذاكرة طويلة الأجل في `data/agent_memory.json`.
+- تقييم ذاتي وإعادة محاولة واحدة عند الفشل.
+- MCP server في `scripts/mcp_server.py`.
+- تنفيذ أدوات ثابتة فقط؛ لا ينفذ shell مولداً من الذكاء الاصطناعي.
+- Workflow السحابي يشغل Runtime، ويتحقق من سجل MCP قبل commit/deploy.
+
 > **ملاحظة:** جميع الـ Workflows مصممة لتعمل بأمان بدون فشل متسلسل حتى قبل إضافة جميع المفاتيح الاختيارية؛ وبمجرد إضافة المفتاح تعمل القناة الخاصة به تلقائياً في الدورة التالية.
 
 ---

@@ -20,10 +20,10 @@
     }
   ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.js" },
     { "source": "/r", "destination": "/api/index.js?route=r" },
     { "source": "/health", "destination": "/api/index.js?route=health" },
     { "source": "/telegram", "destination": "/api/index.js?route=telegram" },
-    { "source": "/postback", "destination": "/api/index.js?route=postback" }
+    { "source": "/postback", "destination": "/api/index.js?route=postback" },
+    { "source": "/go/:code", "destination": "/api/go.js?code=:code" }
   ]
 }
