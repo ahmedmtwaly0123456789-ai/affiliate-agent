@@ -159,13 +159,10 @@ FALLBACK_TOOLS = {
 def tool_declarations() -> list[dict[str, Any]]:
     declarations = []
     for name in sorted(TOOL_COMMANDS):
+        # Gemini rejects an object schema with no properties, so omit "parameters"
         declarations.append({
             "name": name,
             "description": f"Run the {name} automation tool.",
-            "parameters": {
-                "type": "object",
-                "properties": {},
-            },
         })
     declarations.extend([
         {
@@ -183,7 +180,6 @@ def tool_declarations() -> list[dict[str, Any]]:
         {
             "name": "read_memory",
             "description": "Read recent agent memory.",
-            "parameters": {"type": "object", "properties": {}},
         },
         {
             "name": "write_memory",
@@ -282,7 +278,8 @@ def execute_tool(name: str, args: dict[str, Any] | None = None, agent: str = "af
 def gemini_tool_call(prompt: str, declarations: list[dict[str, Any]], contents: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     keys = [key for key in (os.environ.get("GEMINI_API_KEY"), os.environ.get("GEMINI_API_KEY_FALLBACK")) if key]
     if not keys:
-        return {"type": "text", "text": ""}
+        return {"type": "text", "text": "", "error": "GEMINI_API_KEY is not set"}
+    error = "empty response"
     model = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
     message_contents = contents or [{"role": "user", "parts": [{"text": prompt}]}]
     body = {
@@ -307,9 +304,16 @@ def gemini_tool_call(prompt: str, declarations: list[dict[str, Any]], contents: 
                     return {"type": "function", "function": part["functionCall"]}
                 if part.get("text"):
                     return {"type": "text", "text": part["text"]}
-        except (urllib.error.URLError, json.JSONDecodeError, TimeoutError, OSError):
-            continue
-    return {"type": "text", "text": ""}
+        except urllib.error.HTTPError as exc:
+            # keep the reason (never the key): the report is committed to a public repository
+            detail = exc.read().decode("utf-8", errors="ignore")
+            for secret in keys:
+                detail = detail.replace(secret, "[redacted]")
+            error = f"HTTP {exc.code}: {' '.join(detail.split())[:300]}"
+        except (urllib.error.URLError, json.JSONDecodeError, TimeoutError, OSError) as exc:
+            error = type(exc).__name__
+    print(f"[agent] Gemini call failed: {error}", file=sys.stderr)
+    return {"type": "text", "text": "", "error": error}
 
 
 def evaluate_result(result: dict[str, Any], task: str) -> dict[str, Any]:
@@ -409,7 +413,7 @@ def run_orchestrator(task: str) -> dict[str, Any]:
         fallback_agent = "affiliate-testing"
         fallback_task = "Run all project tests and report failures."
         result = run_specialized_agent(fallback_agent, fallback_task)
-        return {"status": result["status"], "mode": "fallback", "result": result}
+        return {"status": result["status"], "mode": "fallback", "reason": call.get("error", "no tool call"), "result": result}
     function = call["function"]
     if function.get("name") != "delegate":
         return {"status": "failed", "error": "Orchestrator did not delegate"}
