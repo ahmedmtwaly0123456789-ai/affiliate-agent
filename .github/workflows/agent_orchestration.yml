@@ -95,6 +95,10 @@ jobs:
           python-version: "3.12"
       - name: Install Node dependencies
         run: npm ci
+      - name: Install image tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-core libfribidi0 libraqm0
+          pip install pillow
       - name: Run AI agent orchestration
         run: python scripts/agent_runtime.py --mode cloud --slot "$SLOT"
       - name: Verify MCP agent registry

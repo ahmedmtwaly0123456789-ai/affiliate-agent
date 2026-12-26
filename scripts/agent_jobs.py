@@ -33,6 +33,7 @@ JOBS = [
     ("assistant", "affiliate-knowledge", "workflow", "ai_assistant.yml", ("morning",), MONDAY, False),
     ("monitor", "affiliate-testing", "workflow", "agents_monitor.yml", ("morning", "check"), None, True),
     ("fix", "affiliate-testing", "workflow", "agents_fix.yml", ("morning", "check"), None, True),
+    ("social", "affiliate-social-publisher", "tool", "social", ("morning",), None, False),
     ("publish_approved", "affiliate-human-review", "tool", "publish_approved", ("morning",), None, False),
     ("knowledge", "affiliate-knowledge", "tool", "knowledge", ("morning",), None, False),
 ]
