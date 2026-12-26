@@ -9,7 +9,14 @@ import {
   sanitizeTrackingToken
 } from "./lib/catalog.js";
 import { askGeminiForRecommendation, generateWithGemini, isGeminiEnabled } from "./lib/gemini.js";
-import { getStorageMode, kvGetJson, kvListJson, kvSetJson } from "./lib/storage.js";
+import {
+  getStorageMode,
+  kvGetJson,
+  kvListJson,
+  kvSetJson,
+  StorageError
+} from "./lib/storage.js";
+import { databaseQuery, DatabaseError, getDatabaseUrl } from "./lib/database.js";
 
 function safeCompare(a, b) {
   if (!a || !b) return false;
@@ -96,6 +103,36 @@ async function sendTelegram(method, payload) {
     return res.ok;
   } catch {
     return false;
+  }
+
+  async function recordAffiliateConversion(record) {
+    if (!getDatabaseUrl()) return;
+    let campaignId = null;
+    let shortLinkId = null;
+    if (record.click_id) {
+      const clickRows = await databaseQuery(
+        `SELECT campaign_id, short_link_id FROM affiliate_click_events
+         WHERE click_id = $1 LIMIT 1`,
+        [record.click_id]
+      );
+      campaignId = clickRows[0]?.campaign_id || null;
+      shortLinkId = clickRows[0]?.short_link_id || null;
+    }
+    await databaseQuery(
+      `INSERT INTO affiliate_conversions
+       (transaction_id, click_id, short_link_id, campaign_id, product_id, amount, refunded)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (transaction_id) DO NOTHING`,
+      [
+        record.tx_id,
+        record.click_id || null,
+        shortLinkId,
+        campaignId,
+        record.product_id,
+        record.revenue_usd,
+        record.refunded
+      ]
+    );
   }
 }
 
@@ -363,7 +400,21 @@ export default async function handler(req, res) {
     if (!isAutomatedRequest(req)) {
       console.log("CLICK", JSON.stringify(event));
       // Persist click (TTL 120 days so storage stays lean)
-      await kvSetJson(`click:${clickId}`, event, { scope: "events", ttlSeconds: 120 * 86400 });
+      try {
+        const stored = await kvSetJson(`click:${clickId}`, event, {
+          scope: "events",
+          ttlSeconds: 120 * 86400
+        });
+        if (!stored && getStorageMode() !== "none") {
+          return res.status(503).send("Click storage unavailable");
+        }
+      } catch (error) {
+        if (error instanceof StorageError) {
+          console.error("Click storage write failed", error);
+          return res.status(503).send("Click storage unavailable");
+        }
+        throw error;
+      }
     }
 
     const targetUrl = buildAffiliateRedirectUrl(item, { clickId, channel, sub });
@@ -415,7 +466,16 @@ export default async function handler(req, res) {
       (x) => x.id === rawProductId || (x.product_id && x.product_id === rawProductId)
     );
 
-    const existing = await kvGetJson(`conv:${txId}`, { scope: "events" });
+    let existing = null;
+    try {
+      existing = await kvGetJson(`conv:${txId}`, { scope: "events" });
+    } catch (error) {
+      if (error instanceof StorageError) {
+        console.error("Conversion storage read failed", error);
+        return res.status(503).send("Conversion storage unavailable");
+      }
+      throw error;
+    }
     if (existing && !isRefund) {
       return res.status(200).send("OK");
     }
@@ -435,7 +495,30 @@ export default async function handler(req, res) {
     };
 
     console.log("POSTBACK", JSON.stringify(record));
-    await kvSetJson(`conv:${txId}`, record, { scope: "events", ttlSeconds: 365 * 86400 });
+    try {
+      const stored = await kvSetJson(`conv:${txId}`, record, {
+        scope: "events",
+        ttlSeconds: 365 * 86400
+      });
+      if (!stored) {
+        return res.status(503).send("Conversion storage unavailable");
+      }
+      try {
+        await recordAffiliateConversion(record);
+      } catch (error) {
+        if (error instanceof DatabaseError) {
+          console.error("Affiliate conversion database write failed", error);
+          return res.status(503).send("Conversion database unavailable");
+        }
+        throw error;
+      }
+    } catch (error) {
+      if (error instanceof StorageError) {
+        console.error("Conversion storage write failed", error);
+        return res.status(503).send("Conversion storage unavailable");
+      }
+      throw error;
+    }
 
     const adminChatId = process.env.TELEGRAM_CHAT_ID;
     if (adminChatId && process.env.TELEGRAM_BOT_TOKEN) {
@@ -467,8 +550,19 @@ export default async function handler(req, res) {
     if (!safeCompare(provided, adminSecret)) {
       return res.status(401).json({ ok: false, error: "Unauthorized" });
     }
-    const stats = await computeStats();
-    return res.status(200).json(stats);
+    try {
+      const stats = await computeStats();
+      return res.status(200).json(stats);
+    } catch (error) {
+      if (error instanceof StorageError) {
+        console.error("Stats storage unavailable", error);
+        return res.status(503).json({
+          ok: false,
+          error: "Statistics storage is temporarily unavailable."
+        });
+      }
+      throw error;
+    }
   }
 
   // 8. Telegram Bot Webhook
@@ -612,7 +706,18 @@ export default async function handler(req, res) {
     // Keep an anonymised copy (no chat id) for 30 days to suggest article topics
     if (!isAdmin && !text.startsWith("/")) {
       const key = `q:${Date.now().toString(36)}_${crypto.randomBytes(4).toString("hex")}`;
-      await kvSetJson(key, { text: scrubQuestion(text) }, { scope: "events", ttlSeconds: 30 * 86400 });
+      try {
+        await kvSetJson(key, { text: scrubQuestion(text) }, {
+          scope: "events",
+          ttlSeconds: 30 * 86400
+        });
+      } catch (error) {
+        if (error instanceof StorageError) {
+          console.error("Question storage write failed", error);
+        } else {
+          throw error;
+        }
+      }
     }
 
     // Standard AI or keyword recommendation

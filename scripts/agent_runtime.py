@@ -1,0 +1,415 @@
+"""Cloud-native agent runtime with Gemini tool-calling, delegation, memory, permissions, and self-evaluation."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+AGENTS_DIR = ROOT / ".github" / "agents"
+MEMORY_PATH = ROOT / "data" / "agent_memory.json"
+PERMISSIONS_PATH = ROOT / "data" / "agent_permissions.json"
+REPORT_PATH = ROOT / "data" / "agent_runs.json"
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from common import generate_with_gemini  # noqa: E402
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def load_json(path: Path, default: Any) -> Any:
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return default
+
+
+def save_json(path: Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def load_permissions() -> dict[str, list[str]]:
+    default = {
+        "affiliate-orchestrator": ["delegate", "read_memory", "write_memory", "run_tests"],
+        "affiliate-deployment": ["run_tests", "sync_catalog", "db_migrate", "read_memory", "write_memory"],
+        "affiliate-storage": ["run_tests", "read_memory", "write_memory"],
+        "affiliate-testing": ["run_tests", "read_memory", "write_memory"],
+        "affiliate-content": ["quality", "publish", "publish_approved", "social", "audience", "ab_hooks", "read_memory", "write_memory"],
+        "affiliate-crm-b2b": ["run_tests", "db_migrate", "read_memory", "write_memory"],
+        "affiliate-niche-seo": ["seo_niche", "audience", "ab_hooks", "read_memory", "write_memory"],
+        "affiliate-compliance": ["quality", "read_memory", "write_memory"],
+        "affiliate-performance": ["performance", "read_memory", "write_memory"],
+        "affiliate-campaigns": ["campaigns", "read_memory", "write_memory"],
+        "affiliate-human-review": ["publish_approved", "read_memory", "write_memory"],
+        "affiliate-knowledge": ["knowledge", "read_memory", "write_memory"],
+        "affiliate-social-publisher": ["social", "quality", "read_memory", "write_memory"],
+        "affiliate-audience-hooks": ["audience", "ab_hooks", "quality", "read_memory", "write_memory"],
+    }
+    configured = load_json(PERMISSIONS_PATH, default)
+    return configured if isinstance(configured, dict) else default
+
+
+def load_agent_definitions() -> dict[str, dict[str, str]]:
+    agents: dict[str, dict[str, str]] = {}
+    for path in sorted(AGENTS_DIR.glob("*.agent.md")):
+        text = path.read_text(encoding="utf-8")
+        name = path.stem
+        description = ""
+        in_frontmatter = False
+        lines = text.splitlines()
+        for line in lines:
+            if line.strip() == "---":
+                in_frontmatter = not in_frontmatter
+                continue
+            if in_frontmatter and line.startswith("name:"):
+                name = line.split(":", 1)[1].strip()
+            if in_frontmatter and line.startswith("description:"):
+                description = line.split(":", 1)[1].strip()
+        agents[name] = {
+            "description": description,
+            "instructions": text,
+            "path": str(path),
+        }
+    return agents
+
+
+def load_memory(limit: int = 20) -> list[dict[str, Any]]:
+    data = load_json(MEMORY_PATH, {"version": 1, "records": []})
+    records = data.get("records", []) if isinstance(data, dict) else []
+    return records[-limit:]
+
+
+def append_memory(agent: str, kind: str, content: Any) -> None:
+    data = load_json(MEMORY_PATH, {"version": 1, "records": []})
+    records = data.get("records", []) if isinstance(data, dict) else []
+    records.append({
+        "time": utc_now_iso(),
+        "agent": agent,
+        "kind": kind,
+        "content": content,
+    })
+    data = {"version": 1, "updated_at": utc_now_iso(), "records": records[-100:]}
+    save_json(MEMORY_PATH, data)
+
+
+TOOL_COMMANDS = {
+    "run_tests": [
+        ["npm", "run", "check"],
+        ["npm", "run", "test:node"],
+        [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py", "-v"],
+    ],
+    "sync_catalog": [
+        [sys.executable, "scripts/discover_products.py"],
+        [sys.executable, "scripts/sync_catalog.py"],
+    ],
+    "publish": [[sys.executable, "scripts/generate_and_publish.py"]],
+    "learn": [[sys.executable, "scripts/learn_weights.py"]],
+    "monitor": [[sys.executable, "scripts/monitor_products.py"]],
+    "weekly_report": [[sys.executable, "scripts/weekly_report.py"]],
+    "db_migrate": [["npm", "run", "db:migrate"]],
+    "seo_niche": [[sys.executable, "scripts/seo_agent.py"]],
+    "quality": [[sys.executable, "scripts/content_quality.py"]],
+    "knowledge": [[sys.executable, "scripts/knowledge_updater.py"]],
+    "performance": [[sys.executable, "scripts/performance_agent.py"]],
+    "campaigns": [[sys.executable, "scripts/campaign_agent.py"]],
+    "publish_approved": [[sys.executable, "scripts/publish_approved.py"]],
+    "social": [[sys.executable, "scripts/social_publisher.py"]],
+    "audience": [[sys.executable, "scripts/audience_agent.py"]],
+    "ab_hooks": [[sys.executable, "scripts/ab_hooks.py"]],
+}
+
+FALLBACK_TOOLS = {
+    "affiliate-deployment": "sync_catalog",
+    "affiliate-storage": "run_tests",
+    "affiliate-testing": "run_tests",
+    "affiliate-content": "quality",
+    "affiliate-crm-b2b": "db_migrate",
+    "affiliate-niche-seo": "seo_niche",
+    "affiliate-compliance": "quality",
+    "affiliate-performance": "performance",
+    "affiliate-campaigns": "campaigns",
+    "affiliate-human-review": "publish_approved",
+    "affiliate-knowledge": "knowledge",
+    "affiliate-social-publisher": "social",
+    "affiliate-audience-hooks": "audience",
+}
+
+
+def tool_declarations() -> list[dict[str, Any]]:
+    declarations = []
+    for name in sorted(TOOL_COMMANDS):
+        declarations.append({
+            "name": name,
+            "description": f"Run the {name} automation tool.",
+            "parameters": {
+                "type": "object",
+                "properties": {},
+            },
+        })
+    declarations.extend([
+        {
+            "name": "delegate",
+            "description": "Delegate a task to a specialized agent.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "agent": {"type": "string"},
+                    "task": {"type": "string"},
+                },
+                "required": ["agent", "task"],
+            },
+        },
+        {
+            "name": "read_memory",
+            "description": "Read recent agent memory.",
+            "parameters": {"type": "object", "properties": {}},
+        },
+        {
+            "name": "write_memory",
+            "description": "Write a durable agent memory record.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "kind": {"type": "string"},
+                    "content": {"type": "string"},
+                },
+                "required": ["kind", "content"],
+            },
+        },
+    ])
+    return declarations
+
+
+def execute_command(command: list[str]) -> dict[str, Any]:
+    started_at = utc_now_iso()
+    try:
+        result = subprocess.run(command, cwd=ROOT, check=False, capture_output=True, text=True)
+        return {
+            "command": command,
+            "started_at": started_at,
+            "finished_at": utc_now_iso(),
+            "status": "passed" if result.returncode == 0 else "failed",
+            "exit_code": result.returncode,
+            "stdout": result.stdout[-4000:],
+            "stderr": result.stderr[-4000:],
+        }
+    except OSError as error:
+        return {
+            "command": command,
+            "started_at": started_at,
+            "finished_at": utc_now_iso(),
+            "status": "failed",
+            "error": str(error),
+        }
+
+
+def execute_tool(name: str, args: dict[str, Any] | None = None, agent: str = "affiliate-orchestrator") -> dict[str, Any]:
+    args = args or {}
+    permissions = load_permissions()
+    allowed = permissions.get(agent, [])
+    if name not in allowed:
+        return {"status": "denied", "error": f"{agent} lacks permission for {name}"}
+    if name in TOOL_COMMANDS:
+        if name == "db_migrate" and not os.environ.get("DATABASE_URL"):
+            return {"status": "skipped", "reason": "DATABASE_URL is not configured"}
+        results = [execute_command(command) for command in TOOL_COMMANDS[name]]
+        return {
+            "status": "passed" if all(item["status"] == "passed" for item in results) else "failed",
+            "commands": results,
+        }
+    if name == "read_memory":
+        return {"status": "passed", "memory": load_memory()}
+    if name == "write_memory":
+        append_memory(agent, str(args.get("kind", "note")), args.get("content", ""))
+        return {"status": "passed"}
+    if name == "delegate":
+        target = str(args.get("agent", "")).strip()
+        task = str(args.get("task", "")).strip()
+        return run_specialized_agent(target, task)
+    return {"status": "failed", "error": f"Unknown tool: {name}"}
+
+
+def gemini_tool_call(prompt: str, declarations: list[dict[str, Any]], contents: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    keys = [key for key in (os.environ.get("GEMINI_API_KEY"), os.environ.get("GEMINI_API_KEY_FALLBACK")) if key]
+    if not keys:
+        return {"type": "text", "text": ""}
+    model = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
+    message_contents = contents or [{"role": "user", "parts": [{"text": prompt}]}]
+    body = {
+        "contents": message_contents,
+        "tools": [{"functionDeclarations": declarations}],
+        "generationConfig": {"temperature": 0.1, "maxOutputTokens": 2048},
+    }
+    for api_key in keys:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(body).encode("utf-8"),
+            method="POST",
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+            for part in parts:
+                if "functionCall" in part:
+                    return {"type": "function", "function": part["functionCall"]}
+                if part.get("text"):
+                    return {"type": "text", "text": part["text"]}
+        except (urllib.error.URLError, json.JSONDecodeError, TimeoutError, OSError):
+            continue
+    return {"type": "text", "text": ""}
+
+
+def evaluate_result(result: dict[str, Any], task: str) -> dict[str, Any]:
+    status = result.get("status")
+    if status == "failed":
+        return {"passed": False, "reason": "Tool execution failed"}
+    if status == "denied":
+        return {"passed": False, "reason": "Permission denied"}
+    if status == "skipped":
+        return {"passed": True, "reason": "Optional dependency unavailable"}
+    if status == "passed" and result.get("commands"):
+        failed = [item for item in result["commands"] if item.get("status") == "failed"]
+        if failed:
+            return {"passed": False, "reason": "One or more commands failed"}
+    if not task.strip():
+        return {"passed": False, "reason": "Task is empty"}
+    return {"passed": True, "reason": "Result is internally consistent"}
+
+
+def run_specialized_agent(agent_name: str, task: str, max_retries: int = 1) -> dict[str, Any]:
+    definitions = load_agent_definitions()
+    definition = definitions.get(agent_name)
+    if not definition:
+        return {"status": "failed", "error": f"Unknown agent: {agent_name}"}
+    permissions = load_permissions()
+    allowed = permissions.get(agent_name, [])
+    declarations = [
+        declaration
+        for declaration in tool_declarations()
+        if declaration["name"] in allowed
+    ]
+    memory = load_memory()
+    prompt = "\n".join([
+        definition["instructions"],
+        "المهمة:",
+        task,
+        "الذاكرة الحديثة:",
+        json.dumps(memory, ensure_ascii=False),
+        "نفذ الأدوات المسموحة فقط. أعد نتيجة واضحة.",
+    ])
+    attempts = []
+    for attempt in range(max_retries + 1):
+        call = gemini_tool_call(prompt, declarations)
+        if call["type"] == "text":
+            fallback_tool = FALLBACK_TOOLS.get(agent_name)
+            if fallback_tool and fallback_tool in allowed:
+                tool_result = execute_tool(fallback_tool, agent=agent_name)
+                result = {
+                    "status": tool_result.get("status", "failed"),
+                    "summary": f"Deterministic fallback executed {fallback_tool}",
+                    "tool_calls": [{"name": fallback_tool, "result": tool_result}],
+                }
+            else:
+                result = {"status": "passed", "summary": call["text"], "tool_calls": []}
+        else:
+            function = call["function"]
+            tool_name = str(function.get("name", ""))
+            tool_args = function.get("args", {})
+            tool_result = execute_tool(tool_name, tool_args, agent=agent_name)
+            result = {
+                "status": tool_result.get("status", "failed"),
+                "summary": f"Executed {tool_name}",
+                "tool_calls": [{"name": tool_name, "args": tool_args, "result": tool_result}],
+            }
+        evaluation = evaluate_result(result, task)
+        attempts.append({"attempt": attempt + 1, "result": result, "evaluation": evaluation})
+        if evaluation["passed"]:
+            append_memory(agent_name, "result", {"task": task, "result": result, "evaluation": evaluation})
+            return {"status": "passed", "agent": agent_name, "task": task, "attempts": attempts}
+        prompt = f"{prompt}\nفشلت المحاولة السابقة: {evaluation['reason']}. صحح التنفيذ وأعد المحاولة."
+    append_memory(agent_name, "failure", {"task": task, "attempts": attempts})
+    return {"status": "failed", "agent": agent_name, "task": task, "attempts": attempts}
+
+
+def run_orchestrator(task: str) -> dict[str, Any]:
+    definitions = load_agent_definitions()
+    agents = [
+        f"{name}: {definition['description']}"
+        for name, definition in definitions.items()
+    ]
+    prompt = "\n".join([
+        "أنت منسق وكلاء.",
+        "اختر الوكيل المناسب وقم بتفويض المهمة باستخدام tool delegate.",
+        "لا تنفذ أوامر shell مباشرة.",
+        "الوكلاء:",
+        *agents,
+        "المهمة:",
+        task,
+    ])
+    declarations = [
+        declaration
+        for declaration in tool_declarations()
+        if declaration["name"] in load_permissions().get("affiliate-orchestrator", [])
+    ]
+    call = gemini_tool_call(prompt, declarations)
+    if call["type"] == "text":
+        fallback_agent = "affiliate-testing"
+        fallback_task = "Run all project tests and report failures."
+        result = run_specialized_agent(fallback_agent, fallback_task)
+        return {"status": result["status"], "mode": "fallback", "result": result}
+    function = call["function"]
+    if function.get("name") != "delegate":
+        return {"status": "failed", "error": "Orchestrator did not delegate"}
+    result = run_specialized_agent(
+        str(function.get("args", {}).get("agent", "")),
+        str(function.get("args", {}).get("task", "")),
+    )
+    return {"status": result["status"], "mode": "gemini", "result": result}
+
+
+def save_report(report: dict[str, Any]) -> None:
+    data = load_json(REPORT_PATH, {"version": 1, "runs": []})
+    runs = data.get("runs", []) if isinstance(data, dict) else []
+    runs.append(report)
+    save_json(REPORT_PATH, {"version": 1, "updated_at": report["finished_at"], "runs": runs[-30:]})
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--task", default="Run tests, sync catalog, learn, publish approved content, and update knowledge.")
+    parser.add_argument("--mode", choices=["cloud", "local"], default="cloud")
+    args = parser.parse_args()
+    started_at = utc_now_iso()
+    result = run_orchestrator(args.task)
+    report = {
+        "started_at": started_at,
+        "finished_at": utc_now_iso(),
+        "mode": args.mode,
+        "task": args.task,
+        "status": result["status"],
+        "result": result,
+    }
+    save_report(report)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0 if result["status"] == "passed" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

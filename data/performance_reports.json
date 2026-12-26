@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-12-26T11:08:57.678310+00:00",
+  "storage": "none",
+  "totals": {
+    "clicks": 0,
+    "conversions": 0,
+    "revenue_usd": 0,
+    "conversion_rate_pct": 0,
+    "epc_usd": 0,
+    "cost_usd": 0.0,
+    "profit_usd": 0.0,
+    "roi_pct": 0
+  },
+  "top_products": [],
+  "recommendations": [
+    "Collect at least 30 clicks before optimizing."
+  ],
+  "catalog_count": 3
+}

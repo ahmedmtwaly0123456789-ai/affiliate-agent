@@ -1,6 +1,7 @@
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -14,9 +15,84 @@ import update_article
 import weekly_report
 import discover_products
 import generate_and_publish
+import agent_orchestrator
+import content_quality
+import seo_agent
+import audience_agent
+import ab_hooks
+import agent_runtime
 
 
 class AffiliateScriptsTests(unittest.TestCase):
+    def test_agent_runtime_permission_denies_unknown_tool(self):
+        result = agent_runtime.execute_tool(
+            "publish",
+            agent="affiliate-testing",
+        )
+        self.assertEqual(result["status"], "denied")
+
+    def test_agent_runtime_fallback_tool_is_allowed(self):
+        result = agent_runtime.execute_tool(
+            "run_tests",
+            agent="affiliate-testing",
+        )
+        self.assertIn(result["status"], {"passed", "failed"})
+
+    def test_mcp_tool_declarations_are_valid(self):
+        declarations = agent_runtime.tool_declarations()
+        names = [item["name"] for item in declarations]
+        self.assertIn("delegate", names)
+        self.assertIn("run_tests", names)
+    def test_audience_fallback_avoids_guarantees(self):
+        persona = audience_agent.build_persona({
+            "name": "Demo",
+            "category": "software",
+            "description": "Tool",
+            "pro": "Useful",
+            "con": "Costs money",
+        })
+        self.assertIn("مضمون", " ".join(persona["avoid"]))
+
+    def test_ab_hook_scoring_penalizes_guarantees(self):
+        safe = ab_hooks.score_hook("كيف تختار أداة مناسبة؟")
+        unsafe = ab_hooks.score_hook("ربح مضمون 100%")
+        self.assertGreater(safe, unsafe)
+    def test_quality_gate_passes_disclosure_and_single_cta(self):
+        result = content_quality.quality_gate(
+            "إفصاح واضح\nاضغط هنا\nhttps://example.com/go/demo",
+            {"url": "https://example.com"},
+            "https://example.com/go/demo",
+            check_link=False,
+        )
+        self.assertTrue(result["passed"])
+
+    def test_quality_gate_rejects_prohibited_claim(self):
+        result = content_quality.quality_gate(
+            "إفصاح واضح\nهذا المنتج يضمن الربح السريع\nhttps://example.com/go/demo",
+            {"url": "https://example.com"},
+            "https://example.com/go/demo",
+            check_link=False,
+        )
+        self.assertFalse(result["passed"])
+
+    def test_seo_agent_fallback_analysis(self):
+        with unittest.mock.patch.dict(seo_agent.os.environ, {"GEMINI_API_KEY": ""}, clear=False):
+            analysis = seo_agent.analyze_niche("digital marketing")
+        self.assertIn("digital", analysis["keywords"][0].lower())
+        self.assertGreaterEqual(analysis["score"], 0)
+    def test_agent_plan_filters_unknown_actions(self):
+        raw = '[{"action":"test"},{"action":"publish"},{"action":"rm_rf"}]'
+        self.assertEqual(agent_orchestrator.parse_ai_plan(raw), ["test", "publish"])
+
+    def test_agent_fallback_filters_unknown_actions(self):
+        with unittest.mock.patch.dict(
+            agent_orchestrator.os.environ,
+            {"AGENT_ACTIONS": "publish,monitor"},
+            clear=False,
+        ):
+            plan = agent_orchestrator.build_fallback_plan()
+        self.assertEqual(plan, ["publish", "monitor"])
+
     def test_normalize_catalog_legacy_list(self):
         legacy = [{"id": "x-1", "product_id": "111", "name": "Legacy", "priority": 1.4}]
         norm = common.normalize_catalog(legacy, affiliate_id="aff123")

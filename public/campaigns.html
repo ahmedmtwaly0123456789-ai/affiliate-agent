@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الحملات والروابط — مُختار</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/crm-b2b.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand"><span class="brand-mark">م</span><span>الحملات والروابط</span></a>
+      <a href="/crm" class="btn btn-secondary btn-sm">CRM</a>
+    </div>
+  </header>
+  <main class="container crm-main">
+    <section class="section-header"><div><h1>إدارة الحملات والروابط المختصرة</h1><p id="status-text">جاري التحميل...</p></div></section>
+    <div class="crm-tabs">
+      <button type="button" class="tab-btn active" data-view="campaigns">الحملات</button>
+      <button type="button" class="tab-btn" data-view="links">الروابط</button>
+    </div>
+    <section id="campaign-panel" class="table-card"></section>
+  </main>
+  <script src="/campaigns.js" defer></script>
+</body>
+</html>

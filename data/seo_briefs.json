@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-26T11:08:57.716533+00:00",
+  "briefs": [
+    {
+      "analysis": {
+        "niche": "health business productivity",
+        "keywords": [
+          "health",
+          "business",
+          "productivity",
+          "health business productivity review",
+          "health business productivity guide"
+        ],
+        "competition": 50,
+        "intent": "informational",
+        "monetization": "medium",
+        "score": 50,
+        "summary": "Fallback analysis based on niche wording only.",
+        "recommendations": [
+          "Validate keyword volume and competitor authority before publishing."
+        ]
+      },
+      "brief": {
+        "target_keyword": "health",
+        "secondary_keywords": [
+          "business",
+          "productivity",
+          "health business productivity review",
+          "health business productivity guide"
+        ],
+        "search_intent": "informational",
+        "title": "health — دليل ومراجعة صادقة",
+        "meta_description": "دليل عملي ومراجعة صادقة حول health مع المزايا والقيود.",
+        "outline": [
+          "المقدمة والمشكلة",
+          "من يناسبه ومن لا يناسبه",
+          "المزايا والقيود",
+          "مقارنة البدائل",
+          "الأسئلة الشائعة",
+          "الخلاصة والإفصاح"
+        ],
+        "internal_links": [
+          "fit-1",
+          "biz-1",
+          "prod-1"
+        ],
+        "evidence_required": true
+      }
+    }
+  ]
+}

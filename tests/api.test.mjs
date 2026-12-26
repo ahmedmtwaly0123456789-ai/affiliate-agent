@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import handler, { isAutomatedRequest, scrubQuestion } from "../api/index.js";
+import catalogHandler from "../api/catalog.js";
+import crmHandler from "../api/crm.js";
+import b2bHandler from "../api/b2b.js";
+import campaignsHandler from "../api/campaigns.js";
+import linksHandler from "../api/links.js";
+import goHandler from "../api/go.js";
 import { pickArticles } from "../api/lib/articles.js";
 import {
   buildAffiliateRedirectUrl,
@@ -9,6 +15,7 @@ import {
   rankActiveCatalog,
   sanitizeTrackingToken
 } from "../api/lib/catalog.js";
+import { kvSetJson, StorageError } from "../api/lib/storage.js";
 
 function makeMockRes() {
   const res = {
@@ -104,6 +111,17 @@ test("GET /api/catalog returns active ranked offers with track_url", async () =>
   assert.match(res.body.items[0].track_url, /^\/api\/r\?id=/);
 });
 
+test("direct /api/catalog wrapper uses the main handler", async () => {
+  const res = makeMockRes();
+  await catalogHandler(
+    { method: "GET", url: "/api/catalog", headers: { host: "example.vercel.app" } },
+    res
+  );
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.ok, true);
+  assert.ok(res.body.items.length >= 1);
+});
+
 test("GET /api/feed returns valid RSS 2.0 XML", async () => {
   const res = makeMockRes();
   await handler({ method: "GET", url: "/api/feed", headers: { host: "example.vercel.app" } }, res);
@@ -190,6 +208,149 @@ test("postback and telegram webhook are refused when their secrets are unset", a
   } finally {
     if (prev[0] !== undefined) process.env.POSTBACK_SECRET = prev[0];
     if (prev[1] !== undefined) process.env.TELEGRAM_WEBHOOK_SECRET = prev[1];
+  }
+});
+
+test("configured storage failures throw an explicit StorageError", async () => {
+  const prevUrl = process.env.KV_REST_API_URL;
+  const prevToken = process.env.KV_REST_API_TOKEN;
+  const prevFetch = globalThis.fetch;
+  process.env.KV_REST_API_URL = "https://kv.example.invalid";
+  process.env.KV_REST_API_TOKEN = "test-token";
+  globalThis.fetch = async () => ({ ok: false, status: 503 });
+  try {
+    await assert.rejects(
+      kvSetJson("test:key", { ok: true }),
+      (error) => error instanceof StorageError && error.backend === "upstash_redis"
+    );
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevUrl === undefined) delete process.env.KV_REST_API_URL;
+    else process.env.KV_REST_API_URL = prevUrl;
+    if (prevToken === undefined) delete process.env.KV_REST_API_TOKEN;
+    else process.env.KV_REST_API_TOKEN = prevToken;
+  }
+});
+
+test("CRM and B2B APIs report an unavailable database explicitly", async () => {
+  const prevDatabaseUrl = process.env.DATABASE_URL;
+  const prevAdminSecret = process.env.CRM_ADMIN_SECRET;
+  delete process.env.DATABASE_URL;
+  process.env.CRM_ADMIN_SECRET = "test-crm-admin";
+  try {
+    const crmRes = makeMockRes();
+    await crmHandler(
+      {
+        method: "GET",
+        url: "/api/crm?resource=contacts&company_id=11111111-1111-1111-1111-111111111111",
+        headers: { host: "example.vercel.app", "x-crm-admin-secret": "test-crm-admin" }
+      },
+      crmRes
+    );
+    assert.equal(crmRes.statusCode, 503);
+    assert.equal(crmRes.body.error, "Database temporarily unavailable");
+
+    const b2bRes = makeMockRes();
+    await b2bHandler(
+      {
+        method: "GET",
+        url: "/api/b2b?resource=companies&company_id=11111111-1111-1111-1111-111111111111",
+        headers: { host: "example.vercel.app", "x-crm-admin-secret": "test-crm-admin" }
+      },
+      b2bRes
+    );
+    assert.equal(b2bRes.statusCode, 503);
+  } finally {
+    if (prevDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = prevDatabaseUrl;
+    if (prevAdminSecret === undefined) delete process.env.CRM_ADMIN_SECRET;
+    else process.env.CRM_ADMIN_SECRET = prevAdminSecret;
+  }
+});
+
+test("campaign and short-link APIs enforce admin authentication", async () => {
+  const prevSecret = process.env.CRM_ADMIN_SECRET;
+  delete process.env.CRM_ADMIN_SECRET;
+  try {
+    const campaignsRes = makeMockRes();
+    await campaignsHandler(
+      { method: "GET", url: "/api/campaigns", headers: { host: "example.vercel.app" } },
+      campaignsRes
+    );
+    assert.equal(campaignsRes.statusCode, 503);
+
+    const linksRes = makeMockRes();
+    await linksHandler(
+      { method: "GET", url: "/api/links", headers: { host: "example.vercel.app" } },
+      linksRes
+    );
+    assert.equal(linksRes.statusCode, 503);
+  } finally {
+    if (prevSecret === undefined) delete process.env.CRM_ADMIN_SECRET;
+    else process.env.CRM_ADMIN_SECRET = prevSecret;
+  }
+});
+
+test("campaign API reports unavailable database with valid admin secret", async () => {
+  const prevSecret = process.env.CRM_ADMIN_SECRET;
+  const prevDatabaseUrl = process.env.DATABASE_URL;
+  process.env.CRM_ADMIN_SECRET = "campaign-admin";
+  delete process.env.DATABASE_URL;
+  try {
+    const res = makeMockRes();
+    await campaignsHandler(
+      {
+        method: "GET",
+        url: "/api/campaigns",
+        headers: { host: "example.vercel.app", "x-crm-admin-secret": "campaign-admin" }
+      },
+      res
+    );
+    assert.equal(res.statusCode, 503);
+
+    const goRes = makeMockRes();
+    await goHandler(
+      { method: "GET", url: "/api/go?code=demo", headers: { host: "example.vercel.app" } },
+      goRes
+    );
+    assert.equal(goRes.statusCode, 503);
+  } finally {
+    if (prevSecret === undefined) delete process.env.CRM_ADMIN_SECRET;
+    else process.env.CRM_ADMIN_SECRET = prevSecret;
+    if (prevDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = prevDatabaseUrl;
+  }
+});
+
+test("postback returns 503 when configured storage cannot be read", async () => {
+  const prevSecret = process.env.POSTBACK_SECRET;
+  const prevUrl = process.env.KV_REST_API_URL;
+  const prevToken = process.env.KV_REST_API_TOKEN;
+  const prevFetch = globalThis.fetch;
+  process.env.POSTBACK_SECRET = "pb-secret-503";
+  process.env.KV_REST_API_URL = "https://kv.example.invalid";
+  process.env.KV_REST_API_TOKEN = "test-token";
+  globalThis.fetch = async () => ({ ok: false, status: 503 });
+  try {
+    const res = makeMockRes();
+    await handler(
+      {
+        method: "GET",
+        url: "/api/postback?event=payment&secret=pb-secret-503&tx=tx-503",
+        headers: { host: "example.vercel.app" }
+      },
+      res
+    );
+    assert.equal(res.statusCode, 503);
+    assert.equal(res.body, "Conversion storage unavailable");
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevSecret === undefined) delete process.env.POSTBACK_SECRET;
+    else process.env.POSTBACK_SECRET = prevSecret;
+    if (prevUrl === undefined) delete process.env.KV_REST_API_URL;
+    else process.env.KV_REST_API_URL = prevUrl;
+    if (prevToken === undefined) delete process.env.KV_REST_API_TOKEN;
+    else process.env.KV_REST_API_TOKEN = prevToken;
   }
 });
 

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { kvGetJson } from "./storage.js";
+import { kvGetJson, StorageError } from "./storage.js";
 
 export const DEFAULT_AFFILIATE_ID =
   process.env.DIGISTORE24_ID || "ahmedmtwaly012345678a793";
@@ -155,7 +155,16 @@ export async function getCatalog({ includeInactive = false } = {}) {
     items = cachedCatalog;
   } else {
     // 1. Live cloud KV (updated by self-learning & discovery workflows)
-    const kvData = await kvGetJson("ACTIVE_CATALOG", { scope: "catalog" });
+    let kvData = null;
+    try {
+      kvData = await kvGetJson("ACTIVE_CATALOG", { scope: "catalog" });
+    } catch (error) {
+      if (error instanceof StorageError) {
+        console.error("ACTIVE_CATALOG storage read failed; using bundled catalog", error);
+      } else {
+        throw error;
+      }
+    }
     if (kvData) {
       const normalized = normalizeCatalogPayload(kvData);
       if (normalized.length) items = normalized;

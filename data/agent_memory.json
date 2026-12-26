@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-26T11:25:12Z",
+  "records": [
+    {
+      "time": "2026-12-26T11:25:12Z",
+      "agent": "affiliate-testing",
+      "kind": "result",
+      "content": {
+        "task": "Run all project tests and report failures.",
+        "result": {
+          "status": "passed",
+          "summary": "Deterministic fallback executed run_tests",
+          "tool_calls": [
+            {
+              "name": "run_tests",
+              "result": {
+                "status": "passed",
+                "commands": [
+                  {
+                    "command": [
+                      "npm",
+                      "run",
+                      "check"
+                    ],
+                    "started_at": "2026-12-26T11:19:56Z",
+                    "finished_at": "2026-12-26T11:20:00Z",
+                    "status": "passed",
+                    "exit_code": 0,
+                    "stdout": "\n> affiliate-agent-cloud@2.0.0 check\n> node --check api/index.js && node --check api/catalog.js && node --check api/health.js && node --check api/posts.js && node --check api/feed.js && node --check api/r.js && node --check api/postback.js && node --check api/stats.js && node --check api/telegram.js && node --check api/crm.js && node --check api/b2b.js && node --check api/campaigns.js && node --check api/links.js && node --check api/go.js && node --check api/lib/storage.js && node --check api/lib/catalog.js && node --check api/lib/gemini.js && node --check api/lib/articles.js && node --check api/lib/database.js && node --check api/lib/crm-b2b.js && node --check api/lib/affiliate-campaigns.js && node --check scripts/migrate-db.js && node --check public/app.js && node --check public/dashboard.js && node --check public/crm-b2b.js && node --check public/campaigns.js\n\n",
+                    "stderr": ""
+                  },
+                  {
+                    "command": [
+                      "npm",
+                      "run",
+                      "test:node"
+                    ],
+                    "started_at": "2026-12-26T11:20:00Z",
+                    "finished_at": "2026-12-26T11:20:00Z",
+                    "status": "passed",
+                    "exit_code": 0,
+                    "stdout": "\n> affiliate-agent-cloud@2.0.0 test:node\n> node --test tests/api.test.mjs\n\nCLICK {\"click_id\":\"my4bv398_6f7d8001\",\"product_id\":\"fit-1\",\"digistore_product_id\":\"283791\",\"name\":\"برنامج لياقة وتغذية منزلية متكامل\",\"ch\":\"web\",\"sub\":\"hero\",\"country\":\"\",\"time\":\"2026-12-26T11:20:00.572Z\"}\nCRM database error DatabaseError: DATABASE_URL is not configured\n    at createDatabaseClient (file:///workspaces/codespaces-blank/affiliate-agent/api/lib/database.js:17:11)\n    at databaseQuery (file:///workspaces/codespaces-blank/affiliate-agent/api/lib/database.js:23:15)\n    at listResource (file:///workspaces/codespaces-blank/affiliate-agent/api/lib/crm-b2b.js:218:22)\n    at handleCrmB2b (file:///workspaces/codespaces-blank/affiliate-agent/api/lib/crm-b2b.js:505:41)\nB2B database error DatabaseError: DATABASE_URL is not configured\n    at createDatabaseClient (file:///workspaces/codespaces-blank/affiliate-agent/api/lib/database.js:17:11)\n    at databaseQuery (file:///workspaces/codespaces-blank/affiliate-agent/api/lib/database.js:23:15)\n    at listResource (file:///workspaces/codespaces-blank/affiliate-agent/api/lib/crm-b2b.js:218:22)\n    at handleCrmB2b (file:///workspaces/codespaces-blank/affiliate-agent/api/lib/crm-b2b.js:505:41)\nConversion storage read failed StorageError: Upstash read failed for conv:tx-503\n    at kvGetJson (file:///workspaces/codespaces-blank/affiliate-agent/api/lib/storage.js:86:13)\n    at async handler (file:///workspaces/codespaces-blank/affiliate-agent/api/index.js:471:18)\n    ... 2 lines matching cause stack trace ...\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n  backend: 'upstash_redis',\n  operation: 'read',\n  [cause]: Error: Upstash error: 503\n      at upstashCommand (file:///workspaces/codespaces-blank/affiliate-agent/api/lib/storage.js:60:11)\n      at async kvGetJson (file:///workspaces/codespaces-blank/affiliate-agent/api/lib/storage.js:82:19)\n      at async handler (file:///workspaces/codespaces-blank/affiliate-agent/api/index.js:471:18)\n      at async TestContext.<anonymous> (file:///workspaces/codespaces-blank/affiliate-agent/tests/api.test.mjs:336:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n}\n✔ normalizeCatalogPayload supports both v2 object and legacy array (1.398073ms)\n✔ buildAffiliateRedirectUrl appends sanitized Digistore24 tracking params (0.467611ms)\n✔ matchCatalogByQuery favors matching category (0.547505ms)\n✔ GET /api/health returns structured status (1.767699ms)\n✔ GET /api/catalog returns active ranked offers with track_url (0.413333ms)\n✔ direct /api/catalog wrapper uses the main handler (0.314057ms)\n✔ GET /api/feed returns valid RSS 2.0 XML (0.736161ms)\n✔ GET /api/r redirects to Digistore24 with tracking params (1.516327ms)\n✔ GET /api/stats enforces ADMIN_SECRET (4.512105ms)\n✔ GET /api/postback validates POSTBACK_SECRET and handles test ping (0.574943ms)\n✔ postback and telegram webhook are refused when their secrets are unset (0.333906ms)\n✔ configured storage failures throw an explicit StorageError (0.817847ms)\n✔ CRM and B2B APIs report an unavailable database explicitly (1.653144ms)\n✔ campaign and short-link APIs enforce admin authentication (1.409144ms)\n✔ campaign API reports unavailable database with valid admin secret (0.473851ms)\n✔ postback returns 503 when configured storage cannot be read (1.029876ms)\n✔ bots and HEAD requests are not counted as clicks (0.493083ms)\n✔ visitor questions are scrubbed of contact details (0.279326ms)\n✔ pickArticles returns only related articles (1.068043ms)\nℹ tests 19\nℹ suites 0\nℹ pass 19\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 143.797772\n",
+                    "stderr": ""
+                  },
+                  {
+                    "command": [
+                      "/home/codespace/.python/current/bin/python3",
+                      "-m",
+                      "unittest",
+                      "discover",
+                      "-s",
+                      "tests",
+                      "-p",
+                      "test_*.py",
+                      "-v"
+                    ],
+                    "started_at": "2026-12-26T11:20:00Z",
+                    "finished_at": "2026-12-26T11:25:11Z",
+                    "status": "passed",
+                    "exit_code": 0,
+                    "stdout": "[build] Skipped a-review.md: not reviewed yet or missing title.\n",
+                    "stderr": "test_ab_hook_scoring_penalizes_guarantees (test_scripts.AffiliateScriptsTests.test_ab_hook_scoring_penalizes_guarantees) ... ok\ntest_agent_fallback_filters_unknown_actions (test_scripts.AffiliateScriptsTests.test_agent_fallback_filters_unknown_actions) ... ok\ntest_agent_plan_filters_unknown_actions (test_scripts.AffiliateScriptsTests.test_agent_plan_filters_unknown_actions) ... ok\ntest_agent_runtime_fallback_tool_is_allowed (test_scripts.AffiliateScriptsTests.test_agent_runtime_fallback_tool_is_allowed) ... ok\ntest_agent_runtime_permission_denies_unknown_tool (test_scripts.AffiliateScriptsTests.test_agent_runtime_permission_denies_unknown_tool) ... ok\ntest_apply_site_url_makes_links_absolute (test_scripts.AffiliateScriptsTests.test_apply_site_url_makes_links_absolute) ... ok\ntest_audience_fallback_avoids_guarantees (test_scripts.AffiliateScriptsTests.test_audience_fallback_avoids_guarantees) ... ok\ntest_build_template_post_includes_disclosure_and_link (test_scripts.AffiliateScriptsTests.test_build_template_post_includes_disclosure_and_link) ... ok\ntest_extras_wait_for_reviewed_articles (test_scripts.AffiliateScriptsTests.test_extras_wait_for_reviewed_articles) ... ok\ntest_mcp_tool_declarations_are_valid (test_scripts.AffiliateScriptsTests.test_mcp_tool_declarations_are_valid) ... ok\ntest_monitor_detects_price_change (test_scripts.AffiliateScriptsTests.test_monitor_detects_price_change) ... ok\ntest_normalize_catalog_legacy_list (test_scripts.AffiliateScriptsTests.test_normalize_catalog_legacy_list) ... ok\ntest_normalize_catalog_v2_dict (test_scripts.AffiliateScriptsTests.test_normalize_catalog_v2_dict) ... ok\ntest_pick_next_product_rotates (test_scripts.AffiliateScriptsTests.test_pick_next_product_rotates) ... ok\ntest_quality_gate_passes_disclosure_and_single_cta (test_scripts.AffiliateScriptsTests.test_quality_gate_passes_disclosure_and_single_cta) ... ok\ntest_quality_gate_rejects_prohibited_claim (test_scripts.AffiliateScriptsTests.test_quality_gate_rejects_prohibited_claim) ... ok\ntest_score_marketplace_entry (test_scripts.AffiliateScriptsTests.test_score_marketplace_entry) ... ok\ntest_seo_agent_fallback_analysis (test_scripts.AffiliateScriptsTests.test_seo_agent_fallback_analysis) ... ok\ntest_title_test_needs_enough_clicks (test_scripts.AffiliateScriptsTests.test_title_test_needs_enough_clicks) ... ok\ntest_unreviewed_article_is_not_published (test_scripts.AffiliateScriptsTests.test_unreviewed_article_is_not_published) ... ok\ntest_update_keeps_owner_opinion (test_scripts.AffiliateScriptsTests.test_update_keeps_owner_opinion) ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 311.041s\n\nOK\n"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "evaluation": {
+          "passed": true,
+          "reason": "Result is internally consistent"
+        }
+      }
+    }
+  ]
+}

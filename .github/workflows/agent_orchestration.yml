@@ -1,0 +1,97 @@
+name: AI Agent Orchestration
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/agents/**"
+      - ".github/workflows/agent_orchestration.yml"
+      - "api/**"
+      - "db/**"
+      - "scripts/**"
+      - "public/**"
+      - "tests/**"
+      - "catalog.json"
+      - "package.json"
+      - "package-lock.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-writes
+  cancel-in-progress: false
+
+jobs:
+  orchestrate:
+    runs-on: ubuntu-latest
+    env:
+      AGENT_ACTIONS: ${{ vars.AGENT_ACTIONS }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      CRM_ADMIN_SECRET: ${{ secrets.CRM_ADMIN_SECRET }}
+      DIGISTORE24_ID: ${{ secrets.DIGISTORE24_ID }}
+      DIGISTORE24_API_KEY: ${{ secrets.DIGISTORE24_API_KEY }}
+      DIGISTORE24_MIN_COMMISSION: ${{ secrets.DIGISTORE24_MIN_COMMISSION }}
+      DISCOVERY_PRODUCT_IDS: ${{ secrets.DISCOVERY_PRODUCT_IDS }}
+      SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+      KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+      KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+      UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+      UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_CATALOG_KV_ID: ${{ secrets.CF_CATALOG_KV_ID }}
+      CF_CHAT_KV_ID: ${{ secrets.CF_CHAT_KV_ID }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+      AUTO_POST_WEBHOOK_URL: ${{ secrets.AUTO_POST_WEBHOOK_URL }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      REQUIRE_HUMAN_REVIEW: ${{ vars.REQUIRE_HUMAN_REVIEW || '1' }}
+      REQUIRE_EVIDENCE: ${{ vars.REQUIRE_EVIDENCE || '1' }}
+      SKIP_LINK_CHECK: ${{ vars.SKIP_LINK_CHECK || '0' }}
+      AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH || '1' }}
+      AFFILIATE_CAMPAIGN_COST: ${{ vars.AFFILIATE_CAMPAIGN_COST || '0' }}
+      SEO_NICHES: ${{ vars.SEO_NICHES }}
+      TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+      TIKTOK_VIDEO_URL: ${{ secrets.TIKTOK_VIDEO_URL }}
+      META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+      META_INSTAGRAM_ACCOUNT_ID: ${{ secrets.META_INSTAGRAM_ACCOUNT_ID }}
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      META_MEDIA_URL: ${{ secrets.META_MEDIA_URL }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Run AI agent orchestration
+        run: python scripts/agent_runtime.py --mode cloud
+      - name: Verify MCP agent registry
+        run: |
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' | python scripts/mcp_server.py > /tmp/mcp-output.jsonl
+          grep -q '"delegate"' /tmp/mcp-output.jsonl
+      - name: Commit automated outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data catalog.json
+          git add public
+          if [ -d weights_history ]; then git add weights_history; fi
+          git diff --cached --quiet || (git commit -m "chore(auto): agent orchestration" && git pull --rebase --autostash origin "$GITHUB_REF_NAME" && git push)
+      - name: Deploy to Vercel
+        if: env.VERCEL_TOKEN != ''
+        run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"

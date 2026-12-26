@@ -1,0 +1,5 @@
+{
+  "generated_at": "2026-12-26T11:08:57.658109+00:00",
+  "status": "skipped",
+  "reason": "Missing SITE_BASE_URL or CRM_ADMIN_SECRET"
+}

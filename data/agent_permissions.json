@@ -1,0 +1,16 @@
+{
+  "affiliate-orchestrator": ["delegate", "read_memory", "write_memory", "run_tests"],
+  "affiliate-deployment": ["run_tests", "sync_catalog", "db_migrate", "read_memory", "write_memory"],
+  "affiliate-storage": ["run_tests", "read_memory", "write_memory"],
+  "affiliate-testing": ["run_tests", "read_memory", "write_memory"],
+  "affiliate-content": ["quality", "publish", "publish_approved", "social", "audience", "ab_hooks", "read_memory", "write_memory"],
+  "affiliate-crm-b2b": ["run_tests", "db_migrate", "read_memory", "write_memory"],
+  "affiliate-niche-seo": ["seo_niche", "audience", "ab_hooks", "read_memory", "write_memory"],
+  "affiliate-compliance": ["quality", "read_memory", "write_memory"],
+  "affiliate-performance": ["performance", "read_memory", "write_memory"],
+  "affiliate-campaigns": ["campaigns", "read_memory", "write_memory"],
+  "affiliate-human-review": ["publish_approved", "read_memory", "write_memory"],
+  "affiliate-knowledge": ["knowledge", "read_memory", "write_memory"],
+  "affiliate-social-publisher": ["social", "quality", "read_memory", "write_memory"],
+  "affiliate-audience-hooks": ["audience", "ab_hooks", "quality", "read_memory", "write_memory"]
+}

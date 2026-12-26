@@ -10,6 +10,7 @@ on:
       - "Draft Review Article"
       - "Publish Reviewed Articles"
       - "AI Assistant"
+      - "AI Agent Orchestration"
     types:
       - completed
 

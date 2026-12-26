@@ -3,5 +3,9 @@
   "min_commission_pct": 40,
   "max_items": 12,
   "categories": ["health", "business", "productivity", "software", "education"],
-  "candidates": []
+  "candidates": [
+    "283791",
+    "461466",
+    "399234"
+  ]
 }

@@ -32,6 +32,15 @@ function getCloudflareConfig(scope = "events") {
   return null;
 }
 
+export class StorageError extends Error {
+  constructor(message, { backend, operation, cause } = {}) {
+    super(message, cause ? { cause } : undefined);
+    this.name = "StorageError";
+    this.backend = backend || "";
+    this.operation = operation || "";
+  }
+}
+
 export function getStorageMode() {
   if (getUpstashConfig()) return "upstash_redis";
   if (getCloudflareConfig("events")) return "cloudflare_kv";
@@ -73,8 +82,12 @@ export async function kvGetJson(key, { scope = "events" } = {}) {
       const raw = await upstashCommand(upstash, ["GET", key]);
       if (raw == null) return null;
       return typeof raw === "string" ? JSON.parse(raw) : raw;
-    } catch {
-      return null;
+    } catch (error) {
+      throw new StorageError(`Upstash read failed for ${key}`, {
+        backend: "upstash_redis",
+        operation: "read",
+        cause: error
+      });
     }
   }
 
@@ -82,10 +95,20 @@ export async function kvGetJson(key, { scope = "events" } = {}) {
   if (cf) {
     try {
       const res = await cfFetch(cf, `/values/${encodeURIComponent(key)}`);
-      if (!res.ok) return null;
+      if (!res.ok) {
+        throw new StorageError(`Cloudflare KV read failed for ${key}: HTTP ${res.status}`, {
+          backend: "cloudflare_kv",
+          operation: "read"
+        });
+      }
       return await res.json();
-    } catch {
-      return null;
+    } catch (error) {
+      if (error instanceof StorageError) throw error;
+      throw new StorageError(`Cloudflare KV read failed for ${key}`, {
+        backend: "cloudflare_kv",
+        operation: "read",
+        cause: error
+      });
     }
   }
 
@@ -102,8 +125,12 @@ export async function kvSetJson(key, value, { scope = "events", ttlSeconds = nul
         : ["SET", key, payload];
       await upstashCommand(upstash, cmd);
       return true;
-    } catch {
-      return false;
+    } catch (error) {
+      throw new StorageError(`Upstash write failed for ${key}`, {
+        backend: "upstash_redis",
+        operation: "write",
+        cause: error
+      });
     }
   }
 
@@ -116,9 +143,20 @@ export async function kvSetJson(key, value, { scope = "events", ttlSeconds = nul
         headers: { "Content-Type": "application/json" },
         body: payload
       });
-      return res.ok;
-    } catch {
-      return false;
+      if (!res.ok) {
+        throw new StorageError(`Cloudflare KV write failed for ${key}: HTTP ${res.status}`, {
+          backend: "cloudflare_kv",
+          operation: "write"
+        });
+      }
+      return true;
+    } catch (error) {
+      if (error instanceof StorageError) throw error;
+      throw new StorageError(`Cloudflare KV write failed for ${key}`, {
+        backend: "cloudflare_kv",
+        operation: "write",
+        cause: error
+      });
     }
   }
 
@@ -164,8 +202,12 @@ export async function kvListJson(prefix, { scope = "events", limit = 500 } = {})
         }
       }
       return rows;
-    } catch {
-      return [];
+    } catch (error) {
+      throw new StorageError(`Upstash list failed for ${prefix}`, {
+        backend: "upstash_redis",
+        operation: "list",
+        cause: error
+      });
     }
   }
 
@@ -181,7 +223,12 @@ export async function kvListJson(prefix, { scope = "events", limit = 500 } = {})
           ? `?prefix=${encodeURIComponent(prefix)}&limit=${pageLimit}&cursor=${encodeURIComponent(cursor)}`
           : `?prefix=${encodeURIComponent(prefix)}&limit=${pageLimit}`;
         const res = await cfFetch(cf, `/keys${query}`);
-        if (!res.ok) break;
+        if (!res.ok) {
+          throw new StorageError(`Cloudflare KV list failed for ${prefix}: HTTP ${res.status}`, {
+            backend: "cloudflare_kv",
+            operation: "list"
+          });
+        }
         const json = await res.json();
         const batch = Array.isArray(json?.result) ? json.result : [];
         for (const entry of batch) {
@@ -211,8 +258,13 @@ export async function kvListJson(prefix, { scope = "events", limit = 500 } = {})
         }
       }
       return rows;
-    } catch {
-      return [];
+    } catch (error) {
+      if (error instanceof StorageError) throw error;
+      throw new StorageError(`Cloudflare KV list failed for ${prefix}`, {
+        backend: "cloudflare_kv",
+        operation: "list",
+        cause: error
+      });
     }
   }
 

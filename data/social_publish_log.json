@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-26T11:08:53.742075+00:00",
+  "post_id": "post-biz-1-202612252230",
+  "tiktok": {
+    "status": "skipped",
+    "reason": "Missing TikTok credentials or video URL"
+  },
+  "facebook": {
+    "status": "skipped",
+    "reason": "Missing Meta Page credentials"
+  },
+  "instagram": {
+    "status": "skipped",
+    "reason": "Missing Instagram credentials or media URL"
+  }
+}

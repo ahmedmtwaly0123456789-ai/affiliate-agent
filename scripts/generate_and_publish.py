@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import json
 import sys
 import urllib.parse
 from datetime import datetime, timezone
@@ -23,6 +24,7 @@ from common import (
     send_telegram_message,
     utc_now_iso,
 )
+from content_quality import quality_gate
 
 ANGLES = [
     ("مراجعة مختصرة", "اكتب مراجعة صريحة ومختصرة من 4-6 أسطر تشرح لمن يناسب المنتج."),
@@ -112,6 +114,45 @@ def main() -> None:
         "created_at": utc_now_iso(),
         "channels": ["web", "rss"],
     }
+
+    gate = quality_gate(
+        text,
+        product,
+        track_url,
+        check_link=os.environ.get("SKIP_LINK_CHECK") != "1",
+        require_evidence=os.environ.get("REQUIRE_EVIDENCE") == "1",
+    )
+    if not gate["passed"]:
+        queue_path = Path(__file__).resolve().parent.parent / "data" / "review_queue.json"
+        queue = {"version": 1, "items": []}
+        if queue_path.exists():
+            queue = json.loads(queue_path.read_text(encoding="utf-8"))
+        queue.setdefault("items", []).append({
+            "id": post_id,
+            "status": "quality_failed",
+            "quality_gate": gate,
+            "post_record": post_record,
+            "created_at": utc_now_iso(),
+        })
+        queue_path.write_text(json.dumps(queue, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"[publish] Quality gate failed; queued {post_id} for review.")
+        return
+
+    if os.environ.get("REQUIRE_HUMAN_REVIEW") == "1":
+        queue_path = Path(__file__).resolve().parent.parent / "data" / "review_queue.json"
+        queue = {"version": 1, "items": []}
+        if queue_path.exists():
+            queue = json.loads(queue_path.read_text(encoding="utf-8"))
+        queue.setdefault("items", []).append({
+            "id": post_id,
+            "status": "pending",
+            "quality_gate": gate,
+            "post_record": post_record,
+            "created_at": utc_now_iso(),
+        })
+        queue_path.write_text(json.dumps(queue, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"[publish] Queued {post_id} for human approval.")
+        return
 
     # 1. Telegram Channel publishing
     channel_id = (os.environ.get("TELEGRAM_CHANNEL_ID") or "").strip()
