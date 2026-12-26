@@ -8,6 +8,7 @@ on:
       - "public/**"
       - "scripts/**"
       - "tests/**"
+      - ".github/workflows/ci_check.yml"
       - "catalog.json"
       - "vercel.json"
   pull_request:
