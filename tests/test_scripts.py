@@ -84,6 +84,18 @@ class AffiliateScriptsTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("Private", reason)
 
+    def test_platform_policy_requires_visible_disclosure(self):
+        ok, reason = content_quality.check_platform_policy(
+            "هذا منشور تسويقي",
+            "tiktok",
+        )
+        self.assertFalse(ok)
+        self.assertIn("TikTok", reason)
+
+    def test_evidence_freshness_status(self):
+        self.assertEqual(evidence_registry.freshness_status(""), "unknown")
+        self.assertEqual(evidence_registry.freshness_status("invalid"), "invalid")
+
     def test_agent_eval_fixture_results(self):
         with tempfile.TemporaryDirectory() as tmp:
             with unittest.mock.patch.object(

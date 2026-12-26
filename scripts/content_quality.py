@@ -48,6 +48,24 @@ def check_single_cta(text: str) -> bool:
     return count <= 1
 
 
+def check_platform_policy(text: str, platform: str) -> tuple[bool, str]:
+    platform = str(platform or "").lower()
+    lowered = text.lower()
+    if platform in {"facebook", "instagram", "meta"}:
+        if "paid partnership" not in lowered and "#ad" not in lowered:
+            return False, "Meta requires visible paid-partnership disclosure"
+    if platform == "tiktok":
+        if "#ad" not in lowered and "paid partnership" not in lowered:
+            return False, "TikTok requires visible paid-partnership disclosure"
+    if platform == "reddit":
+        if "affiliate" not in lowered and "إفصاح" not in text:
+            return False, "Reddit requires explicit affiliate disclosure"
+    if platform == "youtube":
+        if "disclosure" not in lowered and "إفصاح" not in text:
+            return False, "YouTube requires a visible disclosure"
+    return True, "Platform policy check passed"
+
+
 def verify_claims_with_gemini(text: str) -> dict[str, Any]:
     prompt = "\n".join([
         "راجع النص التالي وحدد الادعاءات الواقعية فقط.",
@@ -82,6 +100,7 @@ def quality_gate(
     *,
     check_link: bool = True,
     require_evidence: bool = False,
+    platform: str = "",
 ) -> dict[str, Any]:
     checks: dict[str, Any] = {}
     checks["disclosure"] = {
@@ -104,6 +123,11 @@ def quality_gate(
     checks["affiliate_link"] = {
         "passed": not check_link or check_url(str(product.get("url") or "")),
         "detail": "Affiliate link must be reachable",
+    }
+    platform_ok, platform_detail = check_platform_policy(text, platform)
+    checks["platform_policy"] = {
+        "passed": platform_ok,
+        "detail": platform_detail,
     }
     evidence = verify_claims_with_gemini(text) if require_evidence else {
         "status": "skipped",

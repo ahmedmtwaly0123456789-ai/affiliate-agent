@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -58,6 +59,21 @@ def verified_claims() -> list[dict[str, Any]]:
         for item in load_registry().get("claims", [])
         if item.get("status") == "verified"
     ]
+
+
+def freshness_status(published_at: str, *, max_age_days: int = 365) -> str:
+    if not published_at:
+        return "unknown"
+    try:
+        published = datetime.fromisoformat(published_at.replace("Z", "+00:00"))
+        if published.tzinfo is None:
+            published = published.replace(tzinfo=timezone.utc)
+        age = datetime.now(timezone.utc) - published
+        if age <= timedelta(days=max_age_days):
+            return "fresh"
+        return "stale"
+    except ValueError:
+        return "invalid"
 
 
 def main() -> int:

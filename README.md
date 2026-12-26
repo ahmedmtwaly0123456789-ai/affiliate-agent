@@ -191,6 +191,7 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 - CTA واحد.
 - منع ادعاءات الربح والنتائج الطبية والمالية المضمونة.
 - مراجعة أدلة اختيارية عبر Gemini.
+- فحص قواعد المنصة لـTikTok وMeta وReddit وYouTube.
 
 القيمة الافتراضية هي `REQUIRE_HUMAN_REVIEW=0`، لذلك يجتاز المحتوى بوابة الجودة
 ويُنشر تلقائياً من دون موافقة بشرية.
@@ -283,6 +284,7 @@ DISCOVERY_MAX_ITEMS=12
 - **Experiment engine:** تقييم التجارب، confidence threshold، promotion وrollback.
 - **Knowledge engine:** إنشاء failure signatures وقواعد تعلم من الأخطاء المتكررة.
 - **Evidence registry:** تسجيل الادعاءات والمصادر وأجزاء الأدلة.
+- **Source freshness:** تصنيف المصادر إلى fresh/stale/unknown.
 - **Agent evals:** اختبار صلاحيات الوكلاء واختيار الأدوات.
 - **Observability:** correlation IDs، durations، tool calls، and cost fields.
 
