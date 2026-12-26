@@ -482,7 +482,97 @@
       "metadata": {
         "commands": 1
       }
+    },
+    {
+      "time": "2026-12-26T15:06:47Z",
+      "correlation_id": "88c94391ca4f4eb09ac1350c6161b8a6",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "status": "passed",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 3
+      }
+    },
+    {
+      "time": "2026-12-26T15:06:47Z",
+      "correlation_id": "85a72e56287f4d158a0720c135d4a14a",
+      "agent": "affiliate-testing",
+      "tool": "publish",
+      "status": "denied",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {}
+    },
+    {
+      "time": "2026-12-26T15:06:47Z",
+      "correlation_id": "df33ef2deced4248ba9a89134b60287f",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "status": "passed",
+      "duration_ms": 844,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 3
+      }
+    },
+    {
+      "time": "2026-12-26T15:08:13Z",
+      "correlation_id": "b70ee12fd1aa4c76b55393410951d82c",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "status": "passed",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 3
+      }
+    },
+    {
+      "time": "2026-12-26T15:08:13Z",
+      "correlation_id": "dea1558aef7846a287bc43160120d61d",
+      "agent": "affiliate-testing",
+      "tool": "publish",
+      "status": "denied",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {}
+    },
+    {
+      "time": "2026-12-26T15:08:13Z",
+      "correlation_id": "b3beec70e01e4c239392b77ce5b05852",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "status": "passed",
+      "duration_ms": 650,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 3
+      }
+    },
+    {
+      "time": "2026-12-26T15:08:13Z",
+      "correlation_id": "b4c5ca655cd2458ebd228e37ba3910e3",
+      "agent": "affiliate-testing",
+      "tool": "publish",
+      "status": "denied",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {}
+    },
+    {
+      "time": "2026-12-26T15:08:13Z",
+      "correlation_id": "e6b7391ea3c340819d67acbedd810eca",
+      "agent": "affiliate-content",
+      "tool": "quality",
+      "status": "passed",
+      "duration_ms": 53,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 1
+      }
     }
   ],
-  "updated_at": "2026-12-26T14:57:31Z"
+  "updated_at": "2026-12-26T15:08:13Z"
 }
