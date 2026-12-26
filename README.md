@@ -25,8 +25,8 @@
 ## هيكل المشروع
 ```text
 api/
-  index.js              # الموجه الرئيسي (health, catalog, posts, feed, r, postback, stats, telegram)
-  
+  index.js              # الموجه الرئيسي (كل الواجهات في دالة واحدة)
+lib/
   storage.js        # طبقة تخزين موحدة (Upstash Redis / Vercel KV أو Cloudflare KV)
   catalog.js        # قراءة وتوحيد وترتيب الكتالوج وبناء روابط تتبع Digistore24
   gemini.js         # تكامل Gemini مع إفصاح إلزامي
