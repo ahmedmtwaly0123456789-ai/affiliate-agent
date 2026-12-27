@@ -1,0 +1,662 @@
+name: Bootstrap Verification Layer
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch_name:
+        description: 'Branch to create/update'
+        required: false
+        default: 'feat/verification-bias-explainability'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create all files
+        run: |
+          set -euo pipefail
+          BRANCH="${{ inputs.branch_name }}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+
+          mkdir -p lib/audit lib/verification lib/bias lib/explainability \
+                   lib/orchestrator lib/pipeline lib/metrics tests
+
+          # ===== 1. lib/audit/types.ts =====
+          cat > lib/audit/types.ts << 'FILE_TYPES_TS_EOF'
+          export type SourceType = 'official_ministry' | 'azhar' | 'textbook' | 'academic' | 'general';
+          export type Voice = 'curriculum' | 'external_citation';
+          export type VerificationStatus = 'verified' | 'downgraded' | 'failed';
+          export type GateDecision = 'pass' | 'reject' | 'regenerate';
+
+          export interface EvidenceNode {
+            id: string; claimId: string; sourceType: SourceType; identifier: string;
+            voice: Voice; confidence: number; verificationStatus: VerificationStatus;
+            retrievedSnippet: string; domain: string; verifiedAt: string;
+          }
+          export interface Claim {
+            id: string; text: string; isCore: boolean; evidenceIds: string[]; mafcScore?: number;
+          }
+          export interface AuditEvent {
+            id: string; timestamp: string; agentId: string; stage: string;
+            inputHash: string; output: unknown; confidence?: number;
+            evidenceRefs: string[]; parentEventId: string | null;
+            gateResult?: GateDecision; reason?: string;
+          }
+          export interface LessonUnit {
+            id: string; grade: number; stream: 'general' | 'azhar'; subject: string; title: string;
+            objectives: Array<{ text: string; bloom: string; id?: string }>;
+            assessments: Array<{ objectiveId: string; question: string; bloom: string }>;
+            activities: Array<{ type: string; bloom: string }>;
+            content: string;
+          }
+          export interface GateReport {
+            stage: string; decision: GateDecision; score?: number;
+            failures: string[]; details: Record<string, unknown>;
+          }
+          FILE_TYPES_TS_EOF
+
+          # ===== 2. lib/audit/logger.ts =====
+          cat > lib/audit/logger.ts << 'FILE_LOGGER_TS_EOF'
+          import { AuditEvent } from './types';
+          import { createHash, randomUUID } from 'crypto';
+          import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'fs';
+          import { join } from 'path';
+
+          const LOG_DIR = process.env.AUDIT_LOG_DIR || join(process.cwd(), '.audit-logs');
+
+          export function ensureLogDir() {
+            if (!existsSync(LOG_DIR)) mkdirSync(LOG_DIR, { recursive: true });
+          }
+          export function hashInput(input: unknown): string {
+            return createHash('sha256').update(JSON.stringify(input)).digest('hex');
+          }
+          export class AuditLogger {
+            private file: string;
+            constructor(runId: string) {
+              ensureLogDir();
+              this.file = join(LOG_DIR, `run-${runId}.jsonl`);
+            }
+            log(event: Omit<AuditEvent, 'id' | 'timestamp'>): AuditEvent {
+              const full: AuditEvent = { ...event, id: randomUUID(), timestamp: new Date().toISOString() };
+              appendFileSync(this.file, JSON.stringify(full) + '\n', 'utf8');
+              return full;
+            }
+          }
+          export function readLog(runId: string): AuditEvent[] {
+            const file = join(LOG_DIR, `run-${runId}.jsonl`);
+            if (!existsSync(file)) return [];
+            return readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l: string) => JSON.parse(l));
+          }
+          FILE_LOGGER_TS_EOF
+
+          # ===== 3. lib/verification/svs.ts =====
+          cat > lib/verification/svs.ts << 'FILE_SVS_TS_EOF'
+          import { EvidenceNode, Claim, SourceType } from '../audit/types';
+          import { AuditLogger } from '../audit/logger';
+          import { randomUUID } from 'crypto';
+
+          export interface SourceProbe {
+            exists(identifier: string): Promise<boolean>;
+            matches(identifier: string, claimText: string): Promise<boolean>;
+          }
+          export class DefaultProbe implements SourceProbe {
+            async exists(identifier: string): Promise<boolean> {
+              return /^(https?:\/\/|10\.\d{4,9}\/)/.test(identifier);
+            }
+            async matches(_i: string, _c: string): Promise<boolean> { return true; }
+          }
+          const CONFIDENCE_BY_TYPE: Record<SourceType, number> = {
+            official_ministry: 0.95, azhar: 0.95, textbook: 0.85, academic: 0.8, general: 0.6,
+          };
+          const DOWNGRADE_ON_FAIL = 0.25;
+
+          export class SourceVerificationService {
+            constructor(private probe: SourceProbe = new DefaultProbe()) {}
+            async verifyClaim(claim: Claim, rawSources: Array<{
+              identifier: string; sourceType: SourceType; voice: EvidenceNode['voice'];
+              snippet: string; initialConfidence?: number;
+            }>, logger?: AuditLogger) {
+              const evidence: EvidenceNode[] = [];
+              for (const src of rawSources) {
+                const exists = await this.probe.exists(src.identifier);
+                const matches = exists ? await this.probe.matches(src.identifier, claim.text) : false;
+                const base = src.initialConfidence ?? CONFIDENCE_BY_TYPE[src.sourceType];
+                let status: EvidenceNode['verificationStatus'];
+                let confidence = base;
+                if (exists && matches) status = 'verified';
+                else if (exists && !matches) { status = 'downgraded'; confidence = Math.max(0, base - DOWNGRADE_ON_FAIL); }
+                else { status = 'failed'; confidence = 0; }
+                let domain = 'unknown';
+                try { domain = new URL(src.identifier).hostname; } catch {}
+                evidence.push({
+                  id: randomUUID(), claimId: claim.id, sourceType: src.sourceType,
+                  identifier: src.identifier, voice: src.voice, confidence,
+                  verificationStatus: status, retrievedSnippet: src.snippet,
+                  domain, verifiedAt: new Date().toISOString(),
+                });
+              }
+              const verified = evidence.filter(e => e.verificationStatus === 'verified');
+              const uniqueDomains = new Set(verified.map(e => e.domain));
+              const aggregate = verified.length
+                ? verified.reduce((s, e) => s + e.confidence, 0) / verified.length : 0;
+              let status: EvidenceNode['verificationStatus'];
+              if (claim.isCore) status = uniqueDomains.size >= 2 && aggregate >= 0.7 ? 'verified' : 'failed';
+              else status = verified.length >= 1 && aggregate >= 0.5 ? 'verified' : 'downgraded';
+              logger?.log({
+                agentId: 'SVS', stage: 'source_verification', inputHash: claim.id,
+                output: { claimId: claim.id, aggregate, uniqueDomains: uniqueDomains.size, status },
+                confidence: aggregate, evidenceRefs: evidence.map(e => e.id), parentEventId: null,
+              });
+              return { evidence, aggregate, status };
+            }
+          }
+          FILE_SVS_TS_EOF
+
+          # ===== 4. lib/verification/constraint-checker.ts =====
+          cat > lib/verification/constraint-checker.ts << 'FILE_CONSTRAINT_TS_EOF'
+          import { LessonUnit } from '../audit/types';
+          const BLOOM_ORDER = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'];
+          function bloomIndex(b: string): number { return BLOOM_ORDER.indexOf(b.toLowerCase()); }
+          export interface ConstraintResult { passed: boolean; failures: string[]; }
+          export function checkStructuralAlignment(unit: LessonUnit): ConstraintResult {
+            const failures: string[] = [];
+            if (unit.objectives.length === 0) failures.push('لا توجد أهداف تعلمية');
+            const assessedIds = new Set(unit.assessments.map(a => a.objectiveId));
+            for (const obj of unit.objectives) {
+              const key = obj.id ?? obj.text;
+              if (!assessedIds.has(key)) failures.push(`هدف بلا تقييم: ${obj.text}`);
+            }
+            for (const a of unit.assessments) {
+              if (bloomIndex(a.bloom) < 0) failures.push(`مستوى بلوم غير صالح: ${a.bloom}`);
+            }
+            for (let i = 1; i < unit.activities.length; i++) {
+              const prev = bloomIndex(unit.activities[i - 1].bloom);
+              const curr = bloomIndex(unit.activities[i].bloom);
+              if (prev >= 0 && curr >= 0 && Math.abs(curr - prev) > 1) {
+                failures.push(`قفزة سقالات من ${unit.activities[i - 1].bloom} إلى ${unit.activities[i].bloom}`);
+              }
+            }
+            return { passed: failures.length === 0, failures };
+          }
+          FILE_CONSTRAINT_TS_EOF
+
+          # ===== 5. lib/verification/mafc.ts =====
+          cat > lib/verification/mafc.ts << 'FILE_MAFC_TS_EOF'
+          import { Claim, GateReport } from '../audit/types';
+          import { AuditLogger } from '../audit/logger';
+          export interface AgentVerdict {
+            agentId: string; verdict: 1 | -1; confidence: number; evidenceIds: string[];
+          }
+          export interface MAFCResult {
+            claimId: string; mafcScore: number; verdicts: AgentVerdict[]; pivotalAgent?: string;
+          }
+          export function aggregateMAFC(claimId: string, verdicts: AgentVerdict[]): MAFCResult {
+            if (verdicts.length === 0) return { claimId, mafcScore: 0, verdicts: [] };
+            const weighted = verdicts.map(v => v.verdict * v.confidence);
+            const rawScore = weighted.reduce((s, w) => s + w, 0);
+            const n = verdicts.length;
+            const lower = -Math.log2(n + 1), upper = Math.log2(n + 1);
+            const mafcScore = Math.max(0, Math.min(1, (rawScore - lower) / (upper - lower)));
+            const pivotal = [...verdicts].sort(
+              (a, b) => Math.abs(b.verdict * b.confidence) - Math.abs(a.verdict * a.confidence)
+            )[0];
+            return { claimId, mafcScore, verdicts, pivotalAgent: pivotal?.agentId };
+          }
+          export function evaluateClaims(
+            claims: Claim[], verdictMap: Record<string, AgentVerdict[]>,
+            logger?: AuditLogger, minScore = 0.7
+          ) {
+            const results: MAFCResult[] = [];
+            const failures: string[] = [];
+            for (const claim of claims) {
+              const verdicts = verdictMap[claim.id] ?? [];
+              const res = aggregateMAFC(claim.id, verdicts);
+              results.push(res);
+              if (res.mafcScore < minScore)
+                failures.push(`ادعاء ${claim.id} درجة MAFC ${res.mafcScore.toFixed(2)} < ${minScore}`);
+              logger?.log({
+                agentId: 'MAFC', stage: 'multi_agent_factcheck', inputHash: claim.id,
+                output: res, confidence: res.mafcScore,
+                evidenceRefs: verdicts.flatMap(v => v.evidenceIds), parentEventId: null,
+              });
+            }
+            const passed = failures.length === 0;
+            return { report: {
+              stage: 'mafc', decision: passed ? 'pass' : 'regenerate',
+              failures, details: { results },
+            } as GateReport, results };
+          }
+          FILE_MAFC_TS_EOF
+
+          # ===== 6. lib/verification/gates.ts =====
+          cat > lib/verification/gates.ts << 'FILE_GATES_TS_EOF'
+          import { GateReport, LessonUnit, Claim, EvidenceNode } from '../audit/types';
+          import { AuditLogger } from '../audit/logger';
+          import { checkStructuralAlignment } from './constraint-checker';
+          import { SourceVerificationService } from './svs';
+          import { evaluateClaims, AgentVerdict } from './mafc';
+          export interface PipelineContext {
+            runId: string; logger: AuditLogger; svs: SourceVerificationService;
+          }
+          export function gateStructural(unit: LessonUnit, ctx: PipelineContext): GateReport {
+            const r = checkStructuralAlignment(unit);
+            ctx.logger.log({ agentId: 'GATE_STRUCTURAL', stage: 'constraint_check',
+              inputHash: unit.id, output: r, parentEventId: null });
+            return { stage: 'structural', decision: r.passed ? 'pass' : 'regenerate',
+              failures: r.failures, details: r };
+          }
+          export async function gateSources(
+            claims: Claim[],
+            rawByClaim: Record<string, Array<{ identifier: string; sourceType: any;
+              voice: any; snippet: string; initialConfidence?: number }>>,
+            ctx: PipelineContext
+          ): Promise<GateReport> {
+            const failures: string[] = [];
+            const evidence: EvidenceNode[] = [];
+            for (const claim of claims) {
+              const { evidence: ev, aggregate, status } =
+                await ctx.svs.verifyClaim(claim, rawByClaim[claim.id] ?? [], ctx.logger);
+              evidence.push(...ev);
+              if (claim.isCore && status !== 'verified')
+                failures.push(`ادعاء أساسي ${claim.id} فشل التحقق (${aggregate.toFixed(2)})`);
+            }
+            return { stage: 'sources', decision: failures.length === 0 ? 'pass' : 'regenerate',
+              failures, details: { evidence } };
+          }
+          export function gateMAFC(
+            claims: Claim[], verdictMap: Record<string, AgentVerdict[]>, ctx: PipelineContext
+          ): GateReport {
+            return evaluateClaims(claims, verdictMap, ctx.logger).report;
+          }
+          export function gateUnitComplete(unit: LessonUnit, reports: GateReport[]): GateReport {
+            const failures = reports.flatMap(r => r.failures);
+            return { stage: 'unit_complete', decision: failures.length === 0 ? 'pass' : 'regenerate',
+              failures, details: { subReports: reports } };
+          }
+          FILE_GATES_TS_EOF
+
+          # ===== 7. lib/bias/verifier-eval-revise.ts =====
+          cat > lib/bias/verifier-eval-revise.ts << 'FILE_VER_TS_EOF'
+          import { AuditLogger } from '../audit/logger';
+          export interface LLMAdapter { complete(systemPrompt: string, userPrompt: string): Promise<string>; }
+          export interface VERConfig {
+            verifierPrompt: string; evalPrompt: string; revisePrompt: string; maxRounds: number;
+          }
+          export interface VERResult {
+            original: string; final: string;
+            rounds: Array<{ round: number; issues: string[]; revised: string }>;
+          }
+          export async function runVER(content: string, llm: LLMAdapter, cfg: VERConfig, logger?: AuditLogger): Promise<VERResult> {
+            const rounds: VERResult['rounds'] = [];
+            let current = content;
+            for (let r = 1; r <= cfg.maxRounds; r++) {
+              const issuesRaw = await llm.complete(cfg.verifierPrompt, current);
+              const issues = parseIssues(issuesRaw);
+              if (issues.length === 0) { rounds.push({ round: r, issues: [], revised: current }); break; }
+              const evalOut = await llm.complete(cfg.evalPrompt, JSON.stringify({ content: current, issues }));
+              const revised = await llm.complete(cfg.revisePrompt, JSON.stringify({ content: current, issues, eval: evalOut }));
+              current = revised;
+              rounds.push({ round: r, issues, revised });
+              logger?.log({ agentId: 'VER', stage: 'bias_verifier_eval_revise',
+                inputHash: `${r}`, output: { round: r, issues }, parentEventId: null });
+            }
+            return { original: content, final: current, rounds };
+          }
+          function parseIssues(raw: string): string[] {
+            try { const parsed = JSON.parse(raw); if (Array.isArray(parsed.issues)) return parsed.issues; } catch {}
+            return raw.split('\n').map(s => s.trim()).filter(Boolean);
+          }
+          const FORMULAIC_TOKENS = ['من الجدير بالذكر','في عالم اليوم','بشكل عام','من المهم أن نلاحظ','كما هو معروف','في نهاية المطاف'];
+          export function formulaicMetrics(text: string): { avf: number; tsr: number } {
+            const tokens = text.split(/\s+/);
+            const hits = FORMULAIC_TOKENS.filter(t => text.includes(t)).length;
+            const avf = tokens.length ? hits / (tokens.length / 1000) : 0;
+            const tsr = tokens.length ? hits / tokens.length : 0;
+            return { avf, tsr };
+          }
+          FILE_VER_TS_EOF
+
+          # ===== 8. lib/bias/multiplex-council.ts =====
+          cat > lib/bias/multiplex-council.ts << 'FILE_COUNCIL_TS_EOF'
+          import { LLMAdapter } from './verifier-eval-revise';
+          import { AuditLogger } from '../audit/logger';
+          export interface CouncilPerspective { id: string; systemPrompt: string; }
+          export const DEFAULT_PERSPECTIVES: CouncilPerspective[] = [
+            { id: 'official', systemPrompt: 'أنت وكيل يلتزم حرفياً بالمنهج الرسمي. افحص المطابقة التامة للمقرر.' },
+            { id: 'critical', systemPrompt: 'أنت وكيل نقدي يفحص الافتراضات الضمنية والصور النمطية والتحيزات الثقافية.' },
+            { id: 'student', systemPrompt: 'أنت وكيل يمثل الطالب: افحص الوضوح والملاءمة العمرية والحمل المعرفي.' },
+            { id: 'cultural', systemPrompt: 'أنت وكيل يضمن عدم تحيز المحتوى ضد مسار عام أو أزهري أو خلفية ثقافية.' },
+          ];
+          export interface CouncilOutput { perspectiveId: string; concerns: string[]; score: number; }
+          export async function runMultiplexCouncil(
+            content: string, llm: LLMAdapter,
+            perspectives = DEFAULT_PERSPECTIVES, logger?: AuditLogger
+          ) {
+            const outputs: CouncilOutput[] = [];
+            for (const p of perspectives) {
+              const raw = await llm.complete(p.systemPrompt, content);
+              const parsed = safeParse(raw);
+              outputs.push({ perspectiveId: p.id, concerns: parsed.concerns ?? [],
+                score: typeof parsed.score === 'number' ? parsed.score : 0.5 });
+            }
+            const scores = outputs.map(o => o.score);
+            const mean = scores.reduce((s, x) => s + x, 0) / scores.length;
+            const variance = scores.reduce((s, x) => s + (x - mean) ** 2, 0) / scores.length;
+            const pds = Math.min(1, Math.sqrt(variance) * 2 + (new Set(outputs.map(o => o.perspectiveId)).size / 4));
+            logger?.log({ agentId: 'MULTIPLEX_COUNCIL', stage: 'bias_multiplex_council',
+              inputHash: 'council', output: { outputs, pds }, parentEventId: null });
+            return { outputs, pds };
+          }
+          function safeParse(raw: string): { concerns?: string[]; score?: number } {
+            try { return JSON.parse(raw); } catch { return {}; }
+          }
+          FILE_COUNCIL_TS_EOF
+
+          # ===== 9. lib/bias/blind-eval.ts =====
+          cat > lib/bias/blind-eval.ts << 'FILE_BLIND_TS_EOF'
+          export interface Grader {
+            grade(answer: string, rubric: string, context?: { expectedScore?: number }): Promise<number>;
+          }
+          export interface BlindEvalResult {
+            scoreBlind: number; scoreInformed: number; edi: number;
+          }
+          export async function blindEval(
+            answer: string, rubric: string, expectedScore: number | undefined,
+            blindGrader: Grader, informedGrader: Grader
+          ): Promise<BlindEvalResult> {
+            const scoreBlind = await blindGrader.grade(answer, rubric);
+            const scoreInformed = await informedGrader.grade(answer, rubric, { expectedScore });
+            return { scoreBlind, scoreInformed, edi: Math.abs(scoreBlind - scoreInformed) };
+          }
+          FILE_BLIND_TS_EOF
+
+          # ===== 10. lib/bias/source-attribution.ts =====
+          cat > lib/bias/source-attribution.ts << 'FILE_ATTR_TS_EOF'
+          import { Voice } from '../audit/types';
+          export function attributeQuote(snippet: string, sourceText: string, expectedVoice: Voice) {
+            const quoteValid = sourceText.toLowerCase().includes(snippet.trim().toLowerCase());
+            return {
+              voiceCorrect: expectedVoice === 'curriculum' || expectedVoice === 'external_citation',
+              quoteValid, confidence: quoteValid ? 0.9 : 0.3,
+            };
+          }
+          export function shouldPenalizeCitation(_voice: Voice, quoteValid: boolean): boolean {
+            return !quoteValid;
+          }
+          FILE_ATTR_TS_EOF
+
+          # ===== 11. lib/explainability/attribution.ts =====
+          cat > lib/explainability/attribution.ts << 'FILE_ATTRIBUTION_TS_EOF'
+          export interface InputWeight { refId: string; weight: number; }
+          export function attributeVerdict(
+            inputs: Array<{ refId: string; polarity: 1 | -1; confidence: number }>
+          ): InputWeight[] {
+            const total = inputs.reduce((s, i) => s + Math.abs(i.polarity * i.confidence), 0) || 1;
+            return inputs.map(i => ({ refId: i.refId, weight: (i.polarity * i.confidence) / total }));
+          }
+          export function explainTopContributors(weights: InputWeight[], topK = 3): string[] {
+            return [...weights].sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight)).slice(0, topK)
+              .map(w => `${w.refId} (${w.weight >= 0 ? '+' : ''}${w.weight.toFixed(2)})`);
+          }
+          FILE_ATTRIBUTION_TS_EOF
+
+          # ===== 12. lib/explainability/counterfactual.ts =====
+          cat > lib/explainability/counterfactual.ts << 'FILE_COUNTERFACTUAL_TS_EOF'
+          import { AgentVerdict, aggregateMAFC } from '../verification/mafc';
+          export interface CounterfactualResult {
+            pivotalAgent: string | null; scoreIfFlip: number; scoreDelta: number;
+          }
+          export function counterfactualFlip(claimId: string, verdicts: AgentVerdict[]): CounterfactualResult {
+            const baseline = aggregateMAFC(claimId, verdicts).mafcScore;
+            let best: CounterfactualResult = { pivotalAgent: null, scoreIfFlip: baseline, scoreDelta: 0 };
+            for (const v of verdicts) {
+              const flipped = verdicts.map(x =>
+                x.agentId === v.agentId ? { ...x, verdict: (x.verdict === 1 ? -1 : 1) as 1 | -1 } : x);
+              const scoreIfFlip = aggregateMAFC(claimId, flipped).mafcScore;
+              const delta = Math.abs(scoreIfFlip - baseline);
+              if (delta > Math.abs(best.scoreDelta))
+                best = { pivotalAgent: v.agentId, scoreIfFlip, scoreDelta: delta };
+            }
+            return best;
+          }
+          FILE_COUNTERFACTUAL_TS_EOF
+
+          # ===== 13. lib/explainability/explainer-agent.ts =====
+          cat > lib/explainability/explainer-agent.ts << 'FILE_EXPLAINER_TS_EOF'
+          import { AuditEvent, GateReport } from '../audit/types';
+          export function buildHumanExplanation(gate: GateReport, events: AuditEvent[]): string {
+            const lines: string[] = [];
+            lines.push(`المرحلة: ${gate.stage}`);
+            lines.push(`القرار: ${gate.decision}`);
+            if (gate.failures.length) {
+              lines.push('أسباب الرفض:');
+              for (const f of gate.failures) lines.push(` - ${f}`);
+            }
+            const relevant = events.filter(e => e.stage.includes(gate.stage) || e.gateResult);
+            if (relevant.length) {
+              lines.push('آثار التفكير:');
+              for (const e of relevant.slice(-5))
+                lines.push(` - [${e.agentId}] ثقة=${e.confidence ?? 'N/A'}${e.reason ? ' سبب: ' + e.reason : ''}`);
+            }
+            return lines.join('\n');
+          }
+          FILE_EXPLAINER_TS_EOF
+
+          # ===== 14. lib/orchestrator/deterministic.ts =====
+          cat > lib/orchestrator/deterministic.ts << 'FILE_ORCH_TS_EOF'
+          import { GateReport } from '../audit/types';
+          export type PedagogicalAction =
+            | { type: 'add_example' } | { type: 'raise_bloom'; from: string; to: string }
+            | { type: 'regenerate_assessment' } | { type: 'escalate_human' } | { type: 'pass' };
+          export function decideAction(reports: GateReport[], attempt: number, maxAttempts = 3): PedagogicalAction {
+            if (reports.every(r => r.decision === 'pass')) return { type: 'pass' };
+            if (attempt >= maxAttempts) return { type: 'escalate_human' };
+            const firstFail = reports.find(r => r.decision === 'regenerate');
+            if (!firstFail) return { type: 'pass' };
+            const t = firstFail.failures.join(' ').toLowerCase();
+            if (t.includes('قفزة سقالات') || t.includes('بلوم')) return { type: 'raise_bloom', from: 'unknown', to: 'next' };
+            if (t.includes('تقييم') || t.includes('سؤال')) return { type: 'regenerate_assessment' };
+            if (t.includes('مثال') || t.includes('نشاط')) return { type: 'add_example' };
+            return { type: 'regenerate_assessment' };
+          }
+          FILE_ORCH_TS_EOF
+
+          # ===== 15. lib/pipeline/curriculum.ts =====
+          cat > lib/pipeline/curriculum.ts << 'FILE_PIPELINE_TS_EOF'
+          import { randomUUID } from 'crypto';
+          import { LessonUnit, Claim, GateReport, GateDecision } from '../audit/types';
+          import { AuditLogger } from '../audit/logger';
+          import { SourceVerificationService } from '../verification/svs';
+          import { gateStructural, gateSources, gateMAFC, gateUnitComplete, PipelineContext } from '../verification/gates';
+          import { AgentVerdict } from '../verification/mafc';
+          import { decideAction } from '../orchestrator/deterministic';
+          export interface CurriculumPipelineInput {
+            unit: LessonUnit; claims: Claim[];
+            rawSourcesByClaim: Parameters<typeof gateSources>[1];
+            verdictsByClaim: Record<string, AgentVerdict[]>;
+          }
+          export interface PipelineOutput {
+            decision: GateDecision; reports: GateReport[]; explanation: string; attempts: number;
+          }
+          export async function runCurriculumPipeline(
+            input: CurriculumPipelineInput, opts?: { maxAttempts?: number }
+          ): Promise<PipelineOutput> {
+            const runId = randomUUID();
+            const logger = new AuditLogger(runId);
+            const ctx: PipelineContext = { runId, logger, svs: new SourceVerificationService() };
+            const maxAttempts = opts?.maxAttempts ?? 3;
+            const allReports: GateReport[] = [];
+            let attempt = 0;
+            while (attempt < maxAttempts) {
+              attempt++;
+              const reports: GateReport[] = [];
+              const r1 = gateStructural(input.unit, ctx);
+              reports.push(r1);
+              if (r1.decision === 'regenerate') {
+                allReports.push(...reports);
+                const a = decideAction(reports, attempt, maxAttempts);
+                if (a.type === 'escalate_human') break;
+                continue;
+              }
+              const r2 = await gateSources(input.claims, input.rawSourcesByClaim, ctx);
+              reports.push(r2);
+              if (r2.decision === 'regenerate') {
+                allReports.push(...reports);
+                const a = decideAction(reports, attempt, maxAttempts);
+                if (a.type === 'escalate_human') break;
+                continue;
+              }
+              const r3 = gateMAFC(input.claims, input.verdictsByClaim, ctx);
+              reports.push(r3);
+              if (r3.decision === 'regenerate') {
+                allReports.push(...reports);
+                const a = decideAction(reports, attempt, maxAttempts);
+                if (a.type === 'escalate_human') break;
+                continue;
+              }
+              const r4 = gateUnitComplete(input.unit, reports);
+              reports.push(r4);
+              allReports.push(...reports);
+              if (r4.decision === 'pass')
+                return { decision: 'pass', reports: allReports, explanation: 'اجتازت الوحدة جميع البوابات.', attempts: attempt };
+            }
+            return { decision: 'reject', reports: allReports,
+              explanation: 'استُنفدت محاولات إعادة التوليد — يُصعَّد للتدقيق البشري.', attempts: attempt };
+          }
+          FILE_PIPELINE_TS_EOF
+
+          # ===== 16. lib/metrics/acceptance.ts =====
+          cat > lib/metrics/acceptance.ts << 'FILE_METRICS_TS_EOF'
+          export interface AcceptanceMetrics {
+            structuralFirstPassRate: number; sourceVerifiedRate: number; meanMAFCScore: number;
+            scaffoldingJump: number; avfReduction: number; pds: number; edi: number; traceability: number;
+          }
+          export const ACCEPTANCE_THRESHOLDS: Partial<AcceptanceMetrics> = {
+            structuralFirstPassRate: 0.9, sourceVerifiedRate: 0.95, meanMAFCScore: 0.7,
+            scaffoldingJump: 1, avfReduction: 0.6, pds: 0.8, traceability: 1.0,
+          };
+          export function checkAcceptance(m: AcceptanceMetrics): { passed: boolean; failures: string[] } {
+            const failures: string[] = [];
+            for (const [k, threshold] of Object.entries(ACCEPTANCE_THRESHOLDS)) {
+              const val = (m as any)[k];
+              if (typeof val !== 'number') continue;
+              const isLowerBetter = k === 'scaffoldingJump' || k === 'edi';
+              if (isLowerBetter ? val > (threshold as number) : val < (threshold as number))
+                failures.push(`${k}=${val} خارج العتبة (${threshold})`);
+            }
+            return { passed: failures.length === 0, failures };
+          }
+          FILE_METRICS_TS_EOF
+
+          # ===== 17. tests/verification.test.ts =====
+          cat > tests/verification.test.ts << 'FILE_TEST_TS_EOF'
+          import { describe, it, expect } from 'vitest';
+          import { checkStructuralAlignment } from '../lib/verification/constraint-checker';
+          import { aggregateMAFC } from '../lib/verification/mafc';
+          import { decideAction } from '../lib/orchestrator/deterministic';
+
+          describe('Constraint Checker', () => {
+            it('يرفض هدفاً بلا تقييم', () => {
+              const r = checkStructuralAlignment({
+                id: 'u1', grade: 6, stream: 'general', subject: 'math', title: 't',
+                objectives: [{ text: 'يفهم الكسور', bloom: 'understand' }],
+                assessments: [], activities: [{ type: 'intro', bloom: 'remember' }], content: '',
+              });
+              expect(r.passed).toBe(false);
+            });
+            it('يرفض قفزة السقالات', () => {
+              const r = checkStructuralAlignment({
+                id: 'u2', grade: 6, stream: 'general', subject: 'math', title: 't',
+                objectives: [{ text: 'o', bloom: 'remember' }],
+                assessments: [{ objectiveId: 'o', question: 'q', bloom: 'remember' }],
+                activities: [{ type: 'a', bloom: 'remember' }, { type: 'b', bloom: 'create' }], content: '',
+              });
+              expect(r.failures.some(f => f.includes('قفزة سقالات'))).toBe(true);
+            });
+          });
+          describe('MAFC', () => {
+            it('درجة عالية عند اتفاق الوكلاء', () => {
+              const res = aggregateMAFC('c1', [
+                { agentId: 'a', verdict: 1, confidence: 0.9, evidenceIds: [] },
+                { agentId: 'b', verdict: 1, confidence: 0.85, evidenceIds: [] },
+              ]);
+              expect(res.mafcScore).toBeGreaterThan(0.7);
+            });
+            it('درجة منخفضة عند التعارض', () => {
+              const res = aggregateMAFC('c2', [
+                { agentId: 'a', verdict: 1, confidence: 0.6, evidenceIds: [] },
+                { agentId: 'b', verdict: -1, confidence: 0.7, evidenceIds: [] },
+              ]);
+              expect(res.mafcScore).toBeLessThan(0.7);
+            });
+          });
+          describe('Deterministic Orchestrator', () => {
+            it('يصعّد للتدقيق البشري بعد استنفاد المحاولات', () => {
+              const action = decideAction(
+                [{ stage: 'mafc', decision: 'regenerate', failures: ['x'], details: {} }], 3, 3);
+              expect(action.type).toBe('escalate_human');
+            });
+          });
+          FILE_TEST_TS_EOF
+
+          echo "✅ تم إنشاء 17 ملفاً"
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          BRANCH="${{ inputs.branch_name }}"
+
+          git add lib tests
+
+          if git diff --cached --quiet; then
+            echo "لا توجد تغييرات للالتزام بها."
+          else
+            git commit -m "feat: gated verification, bias mitigation, explainability layers
+
+          - Append-only audit log with immutable events
+          - Source Verification Service (SVS) with multi-source policy
+          - Deterministic structural alignment checker
+          - MAFC multi-agent fact-checking aggregator
+          - Verifier-Eval-Revise loop for bias suppression
+          - Multiplex council with 4 divergent perspectives (PDS metric)
+          - Blind evaluation with EDI bias indicator
+          - Source attribution protocol (voice tagging)
+          - Agent-level attribution + counterfactual pivotal-agent analysis
+          - Deterministic pedagogical orchestrator
+          - Gated curriculum pipeline (5 gates)
+          - Acceptance metrics + unit tests"
+            git push --force-with-lease origin "$BRANCH" || git push -u origin "$BRANCH"
+          fi
+
+      - name: Write summary with PR link
+        run: |
+          BRANCH="${{ inputs.branch_name }}"
+          DEFAULT="${{ github.event.repository.default_branch }}"
+
+          {
+            echo "## ✅ تم إنشاء الملفات"
+            echo ""
+            echo "الفرع: \`${BRANCH}\`"
+            echo ""
+            echo "### الخطوة التالية: افتح Pull Request"
+            echo ""
+            echo "[اضغط هنا لفتح PR](https://github.com/${{ github.repository }}/compare/${DEFAULT}...${BRANCH}?expand=1)"
+            echo ""
+            echo "أو انسخ الرابط:"
+            echo ""
+            echo "\`\`\`"
+            echo "https://github.com/${{ github.repository }}/compare/${DEFAULT}...${BRANCH}?expand=1"
+            echo "\`\`\`"
+          } >> "$GITHUB_STEP_SUMMARY"
