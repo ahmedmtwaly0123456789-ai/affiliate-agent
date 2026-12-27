@@ -165,7 +165,7 @@ async function loadReviewHistory(runId) {
     const data = await api(`pipeline/reviews/${encodeURIComponent(runId)}`);
     host.insertAdjacentHTML("beforeend", `<h3 style="margin-top:12px">تقارير المراجعين</h3>` + (data.reviews || []).map((r) => `
       <div class="src"><b>${esc(r.reviewer)}</b><span class="pill ${r.approved ? "ok" : "warn"}">${r.approved ? "اجتاز" : "يحتاج مراجعة"}</span>
-      <span class="hint">${esc(r.summary)}</span>${(r.issues || []).map((issue) => `<div class="hint">${esc(issue.severity)}: ${esc(issue.issue)} — ${esc(issue.recommendation)}</div>`).join("")}</div>`).join(""));
+      <span class="pill">جولة ${r.iteration || 1}</span><span class="hint">${esc(r.summary)}</span>${(r.issues || []).map((issue) => `<div class="hint">${esc(issue.severity)}: ${esc(issue.issue)} — ${esc(issue.recommendation)}</div>`).join("")}</div>`).join(""));
   } catch (error) { host.insertAdjacentHTML("beforeend", `<p class="hint">${esc(error.message)}</p>`); }
 }
 
