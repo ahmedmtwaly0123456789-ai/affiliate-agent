@@ -422,14 +422,17 @@ test("review verdicts and version history use parameterized database operations"
       { reviewerId: "assessment_reviewer", status: "completed", approved: false, summary: "ملاحظة", issues: [{ severity: "major", issue: "خطأ" }] }
     ]
   };
-  const saved = await recordCurriculumReviews("00000000-0000-0000-0000-000000000001", "math-g5", peerReviews, { adapter });
+  const saved = await recordCurriculumReviews("00000000-0000-0000-0000-000000000001", "math-g5", peerReviews, 1, { adapter });
   assert.equal(saved, 3);
   assert.equal(calls[0].statements.length, 3);
-  assert.ok(calls[0].statements.every(([sql]) => sql.includes("INSERT INTO curriculum_reviews")));
+  assert.ok(calls[0].statements.every(([sql]) => sql.includes("INSERT INTO curriculum_reviews") && sql.includes("iteration")));
+  await recordCurriculumReviews("00000000-0000-0000-0000-000000000001", "math-g5", peerReviews, 2, { adapter });
+  assert.equal(calls[1].statements[0][1][3], 2, "the post-correction review is stored as iteration 2");
   await listCurriculumVersions("math-g5", 500, { adapter });
   await listCurriculumReviews("00000000-0000-0000-0000-000000000001", { adapter });
-  assert.deepEqual(calls[1].params, ["math-g5", 100], "history limit is capped");
-  assert.deepEqual(calls[2].params, ["00000000-0000-0000-0000-000000000001"]);
+  assert.deepEqual(calls[2].params, ["math-g5", 100], "history limit is capped");
+  assert.match(calls[3].sql, /ORDER BY iteration, reviewer/);
+  assert.deepEqual(calls[3].params, ["00000000-0000-0000-0000-000000000001"]);
 });
 
 
