@@ -42,7 +42,13 @@
 | 5 | المدقق | `verifier` | **التحقق من كل وحدة عبر مصدرين مستقلين على الأقل** مع تعزيز المصادر الرسمية (ekb.moe.gov.eg / azhar.eg) ودرجة ثقة لكل وحدة |
 | 6 | المثرّي | `enricher` | ملخص ومتطلبات سابقة ومحتوى تعليمي لكل درس |
 | 7 | باني الأسئلة | `question_builder` | بنك أسئلة متدرج (سهل/متوسط/تحدٍّ) لكل درس |
-| 8 | المراجع | `gate_reviewer` | بوابة النشر النهائية — لا نشر إلا بعد اجتياز التحقق والمراجعة |
+| 8 | المراجع النهائي | `gate_reviewer` | بوابة النشر النهائية — لا نشر إلا بعد اجتياز التحقق وموافقة مجلس المراجعة |
+
+بعد وكلاء البناء الثمانية يعمل **مجلس مراجعة مستقل من ثلاثة وكلاء** بالتوازي:
+- `subject_matter_reviewer`: صحة المفاهيم والحقائق ومقارنتها بنصوص المصادر.
+- `pedagogy_reviewer`: التسلسل والتدرج والملاءمة العمرية ووضوح الشرح.
+- `assessment_reviewer`: صحة الأسئلة والإجابات والخيارات والتدرج.
+- `curriculum_revision`: وكيل تصحيح محدود يعالج الملخصات والشرح وتفسيرات الأسئلة فقط؛ لا يغيّر عناوين الدروس أو نص السؤال أو الخيارات أو مفتاح الإجابة. بعد أي تعديل يعاد تشغيل المراجعين الثلاثة، ولا يمر المنهج إلا بموافقتهم جميعاً.
 
 **سياسة التحقق الصارمة** (`VERIFICATION_POLICY`): مصدران على الأقل لكل وحدة · نطاقان مستقلان على الأقل · ثقة إجمالية ≥ 0.7 · المصدر الرسمي يرفع الثقة · الوحدات المرفوضة تُستبعد ولا تُنشر أبداً.
 
@@ -54,7 +60,7 @@ node scripts/pipeline-run.mjs --subject "العلوم" --grade "الصف الخ�
 node scripts/pipeline-fill.mjs --dry-run   # يستعرض المواد الناقصة من الخريطة (100 مادة)
 node scripts/pipeline-fill.mjs --limit 3   # يجمع أهم 3 مواد ناقصة
 ```
-أو من الواجهة على `/pipeline`، أو عبر GitHub Actions (`.github/workflows/curriculum_pipeline.yml`) يدوياً أو كل جمعة. المناهج المنشورة تُحفظ في `data/curricula/` مع سجل المصادر والتحقق (provenance) في كل ملف، وتاريخ التشغيل في `data/pipeline/history.json` وجدولي `pipeline_runs` و`published_curricula` في Neon.
+أو من الواجهة على `/pipeline`، أو عبر GitHub Actions (`.github/workflows/curriculum_pipeline.yml`) يدوياً أو كل جمعة. المناهج المنشورة تُحفظ أولاً في Neon داخل جداول العرض، وتُضاف نسخة JSON كاملة غير قابلة للاستبدال في `curriculum_versions` مع رقم إصدار مستقل لكل مادة. تحفظ قرارات المراجعين وملاحظاتهم في `curriculum_reviews`، وسجلات تنفيذ كل وكيل في `agent_runs`، وكل تشغيل في `pipeline_runs`. تُحدّث نسخة `data/curricula/` المحلية بعد نجاح معاملة قاعدة البيانات فقط.
 
 > بدون مفتاح ذكاء اصطناعي: يعمل الصياد والجامع فعلياً عبر الإنترنت ثم يتوقف المحلل بأمان — لا تُنشر مادة غير متحقق منها مهما كان.
 
@@ -104,7 +110,7 @@ python scripts/e2e_test.py         # 25 فحص E2E (يشغل الخادم أول
 
 ### قاعدة البيانات (Neon PostgreSQL)
 ```bash
-DATABASE_URL="postgresql://..." npm run db:migrate   # ينشئ كل الجداول
+DATABASE_URL="postgresql://..." npm run db:migrate   # يطبق schema.sql وجميع ملفات db/migrations بترتيبها
 ```
 بدون `DATABASE_URL` يعمل النظام على Upstash/Vercel KV إن ضُبط، وإلا على ذاكرة مؤقتة (مناسب للتجربة).
 
@@ -138,7 +144,9 @@ lib/repository.js       # طبقة تخزين موحدة: Neon → KV → ذاك
 lib/ai.js               # Gemini → Z.AI مع تحليل JSON متسامح
 lib/database.js         # عميل Neon مع إعادة محاولة
 lib/storage.js          # Upstash/Cloudflare KV
-db/schema.sql           # مخطط قاعدة البيانات (9 جداول)
+db/schema.sql           # مخطط قاعدة البيانات + جداول إصدارات المناهج والمراجعات
+db/migrations/           # ترحيلات SQL متوافقة وقابلة لإعادة التشغيل
+lib/curriculum-store.js  # تخزين النسخ الكاملة وسجل المراجعين وقراءة تاريخ الإصدارات
 data/curricula/*.json   # المناهج + بنك الأسئلة (مولّد برمجياً)
 scripts/                # dev-server، توليد المنهج، التحقق، E2E، تقرير أسبوعي، ترحيل DB
 public/                 # index (طالب)، dashboard (معلم)، factory (مصنع) — RTL متجاوبة
@@ -174,3 +182,11 @@ tests/api.test.mjs      # اختبارات الوحدة
 - `subjects.status`: `verified` = خرج من الخط بمصادر فعلية، و`seed` = محتوى أولي بلا مصادر.
 - مزامنة يدوية لكل ما في `data/curricula`: `DATABASE_URL=... node scripts/sync-curricula-db.mjs` (آمنة للتكرار)، وتشغيل `npm run db:migrate` قبلها.
 - التحقق صار يعتمد على **نص الصفحة الفعلي**: أي درس لا يظهر في أي مصدر محمَّل يُحذف، وأي سؤال بإجابة ليست ضمن خياراته أو بخيارات مكررة يُستبعد.
+
+
+### سجل الإصدارات والمراجعة
+
+- `GET /api/pipeline/versions/:subjectId` — سجل نسخ المنهج، ويتطلب `ADMIN_SECRET`.
+- `GET /api/pipeline/reviews/:runId` — قرارات المراجعين وملاحظاتهم، ويتطلب `ADMIN_SECRET`.
+- لا يُعلن نجاح النشر إلا بعد نجاح حفظ النسخة الكاملة في Neon. عند غياب قاعدة البيانات أو فشل الحفظ، يُرفض النشر بدلاً من الاعتماد على ذاكرة مؤقتة أو ملف محلي.
+- تشغيل `npm run db:migrate` قبل النشر الأول يجهز جداول `curriculum_versions` و`curriculum_reviews`. لا يتم تعديل أسرار أو متغيرات البيئة بواسطة الترحيل.
