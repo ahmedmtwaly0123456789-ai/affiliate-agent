@@ -2,11 +2,9 @@ name: Curriculum Pipeline
 
 # The critical stage: agents collect curricula from the internet, split them
 # into units/lessons, verify against multiple independent sources, and publish.
-# Runs weekly + on demand with inputs.
+# Manual-only while validating: scheduled publishing is intentionally paused.
 
 on:
-  schedule:
-    - cron: "0 6 * * 5" # Fridays 06:00 UTC
   workflow_dispatch:
     inputs:
       subject:
@@ -77,12 +75,8 @@ jobs:
             --max-pages "${{ inputs.max_pages }}" \
             ${{ inputs.dry_run && '--dry-run' || '' }}
 
-      - name: Run pipeline (scheduled — fill missing from map)
-        if: ${{ github.event_name == 'schedule' }}
-        run: node scripts/pipeline-fill.mjs --limit 3
-
       - name: Commit published curricula
-        if: ${{ github.event_name == 'schedule' || inputs.dry_run != true }}
+        if: ${{ inputs.dry_run != true }}
         run: |
           git config user.name "curriculum-bot"
           git config user.email "bot@users.noreply.github.com"
@@ -95,7 +89,7 @@ jobs:
           fi
 
       - name: Sync curricula to Neon (system of record)
-        if: ${{ env.DATABASE_URL != '' && (github.event_name == 'schedule' || inputs.dry_run != true) }}
+        if: ${{ env.DATABASE_URL != '' && inputs.dry_run != true }}
         run: |
           node scripts/sync-curricula-db.mjs
 
