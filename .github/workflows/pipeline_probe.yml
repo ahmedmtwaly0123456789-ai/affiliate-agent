@@ -1,0 +1,37 @@
+name: Pipeline Probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      subject:
+        required: true
+        default: "الرياضيات"
+      grade:
+        required: true
+        default: "الصف الخامس الابتدائي"
+      track:
+        type: choice
+        options: [general, azhar]
+        default: general
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+      ZAI_MODEL: ${{ vars.ZAI_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - name: Probe (hunter, collector, analyst)
+        run: node scripts/pipeline-probe.mjs --subject "${{ inputs.subject }}" --grade "${{ inputs.grade }}" --track "${{ inputs.track }}"
