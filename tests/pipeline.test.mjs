@@ -465,3 +465,23 @@ test("revision patches may change lesson wording but never question identity or 
   assert.equal(question.explanation, "تفسير أوضح");
   assert.equal(revised.units[0].lessons.length, 1);
 });
+
+
+test("each peer reviewer must explicitly approve before curriculum publication", async () => {
+  const result = await gateReviewer({
+    subject: "اختبار", grade: "g6",
+    units: [{ id: "u1", title: "و", lessons: [{ id: "l1", title: "د", questions: [{}, {}, {}] }] }],
+    verification: { summary: { rejected: 0, verified: 3, needsReview: 0, overallConfidence: 0.9 } },
+    questionStats: { total: 3 },
+    peerReviews: {
+      completed: 3,
+      reviewers: [
+        { reviewerId: "subject_matter_reviewer", status: "completed", approved: true, issues: [] },
+        { reviewerId: "pedagogy_reviewer", status: "completed", approved: false, issues: [] },
+        { reviewerId: "assessment_reviewer", status: "completed", approved: true, issues: [] }
+      ]
+    }
+  });
+  assert.equal(result.approved, false);
+  assert.ok(result.blockers.some((x) => x.includes("لم يمنح موافقة صريحة")));
+});
