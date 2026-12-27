@@ -309,8 +309,9 @@ def generate_with_zai(prompt: str, temperature: float = 0.65, max_tokens: int = 
             "model": os.environ.get("ZAI_MODEL") or "glm-5.4",
             "messages": [{"role": "user", "content": prompt}],
             "temperature": temperature,
-            "max_tokens": max_tokens,
-            "thinking": {"type": "disabled"},
+            # these models always think; low effort keeps answers fast and leaves room for the text
+            "max_tokens": max(max_tokens, 4096),
+            "reasoning_effort": os.environ.get("ZAI_REASONING_EFFORT") or "low",
         }
     ).encode("utf-8")
     url = (os.environ.get("ZAI_BASE_URL") or ZAI_URL).strip()
