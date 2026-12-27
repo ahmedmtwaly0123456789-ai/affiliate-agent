@@ -213,3 +213,17 @@ CREATE TABLE IF NOT EXISTS published_curricula (
   run_id UUID REFERENCES pipeline_runs(id) ON DELETE SET NULL,
   published_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- ============================================================
+-- 11) Refined-curriculum storage upgrades (idempotent)
+-- ============================================================
+-- subject/unit/lesson ids are namespaced "<subjectId>:<localId>" by lib/curriculum-store.js
+ALTER TABLE subjects ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'seed';
+ALTER TABLE subjects ADD COLUMN IF NOT EXISTS confidence NUMERIC(4,2);
+ALTER TABLE subjects ADD COLUMN IF NOT EXISTS provenance JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE subjects ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+ALTER TABLE units ADD COLUMN IF NOT EXISTS verification JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE lessons ADD COLUMN IF NOT EXISTS source_ids INT[] NOT NULL DEFAULT '{}';
+-- student progress refers to lessons by the app's own id, so it must not hard-reference lessons(id)
+ALTER TABLE mastery DROP CONSTRAINT IF EXISTS mastery_lesson_id_fkey;
+ALTER TABLE attempts DROP CONSTRAINT IF EXISTS attempts_lesson_id_fkey;

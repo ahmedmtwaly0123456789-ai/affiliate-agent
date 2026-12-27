@@ -258,13 +258,16 @@ test("question builder keeps bank questions and tags new ones", async () => {
           title: "جمع الكسور",
           skills: ["جمع المتشابهة"],
           content: "قاعدة",
-          questions: [{ id: "l1-q1", kind: "mcq", difficulty: 1, prompt: "س", options: ["أ"], answer: "أ", explanation: "ت" }]
+          questions: [
+            { id: "l1-q1", kind: "mcq", difficulty: 1, prompt: "ما ناتج جمع 1/5 + 2/5 ؟", options: ["3/5", "2/5", "3/10"], answer: "3/5", explanation: "ت" },
+            { id: "l1-q2", kind: "mcq", difficulty: 1, prompt: "س", options: ["أ"], answer: "أ", explanation: "ت" }
+          ]
         }
       ]
     }
   ];
   const out = await questionBuilder({ subject: "رياضيات", grade: "g6", units });
-  // without AI key, existing bank questions pass through
+  // without AI key, valid bank questions pass through; malformed ones are dropped
   assert.equal(out.units[0].lessons[0].questions.length, 1);
   assert.equal(out.totalQuestions, 1);
 });

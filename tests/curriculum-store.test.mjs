@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildStatements, storeCurriculum, nsId } from "../lib/curriculum-store.js";
+import { groundLessons, groundedRatio, questionProblem, verifier, normalizeAr } from "../lib/pipeline.js";
+
+const curriculum = {
+  id: "science-g5-national", name: "العلوم", grade: "g5", curriculum: "national",
+  provenance: { pipeline: "v1", verification: { overallConfidence: 0.82 }, sources: [] },
+  units: [{ id: "u1", title: "الماء", verification: { confidence: 0.8 }, lessons: [
+    { id: "l1", title: "دورة الماء", summary: "s", content: "c", skills: ["a"], sources: [1, 2],
+      questions: [{ kind: "mcq", difficulty: 1, prompt: "ما أول مرحلة في دورة الماء؟", options: ["التبخر", "التكثف", "الهطول"], answer: "التبخر" }] }
+  ] }]
+};
+
+test("buildStatements namespaces ids and marks pipeline output verified", () => {
+  const { statements, counts, status } = buildStatements(curriculum);
+  assert.equal(status, "verified");
+  assert.deepEqual(counts, { units: 1, lessons: 1, questions: 1 });
+  const lessonInsert = statements.find(([t]) => t.startsWith("INSERT INTO lessons"));
+  assert.equal(lessonInsert[1][0], nsId("science-g5-national", "l1"));
+  assert.equal(buildStatements({ ...curriculum, provenance: undefined }).status, "seed");
+});
+
+test("storeCurriculum returns null without a database and runs statements with an adapter", async () => {
+  assert.equal(await storeCurriculum(curriculum, { adapter: null }), null);
+  let n = 0;
+  const r = await storeCurriculum(curriculum, { adapter: { exec: async (st) => { n = st.length; } } });
+  assert.equal(r.lessons, 1);
+  assert.ok(n >= 7);
+});
+
+test("grounding drops lessons that no fetched source mentions", () => {
+  const pages = [{ url: "https://a.com", text: "الوحدة الأولى: دورة الماء في الطبيعة" }, { url: "https://b.com", text: "شرح دورة الماء" }];
+  const { units, dropped } = groundLessons(
+    [{ id: "u1", title: "الماء", lessons: [{ id: "l1", title: "دورة الماء" }, { id: "l2", title: "الكواكب الغازية العملاقة" }] }], pages);
+  assert.equal(units[0].lessons.length, 1);
+  assert.deepEqual(units[0].lessons[0].sources, [1, 2]);
+  assert.equal(dropped.length, 1);
+  assert.ok(groundedRatio("الألوان", "نص عن الماء") < 0.5);
+  assert.equal(normalizeAr("الْمَاءُ"), "الماء");
+});
+
+test("verifier trusts page text, not the model's claimed sources", async () => {
+  const pages = [
+    { url: "https://ekb.moe.gov.eg/1", text: "دورة الماء", trust: 1 },
+    { url: "https://other.com/1", text: "لا علاقة", trust: 0.65 }
+  ];
+  const units = [{ id: "u1", title: "الماء", sources: [1, 2], lessons: [{ id: "l1", title: "دورة الماء" }] }];
+  const out = await verifier({ subject: "s", grade: "g", track: "general", units, pages });
+  assert.equal(out.unitReports[0].sources, 1, "only the page that really contains the lesson counts");
+  assert.notEqual(out.unitReports[0].status, "verified");
+});
+
+test("question quality rules", () => {
+  assert.equal(questionProblem(curriculum.units[0].lessons[0].questions[0]), null);
+  assert.match(questionProblem({ kind: "mcq", difficulty: 1, prompt: "سؤال طويل كفاية؟", options: ["أ", "ب", "ج"], answer: "د" }), /الخيارات/);
+  assert.match(questionProblem({ kind: "mcq", difficulty: 1, prompt: "سؤال طويل كفاية؟", options: ["أ", "أ", "ج"], answer: "أ" }), /مكررة/);
+  assert.match(questionProblem({ kind: "short", difficulty: 5, prompt: "سؤال طويل كفاية؟", answer: "x" }), /صعوبة/);
+});
