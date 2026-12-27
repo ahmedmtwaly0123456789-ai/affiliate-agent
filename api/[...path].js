@@ -81,18 +81,19 @@ function safeCompare(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-function extractAdminToken(req, url) {
+function extractAdminToken(req) {
   const auth = String(req.headers.authorization || "");
-  if (auth.startsWith("Bearer ")) return auth.slice(7).trim();
-  return String(url.searchParams.get("secret") || req.headers["x-admin-secret"] || "").trim();
+  if (!auth.startsWith("Bearer ")) return "";
+  return auth.slice(7).trim();
 }
 
-function isAdmin(req, url) {
-  // accept both ADMIN_SECRET (new) and CRM_ADMIN_SECRET (legacy name kept for
-  // continuity with the affiliate-agent platform variables)
+function isAdmin(req) {
+  // Production must never silently expose teacher/guardian endpoints.
+  // Local development remains convenient when no secret is configured.
   const secret = process.env.ADMIN_SECRET || process.env.CRM_ADMIN_SECRET;
-  if (!secret) return true; // open mode when unconfigured (local/demo)
-  return safeCompare(extractAdminToken(req, url), secret);
+  const production = process.env.NODE_ENV === "production" || process.env.VERCEL === "1";
+  if (!secret) return !production;
+  return safeCompare(extractAdminToken(req), secret);
 }
 
 async function readBody(req) {
@@ -198,7 +199,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method === "POST" && parts[0] === "pipeline" && parts[1] === "run") {
-      if (!isAdmin(req, url)) return fail(res, 401, "غير مصرح — تحقق من ADMIN_SECRET");
+      if (!isAdmin(req)) return fail(res, 401, "غير مصرح — تحقق من ADMIN_SECRET");
       const body = await readBody(req);
       const subject = String(body.subject || "").trim();
       const grade = String(body.grade || "").trim();
