@@ -10,6 +10,7 @@ import base64
 import json
 import os
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any
@@ -27,8 +28,15 @@ def _safe_id(value: Any, prefix: str) -> str:
 
 def _request(url: str, headers: dict[str, str], data: bytes | None = None, timeout: int = 30) -> Any:
     req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, **headers}, method="POST" if data else "GET")
-    with urllib.request.urlopen(req, timeout=timeout) as response:
-        return json.loads(response.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        # the reason the network gives, with credentials removed (the run log is public)
+        detail = " ".join(exc.read().decode("utf-8", errors="ignore").split())[:300]
+        for secret in re.findall(r"[A-Za-z0-9+/=_-]{12,}", " ".join(headers.values())):
+            detail = detail.replace(secret, "[redacted]")
+        raise RuntimeError(f"HTTP {exc.code}: {detail}") from None
 
 
 def _money(value: Any, currency: Any = "") -> str:
