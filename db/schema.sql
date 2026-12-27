@@ -201,6 +201,21 @@ CREATE TABLE IF NOT EXISTS pipeline_runs (
 );
 CREATE INDEX IF NOT EXISTS pipeline_runs_subject_idx ON pipeline_runs(subject, grade, created_at DESC);
 
+-- Immutable curriculum snapshots: retain every approved version, not only the latest live copy.
+CREATE TABLE IF NOT EXISTS curriculum_versions (
+  id BIGSERIAL PRIMARY KEY,
+  subject_id TEXT NOT NULL,
+  version INT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'published',
+  curriculum JSONB NOT NULL,
+  provenance JSONB NOT NULL DEFAULT '{}'::jsonb,
+  run_id UUID REFERENCES pipeline_runs(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(subject_id, version)
+);
+CREATE INDEX IF NOT EXISTS curriculum_versions_subject_idx
+  ON curriculum_versions(subject_id, version DESC);
+
 CREATE TABLE IF NOT EXISTS published_curricula (
   subject_id TEXT PRIMARY KEY,                  -- e.g. science-g5-national
   name TEXT NOT NULL,
