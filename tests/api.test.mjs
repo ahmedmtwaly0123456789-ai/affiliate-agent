@@ -320,12 +320,47 @@ test("API: production admin routes fail closed and reject query credentials", as
     };
     const mock = makeMockRes();
     await handler(req, mock);
-    assert.equal(mock.statusCode, 200, "valid bearer credential must authorize");
+    assert.notEqual(mock.statusCode, 401, "valid bearer credential must pass authentication");
+    assert.equal(mock.statusCode, 500, "missing persistent storage must fail closed after authentication");
     assert.equal(mock.headers["cache-control"], "no-store");
   } finally {
     if (previousNodeEnv === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = previousNodeEnv;
     if (previousVercel === undefined) delete process.env.VERCEL; else process.env.VERCEL = previousVercel;
     if (previousSecret === undefined) delete process.env.ADMIN_SECRET; else process.env.ADMIN_SECRET = previousSecret;
     if (previousLegacy === undefined) delete process.env.CRM_ADMIN_SECRET; else process.env.CRM_ADMIN_SECRET = previousLegacy;
+  }
+});
+
+
+test("repository refuses ephemeral memory storage in production", () => {
+  const previousNodeEnv = process.env.NODE_ENV;
+  const previousVercel = process.env.VERCEL;
+  const previousDatabaseUrl = process.env.DATABASE_URL;
+  const previousKvUrl = process.env.KV_REST_API_URL;
+  const previousKvToken = process.env.KV_REST_API_TOKEN;
+  const previousUpstashUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const previousUpstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const previousCfAccount = process.env.CF_ACCOUNT_ID;
+  const previousCfToken = process.env.CF_API_TOKEN;
+  const previousCfChat = process.env.CF_CHAT_KV_ID;
+  const previousCfCatalog = process.env.CF_CATALOG_KV_ID;
+  try {
+    process.env.NODE_ENV = "production";
+    delete process.env.VERCEL;
+    for (const key of ["DATABASE_URL","KV_REST_API_URL","KV_REST_API_TOKEN","UPSTASH_REDIS_REST_URL","UPSTASH_REDIS_REST_TOKEN","CF_ACCOUNT_ID","CF_API_TOKEN","CF_CHAT_KV_ID","CF_CATALOG_KV_ID"]) delete process.env[key];
+    assert.throws(() => repoMode(), /Persistent storage is not configured/);
+  } finally {
+    const restore = (key, value) => value === undefined ? delete process.env[key] : process.env[key] = value;
+    restore("NODE_ENV", previousNodeEnv);
+    restore("VERCEL", previousVercel);
+    restore("DATABASE_URL", previousDatabaseUrl);
+    restore("KV_REST_API_URL", previousKvUrl);
+    restore("KV_REST_API_TOKEN", previousKvToken);
+    restore("UPSTASH_REDIS_REST_URL", previousUpstashUrl);
+    restore("UPSTASH_REDIS_REST_TOKEN", previousUpstashToken);
+    restore("CF_ACCOUNT_ID", previousCfAccount);
+    restore("CF_API_TOKEN", previousCfToken);
+    restore("CF_CHAT_KV_ID", previousCfChat);
+    restore("CF_CATALOG_KV_ID", previousCfCatalog);
   }
 });
