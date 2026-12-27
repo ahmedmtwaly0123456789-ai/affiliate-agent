@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T11:13:54Z",
+  "updated_at": "2026-12-27T11:19:00Z",
   "records": [
     {
       "time": "2026-12-27T06:04:45Z",
@@ -233,6 +233,96 @@
       "kind": "job",
       "content": {
         "job": "fix",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:16:34Z",
+      "agent": "affiliate-deployment",
+      "kind": "job",
+      "content": {
+        "job": "sync_catalog",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:16:34Z",
+      "agent": "affiliate-intent-hunter",
+      "kind": "job",
+      "content": {
+        "job": "intent",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:16:51Z",
+      "agent": "affiliate-performance",
+      "kind": "job",
+      "content": {
+        "job": "learn",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:17:08Z",
+      "agent": "affiliate-content",
+      "kind": "job",
+      "content": {
+        "job": "publish",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:17:24Z",
+      "agent": "affiliate-performance",
+      "kind": "job",
+      "content": {
+        "job": "weekly_report",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:17:57Z",
+      "agent": "affiliate-testing",
+      "kind": "job",
+      "content": {
+        "job": "monitor",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:19:00Z",
+      "agent": "affiliate-testing",
+      "kind": "job",
+      "content": {
+        "job": "fix",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:19:00Z",
+      "agent": "affiliate-social-publisher",
+      "kind": "job",
+      "content": {
+        "job": "social",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:19:00Z",
+      "agent": "affiliate-human-review",
+      "kind": "job",
+      "content": {
+        "job": "publish_approved",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:19:00Z",
+      "agent": "affiliate-knowledge",
+      "kind": "job",
+      "content": {
+        "job": "knowledge",
         "status": "passed"
       }
     }

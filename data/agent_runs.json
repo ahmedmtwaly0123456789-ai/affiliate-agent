@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T11:13:58Z",
+  "updated_at": "2026-12-27T11:19:03Z",
   "runs": [
     {
       "started_at": "2026-12-26T09:15:15Z",
@@ -1380,6 +1380,93 @@
             "status": "passed",
             "conclusion": "success",
             "url": "https://github.com/ahmedmtwaly0123456789-ai/affiliate-agent/actions/runs/52099905539"
+          }
+        ],
+        "status": "passed",
+        "ai_error": "HTTP 503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
+      }
+    },
+    {
+      "started_at": "2026-12-27T11:16:00Z",
+      "finished_at": "2026-12-27T11:19:03Z",
+      "mode": "cloud",
+      "task": "morning cycle",
+      "status": "passed",
+      "result": {
+        "slot": "morning",
+        "mode": "scripts",
+        "jobs": [
+          {
+            "job": "run_tests",
+            "agent": "affiliate-testing",
+            "status": "passed",
+            "reason": null
+          },
+          {
+            "job": "sync_catalog",
+            "agent": "affiliate-deployment",
+            "status": "passed",
+            "conclusion": "success",
+            "url": "https://github.com/ahmedmtwaly0123456789-ai/affiliate-agent/actions/runs/52100276009"
+          },
+          {
+            "job": "intent",
+            "agent": "affiliate-intent-hunter",
+            "status": "passed",
+            "reason": null
+          },
+          {
+            "job": "learn",
+            "agent": "affiliate-performance",
+            "status": "passed",
+            "conclusion": "success",
+            "url": "https://github.com/ahmedmtwaly0123456789-ai/affiliate-agent/actions/runs/52100340094"
+          },
+          {
+            "job": "publish",
+            "agent": "affiliate-content",
+            "status": "passed",
+            "conclusion": "success",
+            "url": "https://github.com/ahmedmtwaly0123456789-ai/affiliate-agent/actions/runs/52100370919"
+          },
+          {
+            "job": "weekly_report",
+            "agent": "affiliate-performance",
+            "status": "passed",
+            "conclusion": "success",
+            "url": "https://github.com/ahmedmtwaly0123456789-ai/affiliate-agent/actions/runs/52100402338"
+          },
+          {
+            "job": "monitor",
+            "agent": "affiliate-testing",
+            "status": "passed",
+            "conclusion": "success",
+            "url": "https://github.com/ahmedmtwaly0123456789-ai/affiliate-agent/actions/runs/52100433776"
+          },
+          {
+            "job": "fix",
+            "agent": "affiliate-testing",
+            "status": "passed",
+            "conclusion": "success",
+            "url": "https://github.com/ahmedmtwaly0123456789-ai/affiliate-agent/actions/runs/52100492934"
+          },
+          {
+            "job": "social",
+            "agent": "affiliate-social-publisher",
+            "status": "passed",
+            "reason": null
+          },
+          {
+            "job": "publish_approved",
+            "agent": "affiliate-human-review",
+            "status": "passed",
+            "reason": null
+          },
+          {
+            "job": "knowledge",
+            "agent": "affiliate-knowledge",
+            "status": "passed",
+            "reason": null
           }
         ],
         "status": "passed",
