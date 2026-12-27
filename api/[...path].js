@@ -34,7 +34,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { AGENTS, MASTERY_THRESHOLD } from "../lib/agents.js";
-import { PIPELINE_AGENTS, CURRICULUM_REVIEW_AGENTS, VERIFICATION_POLICY, pipelineStatus, runCurriculumPipeline } from "../lib/pipeline.js";
+import { PIPELINE_AGENTS, CURRICULUM_REVIEW_AGENTS, CURRICULUM_REVISION_AGENT, VERIFICATION_POLICY, pipelineStatus, runCurriculumPipeline } from "../lib/pipeline.js";
 import { isAiEnabled, aiProvider } from "../lib/ai.js";
 import { repoMode } from "../lib/repository.js";
 import {
@@ -228,7 +228,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method === "GET" && parts[0] === "pipeline" && parts[1] === "agents") {
-      return ok(res, { agents: PIPELINE_AGENTS, reviewerAgents: CURRICULUM_REVIEW_AGENTS, policy: VERIFICATION_POLICY });
+      return ok(res, { agents: PIPELINE_AGENTS, reviewerAgents: CURRICULUM_REVIEW_AGENTS, revisionAgent: CURRICULUM_REVISION_AGENT, policy: VERIFICATION_POLICY });
     }
 
     if (req.method === "POST" && parts[0] === "pipeline" && parts[1] === "run") {
