@@ -16,8 +16,8 @@ const sql = neon(databaseUrl);
 
 // Neon's HTTP driver accepts one statement per query
 const statements = [schema, ...migrations].flatMap((source) => source
-  .replace(/^\\s*--.*$/gm, "")
-  .split(/;\\s*$/m)
+  .replace(/^\s*--.*$/gm, "")
+  .split(/;\s*$/m)
   .map((s) => s.trim())
   .filter(Boolean));
 
