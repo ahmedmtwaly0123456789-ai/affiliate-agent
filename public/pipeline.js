@@ -33,7 +33,7 @@ function esc(s) {
 /* ------------------------- agents + policy ------------------------- */
 
 async function loadAgents() {
-  const { agents, reviewerAgents = [], policy } = await api("pipeline/agents");
+  const { agents, reviewerAgents = [], revisionAgent, policy } = await api("pipeline/agents");
   $("#agentsFlow").innerHTML = agents
     .map(
       (a, i) => `
@@ -43,7 +43,7 @@ async function loadAgents() {
       </div>`
     )
     .join("");
-  $("#reviewerFlow").innerHTML = reviewerAgents.map((a, i) => `
+  $("#reviewerFlow").innerHTML = [...reviewerAgents, ...(revisionAgent ? [revisionAgent] : [])].map((a, i) => `
     <div class="agent-row">
       <span class="n">${i + 1}</span>
       <div class="info"><b>${esc(a.name)}</b> <span class="hint">${esc(a.id)}</span><div class="hint">${esc(a.role)}</div></div>
