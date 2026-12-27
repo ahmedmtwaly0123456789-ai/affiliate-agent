@@ -12,5 +12,6 @@
   "affiliate-human-review": ["publish_approved", "read_memory", "write_memory"],
   "affiliate-knowledge": ["knowledge", "read_memory", "write_memory", "assistant"],
   "affiliate-social-publisher": ["social", "quality", "read_memory", "write_memory"],
-  "affiliate-audience-hooks": ["audience", "ab_hooks", "quality", "read_memory", "write_memory"]
+  "affiliate-audience-hooks": ["audience", "ab_hooks", "quality", "read_memory", "write_memory"],
+  "affiliate-intent-hunter": ["intent", "read_memory", "write_memory"]
 }

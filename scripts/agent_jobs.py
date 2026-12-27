@@ -25,6 +25,7 @@ ALL_SLOTS = ("morning", "evening", "check")
 # (job, owning agent, kind, target, slots, weekday or None, runs even if tests fail or content is paused)
 JOBS = [
     ("sync_catalog", "affiliate-deployment", "workflow", "sync_catalog.yml", ("morning",), None, False),
+    ("intent", "affiliate-intent-hunter", "tool", "intent", ("morning", "evening"), None, False),
     ("learn", "affiliate-performance", "workflow", "self_learning.yml", ("morning",), SUNDAY, False),
     ("publish", "affiliate-content", "workflow", "auto_publish.yml", ("morning", "evening"), None, False),
     ("weekly_report", "affiliate-performance", "workflow", "weekly_clicks_report.yml", ("morning",), SUNDAY, False),

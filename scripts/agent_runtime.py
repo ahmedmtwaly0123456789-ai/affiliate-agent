@@ -62,6 +62,7 @@ def load_permissions() -> dict[str, list[str]]:
         "affiliate-knowledge": ["knowledge", "knowledge_engine", "experiment", "evidence", "read_memory", "write_memory", "assistant"],
         "affiliate-social-publisher": ["social", "quality", "read_memory", "write_memory"],
         "affiliate-audience-hooks": ["audience", "ab_hooks", "quality", "read_memory", "write_memory"],
+        "affiliate-intent-hunter": ["intent", "read_memory", "write_memory"],
     }
     configured = load_json(PERMISSIONS_PATH, default)
     return configured if isinstance(configured, dict) else default
@@ -97,7 +98,16 @@ def load_memory(limit: int = 20) -> list[dict[str, Any]]:
     return records[-limit:]
 
 
+def slim(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: slim(v) for k, v in value.items() if k not in {"stdout", "stderr"}}
+    if isinstance(value, list):
+        return [slim(v) for v in value]
+    return value
+
+
 def append_memory(agent: str, kind: str, content: Any) -> None:
+    content = slim(content)
     data = load_json(MEMORY_PATH, {"version": 1, "records": []})
     records = data.get("records", []) if isinstance(data, dict) else []
     records.append({
@@ -138,6 +148,7 @@ TOOL_COMMANDS = {
     "knowledge_engine": [[sys.executable, "scripts/knowledge_engine.py"]],
     "evidence": [[sys.executable, "scripts/evidence_registry.py"]],
     "agent_eval": [[sys.executable, "scripts/agent_eval.py"]],
+    "intent": [[sys.executable, "scripts/intent_hunter.py"]],
 }
 
 FALLBACK_TOOLS = {
@@ -154,6 +165,7 @@ FALLBACK_TOOLS = {
     "affiliate-knowledge": "knowledge",
     "affiliate-social-publisher": "social",
     "affiliate-audience-hooks": "audience",
+    "affiliate-intent-hunter": "intent",
 }
 
 

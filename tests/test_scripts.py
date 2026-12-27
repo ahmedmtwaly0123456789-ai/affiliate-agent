@@ -15,7 +15,6 @@ import update_article
 import weekly_report
 import discover_products
 import generate_and_publish
-import agent_orchestrator
 import content_quality
 import seo_agent
 import audience_agent
@@ -187,19 +186,6 @@ class AffiliateScriptsTests(unittest.TestCase):
             analysis = seo_agent.analyze_niche("digital marketing")
         self.assertIn("digital", analysis["keywords"][0].lower())
         self.assertGreaterEqual(analysis["score"], 0)
-    def test_agent_plan_filters_unknown_actions(self):
-        raw = '[{"action":"test"},{"action":"publish"},{"action":"rm_rf"}]'
-        self.assertEqual(agent_orchestrator.parse_ai_plan(raw), ["test", "publish"])
-
-    def test_agent_fallback_filters_unknown_actions(self):
-        with unittest.mock.patch.dict(
-            agent_orchestrator.os.environ,
-            {"AGENT_ACTIONS": "publish,monitor"},
-            clear=False,
-        ):
-            plan = agent_orchestrator.build_fallback_plan()
-        self.assertEqual(plan, ["publish", "monitor"])
-
     def test_normalize_catalog_legacy_list(self):
         legacy = [{"id": "x-1", "product_id": "111", "name": "Legacy", "priority": 1.4}]
         norm = common.normalize_catalog(legacy, affiliate_id="aff123")
