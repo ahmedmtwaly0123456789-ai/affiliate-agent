@@ -72,7 +72,7 @@ async function main() {
     const history = loadHistory();
     console.log(`\nPipeline runs recorded: ${history.length}`);
     for (const r of history.slice(-5)) {
-      console.log(`  - ${r.subject} ${r.grade}: ${r.ok ? "✅ published" : "❌ " + (r.reason || "blocked")} (${r.steps?.length || 0} steps)`);
+      console.log(`  - ${r.subject} ${r.grade}: ${r.dryRun ? "🧪 dry-run" : r.ok ? "✅ published" : "❌ " + (r.reason || "blocked")} (${r.steps?.length || 0} steps)`);
     }
     return;
   }
@@ -91,7 +91,8 @@ async function main() {
 
   const subject = args.subject;
   const grade = args.grade;
-  if (!subject || !grade || !args["subject-id"]) {
+  const dryRun = Boolean(args["dry-run"]);
+  if (!subject || !grade || (!args["subject-id"] && !dryRun)) {
     console.error("Usage: node scripts/pipeline-run.mjs --subject <subject> --grade <grade> [--track general|azhar] --subject-id <id> [--max-pages 6]");
     process.exit(1);
   }
@@ -103,8 +104,9 @@ async function main() {
     subject,
     grade,
     track: args.track || "general",
-    subjectId: args["subject-id"],
-    maxPages: Number(args["max-pages"] || 6)
+    subjectId: args["subject-id"] || null,
+    maxPages: Number(args["max-pages"] || 6),
+    dryRun
   });
 
   for (const step of result.steps || []) {
@@ -115,7 +117,9 @@ async function main() {
     const v = result.verification.summary;
     console.log(`  Verification: ${v.verified} verified / ${v.needsReview} review / ${v.rejected} rejected — confidence ${v.overallConfidence}`);
   }
-  if (result.published) {
+  if (result.dryRun) {
+    console.log("\n🧪 DRY RUN: " + (result.ok ? "gate approved" : "blocked") + " — no curriculum was published or written to live curriculum tables.");
+  } else if (result.published) {
     console.log(`\n✅ PUBLISHED: ${result.published.subjectId} (${result.published.lessons} lessons, ${result.published.questions} questions)`);
   } else if (result.ok && !result.published) {
     console.log("\n⚠ Passed the gate but no subjectId given — not saved. Pass --subject-id to publish.");
@@ -128,7 +132,8 @@ async function main() {
     subject,
     grade,
     track: args.track || "general",
-    ok: Boolean(result.ok && result.published),
+    ok: Boolean(result.ok && (result.published || result.dryRun)),
+    dryRun: Boolean(result.dryRun),
     reason: result.ok ? null : result.databaseError || result.reason || result.gate?.blockers?.join("؛ ") || "blocked",
     steps: (result.steps || []).map((s) => ({ agent: s.agent, status: s.status })),
     stats: result.gate?.stats || null,
