@@ -215,6 +215,7 @@ async function runPipeline() {
         <span class="hint">${esc(result.reason || result.gate?.blockers?.join("؛ ") || "أوقفه المراجع")}</span>
       </div>`;
     }
+    if (result.revision) html += `<div class="src"><b>وكيل التصحيح:</b><span class="pill ${result.revision.applied ? "ok" : "warn"}">${esc(result.revision.status)}</span><span class="hint">${result.revision.appliedCount || 0} درس عُدّل · ${esc(result.revision.reason || "")}</span></div>`;
     if (result.peerReviews) {
       html += `<div class="src"><b>مجلس المراجعة:</b><span class="pill ${result.peerReviews.completed === 3 ? "ok" : "warn"}">${result.peerReviews.completed}/3 مكتمل</span>
       <span class="hint">حرج: ${result.peerReviews.issueCounts?.critical || 0} · جوهري: ${result.peerReviews.issueCounts?.major || 0} · بسيط: ${result.peerReviews.issueCounts?.minor || 0}</span></div>`;
