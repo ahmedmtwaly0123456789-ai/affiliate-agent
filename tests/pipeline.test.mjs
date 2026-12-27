@@ -387,8 +387,22 @@ test("critical or major peer-review findings block publication", async () => {
 });
 
 test("curriculum version and review history endpoints require admin auth", async () => {
-  const versions = await callApi("GET", "pipeline/versions/math-g5-national");
-  const reviews = await callApi("GET", "pipeline/reviews/00000000-0000-0000-0000-000000000001");
-  assert.equal(versions.statusCode, 401);
-  assert.equal(reviews.statusCode, 401);
+  const previous = {
+    nodeEnv: process.env.NODE_ENV,
+    admin: process.env.ADMIN_SECRET,
+    legacy: process.env.CRM_ADMIN_SECRET
+  };
+  try {
+    process.env.NODE_ENV = "production";
+    delete process.env.ADMIN_SECRET;
+    delete process.env.CRM_ADMIN_SECRET;
+    const versions = await callApi("GET", "pipeline/versions/math-g5-national");
+    const reviews = await callApi("GET", "pipeline/reviews/00000000-0000-0000-0000-000000000001");
+    assert.equal(versions.statusCode, 401);
+    assert.equal(reviews.statusCode, 401);
+  } finally {
+    if (previous.nodeEnv === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = previous.nodeEnv;
+    if (previous.admin === undefined) delete process.env.ADMIN_SECRET; else process.env.ADMIN_SECRET = previous.admin;
+    if (previous.legacy === undefined) delete process.env.CRM_ADMIN_SECRET; else process.env.CRM_ADMIN_SECRET = previous.legacy;
+  }
 });
