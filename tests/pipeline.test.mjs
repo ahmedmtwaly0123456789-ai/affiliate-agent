@@ -14,6 +14,7 @@ import {
 import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains, isPublicAddress } from "../lib/websearch.js";
 import { gradeAnswers } from "../lib/agents.js";
 import { getSubject } from "../lib/curriculum.js";
+import { buildStatements } from "../lib/curriculum-store.js";
 
 function makeMockRes() {
   return {
@@ -321,4 +322,25 @@ test("public address validator rejects loopback, private, link-local and reserve
   for (const ip of ["8.8.8.8", "1.1.1.1", "2606:4700:4700::1111"]) {
     assert.equal(isPublicAddress(ip), true, ip);
   }
+});
+
+
+/* ---------------- durable curriculum versions ---------------- */
+
+test("approved curricula are stored as immutable versioned database snapshots", () => {
+  const curriculum = {
+    id: "test-math-g5", name: "رياضيات", grade: "g5", curriculum: "national",
+    units: [{ id: "u1", title: "الوحدة", lessons: [{ id: "l1", title: "الدرس", content: "شرح", skills: ["مهارة"], questions: [{ kind: "short", prompt: "سؤال", answer: "إجابة" }] }] }],
+    provenance: { pipeline: "v1", sources: [{ url: "https://example.edu" }] }
+  };
+  const built = buildStatements(curriculum, { run: { id: "00000000-0000-0000-0000-000000000001" } });
+  const versionInsert = built.statements.find(([sql]) => sql.includes("INSERT INTO curriculum_versions"));
+  const lock = built.statements.find(([sql]) => sql.includes("pg_advisory_xact_lock"));
+  assert.ok(lock, "serializes concurrent version assignment per subject");
+  assert.ok(versionInsert, "writes a durable version row");
+  assert.match(versionInsert[0], /MAX\\(version\\), 0\\) \\+ 1/);
+  assert.equal(JSON.parse(versionInsert[1][2]).units[0].lessons[0].questions[0].answer, "إجابة");
+  assert.equal(versionInsert[1][0], curriculum.id);
+  assert.equal(built.counts.lessons, 1);
+  assert.equal(built.status, "verified");
 });
