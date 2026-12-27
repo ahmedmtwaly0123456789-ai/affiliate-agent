@@ -527,6 +527,8 @@ export default async function handler(req, res) {
     }
 
     if (req.method === "GET" && parts[0] === "factory" && parts[1] === "outputs") {
+      res.setHeader("Cache-Control", "no-store");
+      if (!isAdmin(req)) return fail(res, 401, "غير مصرح — أضف ADMIN_SECRET");
       const kind = url.searchParams.get("kind") || null;
       const outputs = await repo.listFactoryOutputs(kind, 30);
       return ok(res, { outputs });
