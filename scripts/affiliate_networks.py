@@ -91,7 +91,8 @@ def discovery_settings(day: int | None = None) -> dict[str, Any]:
     start = ((day if day is not None else 0) * per_run) % len(keywords)
     chosen = [keywords[(start + i) % len(keywords)] for i in range(min(per_run, len(keywords)))]
     return {
-        "networks": [n.strip().lower() for n in (os.environ.get("AFFILIATE_NETWORKS") or ",".join(NETWORKS)).split(",") if n.strip()],
+        # an old value such as "digistore24,partnerstack" must not switch discovery off
+        "networks": [n.strip().lower() for n in (os.environ.get("AFFILIATE_NETWORKS") or "").split(",") if n.strip().lower() in NETWORKS] or list(NETWORKS),
         "keywords": chosen,
         "max_new_per_run": int(os.environ.get("DISCOVERY_MAX_NEW") or 4),
     }

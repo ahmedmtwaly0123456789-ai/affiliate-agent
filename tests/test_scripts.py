@@ -122,6 +122,10 @@ class AffiliateScriptsTests(unittest.TestCase):
         self.assertIsNone(affiliate_networks.normalize_impact_entry({**entry, "Url": "http://insecure.example"}))
         self.assertIsNone(affiliate_networks.normalize_impact_entry({"Name": "x"}))
 
+    def test_old_network_names_do_not_disable_discovery(self):
+        with unittest.mock.patch.dict(os.environ, {"AFFILIATE_NETWORKS": "digistore24,partnerstack"}):
+            self.assertEqual(affiliate_networks.discovery_settings(0)["networks"], ["impact"])
+
     def test_discovery_keywords_rotate(self):
         first = affiliate_networks.discovery_settings(0)["keywords"]
         later = affiliate_networks.discovery_settings(1)["keywords"]
