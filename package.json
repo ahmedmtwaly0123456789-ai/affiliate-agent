@@ -9,7 +9,7 @@
   },
   "scripts": {
     "check": "node --check 'api/[...path].js' && node --check lib/ai.js && node --check lib/agents.js && node --check lib/curriculum.js && node --check lib/factory.js && node --check lib/repository.js && node --check lib/database.js && node --check lib/storage.js && node --check scripts/migrate-db.js && node --check public/app.js && node --check public/dashboard.js && node --check public/factory.js && node --check lib/pipeline.js && node --check lib/websearch.js && node --check lib/curriculum-store.js && node --check scripts/sync-curricula-db.mjs && node --check scripts/pipeline-run.mjs && node --check scripts/pipeline-fill.mjs && node --check public/pipeline.js",
-    "test:node": "node --test tests/api.test.mjs tests/pipeline.test.mjs tests/curriculum-store.test.mjs",
+    "test:node": "node --test tests/ai.test.mjs tests/api.test.mjs tests/pipeline.test.mjs tests/curriculum-store.test.mjs",
     "db:migrate": "node scripts/migrate-db.js",
     "db:sync": "node scripts/sync-curricula-db.mjs",
     "pipeline": "node scripts/pipeline-run.mjs",
