@@ -30,6 +30,11 @@ on:
         description: "أقصى عدد صفحات تجمع"
         required: false
         default: "6"
+      dry_run:
+        description: "اختبار دون نشر أو تعديل المناهج الحية"
+        type: boolean
+        required: true
+        default: true
 
 permissions:
   contents: write
@@ -69,13 +74,15 @@ jobs:
             --grade "${{ inputs.grade }}" \
             --track "${{ inputs.track }}" \
             --subject-id "${{ inputs.subject_id }}" \
-            --max-pages "${{ inputs.max_pages }}"
+            --max-pages "${{ inputs.max_pages }}" \
+            ${{ inputs.dry_run && '--dry-run' || '' }}
 
       - name: Run pipeline (scheduled — fill missing from map)
         if: ${{ github.event_name == 'schedule' }}
         run: node scripts/pipeline-fill.mjs --limit 3
 
       - name: Commit published curricula
+        if: ${{ github.event_name == 'schedule' || inputs.dry_run != true }}
         run: |
           git config user.name "curriculum-bot"
           git config user.email "bot@users.noreply.github.com"
@@ -88,7 +95,7 @@ jobs:
           fi
 
       - name: Sync curricula to Neon (system of record)
-        if: ${{ env.DATABASE_URL != '' }}
+        if: ${{ env.DATABASE_URL != '' && (github.event_name == 'schedule' || inputs.dry_run != true) }}
         run: |
           node scripts/sync-curricula-db.mjs
 
