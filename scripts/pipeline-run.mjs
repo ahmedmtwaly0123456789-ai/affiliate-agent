@@ -14,7 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runCurriculumPipeline, pipelineStatus, PIPELINE_AGENTS } from "../lib/pipeline.js";
+import { runCurriculumPipeline, pipelineStatus, PIPELINE_AGENTS, CURRICULUM_REVIEW_AGENTS } from "../lib/pipeline.js";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const HISTORY_DIR = path.join(ROOT, "data", "pipeline");
@@ -61,7 +61,7 @@ async function main() {
     const status = pipelineStatus();
     console.log(`AI enabled: ${status.aiEnabled ? "yes" : "no (seed mode only)"}`);
     console.log(`Policy: ≥${status.policy.minSourcesPerUnit} sources/unit, ≥${status.policy.minIndependentDomains} independent domains, confidence ≥${status.policy.minOverallConfidence}`);
-    console.log(`Agents (${status.agents.length}):`);
+    console.log(`Pipeline agents (${status.agents.length}):`);
     for (const a of status.agents) console.log(`  - ${a.name} (${a.id}): ${a.role}`);
     console.log(`\nCurricula (${status.curricula.length}):`);
     for (const c of status.curricula) {
@@ -89,8 +89,8 @@ async function main() {
 
   const subject = args.subject;
   const grade = args.grade;
-  if (!subject || !grade) {
-    console.error("Usage: node scripts/pipeline-run.mjs --subject <subject> --grade <grade> [--track general|azhar] [--subject-id <id>] [--max-pages 6]");
+  if (!subject || !grade || !args["subject-id"]) {
+    console.error("Usage: node scripts/pipeline-run.mjs --subject <subject> --grade <grade> [--track general|azhar] --subject-id <id> [--max-pages 6]");
     process.exit(1);
   }
 
@@ -101,7 +101,7 @@ async function main() {
     subject,
     grade,
     track: args.track || "general",
-    subjectId: args["subject-id"] || null,
+    subjectId: args["subject-id"],
     maxPages: Number(args["max-pages"] || 6)
   });
 
