@@ -33,5 +33,7 @@ jobs:
         with:
           node-version: "22"
       - run: npm ci
+      - name: Search diagnostics
+        run: node scripts/search-diag.mjs
       - name: Probe (hunter, collector, analyst)
         run: node scripts/pipeline-probe.mjs --subject "${{ inputs.subject }}" --grade "${{ inputs.grade }}" --track "${{ inputs.track }}"
