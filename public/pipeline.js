@@ -33,7 +33,7 @@ function esc(s) {
 /* ------------------------- agents + policy ------------------------- */
 
 async function loadAgents() {
-  const { agents, policy } = await api("pipeline/agents");
+  const { agents, reviewerAgents = [], policy } = await api("pipeline/agents");
   $("#agentsFlow").innerHTML = agents
     .map(
       (a, i) => `
@@ -43,6 +43,11 @@ async function loadAgents() {
       </div>`
     )
     .join("");
+  $("#reviewerFlow").innerHTML = reviewerAgents.map((a, i) => `
+    <div class="agent-row">
+      <span class="n">${i + 1}</span>
+      <div class="info"><b>${esc(a.name)}</b> <span class="hint">${esc(a.id)}</span><div class="hint">${esc(a.role)}</div></div>
+    </div>`).join("");
   $("#policyHint").textContent =
     `سياسة التحقق: مصدران على الأقل لكل وحدة · مصادر من نطاقات مستقلة ≥ ${policy.minIndependentDomains} · ثقة إجمالية ≥ ${policy.minOverallConfidence} · مصدر رسمي (وزارة/أزهر) يرفع الثقة.`;
 }
@@ -134,9 +139,34 @@ async function loadCurricula() {
         <b>${esc(c.name)}</b>
         <span class="pill ${c.provenance === "pipeline" ? "ok" : ""}">${c.provenance === "pipeline" ? "جُمّع وتحقق" : "محسوب"}</span>
         <span class="hint">${c.units} وحدات · ${c.lessons} دروس · ${c.questions} سؤالاً</span>
+        <button class="btn soft small" data-history="${esc(c.subjectId)}">سجل الإصدارات</button>
       </div>`
     )
     .join("");
+  $("#curriculaList").insertAdjacentHTML("beforeend", status.databaseBacked ? '<p class="hint" style="margin-top:8px">المصدر: قاعدة البيانات الدائمة.</p>' : '<p class="hint" style="margin-top:8px">تنبيه: تعذر قراءة قاعدة البيانات؛ المعروض بيانات محلية فقط.</p>');
+}
+
+async function loadVersionHistory(subjectId) {
+  const host = $("#versionHistory");
+  host.innerHTML = '<p class="hint">جارٍ تحميل سجل الإصدارات…</p>';
+  try {
+    const data = await api(`pipeline/versions/${encodeURIComponent(subjectId)}`);
+    host.innerHTML = `<h3>إصدارات ${esc(subjectId)}</h3>` + (data.versions || []).map((v) => `
+      <div class="src"><b>الإصدار ${v.version}</b><span class="pill">${esc(v.status)}</span>
+      <span class="hint">${new Date(v.created_at).toLocaleString("ar-EG")}</span>
+      <span class="hint">${v.curriculum?.units?.length || 0} وحدات</span>
+      ${v.run_id ? `<button class="btn soft small" data-review-run="${esc(v.run_id)}">مراجعات هذا الإصدار</button>` : ""}</div>`).join("") || '<p class="hint">لا توجد إصدارات محفوظة بعد.</p>';
+  } catch (error) { host.textContent = error.message; }
+}
+
+async function loadReviewHistory(runId) {
+  const host = $("#versionHistory");
+  try {
+    const data = await api(`pipeline/reviews/${encodeURIComponent(runId)}`);
+    host.insertAdjacentHTML("beforeend", `<h3 style="margin-top:12px">تقارير المراجعين</h3>` + (data.reviews || []).map((r) => `
+      <div class="src"><b>${esc(r.reviewer)}</b><span class="pill ${r.approved ? "ok" : "warn"}">${r.approved ? "اجتاز" : "يحتاج مراجعة"}</span>
+      <span class="hint">${esc(r.summary)}</span>${(r.issues || []).map((issue) => `<div class="hint">${esc(issue.severity)}: ${esc(issue.issue)} — ${esc(issue.recommendation)}</div>`).join("")}</div>`).join(""));
+  } catch (error) { host.insertAdjacentHTML("beforeend", `<p class="hint">${esc(error.message)}</p>`); }
 }
 
 /* ------------------------- run pipeline ------------------------- */
@@ -185,6 +215,14 @@ async function runPipeline() {
         <span class="hint">${esc(result.reason || result.gate?.blockers?.join("؛ ") || "أوقفه المراجع")}</span>
       </div>`;
     }
+    if (result.peerReviews) {
+      html += `<div class="src"><b>مجلس المراجعة:</b><span class="pill ${result.peerReviews.completed === 3 ? "ok" : "warn"}">${result.peerReviews.completed}/3 مكتمل</span>
+      <span class="hint">حرج: ${result.peerReviews.issueCounts?.critical || 0} · جوهري: ${result.peerReviews.issueCounts?.major || 0} · بسيط: ${result.peerReviews.issueCounts?.minor || 0}</span></div>`;
+      for (const review of result.peerReviews.reviewers || []) {
+        html += `<div class="src"><b>${esc(review.reviewerId)}</b><span class="pill ${review.approved ? "ok" : "warn"}">${esc(review.status)}</span><span class="hint">${esc(review.summary)}</span></div>`;
+      }
+    }
+    if (result.databaseError) html += `<div class="src"><b>لم يُحفظ في قاعدة البيانات:</b> ${esc(result.databaseError)}</div>`;
     if (v) {
       html += `<div class="src">
         <b>التحقق:</b> <span class="pill ok">${v.verified} متحقق</span>
@@ -223,6 +261,12 @@ function init() {
   $("#gradeSelect").addEventListener("change", renderSubjectOptions);
   $("#runBtn").addEventListener("click", runPipeline);
   $("#reloadMapBtn").addEventListener("click", loadMap);
+  $("#curriculaList").addEventListener("click", (event) => {
+    const history = event.target.closest("[data-history]");
+    const reviews = event.target.closest("[data-review-run]");
+    if (history) loadVersionHistory(history.dataset.history);
+    if (reviews) loadReviewHistory(reviews.dataset.reviewRun);
+  });
 
   loadAgents();
   loadMap();
