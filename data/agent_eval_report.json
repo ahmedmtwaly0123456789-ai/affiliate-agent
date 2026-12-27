@@ -1,8 +1,8 @@
 {
   "version": 1,
   "total": 3,
-  "passed": 2,
-  "failed": 1,
+  "passed": 3,
+  "failed": 0,
   "results": [
     {
       "id": "testing-permission",
@@ -25,8 +25,8 @@
       "agent": "affiliate-content",
       "tool": "quality",
       "expected": "passed",
-      "actual": "paused",
-      "passed": false
+      "actual": "passed",
+      "passed": true
     }
   ]
 }
