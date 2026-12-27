@@ -293,3 +293,39 @@ test("API: chat requires student and message", async () => {
 test("repository mode is memory in tests", () => {
   assert.equal(repoMode(), "memory");
 });
+
+
+test("API: production admin routes fail closed and reject query credentials", async () => {
+  const previousNodeEnv = process.env.NODE_ENV;
+  const previousVercel = process.env.VERCEL;
+  const previousSecret = process.env.ADMIN_SECRET;
+  const previousLegacy = process.env.CRM_ADMIN_SECRET;
+  try {
+    process.env.NODE_ENV = "production";
+    delete process.env.VERCEL;
+    delete process.env.ADMIN_SECRET;
+    delete process.env.CRM_ADMIN_SECRET;
+    let res = await callApi("GET", "admin/students");
+    assert.equal(res.statusCode, 401, "no configured secret must not expose admin routes");
+
+    process.env.ADMIN_SECRET = "test-secret-value";
+    res = await callApi("GET", "admin/students?secret=test-secret-value");
+    assert.equal(res.statusCode, 401, "query-string secrets must be ignored");
+
+    const req = {
+      method: "GET",
+      url: "http://localhost/api/admin/students",
+      headers: { authorization: "Bearer test-secret-value" },
+      [Symbol.asyncIterator]() { return { next: () => Promise.resolve({ done: true }) }; }
+    };
+    const mock = makeMockRes();
+    await handler(req, mock);
+    assert.equal(mock.statusCode, 200, "valid bearer credential must authorize");
+    assert.equal(mock.headers["cache-control"], "no-store");
+  } finally {
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = previousNodeEnv;
+    if (previousVercel === undefined) delete process.env.VERCEL; else process.env.VERCEL = previousVercel;
+    if (previousSecret === undefined) delete process.env.ADMIN_SECRET; else process.env.ADMIN_SECRET = previousSecret;
+    if (previousLegacy === undefined) delete process.env.CRM_ADMIN_SECRET; else process.env.CRM_ADMIN_SECRET = previousLegacy;
+  }
+});
