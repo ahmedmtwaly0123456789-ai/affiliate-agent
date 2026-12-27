@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import handler from "../api/[...path].js";
 import {
   PIPELINE_AGENTS,
+  CURRICULUM_REVIEW_AGENTS,
+  gateReviewer,
   VERIFICATION_POLICY,
   sourceHunter,
   sanitizer,
@@ -115,6 +117,10 @@ test("pipeline exposes 8 collection agents and a strict verification policy", as
   assert.ok(res.body.agents.every((a) => a.name && a.role));
   assert.equal(res.body.policy.minSourcesPerUnit, 2);
   assert.equal(res.body.policy.minIndependentDomains, 2);
+  assert.equal(res.body.reviewerAgents.length, 3);
+  assert.deepEqual(res.body.reviewerAgents.map((a) => a.id), [
+    "subject_matter_reviewer", "pedagogy_reviewer", "assessment_reviewer"
+  ]);
 });
 
 test("pipeline status lists published curricula with provenance", async () => {
@@ -343,4 +349,46 @@ test("approved curricula are stored as immutable versioned database snapshots", 
   assert.equal(versionInsert[1][0], curriculum.id);
   assert.equal(built.counts.lessons, 1);
   assert.equal(built.status, "verified");
+});
+
+
+/* ---------------- independent curriculum review gate ---------------- */
+
+test("publication is blocked unless all three independent reviewers complete", async () => {
+  const base = {
+    subject: "اختبار", grade: "g6",
+    units: [{ id: "u1", title: "و", lessons: [{ id: "l1", title: "د", questions: [{}, {}, {}] }] }],
+    verification: { summary: { rejected: 0, verified: 3, needsReview: 0, overallConfidence: 0.9 } },
+    questionStats: { total: 3 }
+  };
+  const incomplete = await gateReviewer({ ...base, peerReviews: { completed: 2, reviewers: [] } });
+  assert.equal(incomplete.approved, false);
+  assert.ok(incomplete.blockers.some((x) => x.includes("لم تكتمل مراجعات")));
+});
+
+test("critical or major peer-review findings block publication", async () => {
+  const base = {
+    subject: "اختبار", grade: "g6",
+    units: [{ id: "u1", title: "و", lessons: [{ id: "l1", title: "د", questions: [{}, {}, {}] }] }],
+    verification: { summary: { rejected: 0, verified: 3, needsReview: 0, overallConfidence: 0.9 } },
+    questionStats: { total: 3 },
+    peerReviews: {
+      completed: 3,
+      reviewers: [
+        { reviewerId: "subject_matter_reviewer", issues: [] },
+        { reviewerId: "pedagogy_reviewer", issues: [{ severity: "major", issue: "تسلسل غير صحيح" }] },
+        { reviewerId: "assessment_reviewer", issues: [] }
+      ]
+    }
+  };
+  const result = await gateReviewer(base);
+  assert.equal(result.approved, false);
+  assert.ok(result.blockers.some((x) => x.includes("تسلسل غير صحيح")));
+});
+
+test("curriculum version and review history endpoints require admin auth", async () => {
+  const versions = await callApi("GET", "pipeline/versions/math-g5-national");
+  const reviews = await callApi("GET", "pipeline/reviews/00000000-0000-0000-0000-000000000001");
+  assert.equal(versions.statusCode, 401);
+  assert.equal(reviews.statusCode, 401);
 });
