@@ -4,6 +4,7 @@ import handler from "../api/[...path].js";
 import {
   PIPELINE_AGENTS,
   CURRICULUM_REVIEW_AGENTS,
+  applyCurriculumRevisionEdits,
   gateReviewer,
   VERIFICATION_POLICY,
   sourceHunter,
@@ -118,6 +119,7 @@ test("pipeline exposes 8 collection agents and a strict verification policy", as
   assert.equal(res.body.policy.minSourcesPerUnit, 2);
   assert.equal(res.body.policy.minIndependentDomains, 2);
   assert.equal(res.body.reviewerAgents.length, 3);
+  assert.equal(res.body.revisionAgent.id, "curriculum_revision");
   assert.deepEqual(res.body.reviewerAgents.map((a) => a.id), [
     "subject_matter_reviewer", "pedagogy_reviewer", "assessment_reviewer"
   ]);
@@ -429,4 +431,37 @@ test("review verdicts and version history use parameterized database operations"
   await listCurriculumReviews("00000000-0000-0000-0000-000000000001", { adapter });
   assert.deepEqual(calls[1].params, ["math-g5", 100], "history limit is capped");
   assert.deepEqual(calls[2].params, ["00000000-0000-0000-0000-000000000001"]);
+});
+
+
+test("revision patches may change lesson wording but never question identity or answer keys", () => {
+  const original = [{
+    id: "u1", title: "الوحدة", lessons: [{
+      id: "l1", title: "الدرس", summary: "ملخص قديم", content: "شرح قديم",
+      skills: ["مهارة"], questions: [{
+        id: "q1", kind: "mcq", difficulty: 1, prompt: "السؤال الأصلي؟",
+        options: ["أ", "ب", "ج"], answer: "أ", explanation: "تفسير قديم", skill: "مهارة"
+      }]
+    }]
+  }];
+  const revised = applyCurriculumRevisionEdits(original, {
+    lessons: [{
+      id: "l1", title: "عنوان مزيف", summary: "ملخص أوضح", content: "شرح أوضح",
+      questions: [{ id: "q1", prompt: "سؤال معدل", answer: "ب", options: ["x"] }],
+      questionExplanations: [{ id: "q1", explanation: "تفسير أوضح" }]
+    }, {
+      id: "unknown", summary: "درس غير موجود", content: "لا يضاف"
+    }]
+  });
+  const lesson = revised.units[0].lessons[0];
+  const question = lesson.questions[0];
+  assert.equal(revised.applied, true);
+  assert.equal(lesson.title, "الدرس");
+  assert.deepEqual(lesson.skills, ["مهارة"]);
+  assert.equal(question.id, "q1");
+  assert.equal(question.prompt, "السؤال الأصلي؟");
+  assert.deepEqual(question.options, ["أ", "ب", "ج"]);
+  assert.equal(question.answer, "أ");
+  assert.equal(question.explanation, "تفسير أوضح");
+  assert.equal(revised.units[0].lessons.length, 1);
 });
