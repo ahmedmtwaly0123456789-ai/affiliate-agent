@@ -205,7 +205,26 @@ export default async function handler(req, res) {
     }
 
     if (req.method === "GET" && parts[0] === "pipeline" && parts[1] === "status") {
-      return ok(res, pipelineStatus());
+      const status = pipelineStatus();
+      try {
+        const stored = await loadCurriculaFromDb();
+        if (stored) {
+          status.databaseBacked = true;
+          status.curricula = stored.map((c) => ({
+            subjectId: c.id, name: c.name, grade: c.grade, curriculum: c.curriculum,
+            units: c.units.length,
+            lessons: c.units.reduce((n, u) => n + u.lessons.length, 0),
+            questions: c.units.reduce((n, u) => n + u.lessons.reduce((m, l) => m + l.questions.length, 0), 0),
+            provenance: c.provenance?.pipeline ? "pipeline" : "seed"
+          }));
+        } else {
+          status.databaseBacked = false;
+        }
+      } catch (error) {
+        status.databaseBacked = false;
+        status.databaseError = String(error?.message || error);
+      }
+      return ok(res, status);
     }
 
     if (req.method === "GET" && parts[0] === "pipeline" && parts[1] === "agents") {
@@ -217,7 +236,7 @@ export default async function handler(req, res) {
       const body = await readBody(req);
       const subject = String(body.subject || "").trim();
       const grade = String(body.grade || "").trim();
-      if (!subject || !grade) return fail(res, 400, "subject و grade مطلوبان");
+      if (!subject || !grade || !String(body.subjectId || "").trim()) return fail(res, 400, "subject و grade و subjectId مطلوبة لحفظ المنهج في قاعدة البيانات");
       const result = await runCurriculumPipeline({
         subject,
         grade,
