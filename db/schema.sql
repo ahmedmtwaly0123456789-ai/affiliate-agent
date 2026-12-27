@@ -201,6 +201,21 @@ CREATE TABLE IF NOT EXISTS pipeline_runs (
 );
 CREATE INDEX IF NOT EXISTS pipeline_runs_subject_idx ON pipeline_runs(subject, grade, created_at DESC);
 
+-- Immutable curriculum snapshots: retain every approved version, not only the latest live copy.
+CREATE TABLE IF NOT EXISTS curriculum_versions (
+  id BIGSERIAL PRIMARY KEY,
+  subject_id TEXT NOT NULL,
+  version INT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'published',
+  curriculum JSONB NOT NULL,
+  provenance JSONB NOT NULL DEFAULT '{}'::jsonb,
+  run_id UUID REFERENCES pipeline_runs(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(subject_id, version)
+);
+CREATE INDEX IF NOT EXISTS curriculum_versions_subject_idx
+  ON curriculum_versions(subject_id, version DESC);
+
 CREATE TABLE IF NOT EXISTS published_curricula (
   subject_id TEXT PRIMARY KEY,                  -- e.g. science-g5-national
   name TEXT NOT NULL,
@@ -227,3 +242,19 @@ ALTER TABLE lessons ADD COLUMN IF NOT EXISTS source_ids INT[] NOT NULL DEFAULT '
 -- student progress refers to lessons by the app's own id, so it must not hard-reference lessons(id)
 ALTER TABLE mastery DROP CONSTRAINT IF EXISTS mastery_lesson_id_fkey;
 ALTER TABLE attempts DROP CONSTRAINT IF EXISTS attempts_lesson_id_fkey;
+
+-- Independent review council results for each candidate curriculum run.
+CREATE TABLE IF NOT EXISTS curriculum_reviews (
+  id BIGSERIAL PRIMARY KEY,
+  run_id UUID NOT NULL REFERENCES pipeline_runs(id) ON DELETE CASCADE,
+  subject_id TEXT,
+  reviewer TEXT NOT NULL,
+  iteration INT NOT NULL DEFAULT 1,
+  status TEXT NOT NULL,
+  approved BOOLEAN NOT NULL DEFAULT FALSE,
+  summary TEXT NOT NULL DEFAULT '',
+  issues JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(run_id, reviewer, iteration)
+);
+CREATE INDEX IF NOT EXISTS curriculum_reviews_run_idx ON curriculum_reviews(run_id, created_at);

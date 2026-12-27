@@ -3,17 +3,20 @@ import assert from "node:assert/strict";
 import handler from "../api/[...path].js";
 import {
   PIPELINE_AGENTS,
+  CURRICULUM_REVIEW_AGENTS,
+  applyCurriculumRevisionEdits,
+  gateReviewer,
   VERIFICATION_POLICY,
   sourceHunter,
   sanitizer,
   verifier,
-  gateReviewer,
   enricher,
   questionBuilder
 } from "../lib/pipeline.js";
-import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains } from "../lib/websearch.js";
+import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains, isPublicAddress } from "../lib/websearch.js";
 import { gradeAnswers } from "../lib/agents.js";
 import { getSubject } from "../lib/curriculum.js";
+import { buildStatements, recordCurriculumReviews, listCurriculumVersions, listCurriculumReviews } from "../lib/curriculum-store.js";
 
 function makeMockRes() {
   return {
@@ -114,6 +117,11 @@ test("pipeline exposes 8 collection agents and a strict verification policy", as
   assert.ok(res.body.agents.every((a) => a.name && a.role));
   assert.equal(res.body.policy.minSourcesPerUnit, 2);
   assert.equal(res.body.policy.minIndependentDomains, 2);
+  assert.equal(res.body.reviewerAgents.length, 3);
+  assert.equal(res.body.revisionAgent.id, "curriculum_revision");
+  assert.deepEqual(res.body.reviewerAgents.map((a) => a.id), [
+    "subject_matter_reviewer", "pedagogy_reviewer", "assessment_reviewer"
+  ]);
 });
 
 test("pipeline status lists published curricula with provenance", async () => {
@@ -309,4 +317,173 @@ test("POST pipeline/run validates input", async () => {
 
   res = await callApi("POST", "pipeline/run", { subject: "الرياضيات" });
   assert.equal(res.statusCode, 400);
+});
+
+
+/* ---------------- SSRF destination validation ---------------- */
+
+test("public address validator rejects loopback, private, link-local and reserved IPs", () => {
+  for (const ip of ["127.0.0.1", "10.0.0.8", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "224.0.0.1", "198.18.0.1", "203.0.113.4", "::1", "fc00::1", "fe80::1", "2001:db8::1"]) {
+    assert.equal(isPublicAddress(ip), false, ip);
+  }
+  for (const ip of ["8.8.8.8", "1.1.1.1", "2606:4700:4700::1111"]) {
+    assert.equal(isPublicAddress(ip), true, ip);
+  }
+});
+
+
+/* ---------------- durable curriculum versions ---------------- */
+
+test("approved curricula are stored as immutable versioned database snapshots", () => {
+  const curriculum = {
+    id: "test-math-g5", name: "رياضيات", grade: "g5", curriculum: "national",
+    units: [{ id: "u1", title: "الوحدة", lessons: [{ id: "l1", title: "الدرس", content: "شرح", skills: ["مهارة"], questions: [{ kind: "short", prompt: "سؤال", answer: "إجابة" }] }] }],
+    provenance: { pipeline: "v1", sources: [{ url: "https://example.edu" }] }
+  };
+  const built = buildStatements(curriculum, { run: { id: "00000000-0000-0000-0000-000000000001" } });
+  const versionInsert = built.statements.find(([sql]) => sql.includes("INSERT INTO curriculum_versions"));
+  const lock = built.statements.find(([sql]) => sql.includes("pg_advisory_xact_lock"));
+  assert.ok(lock, "serializes concurrent version assignment per subject");
+  assert.ok(versionInsert, "writes a durable version row");
+  assert.match(versionInsert[0], /MAX.*version.*0.*1/);
+  assert.equal(JSON.parse(versionInsert[1][2]).units[0].lessons[0].questions[0].answer, "إجابة");
+  assert.equal(versionInsert[1][0], curriculum.id);
+  assert.equal(built.counts.lessons, 1);
+  assert.equal(built.status, "verified");
+});
+
+
+/* ---------------- independent curriculum review gate ---------------- */
+
+test("publication is blocked unless all three independent reviewers complete", async () => {
+  const base = {
+    subject: "اختبار", grade: "g6",
+    units: [{ id: "u1", title: "و", lessons: [{ id: "l1", title: "د", questions: [{}, {}, {}] }] }],
+    verification: { summary: { rejected: 0, verified: 3, needsReview: 0, overallConfidence: 0.9 } },
+    questionStats: { total: 3 }
+  };
+  const incomplete = await gateReviewer({ ...base, peerReviews: { completed: 2, reviewers: [] } });
+  assert.equal(incomplete.approved, false);
+  assert.ok(incomplete.blockers.some((x) => x.includes("لم تكتمل مراجعات")));
+});
+
+test("critical or major peer-review findings block publication", async () => {
+  const base = {
+    subject: "اختبار", grade: "g6",
+    units: [{ id: "u1", title: "و", lessons: [{ id: "l1", title: "د", questions: [{}, {}, {}] }] }],
+    verification: { summary: { rejected: 0, verified: 3, needsReview: 0, overallConfidence: 0.9 } },
+    questionStats: { total: 3 },
+    peerReviews: {
+      completed: 3,
+      reviewers: [
+        { reviewerId: "subject_matter_reviewer", issues: [] },
+        { reviewerId: "pedagogy_reviewer", issues: [{ severity: "major", issue: "تسلسل غير صحيح" }] },
+        { reviewerId: "assessment_reviewer", issues: [] }
+      ]
+    }
+  };
+  const result = await gateReviewer(base);
+  assert.equal(result.approved, false);
+  assert.ok(result.blockers.some((x) => x.includes("تسلسل غير صحيح")));
+});
+
+test("curriculum version and review history endpoints require admin auth", async () => {
+  const previous = {
+    nodeEnv: process.env.NODE_ENV,
+    admin: process.env.ADMIN_SECRET,
+    legacy: process.env.CRM_ADMIN_SECRET
+  };
+  try {
+    process.env.NODE_ENV = "production";
+    delete process.env.ADMIN_SECRET;
+    delete process.env.CRM_ADMIN_SECRET;
+    const versions = await callApi("GET", "pipeline/versions/math-g5-national");
+    const reviews = await callApi("GET", "pipeline/reviews/00000000-0000-0000-0000-000000000001");
+    assert.equal(versions.statusCode, 401);
+    assert.equal(reviews.statusCode, 401);
+  } finally {
+    if (previous.nodeEnv === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = previous.nodeEnv;
+    if (previous.admin === undefined) delete process.env.ADMIN_SECRET; else process.env.ADMIN_SECRET = previous.admin;
+    if (previous.legacy === undefined) delete process.env.CRM_ADMIN_SECRET; else process.env.CRM_ADMIN_SECRET = previous.legacy;
+  }
+});
+
+
+test("review verdicts and version history use parameterized database operations", async () => {
+  const calls = [];
+  const adapter = {
+    async exec(statements) { calls.push({ type: "exec", statements }); },
+    async all(sql, params) { calls.push({ type: "all", sql, params }); return []; }
+  };
+  const peerReviews = {
+    reviewers: [
+      { reviewerId: "subject_matter_reviewer", status: "completed", approved: true, summary: "سليم", issues: [] },
+      { reviewerId: "pedagogy_reviewer", status: "completed", approved: true, summary: "سليم", issues: [] },
+      { reviewerId: "assessment_reviewer", status: "completed", approved: false, summary: "ملاحظة", issues: [{ severity: "major", issue: "خطأ" }] }
+    ]
+  };
+  const saved = await recordCurriculumReviews("00000000-0000-0000-0000-000000000001", "math-g5", peerReviews, 1, { adapter });
+  assert.equal(saved, 3);
+  assert.equal(calls[0].statements.length, 3);
+  assert.ok(calls[0].statements.every(([sql]) => sql.includes("INSERT INTO curriculum_reviews") && sql.includes("iteration")));
+  await recordCurriculumReviews("00000000-0000-0000-0000-000000000001", "math-g5", peerReviews, 2, { adapter });
+  assert.equal(calls[1].statements[0][1][3], 2, "the post-correction review is stored as iteration 2");
+  await listCurriculumVersions("math-g5", 500, { adapter });
+  await listCurriculumReviews("00000000-0000-0000-0000-000000000001", { adapter });
+  assert.deepEqual(calls[2].params, ["math-g5", 100], "history limit is capped");
+  assert.match(calls[3].sql, /ORDER BY iteration, reviewer/);
+  assert.deepEqual(calls[3].params, ["00000000-0000-0000-0000-000000000001"]);
+});
+
+
+test("revision patches may change lesson wording but never question identity or answer keys", () => {
+  const original = [{
+    id: "u1", title: "الوحدة", lessons: [{
+      id: "l1", title: "الدرس", summary: "ملخص قديم", content: "شرح قديم",
+      skills: ["مهارة"], questions: [{
+        id: "q1", kind: "mcq", difficulty: 1, prompt: "السؤال الأصلي؟",
+        options: ["أ", "ب", "ج"], answer: "أ", explanation: "تفسير قديم", skill: "مهارة"
+      }]
+    }]
+  }];
+  const revised = applyCurriculumRevisionEdits(original, {
+    lessons: [{
+      id: "l1", title: "عنوان مزيف", summary: "ملخص أوضح", content: "شرح أوضح",
+      questions: [{ id: "q1", prompt: "سؤال معدل", answer: "ب", options: ["x"] }],
+      questionExplanations: [{ id: "q1", explanation: "تفسير أوضح" }]
+    }, {
+      id: "unknown", summary: "درس غير موجود", content: "لا يضاف"
+    }]
+  });
+  const lesson = revised.units[0].lessons[0];
+  const question = lesson.questions[0];
+  assert.equal(revised.applied, true);
+  assert.equal(lesson.title, "الدرس");
+  assert.deepEqual(lesson.skills, ["مهارة"]);
+  assert.equal(question.id, "q1");
+  assert.equal(question.prompt, "السؤال الأصلي؟");
+  assert.deepEqual(question.options, ["أ", "ب", "ج"]);
+  assert.equal(question.answer, "أ");
+  assert.equal(question.explanation, "تفسير أوضح");
+  assert.equal(revised.units[0].lessons.length, 1);
+});
+
+
+test("each peer reviewer must explicitly approve before curriculum publication", async () => {
+  const result = await gateReviewer({
+    subject: "اختبار", grade: "g6",
+    units: [{ id: "u1", title: "و", lessons: [{ id: "l1", title: "د", questions: [{}, {}, {}] }] }],
+    verification: { summary: { rejected: 0, verified: 3, needsReview: 0, overallConfidence: 0.9 } },
+    questionStats: { total: 3 },
+    peerReviews: {
+      completed: 3,
+      reviewers: [
+        { reviewerId: "subject_matter_reviewer", status: "completed", approved: true, issues: [] },
+        { reviewerId: "pedagogy_reviewer", status: "completed", approved: false, issues: [] },
+        { reviewerId: "assessment_reviewer", status: "completed", approved: true, issues: [] }
+      ]
+    }
+  });
+  assert.equal(result.approved, false);
+  assert.ok(result.blockers.some((x) => x.includes("لم يمنح موافقة صريحة")));
 });

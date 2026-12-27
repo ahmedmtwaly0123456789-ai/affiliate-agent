@@ -34,7 +34,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { AGENTS, MASTERY_THRESHOLD } from "../lib/agents.js";
-import { PIPELINE_AGENTS, VERIFICATION_POLICY, pipelineStatus, runCurriculumPipeline } from "../lib/pipeline.js";
+import { PIPELINE_AGENTS, CURRICULUM_REVIEW_AGENTS, CURRICULUM_REVISION_AGENT, VERIFICATION_POLICY, pipelineStatus, runCurriculumPipeline } from "../lib/pipeline.js";
 import { isAiEnabled, aiProvider } from "../lib/ai.js";
 import { repoMode } from "../lib/repository.js";
 import {
@@ -46,7 +46,7 @@ import {
 } from "../lib/curriculum.js";
 import * as repo from "../lib/repository.js";
 import { getDatabaseUrl } from "../lib/database.js";
-import { loadCurriculaFromDb } from "../lib/curriculum-store.js";
+import { loadCurriculaFromDb, listCurriculumVersions, listCurriculumReviews } from "../lib/curriculum-store.js";
 import { setDbCurricula, dbCurriculaStale } from "../lib/curriculum.js";
 import {
   tutorExplain,
@@ -81,18 +81,19 @@ function safeCompare(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-function extractAdminToken(req, url) {
+function extractAdminToken(req) {
   const auth = String(req.headers.authorization || "");
-  if (auth.startsWith("Bearer ")) return auth.slice(7).trim();
-  return String(url.searchParams.get("secret") || req.headers["x-admin-secret"] || "").trim();
+  if (!auth.startsWith("Bearer ")) return "";
+  return auth.slice(7).trim();
 }
 
-function isAdmin(req, url) {
-  // accept both ADMIN_SECRET (new) and CRM_ADMIN_SECRET (legacy name kept for
-  // continuity with the affiliate-agent platform variables)
+function isAdmin(req) {
+  // Production must never silently expose teacher/guardian endpoints.
+  // Local development remains convenient when no secret is configured.
   const secret = process.env.ADMIN_SECRET || process.env.CRM_ADMIN_SECRET;
-  if (!secret) return true; // open mode when unconfigured (local/demo)
-  return safeCompare(extractAdminToken(req, url), secret);
+  const production = process.env.NODE_ENV === "production" || process.env.VERCEL === "1";
+  if (!secret) return !production;
+  return safeCompare(extractAdminToken(req), secret);
 }
 
 async function readBody(req) {
@@ -189,20 +190,53 @@ export default async function handler(req, res) {
     }
 
     /* ---------- curriculum pipeline (the critical collection stage) ---------- */
+    if (req.method === "GET" && parts[0] === "pipeline" && parts[1] === "versions" && parts[2]) {
+      if (!isAdmin(req)) return fail(res, 401, "غير مصرح");
+      const versions = await listCurriculumVersions(parts[2], req.query?.limit || 20);
+      if (versions === null) return fail(res, 503, "قاعدة البيانات غير متاحة");
+      return ok(res, { subjectId: parts[2], versions });
+    }
+
+    if (req.method === "GET" && parts[0] === "pipeline" && parts[1] === "reviews" && parts[2]) {
+      if (!isAdmin(req)) return fail(res, 401, "غير مصرح");
+      const reviews = await listCurriculumReviews(parts[2]);
+      if (reviews === null) return fail(res, 503, "قاعدة البيانات غير متاحة");
+      return ok(res, { runId: parts[2], reviews });
+    }
+
     if (req.method === "GET" && parts[0] === "pipeline" && parts[1] === "status") {
-      return ok(res, pipelineStatus());
+      const status = pipelineStatus();
+      try {
+        const stored = await loadCurriculaFromDb();
+        if (stored) {
+          status.databaseBacked = true;
+          status.curricula = stored.map((c) => ({
+            subjectId: c.id, name: c.name, grade: c.grade, curriculum: c.curriculum,
+            units: c.units.length,
+            lessons: c.units.reduce((n, u) => n + u.lessons.length, 0),
+            questions: c.units.reduce((n, u) => n + u.lessons.reduce((m, l) => m + l.questions.length, 0), 0),
+            provenance: c.provenance?.pipeline ? "pipeline" : "seed"
+          }));
+        } else {
+          status.databaseBacked = false;
+        }
+      } catch (error) {
+        status.databaseBacked = false;
+        status.databaseError = String(error?.message || error);
+      }
+      return ok(res, status);
     }
 
     if (req.method === "GET" && parts[0] === "pipeline" && parts[1] === "agents") {
-      return ok(res, { agents: PIPELINE_AGENTS, policy: VERIFICATION_POLICY });
+      return ok(res, { agents: PIPELINE_AGENTS, reviewerAgents: CURRICULUM_REVIEW_AGENTS, revisionAgent: CURRICULUM_REVISION_AGENT, policy: VERIFICATION_POLICY });
     }
 
     if (req.method === "POST" && parts[0] === "pipeline" && parts[1] === "run") {
-      if (!isAdmin(req, url)) return fail(res, 401, "غير مصرح — تحقق من ADMIN_SECRET");
+      if (!isAdmin(req)) return fail(res, 401, "غير مصرح — تحقق من ADMIN_SECRET");
       const body = await readBody(req);
       const subject = String(body.subject || "").trim();
       const grade = String(body.grade || "").trim();
-      if (!subject || !grade) return fail(res, 400, "subject و grade مطلوبان");
+      if (!subject || !grade || !String(body.subjectId || "").trim()) return fail(res, 400, "subject و grade و subjectId مطلوبة لحفظ المنهج في قاعدة البيانات");
       const result = await runCurriculumPipeline({
         subject,
         grade,
@@ -475,7 +509,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method === "POST" && parts[0] === "factory" && parts[1] === "produce") {
-      if (!isAdmin(req, url)) return fail(res, 401, "غير مصرح — أضف ADMIN_SECRET");
+      if (!isAdmin(req)) return fail(res, 401, "غير مصرح — أضف ADMIN_SECRET");
       const body = await readBody(req);
       const kind = String(body.kind || "");
       const subjectId = body.subjectId;
@@ -526,6 +560,8 @@ export default async function handler(req, res) {
     }
 
     if (req.method === "GET" && parts[0] === "factory" && parts[1] === "outputs") {
+      res.setHeader("Cache-Control", "no-store");
+      if (!isAdmin(req)) return fail(res, 401, "غير مصرح — أضف ADMIN_SECRET");
       const kind = url.searchParams.get("kind") || null;
       const outputs = await repo.listFactoryOutputs(kind, 30);
       return ok(res, { outputs });
@@ -533,7 +569,8 @@ export default async function handler(req, res) {
 
     /* ---------- admin (teacher / guardian) ---------- */
     if (parts[0] === "admin") {
-      if (!isAdmin(req, url)) return fail(res, 401, "غير مصرح — تحقق من ADMIN_SECRET");
+      res.setHeader("Cache-Control", "no-store");
+      if (!isAdmin(req)) return fail(res, 401, "غير مصرح — تحقق من ADMIN_SECRET");
 
       if (req.method === "GET" && parts[1] === "students" && parts[2] && parts[3] === "report") {
         const student = await repo.getStudent(parts[2]);
