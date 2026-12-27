@@ -28,7 +28,7 @@ PROTECTED = {
 }
 # An edit may keep these but never add or remove one
 SENSITIVE_RE = re.compile(
-    r"secret|token|api_?key|password|authori[sz]|timingsafe|digistore24_id|affiliate_?id|process\.env|os\.environ|getenv"
+    r"secret|token|api_?key|password|authori[sz]|timingsafe|affiliate_?id|process\.env|os\.environ|getenv"
     r"|subprocess|child_process|\beval\b|\bexec\b|socket|urllib|fetch\(|<script|innerhtml",
     re.IGNORECASE,
 )

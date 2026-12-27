@@ -12,7 +12,7 @@
       heroKicker: "اختيارات محدثة تلقائياً · مزايا وعيوب بصراحة",
       heroTitle: "أفضل الدورات والأدوات الرقمية في مكان واحد",
       heroSubtitle:
-        "ترشيحات من سوق Digistore24 مع ذكر المزايا والملاحظات وفحص دوري للروابط.",
+        "ترشيحات من شبكات تسويق معتمدة مع ذكر المزايا والملاحظات وفحص دوري للروابط.",
       heroPrimaryBtn: "استكشف الترشيحات",
       heroSecondaryBtn: "اشترك عبر RSS",
       metricActiveLabel: "عرض نشط",
@@ -78,7 +78,7 @@
       heroKicker: "Auto-updated picks · Honest pros & cons",
       heroTitle: "Curated Digital Courses & Tools in One Place",
       heroSubtitle:
-        "Digistore24 offers listed with pros and caveats, with regular link checks.",
+        "Offers from approved affiliate networks listed with pros and caveats, with regular link checks.",
       heroPrimaryBtn: "Explore Picks",
       heroSecondaryBtn: "Subscribe via RSS",
       metricActiveLabel: "Active offers",

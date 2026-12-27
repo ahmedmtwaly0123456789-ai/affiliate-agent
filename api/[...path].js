@@ -1,6 +1,5 @@
 import crypto from "node:crypto";
 import {
-  DEFAULT_AFFILIATE_ID,
   DEFAULT_DISCLOSURE_AR,
   buildAffiliateRedirectUrl,
   getCatalog,
@@ -318,7 +317,6 @@ export default async function handler(req, res) {
       channel_configured: Boolean(process.env.TELEGRAM_CHANNEL_ID),
       catalog_count: catalog.length,
       posts_count: posts.length,
-      affiliate_id: DEFAULT_AFFILIATE_ID,
       endpoints: {
         catalog: `${baseUrl}/api/catalog`,
         posts: `${baseUrl}/api/posts`,
@@ -397,7 +395,7 @@ export default async function handler(req, res) {
     const event = {
       click_id: clickId,
       product_id: item.id,
-      digistore_product_id: item.product_id || "",
+      network_product_id: item.product_id || "",
       name: item.name || "",
       ch: channel,
       sub,
@@ -431,7 +429,7 @@ export default async function handler(req, res) {
     return res.redirect(302, targetUrl);
   }
 
-  // 6. Digistore24 S2S Postback / IPN Receiver
+  // 6. Affiliate network server-to-server postback receiver
   if (
     (cleanPath === "/api/postback" || cleanPath === "/postback" || route === "postback") &&
     (req.method === "GET" || req.method === "POST")
@@ -461,8 +459,8 @@ export default async function handler(req, res) {
       `${Date.now().toString(36)}_${crypto.randomBytes(4).toString("hex")}`;
 
     const rawProductId = String(params.product_id || params.item_id || "").trim();
-    const clickId = sanitizeTrackingToken(params.cid || params.click_id || "", 64);
-    const channel = sanitizeTrackingToken(params.sid1 || params.cam || params.ch || "digistore24", 48);
+    const clickId = sanitizeTrackingToken(params.cid || params.click_id || params.subId1 || params.subid1 || params.sid || "", 64);
+    const channel = sanitizeTrackingToken(params.sid1 || params.cam || params.ch || "network", 48);
     const amountRaw = Number(
       params.amount ?? params.earning_amount ?? params.revenue_usd ?? params.revenue ?? params.gross_amount ?? 0
     );
@@ -494,7 +492,7 @@ export default async function handler(req, res) {
       event: eventType,
       product_id: matched ? matched.id : rawProductId || "unknown",
       catalog_id: matched ? matched.id : "",
-      digistore_product_id: matched?.product_id || rawProductId,
+      network_product_id: matched?.product_id || rawProductId,
       click_id: clickId,
       ch: channel,
       conversions: isRefund ? 0 : 1,

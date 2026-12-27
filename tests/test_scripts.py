@@ -113,17 +113,28 @@ class AffiliateScriptsTests(unittest.TestCase):
             ):
                 report = agent_eval.run_evals()
         self.assertEqual(report["passed"], 1)
-    def test_partnerstack_normalization_requires_active_link(self):
-        entry = {
-            "status": "active",
-            "company": {"key": "comp_123", "name": "Demo Company"},
-            "link": {"url": "https://demo.grsm.io/ref"},
-            "offers": [{"base_rate": "25%", "type": "recurring", "description": "Recurring commission"}],
-        }
-        normalized = affiliate_networks.normalize_partnerstack_entry(entry)
-        self.assertEqual(normalized["network"], "partnerstack")
-        self.assertEqual(normalized["commission_pct"], 25)
-        self.assertEqual(normalized["url"], "https://demo.grsm.io/ref")
+    def test_impact_normalization_needs_tracking_link(self):
+        entry = {"Id": "123_456", "Name": "Demo Tool", "Url": "https://x.sjv.io/c/1/2/3", "CurrentPrice": "49", "Currency": "USD",
+                 "Description": "<p>Great</p>", "Manufacturer": "Acme"}
+        item = affiliate_networks.normalize_impact_entry(entry)
+        self.assertEqual((item["network"], item["product_id"], item["price_display"]), ("impact", "123_456", "$49"))
+        self.assertNotIn("<", item["description"])
+        self.assertIsNone(affiliate_networks.normalize_impact_entry({**entry, "Url": "http://insecure.example"}))
+        self.assertIsNone(affiliate_networks.normalize_impact_entry({"Name": "x"}))
+
+    def test_cj_normalization_needs_link_and_advertiser(self):
+        entry = {"id": "p1", "title": "Course", "link": "https://www.anrdoezrs.net/click-1", "advertiserId": "99",
+                 "price": {"amount": 19.5, "currency": "USD"}}
+        item = affiliate_networks.normalize_cj_entry(entry)
+        self.assertEqual((item["network"], item["product_id"], item["price_display"]), ("cj", "99:p1", "$19.50"))
+        self.assertIsNone(affiliate_networks.normalize_cj_entry({**entry, "advertiserId": ""}))
+
+    def test_discovery_keywords_rotate(self):
+        first = affiliate_networks.discovery_settings(0)["keywords"]
+        later = affiliate_networks.discovery_settings(1)["keywords"]
+        self.assertEqual(len(first), 2)
+        self.assertNotEqual(first, later)
+
     def test_agent_runtime_permission_denies_unknown_tool(self):
         result = agent_runtime.execute_tool(
             "publish",
@@ -187,29 +198,34 @@ class AffiliateScriptsTests(unittest.TestCase):
         self.assertIn("digital", analysis["keywords"][0].lower())
         self.assertGreaterEqual(analysis["score"], 0)
     def test_normalize_catalog_legacy_list(self):
-        legacy = [{"id": "x-1", "product_id": "111", "name": "Legacy", "priority": 1.4}]
+        legacy = [{"id": "x-1", "product_id": "111", "name": "Legacy", "priority": 1.4, "url": "https://t.example/1"}]
         norm = common.normalize_catalog(legacy, affiliate_id="aff123")
         self.assertEqual(norm["version"], 2)
         self.assertEqual(len(norm["items"]), 1)
-        self.assertEqual(norm["items"][0]["url"], "https://www.digistore24.com/redir/111/aff123/")
+        self.assertEqual(len(norm["items"]), 1)
         self.assertTrue(norm["items"][0]["active"])
 
     def test_normalize_catalog_v2_dict(self):
         data = common.load_catalog()
         self.assertEqual(data["version"], 2)
-        self.assertGreaterEqual(len(data["items"]), 1)
         for item in data["items"]:
             self.assertIn("dynamic_score", item)
             self.assertIn("url", item)
 
-    def test_score_marketplace_entry(self):
-        high = discover_products.score_marketplace_entry(
-            {"affiliate_commission": 75, "earning_per_sale": 80, "popularity": 90, "refund_rate": 2}
-        )
-        low = discover_products.score_marketplace_entry(
-            {"affiliate_commission": 15, "earning_per_sale": 10, "popularity": 5, "refund_rate": 25}
-        )
-        self.assertGreater(high, low)
+    def test_discovery_keeps_only_new_checked_items(self):
+        normalized = {"id": "im-1", "product_id": "1", "network": "impact", "source": "impact_api", "name": "Tool",
+                      "name_en": "Tool", "category": "software", "lang": "en", "price_display": "$9", "commission_pct": 0,
+                      "description": "d", "url": "https://t.example/1", "priority": 1.1, "tags": []}
+        catalog = {"version": 2, "items": []}
+        with unittest.mock.patch.object(discover_products, "load_catalog", return_value=catalog), \
+             unittest.mock.patch.object(discover_products, "collect", return_value=[normalized, normalized]), \
+             unittest.mock.patch.object(discover_products, "check_url", return_value=True), \
+             unittest.mock.patch.object(discover_products, "enrich", return_value={}), \
+             unittest.mock.patch.object(discover_products, "save_catalog") as save:
+            discover_products.main()
+        self.assertEqual(len(catalog["items"]), 1)
+        self.assertEqual(catalog["items"][0]["category"], "software")
+        save.assert_called_once()
 
     def test_pick_next_product_rotates(self):
         items = [

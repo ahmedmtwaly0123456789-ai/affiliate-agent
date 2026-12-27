@@ -1,8 +1,8 @@
 # مُختار — نظام التسويق بالعمولة السحابي والأوتوماتيكي
 
 نظام متكامل يعمل سحابياً عبر **Vercel + GitHub Actions** بدون خادم خاص، ويغطي:
-- **اختيار وتحديث المنتجات تلقائياً** من سوق **Digistore24** (أو من `data/watchlist.json`) مع فحص يومي للروابط وتعطيل المعطّل.
-- **اكتشاف متعدد الشبكات** من Digistore24 وPartnerStack عبر APIs رسمية، مع فحص الروابط ودمج المنتجات في الكتالوج.
+- **اختيار وتحديث المنتجات تلقائياً** من شبكتي **Impact** و**CJ Affiliate** مع فحص يومي للروابط وتعطيل المعطّل.
+- **اكتشاف متعدد الشبكات** من Impact وCJ عبر APIs رسمية، مع فحص الروابط ودمج المنتجات في الكتالوج.
 - **صفحة هبوط عربية/إنجليزية متجاوبة (Link Hub)** على Vercel تُحدَّث تلقائياً من `catalog.json` ومنشورات الذكاء الاصطناعي.
 - **بوت تيليجرام ذكي (Gemini)** يرد على استفسارات المستخدمين بأزرار تصنيفات + أوامر إدارة للمشرف (`/stats`, `/top`, `/post`).
 - **نشر تلقائي متعدد القنوات** مرتين يومياً:
@@ -28,7 +28,7 @@ api/
   index.js              # الموجه الرئيسي (كل الواجهات في دالة واحدة)
 lib/
   storage.js        # طبقة تخزين موحدة (Upstash Redis / Vercel KV أو Cloudflare KV)
-  catalog.js        # قراءة وتوحيد وترتيب الكتالوج وبناء روابط تتبع Digistore24
+  catalog.js        # قراءة وتوحيد وترتيب الكتالوج وبناء روابط التتبع
   gemini.js         # تكامل Gemini مع إفصاح إلزامي
   database.js       # عميل Neon PostgreSQL
   crm-b2b.js        # منطق CRM/B2B والمصادقة والعزل
@@ -43,7 +43,7 @@ scripts/
   common.py             # أدوات مشتركة بدون أي مكتبات خارجية
   agent_runtime.py      # Runtime الوكلاء الحقيقي مع Gemini tool-calling
   mcp_server.py         # MCP server لسجل الأدوات
-  affiliate_networks.py # محولات Digistore24 وPartnerStack
+  affiliate_networks.py # موصّلات Impact وCJ
   discover_products.py  # اكتشاف المنتجات وإثرائها عبر Gemini
   content_quality.py    # بوابة الجودة والامتثال
   seo_agent.py          # تحليل Niches وSEO
@@ -65,7 +65,6 @@ scripts/
 
 | المتغير | مطلوب في | الوصف |
 |---|---|---|
-| `DIGISTORE24_ID` | Vercel + GitHub | معرّف الأفلييت الخاص بك |
 | `SITE_BASE_URL` | GitHub | رابط مشروعك على Vercel (مثال: `https://affiliate-agent.vercel.app`) |
 | `GEMINI_API_KEY` | Vercel + GitHub | مفتاح Google Gemini لتوليد الردود والمراجعات |
 | `TELEGRAM_BOT_TOKEN` | Vercel + GitHub | توكن البوت من `@BotFather` |
@@ -74,8 +73,8 @@ scripts/
 | `ADMIN_SECRET` | Vercel | كلمة سر لوحة `/dashboard` وواجهة `/api/stats` |
 | `POSTBACK_SECRET` | Vercel (إلزامي) | رمز سري لحماية رابط `/api/postback`، وبدونه تُرفض الطلبات |
 | `TELEGRAM_WEBHOOK_SECRET` | Vercel (إلزامي للبوت) | يجب أن يطابق `secret_token` المرسل عند تفعيل الـ Webhook |
-| `DIGISTORE24_API_KEY` | GitHub (لاكتشاف المنتجات تلقائياً) | مفتاح Digistore24 API لاختيار أفضل عروض السوق تلقائياً |
-| `PARTNERSTACK_API_KEY` | GitHub | مفتاح PartnerStack Partner API |
+| `IMPACT_ACCOUNT_SID` و`IMPACT_AUTH_TOKEN` | GitHub | بيانات واجهة Impact لسرد المنتجات تلقائياً |
+| `CJ_COMPANY_ID` و`CJ_ACCESS_TOKEN` | GitHub | رقم ناشر CJ ورمز الوصول الشخصي |
 | `DATABASE_URL` | Vercel + GitHub | connection string من Neon PostgreSQL |
 | `CRM_ADMIN_SECRET` | Vercel + GitHub | سر حماية واجهات CRM والحملات |
 | `VERCEL_TOKEN` | GitHub | توكن نشر Vercel الآلي |
@@ -98,10 +97,10 @@ curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
 
 ---
 
-## 3. ربط تتبع المبيعات التلقائي (Digistore24 S2S Postback)
-في حساب Digistore24 انتقل إلى: `Sales & partners → Integrations → Add New Integration → S2S Postback` وضع الرابط التالي:
+## 3. ربط تتبع المبيعات التلقائي (Postback)
+في Impact (Event notifications / Postbacks) أو CJ (Postback URL) ضع الرابط التالي. تُرسل الشبكتان معرّف النقرة الذي أضافه المشروع (`subId1` في Impact و`sid` في CJ):
 ```text
-https://<YOUR_VERCEL_DOMAIN>/api/postback?secret=<POSTBACK_SECRET>&event=payment&product_id={product_id}&amount={earning_amount}&cid={cid}&sid1={sid1}&tx={transaction_id}
+https://<YOUR_VERCEL_DOMAIN>/api/postback?secret=<POSTBACK_SECRET>&event=payment&product_id={product_id}&amount={earning_amount}&cid={cid}&subId1={SubId1}&tx={ActionId}
 ```
 عند كل عملية بيع أو استرداد سيتم تسجيلها سحابياً، وتحديث أوزان التعلم الذاتي، وإرسال إشعار فوري لك على تيليجرام.
 
@@ -236,67 +235,20 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 
 ## 4.10 اكتشاف المنتجات عبر عدة شبكات
 
-يدعم `scripts/discover_products.py` اكتشافاً تلقائياً من:
+يبحث `scripts/discover_products.py` كل يوم بكلمتين مختارتين بالتناوب من `DISCOVERY_KEYWORDS`:
 
-- Digistore24 Marketplace.
-- PartnerStack active partnerships.
+- Impact: واجهة Catalogs (بحث العناصر) برابط التتبع الخاص بك.
+- CJ Affiliate: واجهة GraphQL لبحث المنتجات (تحتاج الانضمام لبرامج المعلنين).
 
-يتم اختيار الشبكات عبر `AFFILIATE_NETWORKS`، ويُضاف فقط رابط قابل للتتبع
-ويُفحص قبل إدراجه في `catalog.json`.
-
-المفاتيح المطلوبة:
+تُضاف حتى 4 منتجات جديدة في الدورة، بعد فحص الرابط وكتابة المزايا والعيب بالذكاء الاصطناعي. ClickBank غير مدعوم لأن واجهته الموثقة تخص منتجات حسابك كبائع.
 
 ```text
-DIGISTORE24_API_KEY
-PARTNERSTACK_API_KEY
-```
-
-إعدادات اختيارية:
-
-```text
-AFFILIATE_NETWORKS=digistore24,partnerstack
-PARTNERSTACK_DISCOVERY_MAX_PAGES=5
-DIGISTORE24_MIN_COMMISSION=40
+IMPACT_ACCOUNT_SID, IMPACT_AUTH_TOKEN
+CJ_COMPANY_ID, CJ_ACCESS_TOKEN
+DISCOVERY_KEYWORDS=software,online course,productivity
+AFFILIATE_NETWORKS=impact,cj
 DISCOVERY_MAX_ITEMS=12
 ```
-
-تُضاف مفاتيح API إلى GitHub Secrets، بينما تُضاف القيم غير السرية إلى GitHub Variables.
-لا يمكن إنشاء API Key تلقائياً؛ يجب إنشاءه مرة واحدة من حساب كل منصة.
-
-## 4.11 الحماية والتعلم الذاتي المتقدم
-
-يتضمن المشروع طبقات حماية وتشغيل إضافية:
-
-- **Publish Guard:** يمنع النشر المكرر ويحتفظ بحالات publishing/published/verification_pending.
-- **Kill Switch:** تعطيل كل الأتمتة عبر `AUTOMATION_ENABLED=0`.
-- **Quotas:** حدود يومية للنشر وتشغيل الوكلاء والطلبات الشبكية.
-- **Idempotency:** منع تكرار النقرات والتحويلات عبر مفاتيح فريدة.
-- **Database retries:** إعادة محاولة deadlock وserialization failures.
-- **Webhook security:** HTTPS فقط، حظر IP الداخلي، توقيع HMAC، retries.
-- **Experiment engine:** تقييم التجارب، confidence threshold، promotion وrollback.
-- **Knowledge engine:** إنشاء failure signatures وقواعد تعلم من الأخطاء المتكررة.
-- **Evidence registry:** تسجيل الادعاءات والمصادر وأجزاء الأدلة.
-- **Source freshness:** تصنيف المصادر إلى fresh/stale/unknown.
-- **Agent evals:** اختبار صلاحيات الوكلاء واختيار الأدوات.
-- **Observability:** correlation IDs، durations، tool calls، and cost fields.
-
-المتغيرات المرتبطة:
-
-```text
-AUTOMATION_ENABLED=1
-MAX_PUBLISHES_PER_DAY=5
-MAX_AGENT_RUNS_PER_DAY=40
-MAX_NETWORK_REQUESTS_PER_HOUR=100
-MAX_FAILURES_BEFORE_PAUSE=3
-WEBHOOK_SIGNING_SECRET=
-WEBHOOK_MAX_ATTEMPTS=4
-```
-
-يُحفظ سجل التشغيل في `data/agent_trace.json`، وحالة الحماية في
-`data/automation_state.json`، والتجارب في `data/experiments.json`,
-والقواعد المتعلمة في `data/learned_rules.json`.
-
-> **ملاحظة:** جميع الـ Workflows مصممة لتعمل بأمان بدون فشل متسلسل حتى قبل إضافة جميع المفاتيح الاختيارية؛ وبمجرد إضافة المفتاح تعمل القناة الخاصة به تلقائياً في الدورة التالية.
 
 ---
 

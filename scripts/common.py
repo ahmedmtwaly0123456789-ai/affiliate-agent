@@ -18,13 +18,11 @@ ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = ROOT / "catalog.json"
 POSTS_PATH = ROOT / "data" / "posts.json"
 CONVERSIONS_PATH = ROOT / "data" / "conversions.csv"
-WATCHLIST_PATH = ROOT / "data" / "watchlist.json"
 HISTORY_DIR = ROOT / "weights_history"
 PUBLIC_DIR = ROOT / "public"
 FEED_PATH = PUBLIC_DIR / "feed.xml"
 SITEMAP_PATH = PUBLIC_DIR / "sitemap.xml"
 
-DEFAULT_AFFILIATE_ID = os.environ.get("DIGISTORE24_ID") or "ahmedmtwaly012345678a793"
 DEFAULT_DISCLOSURE_AR = os.environ.get(
     "DEFAULT_DISCLOSURE_AR",
     "إفصاح: قد نحصل على عمولة صغيرة عند الشراء عبر الروابط التالية دون أي تكلفة إضافية عليك.",
@@ -44,7 +42,7 @@ def get_site_base_url() -> str:
 
 def normalize_catalog(raw: Any, affiliate_id: str | None = None) -> dict[str, Any]:
     """Accept either v2 object {version, items} or legacy array [...] and return v2 dict."""
-    aff_id = affiliate_id or DEFAULT_AFFILIATE_ID
+    aff_id = affiliate_id or ""
     if isinstance(raw, dict):
         aff_id = str(raw.get("affiliate_id") or aff_id).strip()
         items_raw = raw.get("items", []) if isinstance(raw.get("items"), list) else []
@@ -59,8 +57,6 @@ def normalize_catalog(raw: Any, affiliate_id: str | None = None) -> dict[str, An
             continue
         pid = str(entry.get("product_id") or "").strip()
         url = str(entry.get("url") or "").strip()
-        if not url and pid:
-            url = f"https://www.digistore24.com/redir/{pid}/{aff_id}/"
         if not url:
             continue
         priority = float(entry.get("priority") if entry.get("priority") is not None else 1.0)

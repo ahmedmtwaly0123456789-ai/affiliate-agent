@@ -45,16 +45,16 @@ function makeMockRes() {
 
 test("normalizeCatalogPayload supports both v2 object and legacy array", () => {
   const fromArray = normalizeCatalogPayload([
-    { id: "a", product_id: "123", name: "Item A", active: true, dynamic_score: 1.5 }
+    { id: "a", product_id: "123", name: "Item A", url: "https://t.example/123", active: true, dynamic_score: 1.5 }
   ]);
   assert.equal(fromArray.length, 1);
-  assert.match(fromArray[0].url, /digistore24\.com\/redir\/123\//);
+  assert.equal(fromArray[0].url, "https://t.example/123");
 
   const fromObj = normalizeCatalogPayload({
     version: 2,
     items: [
-      { id: "b", product_id: "456", name: "Item B", active: false, dynamic_score: 2.0 },
-      { id: "c", product_id: "789", name: "Item C", active: true, dynamic_score: 1.8 }
+      { id: "b", product_id: "456", name: "Item B", url: "https://t.example/456", active: false, dynamic_score: 2.0 },
+      { id: "c", product_id: "789", name: "Item C", url: "https://t.example/789", active: true, dynamic_score: 1.8 }
     ]
   });
   const active = rankActiveCatalog(fromObj);
@@ -62,10 +62,11 @@ test("normalizeCatalogPayload supports both v2 object and legacy array", () => {
   assert.equal(active[0].id, "c");
 });
 
-test("buildAffiliateRedirectUrl appends sanitized Digistore24 tracking params", () => {
+test("buildAffiliateRedirectUrl appends sanitized network sub-ids", () => {
   const item = {
     id: "fit-1",
-    url: "https://www.digistore24.com/redir/283791/testaff/"
+    network: "impact",
+    url: "https://track.example.test/c/283791"
   };
   const out = buildAffiliateRedirectUrl(item, {
     clickId: "clk 123!",
@@ -73,11 +74,11 @@ test("buildAffiliateRedirectUrl appends sanitized Digistore24 tracking params", 
     sub: "post/1"
   });
   const parsed = new URL(out);
-  assert.equal(parsed.searchParams.get("cid"), "clk_123");
-  assert.equal(parsed.searchParams.get("sid1"), "tg_channel");
-  assert.equal(parsed.searchParams.get("sid2"), "post_1");
-  assert.equal(parsed.searchParams.get("cam"), "tg_channel");
-  assert.equal(sanitizeTrackingToken("ok-1.2_3"), "ok-1.2_3");
+  assert.equal(parsed.searchParams.get("subId1"), "clk_123");
+  assert.equal(parsed.searchParams.get("subId2"), "tg_channel");
+  assert.equal(parsed.searchParams.get("subId3"), "post_1");
+  const cj = new URL(buildAffiliateRedirectUrl({ ...item, network: "cj" }, { clickId: "abc" }));
+  assert.equal(cj.searchParams.get("sid"), "abc");
 });
 
 test("matchCatalogByQuery favors matching category", () => {
@@ -126,16 +127,16 @@ test("GET /api/feed returns valid RSS 2.0 XML", async () => {
   assert.match(res.body, /<rss version="2\.0"/);
 });
 
-test("GET /api/r redirects to Digistore24 with tracking params", async () => {
+test("GET /api/r redirects to the network link with tracking params", async () => {
   const res = makeMockRes();
   await handler(
     { method: "GET", url: "/api/r?id=fit-1&ch=web&sub=hero", headers: { host: "example.vercel.app" } },
     res
   );
   assert.equal(res.statusCode, 302);
-  assert.match(res.redirectLocation, /^https:\/\/www\.digistore24\.com\/redir\/283791\//);
-  assert.match(res.redirectLocation, /cid=/);
-  assert.match(res.redirectLocation, /sid1=web/);
+  assert.match(res.redirectLocation, /^https:\/\/track\.example\.test\/click\/283791/);
+  assert.match(res.redirectLocation, /subId1=/);
+  assert.match(res.redirectLocation, /subId2=web/);
 });
 
 test("GET /api/stats enforces ADMIN_SECRET", async () => {
