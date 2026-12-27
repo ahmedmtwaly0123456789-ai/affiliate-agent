@@ -322,6 +322,10 @@ def generate_with_zai(prompt: str, temperature: float = 0.65, max_tokens: int = 
             data = json.loads(resp.read().decode("utf-8"))
         text = str(((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
         return text or None
+    except urllib.error.HTTPError as exc:
+        detail = " ".join(exc.read().decode("utf-8", errors="ignore").split())[:200].replace(key, "[redacted]")
+        print(f"[warn] z.ai request failed: HTTP {exc.code} {detail}")
+        return None
     except Exception as exc:
         print(f"[warn] z.ai request failed: {type(exc).__name__}")
         return None

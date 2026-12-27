@@ -56,7 +56,7 @@ def check_quota(kind: str) -> tuple[bool, str]:
     day_state = state.setdefault("days", {}).setdefault(day, {})
     limits = {
         "publish": int(os.environ.get("MAX_PUBLISHES_PER_DAY", "5")),
-        "agent_run": int(os.environ.get("MAX_AGENT_RUNS_PER_DAY", "10")),
+        "agent_run": int(os.environ.get("MAX_AGENT_RUNS_PER_DAY", "40")),
         "network_request": int(os.environ.get("MAX_NETWORK_REQUESTS_PER_HOUR", "100")),
     }
     limit = limits.get(kind)
