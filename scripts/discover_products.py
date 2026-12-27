@@ -92,6 +92,9 @@ def fetch_ds24_marketplace(api_key: str) -> list[dict[str, Any]]:
         raise RuntimeError(f"Digistore24 API error: {payload.get('message')}")
 
     data = payload.get("data")
+    # shape only, never contents: the log of this run is public
+    shape = list(data)[:8] if isinstance(data, dict) else type(data).__name__
+    print(f"[discover] API reply: result={payload.get('result')!r} keys={sorted(payload)[:8]} data={shape}")
     if isinstance(data, list):
         return [x for x in data if isinstance(x, dict)]
     if isinstance(data, dict):
