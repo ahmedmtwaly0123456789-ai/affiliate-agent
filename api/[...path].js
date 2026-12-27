@@ -476,7 +476,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method === "POST" && parts[0] === "factory" && parts[1] === "produce") {
-      if (!isAdmin(req, url)) return fail(res, 401, "غير مصرح — أضف ADMIN_SECRET");
+      if (!isAdmin(req)) return fail(res, 401, "غير مصرح — أضف ADMIN_SECRET");
       const body = await readBody(req);
       const kind = String(body.kind || "");
       const subjectId = body.subjectId;
@@ -536,7 +536,8 @@ export default async function handler(req, res) {
 
     /* ---------- admin (teacher / guardian) ---------- */
     if (parts[0] === "admin") {
-      if (!isAdmin(req, url)) return fail(res, 401, "غير مصرح — تحقق من ADMIN_SECRET");
+      res.setHeader("Cache-Control", "no-store");
+      if (!isAdmin(req)) return fail(res, 401, "غير مصرح — تحقق من ADMIN_SECRET");
 
       if (req.method === "GET" && parts[1] === "students" && parts[2] && parts[3] === "report") {
         const student = await repo.getStudent(parts[2]);
