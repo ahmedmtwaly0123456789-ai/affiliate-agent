@@ -46,7 +46,7 @@ import {
 } from "../lib/curriculum.js";
 import * as repo from "../lib/repository.js";
 import { getDatabaseUrl } from "../lib/database.js";
-import { loadCurriculaFromDb } from "../lib/curriculum-store.js";
+import { loadCurriculaFromDb, listCurriculumVersions, listCurriculumReviews } from "../lib/curriculum-store.js";
 import { setDbCurricula, dbCurriculaStale } from "../lib/curriculum.js";
 import {
   tutorExplain,
@@ -190,6 +190,20 @@ export default async function handler(req, res) {
     }
 
     /* ---------- curriculum pipeline (the critical collection stage) ---------- */
+    if (req.method === "GET" && parts[0] === "pipeline" && parts[1] === "versions" && parts[2]) {
+      if (!isAdmin(req)) return fail(res, 401, "غير مصرح");
+      const versions = await listCurriculumVersions(parts[2], req.query?.limit || 20);
+      if (versions === null) return fail(res, 503, "قاعدة البيانات غير متاحة");
+      return ok(res, { subjectId: parts[2], versions });
+    }
+
+    if (req.method === "GET" && parts[0] === "pipeline" && parts[1] === "reviews" && parts[2]) {
+      if (!isAdmin(req)) return fail(res, 401, "غير مصرح");
+      const reviews = await listCurriculumReviews(parts[2]);
+      if (reviews === null) return fail(res, 503, "قاعدة البيانات غير متاحة");
+      return ok(res, { runId: parts[2], reviews });
+    }
+
     if (req.method === "GET" && parts[0] === "pipeline" && parts[1] === "status") {
       return ok(res, pipelineStatus());
     }
