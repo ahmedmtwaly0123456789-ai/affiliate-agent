@@ -8,6 +8,10 @@ if (!databaseUrl) {
 }
 
 const schema = fs.readFileSync(new URL("../db/schema.sql", import.meta.url), "utf8");
+const migrationsDir = new URL("../db/migrations/", import.meta.url);
+const migrations = fs.existsSync(migrationsDir)
+  ? fs.readdirSync(migrationsDir).filter((name) => name.endsWith(".sql")).sort().map((name) => fs.readFileSync(new URL(name, migrationsDir), "utf8"))
+  : [];
 const sql = neon(databaseUrl);
 
 // Neon's HTTP driver accepts one statement per query
