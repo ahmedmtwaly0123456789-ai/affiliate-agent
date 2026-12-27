@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated_at": "2026-12-27T06:34:35Z",
+  "updated_at": "2026-12-27T06:35:21Z",
   "affiliate_id": "ahmedmtwaly012345678a793",
   "items": [
     {
@@ -31,11 +31,11 @@
       "url": "https://www.digistore24.com/redir/283791/ahmedmtwaly012345678a793/",
       "priority": 1.1,
       "dynamic_score": 1.1,
-      "active": true,
+      "active": false,
       "featured": true,
       "source": "seed",
-      "last_checked": "2026-12-27T06:34:33Z",
-      "fail_count": 1
+      "last_checked": "2026-12-27T06:35:19Z",
+      "fail_count": 2
     },
     {
       "id": "biz-1",
@@ -65,11 +65,11 @@
       "url": "https://www.digistore24.com/redir/461466/ahmedmtwaly012345678a793/",
       "priority": 1.2,
       "dynamic_score": 1.2,
-      "active": true,
+      "active": false,
       "featured": true,
       "source": "seed",
-      "last_checked": "2026-12-27T06:34:33Z",
-      "fail_count": 1
+      "last_checked": "2026-12-27T06:35:19Z",
+      "fail_count": 2
     },
     {
       "id": "prod-1",
@@ -99,11 +99,11 @@
       "url": "https://www.digistore24.com/redir/399234/ahmedmtwaly012345678a793/",
       "priority": 1.0,
       "dynamic_score": 1.0,
-      "active": true,
+      "active": false,
       "featured": false,
       "source": "seed",
-      "last_checked": "2026-12-27T06:34:35Z",
-      "fail_count": 1
+      "last_checked": "2026-12-27T06:35:21Z",
+      "fail_count": 2
     }
   ]
 }
