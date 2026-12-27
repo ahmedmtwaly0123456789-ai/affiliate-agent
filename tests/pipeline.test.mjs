@@ -10,7 +10,6 @@ import {
   sourceHunter,
   sanitizer,
   verifier,
-  gateReviewer,
   enricher,
   questionBuilder
 } from "../lib/pipeline.js";
