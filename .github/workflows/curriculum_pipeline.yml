@@ -1,9 +1,6 @@
 name: Curriculum Pipeline
 
-# The critical stage: agents collect curricula from the internet, split them
-# into units/lessons, verify against multiple independent sources, and publish.
-# Manual-only while validating: scheduled publishing is intentionally paused.
-
+# Manual-only while validating; publishing remains disabled by default.
 on:
   workflow_dispatch:
     inputs:
@@ -46,11 +43,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+      OPENROUTER_SITE_URL: ${{ vars.OPENROUTER_SITE_URL }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
       ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
       ZAI_MODEL: ${{ vars.ZAI_MODEL }}
+      ZAI_BASE_URL: ${{ vars.ZAI_BASE_URL }}
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
       SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
@@ -59,11 +66,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-
       - name: Apply database schema
         if: ${{ env.DATABASE_URL != '' }}
         run: npm ci && node scripts/migrate-db.js
-
       - name: Run pipeline (manual subject)
         if: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
@@ -74,7 +79,6 @@ jobs:
             --subject-id "${{ inputs.subject_id }}" \
             --max-pages "${{ inputs.max_pages }}" \
             ${{ inputs.dry_run && '--dry-run' || '' }}
-
       - name: Commit published curricula
         if: ${{ inputs.dry_run != true }}
         run: |
@@ -87,12 +91,9 @@ jobs:
             git commit -m "📚 curriculum: publish verified curricula ($(date -u +%F))"
             git push
           fi
-
       - name: Sync curricula to Neon (system of record)
         if: ${{ env.DATABASE_URL != '' && inputs.dry_run != true }}
-        run: |
-          node scripts/sync-curricula-db.mjs
-
+        run: node scripts/sync-curricula-db.mjs
       - name: Upload pipeline history
         uses: actions/upload-artifact@v4
         with:
