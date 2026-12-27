@@ -194,7 +194,109 @@
       "metadata": {
         "commands": 1
       }
+    },
+    {
+      "time": "2026-12-27T11:07:58Z",
+      "correlation_id": "aec1281582c84a7794fe8092e7e14915",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "status": "passed",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 3
+      }
+    },
+    {
+      "time": "2026-12-27T11:07:58Z",
+      "correlation_id": "e119d508b02941ba977325ef4dd88a44",
+      "agent": "affiliate-testing",
+      "tool": "publish",
+      "status": "denied",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {}
+    },
+    {
+      "time": "2026-12-27T11:07:58Z",
+      "correlation_id": "08498a7cb62541d087fac3321b00fd54",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "status": "passed",
+      "duration_ms": 1349,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 3
+      }
+    },
+    {
+      "time": "2026-12-27T11:08:31Z",
+      "correlation_id": "4bf9ba22a3534e71ac1b03c762796598",
+      "agent": "affiliate-intent-hunter",
+      "tool": "intent",
+      "status": "passed",
+      "duration_ms": 68,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 1
+      }
+    },
+    {
+      "time": "2026-12-27T11:10:58Z",
+      "correlation_id": "7fa0f72634024e35b764b4ac5742955f",
+      "agent": "affiliate-social-publisher",
+      "tool": "social",
+      "status": "passed",
+      "duration_ms": 63,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 1
+      }
+    },
+    {
+      "time": "2026-12-27T11:11:09Z",
+      "correlation_id": "7f0ed69a0b90446cb3f77b7a7c11fb90",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "status": "passed",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 3
+      }
+    },
+    {
+      "time": "2026-12-27T11:11:09Z",
+      "correlation_id": "49610eb3d9b7413e815c1dd74f621fb2",
+      "agent": "affiliate-testing",
+      "tool": "publish",
+      "status": "denied",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {}
+    },
+    {
+      "time": "2026-12-27T11:11:09Z",
+      "correlation_id": "0312a50573a4436e8d10897fc74fff0b",
+      "agent": "affiliate-testing",
+      "tool": "run_tests",
+      "status": "passed",
+      "duration_ms": 857,
+      "cost_usd": 0,
+      "metadata": {
+        "commands": 3
+      }
+    },
+    {
+      "time": "2026-12-27T11:11:09Z",
+      "correlation_id": "0f40cb9bfa084256a3edbbbbc064266d",
+      "agent": "affiliate-testing",
+      "tool": "publish",
+      "status": "denied",
+      "duration_ms": 0,
+      "cost_usd": 0,
+      "metadata": {}
     }
   ],
-  "updated_at": "2026-12-27T11:06:56Z"
+  "updated_at": "2026-12-27T11:11:09Z"
 }

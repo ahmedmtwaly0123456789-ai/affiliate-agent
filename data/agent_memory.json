@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T11:06:47Z",
+  "updated_at": "2026-12-27T11:10:58Z",
   "records": [
     {
       "time": "2026-12-27T06:04:45Z",
@@ -126,6 +126,96 @@
       "content": {
         "job": "fix",
         "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:08:30Z",
+      "agent": "affiliate-deployment",
+      "kind": "job",
+      "content": {
+        "job": "sync_catalog",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:08:31Z",
+      "agent": "affiliate-intent-hunter",
+      "kind": "job",
+      "content": {
+        "job": "intent",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:08:48Z",
+      "agent": "affiliate-performance",
+      "kind": "job",
+      "content": {
+        "job": "learn",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:09:20Z",
+      "agent": "affiliate-content",
+      "kind": "job",
+      "content": {
+        "job": "publish",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:09:37Z",
+      "agent": "affiliate-performance",
+      "kind": "job",
+      "content": {
+        "job": "weekly_report",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:10:09Z",
+      "agent": "affiliate-testing",
+      "kind": "job",
+      "content": {
+        "job": "monitor",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:10:58Z",
+      "agent": "affiliate-testing",
+      "kind": "job",
+      "content": {
+        "job": "fix",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:10:58Z",
+      "agent": "affiliate-social-publisher",
+      "kind": "job",
+      "content": {
+        "job": "social",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T11:10:58Z",
+      "agent": "affiliate-human-review",
+      "kind": "job",
+      "content": {
+        "job": "publish_approved",
+        "status": "paused"
+      }
+    },
+    {
+      "time": "2026-12-27T11:10:58Z",
+      "agent": "affiliate-knowledge",
+      "kind": "job",
+      "content": {
+        "job": "knowledge",
+        "status": "paused"
       }
     }
   ]
