@@ -337,6 +337,13 @@ def gemini_tool_call(prompt: str, declarations: list[dict[str, Any]], contents: 
         except (urllib.error.URLError, json.JSONDecodeError, TimeoutError, OSError) as exc:
             error = type(exc).__name__
     print(f"[agent] Gemini call failed: {error}", file=sys.stderr)
+    if not declarations and not contents:
+        from common import generate_with_zai
+
+        backup = generate_with_zai(prompt, 0.2, 2048)
+        if backup:
+            print("[agent] Answered by the z.ai backup.", file=sys.stderr)
+            return {"type": "text", "text": backup, "backup": "z.ai"}
     return {"type": "text", "text": "", "error": error}
 
 

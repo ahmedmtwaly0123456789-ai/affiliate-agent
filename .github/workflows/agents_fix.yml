@@ -43,6 +43,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}
+          ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+          ZAI_MODEL: ${{ vars.ZAI_MODEL }}
         run: |
           python scripts/agents/fixer.py "$RUNNER_TEMP/work" "$RUNNER_TEMP/work/issue.json"
           git diff --binary > "$RUNNER_TEMP/work/fix.patch"
@@ -102,6 +104,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}
+          ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+          ZAI_MODEL: ${{ vars.ZAI_MODEL }}
         run: python scripts/agents/reviewer.py "$RUNNER_TEMP/work" "$RUNNER_TEMP/work/issue.json"
       - name: Merge the fix or explain why not
         env:

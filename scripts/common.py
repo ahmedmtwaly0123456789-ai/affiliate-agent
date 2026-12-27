@@ -296,7 +296,49 @@ def kv_list_json(prefix: str, scope: str = "events", limit: int = 500) -> list[d
 # --- AI & Notifications ---
 
 
+ZAI_URL = "https://api.z.ai/api/paas/v4/chat/completions"
+
+
+def generate_with_zai(prompt: str, temperature: float = 0.65, max_tokens: int = 2048) -> str | None:
+    """Backup provider (z.ai GLM, OpenAI-style API) used when Gemini gives nothing."""
+    key = (os.environ.get("ZAI_API_KEY") or "").strip()
+    if not key:
+        return None
+    body = json.dumps(
+        {
+            "model": os.environ.get("ZAI_MODEL") or "glm-5.4",
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "thinking": {"type": "disabled"},
+        }
+    ).encode("utf-8")
+    url = (os.environ.get("ZAI_BASE_URL") or ZAI_URL).strip()
+    req = urllib.request.Request(
+        url, data=body, method="POST", headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        text = str(((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+        return text or None
+    except Exception as exc:
+        print(f"[warn] z.ai request failed: {type(exc).__name__}")
+        return None
+
+
 def generate_with_gemini(prompt: str, temperature: float = 0.65, max_tokens: int = 2048) -> str | None:
+    """Gemini first; on any failure (quota, invalid key, outage) the z.ai backup answers."""
+    text = _gemini_only(prompt, temperature, max_tokens)
+    if text:
+        return text
+    backup = generate_with_zai(prompt, temperature, max_tokens)
+    if backup:
+        print("[ai] Answered by the z.ai backup.")
+    return backup
+
+
+def _gemini_only(prompt: str, temperature: float, max_tokens: int) -> str | None:
     keys = [k for k in (os.environ.get("GEMINI_API_KEY"), os.environ.get("GEMINI_API_KEY_FALLBACK")) if k]
     if not keys:
         return None

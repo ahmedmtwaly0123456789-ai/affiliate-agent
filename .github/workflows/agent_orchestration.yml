@@ -35,6 +35,8 @@ jobs:
       AGENT_ACTIONS: ${{ vars.AGENT_ACTIONS }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}
+      ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+      ZAI_MODEL: ${{ vars.ZAI_MODEL }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       CRM_ADMIN_SECRET: ${{ secrets.CRM_ADMIN_SECRET }}
