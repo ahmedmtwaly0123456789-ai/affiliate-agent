@@ -3,7 +3,7 @@
   "trailingSlash": false,
   "functions": {
     "api/[...path].js": {
-      "includeFiles": "{catalog.json,data/posts.json,content/articles/*.md}"
+      "includeFiles": "data/curricula/*.json"
     }
   },
   "headers": [
@@ -15,41 +15,24 @@
           "value": "nosniff"
         }
       ]
-    },
-    {
-      "source": "/feed.xml",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/rss+xml; charset=utf-8"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=900"
-        }
-      ]
     }
   ],
   "rewrites": [
     {
-      "source": "/r",
-      "destination": "/api/r"
-    },
-    {
-      "source": "/health",
+      "source": "/api",
       "destination": "/api/health"
     },
     {
-      "source": "/telegram",
-      "destination": "/api/telegram"
+      "source": "/dashboard",
+      "destination": "/dashboard.html"
     },
     {
-      "source": "/postback",
-      "destination": "/api/postback"
+      "source": "/factory",
+      "destination": "/factory.html"
     },
     {
-      "source": "/go/:code",
-      "destination": "/api/go?code=:code"
+      "source": "/pipeline",
+      "destination": "/pipeline.html"
     }
   ]
 }

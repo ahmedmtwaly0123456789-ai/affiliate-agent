@@ -9,8 +9,10 @@ on:
       - "public/**"
       - "scripts/**"
       - "tests/**"
+      - "data/curricula/**"
+      - "db/**"
       - ".github/workflows/ci_check.yml"
-      - "catalog.json"
+      - "package.json"
       - "vercel.json"
   pull_request:
   workflow_dispatch:
@@ -30,5 +32,5 @@ jobs:
         run: npm ci
       - name: Check JS syntax & run Node tests
         run: npm run check && npm run test:node
-      - name: Run Python unit tests
-        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Validate curriculum JSON integrity
+        run: python scripts/validate_curriculum.py

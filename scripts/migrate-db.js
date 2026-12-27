@@ -19,7 +19,7 @@ const statements = schema
 
 try {
   for (const statement of statements) await sql.query(statement);
-  console.log("CRM/B2B database schema applied.");
+  console.log("Smart Tutor database schema applied.");
 } catch (error) {
   console.error("Database migration failed:", error);
   process.exit(1);

@@ -1,195 +1,324 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مُختار — ترشيحات ذكية لأفضل الدورات والأدوات الرقمية</title>
-  <meta name="description" content="دليل متجدد تلقائياً يضم ترشيحات عملية ومقارنات صريحة لأفضل الدورات والأدوات الرقمية مع تحديث مستمر للروابط والأداء." />
-  <meta property="og:title" content="مُختار — ترشيحات ذكية لأفضل الأدوات والدورات الرقمية" />
-  <meta property="og:description" content="توصيات أمينة ومراجعات مختصرة محدثة تلقائياً مع ذكر المزايا والملاحظات." />
-  <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://affiliate-agent-eight.vercel.app/assets/hero.jpg" />
-  <link rel="alternate" type="application/rss+xml" title="مُختار RSS Feed" href="/feed.xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "مُختار — ترشيحات رقمية منتقاة",
-      "inLanguage": "ar",
-      "description": "دليل متجدد تلقائياً لأفضل الدورات والأدوات الرقمية بمزايا وعيوب واضحة."
-    }
-  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المدرّس الذكي — منصة التعلم التكيفي</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🎓</text></svg>">
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1c2333; --muted:#66708a;
+  --brand:#4f46e5; --brand-ink:#fff; --brand-soft:#eef0ff;
+  --ok:#0e9f6e; --ok-soft:#e6f7f1; --bad:#e02424; --bad-soft:#fdeaea;
+  --warn:#b45309; --warn-soft:#fdf3e3; --line:#e4e7f2; --radius:14px;
+  --shadow:0 4px 18px rgba(28,35,51,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"Segoe UI","Noto Sans Arabic","Tahoma",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.7; font-size:16px;
+}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+header.top{
+  background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff;
+  padding:18px 16px; box-shadow:var(--shadow);
+}
+header.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:1.45rem;font-weight:800;display:flex;align-items:center;gap:8px}
+.logo .chip{background:rgba(255,255,255,.18);border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:600}
+nav.main{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+nav.main button{
+  background:rgba(255,255,255,.14); color:#fff; border:0; border-radius:999px;
+  padding:8px 14px; font-size:.9rem; cursor:pointer; font-family:inherit; transition:.15s;
+}
+nav.main button:hover{background:rgba(255,255,255,.28)}
+nav.main button.active{background:#fff;color:var(--brand);font-weight:700}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px;box-shadow:var(--shadow)}
+.card h2{font-size:1.15rem;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3{font-size:1rem;margin:12px 0 6px}
+.hint{color:var(--muted);font-size:.88rem}
+.pill{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--brand); color:var(--brand-ink); border:0; border-radius:10px;
+  padding:10px 18px; font-size:.95rem; font-weight:700; cursor:pointer; font-family:inherit; transition:.15s;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--brand-soft);color:var(--brand)}
+.btn.soft{background:#eef1f7;color:var(--ink)}
+.btn.small{padding:6px 12px;font-size:.82rem;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+label.field{display:block;margin:10px 0 4px;font-size:.9rem;font-weight:600}
+input[type=text],input[type=number],select,textarea{
+  width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px;
+  font-family:inherit; font-size:.95rem; background:#fff; color:var(--ink);
+}
+textarea{resize:vertical;min-height:80px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+
+.grid{display:grid;gap:12px}
+@media(min-width:640px){ .grid.two{grid-template-columns:1fr 1fr} .grid.three{grid-template-columns:repeat(3,1fr)} }
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+.stat .num{font-size:1.6rem;font-weight:800;color:var(--brand)}
+.stat .lbl{font-size:.82rem;color:var(--muted)}
+
+.unit{border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-top:12px;background:#fbfcff}
+.unit h3{margin:0 0 8px;font-size:1rem}
+.lesson{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff;
+}
+.lesson .title{font-weight:700;font-size:.95rem;flex:1;min-width:140px;cursor:pointer}
+.lesson .title:hover{color:var(--brand)}
+.lesson .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+.progressbar{height:10px;background:#e9ecf5;border-radius:999px;overflow:hidden;flex:1;min-width:80px}
+.progressbar>div{height:100%;background:linear-gradient(90deg,#4f46e5,#7c3aed);border-radius:999px;transition:width .4s}
+
+.explanation{
+  background:#fbfcff;border:1px solid var(--line);border-inline-start:4px solid var(--brand);
+  border-radius:10px;padding:14px;margin-top:10px;white-space:pre-wrap;font-size:.95rem;
+}
+.style-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.style-tabs button{
+  border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;
+  font-size:.8rem;cursor:pointer;font-family:inherit;color:var(--muted);
+}
+.style-tabs button.active{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:700}
+
+.q-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;background:#fff}
+.q-card .q-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.q-card .prompt{font-weight:700;margin:8px 0}
+.opt{
+  display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;
+  padding:9px 12px;margin-top:8px;cursor:pointer;transition:.12s;font-size:.93rem;background:#fff;
+}
+.opt:hover{border-color:var(--brand)}
+.opt.selected{border-color:var(--brand);background:var(--brand-soft);font-weight:700}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt input{accent-color:var(--brand)}
+.result-box{border-radius:12px;padding:14px;margin-top:14px}
+.result-box.good{background:var(--ok-soft);border:1px solid var(--ok)}
+.result-box.mid{background:var(--warn-soft);border:1px solid var(--warn)}
+.result-box.low{background:var(--bad-soft);border:1px solid var(--bad)}
+.score-big{font-size:2rem;font-weight:800}
+.err-item{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:8px;font-size:.9rem}
+.err-item b{color:var(--bad)}
+
+.chat-box{
+  border:1px solid var(--line);border-radius:12px;height:340px;overflow-y:auto;padding:12px;
+  background:#fbfcff;display:flex;flex-direction:column;gap:8px;margin-top:10px;
+}
+.msg{max-width:85%;padding:9px 13px;border-radius:14px;font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+.msg.user{background:var(--brand);color:#fff;align-self:flex-start;border-end-start-radius:4px}
+.msg.tutor{background:#fff;border:1px solid var(--line);align-self:flex-end;border-end-end-radius:4px}
+.chat-form{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chat-form input{flex:1;min-width:150px}
+.mic-btn{border-radius:10px;min-width:44px}
+
+.plan-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;background:#fff;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.plan-item .act{font-size:.72rem;font-weight:800;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.act.a1{background:var(--ok-soft);color:var(--ok)} .act.a2{background:var(--warn-soft);color:var(--warn)}
+.act.a3{background:var(--bad-soft);color:var(--bad)} .act.a4{background:var(--brand-soft);color:var(--brand)}
+
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 12px}
+.toast{
+  position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;z-index:50;
+  background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-size:.9rem;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;
+}
+.toast.show{opacity:1}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px}
+.btn.busy .spinner{border-color:var(--brand);border-top-color:transparent}
+.btn:not(.busy) .spinner{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:6px}
+.flow .step{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.flow .arrow{color:var(--brand);font-weight:800}
+</style>
 </head>
 <body>
-  <header class="site-header" id="site-header">
-    <div class="container header-inner">
-      <a href="/" class="brand" id="brand-logo">
-        <span class="brand-mark" aria-hidden="true">م</span>
-        <span data-i18n="brandName">مُختار</span>
-      </a>
 
-      <nav class="site-nav" aria-label="التنقل الرئيسي">
-        <a href="#offers" data-i18n="navOffers">الترشيحات</a>
-        <a href="#posts" data-i18n="navPosts">أحدث المراجعات</a>
-        <a href="#channels" data-i18n="navChannels">القنوات</a>
-        <a href="/dashboard" data-i18n="navDashboard">لوحة الإحصائيات</a>
-        <a href="/crm">CRM</a>
-        <a href="/b2b">B2B</a>
-        <a href="/campaigns">الحملات</a>
-      </nav>
+<header class="top">
+  <div class="wrap">
+    <div class="logo">🎓 المدرّس الذكي <span class="chip" id="aiChip">…</span></div>
+    <nav class="main">
+      <button data-view="home" class="active">الرئيسية</button>
+      <button data-view="lessons">الدروس</button>
+      <button data-view="tutor">المدرس الخصوصي</button>
+      <button data-view="progress">تقدمي</button>
+      <button data-view="plan">خطتي</button>
+    </nav>
+  </div>
+</header>
 
-      <div class="header-actions">
-        <button type="button" class="lang-toggle" id="lang-toggle" aria-label="تبديل اللغة">EN</button>
-        <a href="#offers" class="btn btn-primary btn-sm" id="header-cta" data-i18n="headerCta">تصفّح العروض</a>
+<div class="wrap" id="app">
+
+  <!-- ============ HOME / ONBOARDING ============ -->
+  <section id="view-home">
+    <div class="card">
+      <h2>👋 أهلاً بك في منصة التعلم الذكية</h2>
+      <p class="hint">
+        منصة تعليمية تكيفية تعمل بثمانية وكلاء ذكاء اصطناعي: تحدد مستواك، تشرح لك بأساليب مختلفة،
+        تدرّبك بأسئلة تتدرج مع أدائك، تحلل أخطاءك، وتعيد الشرح حتى تتقن الدرس.
+      </p>
+      <div class="flow">
+        <span class="step">تحديد المستوى</span><span class="arrow">←</span>
+        <span class="step">شرح الدرس</span><span class="arrow">←</span>
+        <span class="step">تدريب واختبار</span><span class="arrow">←</span>
+        <span class="step">تحليل الأخطاء</span><span class="arrow">←</span>
+        <span class="step">إعادة شرح نقاط الضعف</span><span class="arrow">←</span>
+        <span class="step">✅ إتقان الدرس</span>
+      </div>
+      <div class="grid two" style="margin-top:14px">
+        <div>
+          <label class="field">اسمك</label>
+          <input type="text" id="studentName" placeholder="مثال: سارة" value="">
+          <label class="field">المسار التعليمي</label>
+          <select id="trackSelect">
+            <option value="general" selected>التعليم العام</option>
+            <option value="azhar">التعليم الأزهري</option>
+          </select>
+        </div>
+        <div>
+          <label class="field">الصف الدراسي</label>
+          <select id="gradeSelect">
+            <option value="g1">الصف الأول الابتدائي</option>
+            <option value="g2">الصف الثاني الابتدائي</option>
+            <option value="g3">الصف الثالث الابتدائي</option>
+            <option value="g4">الصف الرابع الابتدائي</option>
+            <option value="g5">الصف الخامس الابتدائي</option>
+            <option value="g6" selected>الصف السادس الابتدائي</option>
+            <option value="g7">الصف الأول الإعدادي</option>
+            <option value="g8">الصف الثاني الإعدادي</option>
+            <option value="g9">الصف الثالث الإعدادي</option>
+          </select>
+          <label class="field">المادة</label>
+          <select id="subjectSelectHome"></select>
+          <p class="hint" id="subjectHint"></p>
+          <div class="btn-row">
+            <button class="btn" id="startBtn">🚀 ابدأ التعلم</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint" id="homeStatus" style="margin-top:8px"></p>
+    </div>
+  </section>
+
+  <!-- ============ LESSONS ============ -->
+  <section id="view-lessons" class="hidden">
+    <div class="card">
+      <h2>📚 الدروس <span class="pill" id="subjectPill"></span></h2>
+      <div id="unitsList"></div>
+    </div>
+
+    <!-- lesson detail: explanation -->
+    <div class="card hidden" id="lessonCard">
+      <h2>📖 <span id="lessonTitle"></span></h2>
+      <p class="hint" id="lessonSummary"></p>
+      <div class="style-tabs" id="styleTabs">
+        <button data-style="simple" class="active">مبسط</button>
+        <button data-style="visual">خطوات مرئية</button>
+        <button data-style="practical">عملي بأمثلة</button>
+        <button data-style="advanced">متعمق</button>
+        <button data-style="recap">مراجعة سريعة</button>
+      </div>
+      <div id="lessonStatus" class="btn-row"></div>
+      <div class="explanation" id="explanationBox">اختر «اشرح لي الدرس» لتبدأ.</div>
+      <div class="btn-row">
+        <button class="btn ghost" id="reexplainBtn">🔁 لم أفهم — اشرح بطريقة أخرى</button>
+        <button class="btn" id="quizBtn">📝 ابدأ التدريب والاختبار</button>
+        <button class="btn soft" id="askTutorBtn">💬 اسأل المدرس</button>
       </div>
     </div>
-  </header>
 
-  <main>
-    <!-- Hero -->
-    <section class="hero" id="hero">
-      <div class="container hero-grid">
-        <div class="hero-content">
-          <p class="hero-kicker" data-i18n="heroKicker">اختيارات محدثة تلقائياً · مزايا وعيوب بصراحة</p>
-          <h1 data-i18n="heroTitle">أفضل الدورات والأدوات الرقمية في مكان واحد</h1>
-          <p class="hero-subtitle" data-i18n="heroSubtitle">
-            ترشيحات من شبكات تسويق معتمدة مع ذكر المزايا والملاحظات وفحص دوري للروابط.
-          </p>
-          <div class="hero-cta-row">
-            <a href="#offers" class="btn btn-primary" id="hero-browse-btn" data-i18n="heroPrimaryBtn">استكشف الترشيحات</a>
-            <a href="/feed.xml" class="btn btn-secondary" id="hero-rss-btn" data-i18n="heroSecondaryBtn">اشترك عبر RSS</a>
-          </div>
-          <div class="hero-metrics">
-            <div class="metric-item">
-              <strong id="metric-active-count">—</strong>
-              <span data-i18n="metricActiveLabel">عرض نشط</span>
-            </div>
-            <div class="metric-item">
-              <strong id="metric-categories-count">—</strong>
-              <span data-i18n="metricCatLabel">تصنيفات متنوعة</span>
-            </div>
-            <div class="metric-item">
-              <strong id="metric-posts-count">—</strong>
-              <span data-i18n="metricPostsLabel">مراجعة منشورة تلقائياً</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="hero-visual">
-          <div class="hero-image-frame">
-            <img src="/assets/hero.jpg" alt="مختارات رقمية منظمة تشمل سماعات ودفتر ملاحظات وفنجان قهوة" width="960" height="720" loading="eager" />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Offers Catalog -->
-    <section class="section" id="offers">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 data-i18n="offersTitle">الترشيحات النشطة</h2>
-            <p data-i18n="offersSubtitle">يتغيّر الترتيب مع تراكم بيانات النقرات والمبيعات، وتُفحص الروابط دورياً.</p>
-          </div>
-        </div>
-
-        <div class="toolbar" role="region" aria-label="أدوات التصفية والبحث">
-          <div class="category-tabs" id="category-tabs"></div>
-          <div class="toolbar-controls">
-            <input type="search" id="search-input" class="input-control" placeholder="ابحث عن منتج أو مجال..." aria-label="بحث في المنتجات" />
-            <select id="sort-select" class="input-control" aria-label="ترتيب المنتجات">
-              <option value="score" data-i18n="sortScore">الترتيب المقترح</option>
-              <option value="price-asc" data-i18n="sortPriceAsc">السعر: الأقل أولاً</option>
-              <option value="price-desc" data-i18n="sortPriceDesc">السعر: الأعلى أولاً</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="catalog-grid" id="catalog-grid" aria-live="polite">
-          <div class="state-box" data-i18n="loadingOffers">جاري تحميل الترشيحات...</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Auto-Generated Posts -->
-    <section class="section posts-section" id="posts">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 data-i18n="postsTitle">أحدث المراجعات والمنشورات التلقائية</h2>
-            <p data-i18n="postsSubtitle">محتوى قصير ومباشر يُولَّد ويُنشر تلقائياً عبر الموقع وقناة تيليجرام وRSS.</p>
-          </div>
-          <a href="/api/feed" class="btn btn-secondary btn-sm" id="posts-rss-link" data-i18n="openRssBtn">رابط RSS المباشر</a>
-        </div>
-
-        <div class="posts-grid" id="posts-grid">
-          <div class="state-box" data-i18n="loadingPosts">جاري تحميل المنشورات...</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Channels -->
-    <section class="section" id="channels">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 data-i18n="channelsTitle">تابعنا عبر قناتك المفضلة</h2>
-            <p data-i18n="channelsSubtitle">نظام نشر متعدد القنوات يصل إليك تلقائياً دون إزعاج.</p>
-          </div>
-        </div>
-
-        <div class="channels-grid">
-          <article class="channel-card">
-            <h3 data-i18n="chRssTitle">خلاصة RSS</h3>
-            <p data-i18n="chRssDesc">مثالية لقراء الأخبار أو الربط التلقائي مع Make وZapier وBuffer وPinterest.</p>
-            <a href="/feed.xml" class="btn btn-secondary btn-sm" id="ch-rss-btn" data-i18n="chRssCta">فتح الخلاصة</a>
-          </article>
-
-          <article class="channel-card">
-            <h3 data-i18n="chApiTitle">واجهة JSON المفتوحة</h3>
-            <p data-i18n="chApiDesc">استخدم الكتالوج والمنشورات مباشرة في أي أتمتة خارجية أو تطبيق.</p>
-            <a href="/api/catalog" class="btn btn-secondary btn-sm" id="ch-api-btn" data-i18n="chApiCta">عرض JSON</a>
-          </article>
-
-          <article class="channel-card">
-            <h3 data-i18n="chPostsTitle">أرشيف المنشورات</h3>
-            <p data-i18n="chPostsDesc">وصول مباشر إلى آخر المراجعات المولّدة للمشاركة على الشبكات الاجتماعية.</p>
-            <a href="/api/posts" class="btn btn-secondary btn-sm" id="ch-posts-btn" data-i18n="chPostsCta">تصفّح البيانات</a>
-          </article>
-
-          <article class="channel-card">
-            <h3 data-i18n="chDashTitle">إدارة النظام</h3>
-            <p data-i18n="chDashDesc">لوحة خاصة لعرض النقرات والتحويلات وحالة التشغيل السحابي.</p>
-            <a href="/dashboard" class="btn btn-ghost btn-sm" id="ch-dash-btn" data-i18n="chDashCta">فتح اللوحة ←</a>
-          </article>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer" id="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong data-i18n="brandName">مُختار</strong>
-        <p class="footer-disclosure" id="disclosure-text" data-i18n="disclosure">
-          إفصاح: قد نحصل على عمولة صغيرة عند الشراء عبر الروابط الموجودة في الموقع دون أي تكلفة إضافية عليك. نحرص دائماً على ذكر المزايا والعيوب بوضوح.
-        </p>
-      </div>
-      <div class="footer-links">
-        <a href="/feed.xml">RSS</a>
-        <a href="/sitemap.xml">Sitemap</a>
-        <a href="/articles" data-i18n="articles">المقالات</a>
-        <a href="/privacy" data-i18n="privacy">الخصوصية</a>
-        <a href="/api/health" data-i18n="footerHealth">حالة النظام</a>
-        <a href="/dashboard" data-i18n="navDashboard">لوحة الإحصائيات</a>
+    <!-- quiz -->
+    <div class="card hidden" id="quizCard">
+      <h2>📝 <span id="quizTitle"></span></h2>
+      <p class="hint" id="quizMeta"></p>
+      <div id="quizArea"></div>
+      <div class="btn-row">
+        <button class="btn" id="submitQuizBtn">✅ تصحيح الإجابات</button>
+        <button class="btn soft hidden" id="nextRoundBtn">🎯 جولة تدريب جديدة</button>
       </div>
     </div>
-  </footer>
 
-  <script src="/app.js" defer></script>
+    <!-- result -->
+    <div class="card hidden" id="resultCard">
+      <h2>📊 النتيجة وتحليل الأخطاء</h2>
+      <div id="resultArea"></div>
+      <div class="btn-row">
+        <button class="btn ghost hidden" id="resultReexplainBtn">🔁 أعد شرح نقاط الضعف</button>
+        <button class="btn" id="resultQuizBtn">🎯 تدريب إضافي على نقاط الضعف</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TUTOR CHAT ============ -->
+  <section id="view-tutor" class="hidden">
+    <div class="card">
+      <h2>💬 المدرس الخصوصي التفاعلي</h2>
+      <p class="hint">اسأل أي سؤال عن دروسك — كتابةً أو صوتياً 🎤 (يحتاج مفتاح ذكاء اصطناعي للردود الذكية).</p>
+      <div class="grid two">
+        <div>
+          <label class="field">الدرس (اختياري)</label>
+          <select id="chatLessonSelect"><option value="">— بدون درس محدد —</option></select>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px">
+          <button class="btn soft small" id="speakToggleBtn">🔊 تشغيل نطق الردود: مفتوح</button>
+        </div>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="msg tutor">مرحباً! أنا مدرسك الخاص. اسألني عن أي درس أو تمرين 😊</div>
+      </div>
+      <form class="chat-form" id="chatForm">
+        <button type="button" class="btn soft mic-btn" id="micBtn" title="تسجيل صوتي">🎤</button>
+        <input type="text" id="chatInput" placeholder="اكتب سؤالك هنا…" autocomplete="off">
+        <button class="btn" type="submit">إرسال</button>
+      </form>
+      <p class="hint" id="micHint" style="margin-top:6px"></p>
+    </div>
+  </section>
+
+  <!-- ============ PROGRESS ============ -->
+  <section id="view-progress" class="hidden">
+    <div class="card">
+      <h2>📈 متابعة التقدم</h2>
+      <div class="grid three" id="progressStats"></div>
+      <h3>الدروس ومستوى الإتقان</h3>
+      <div id="progressLessons"></div>
+    </div>
+    <div class="card">
+      <h2>🕘 آخر المحاولات</h2>
+      <div id="attemptsList"><p class="hint">لا توجد محاولات بعد.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ PLAN ============ -->
+  <section id="view-plan" class="hidden">
+    <div class="card">
+      <h2>🗺️ خطتي التعليمية الشخصية</h2>
+      <p class="hint">يضعها وكيل «المخطط التعليمي» بناءً على مستواك ونقاط ضعفك.</p>
+      <div class="btn-row"><button class="btn" id="buildPlanBtn">🧭 ابنِ خطتي الآن</button></div>
+      <div id="planArea" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>منصة المدرّس الذكي — تعلم تكيفي حتى الإتقان · <a href="/dashboard" style="color:inherit">واجهة المعلم/ولي الأمر</a> · <a href="/factory" style="color:inherit">مصنع المحتوى</a> · <a href="/pipeline" style="color:inherit">خط تجميع المناهج</a></footer>
+
+<script src="/app.js"></script>
 </body>
 </html>

@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /dashboard
-Disallow: /api/stats
-Disallow: /api/postback
-Disallow: /api/telegram
-
-Sitemap: https://affiliate-agent-eight.vercel.app/sitemap.xml

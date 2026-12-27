@@ -1,13 +1,18 @@
 {
-  "name": "affiliate-agent-cloud",
-  "version": "2.0.0",
+  "name": "smart-tutor-cloud",
+  "version": "1.0.0",
   "private": true,
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "check": "node --check 'api/[...path].js' && node --check lib/affiliate-campaigns.js && node --check lib/articles.js && node --check lib/catalog.js && node --check lib/crm-b2b.js && node --check lib/database.js && node --check lib/gemini.js && node --check lib/storage.js && node --check scripts/migrate-db.js && node --check public/app.js && node --check public/dashboard.js && node --check public/crm-b2b.js && node --check public/campaigns.js",
-    "test:node": "CATALOG_FILE=tests/fixtures/catalog.json node --test tests/api.test.mjs",
-    "db:migrate": "node scripts/migrate-db.js"
+    "check": "node --check 'api/[...path].js' && node --check lib/ai.js && node --check lib/agents.js && node --check lib/curriculum.js && node --check lib/factory.js && node --check lib/repository.js && node --check lib/database.js && node --check lib/storage.js && node --check scripts/migrate-db.js && node --check public/app.js && node --check public/dashboard.js && node --check public/factory.js && node --check lib/pipeline.js && node --check lib/websearch.js && node --check scripts/pipeline-run.mjs && node --check scripts/pipeline-fill.mjs && node --check public/pipeline.js",
+    "test:node": "node --test tests/api.test.mjs tests/pipeline.test.mjs",
+    "db:migrate": "node scripts/migrate-db.js",
+    "pipeline": "node scripts/pipeline-run.mjs",
+    "pipeline:fill": "node scripts/pipeline-fill.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2"

@@ -1,296 +1,215 @@
+-- Smart Tutor Cloud — educational platform schema (Neon PostgreSQL)
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-CREATE TABLE IF NOT EXISTS crm_contacts (
+-- ============================================================
+-- 1) Guardians/Teachers and Students
+-- ============================================================
+CREATE TABLE IF NOT EXISTS guardians (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'guardian',        -- guardian | teacher | school
   email TEXT,
   phone TEXT,
-  company_id UUID,
-  status TEXT NOT NULL DEFAULT 'lead',
-  source TEXT,
-  tags JSONB NOT NULL DEFAULT '[]'::jsonb,
-  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+  secret_hash TEXT,                             -- sha256 of access secret
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-ALTER TABLE crm_contacts ADD COLUMN IF NOT EXISTS company_id UUID;
-
-CREATE TABLE IF NOT EXISTS crm_deals (
+CREATE TABLE IF NOT EXISTS students (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  contact_id UUID REFERENCES crm_contacts(id) ON DELETE SET NULL,
-  company_id UUID,
+  guardian_id UUID REFERENCES guardians(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  grade TEXT NOT NULL,                          -- e.g. grade6
+  curriculum TEXT NOT NULL DEFAULT 'national',  -- national | american | igcsе | ...
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS students_guardian_idx ON students(guardian_id);
+
+-- ============================================================
+-- 2) Curriculum (subjects → units → lessons → skills)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS subjects (
+  id TEXT PRIMARY KEY,                          -- e.g. math-g6-national
+  name TEXT NOT NULL,
+  grade TEXT NOT NULL,
+  curriculum TEXT NOT NULL,
+  description TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS units (
+  id TEXT PRIMARY KEY,                          -- e.g. u1
+  subject_id TEXT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
-  stage TEXT NOT NULL DEFAULT 'new',
-  value NUMERIC(14,2) NOT NULL DEFAULT 0,
-  currency TEXT NOT NULL DEFAULT 'USD',
-  probability NUMERIC(5,2) NOT NULL DEFAULT 0,
-  owner TEXT,
-  expected_close DATE,
-  status TEXT NOT NULL DEFAULT 'open',
-  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  order_index INT NOT NULL DEFAULT 0
 );
+CREATE INDEX IF NOT EXISTS units_subject_idx ON units(subject_id, order_index);
 
-ALTER TABLE crm_deals ADD COLUMN IF NOT EXISTS company_id UUID;
-
-CREATE TABLE IF NOT EXISTS crm_tasks (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  contact_id UUID REFERENCES crm_contacts(id) ON DELETE SET NULL,
-  deal_id UUID REFERENCES crm_deals(id) ON DELETE SET NULL,
+CREATE TABLE IF NOT EXISTS lessons (
+  id TEXT PRIMARY KEY,                          -- e.g. l1
+  unit_id TEXT NOT NULL REFERENCES units(id) ON DELETE CASCADE,
+  subject_id TEXT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'open',
-  priority TEXT NOT NULL DEFAULT 'normal',
-  due_at TIMESTAMPTZ,
-  assignee TEXT,
-  notes TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  summary TEXT,
+  content TEXT,                                 -- markdown body
+  skills TEXT[] NOT NULL DEFAULT '{}',
+  prerequisites TEXT[] NOT NULL DEFAULT '{}',
+  order_index INT NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS lessons_unit_idx ON lessons(unit_id, order_index);
+CREATE INDEX IF NOT EXISTS lessons_subject_idx ON lessons(subject_id);
+
+-- ============================================================
+-- 3) Question bank
+-- ============================================================
+CREATE TABLE IF NOT EXISTS questions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+  subject_id TEXT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,                           -- mcq | truefalse | short
+  difficulty INT NOT NULL CHECK (difficulty BETWEEN 1 AND 3),
+  prompt TEXT NOT NULL,
+  options JSONB NOT NULL DEFAULT '[]'::jsonb,   -- for mcq
+  answer TEXT NOT NULL,
+  explanation TEXT,
+  skill TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS questions_lesson_idx ON questions(lesson_id, difficulty);
+
+-- ============================================================
+-- 4) Mastery state (adaptive level per student per lesson)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS mastery (
+  student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+  level INT NOT NULL DEFAULT 1 CHECK (level BETWEEN 1 AND 3),
+  score_pct NUMERIC(5,2) NOT NULL DEFAULT 0,
+  attempts INT NOT NULL DEFAULT 0,
+  mastered_at TIMESTAMPTZ,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (student_id, lesson_id)
 );
 
-ALTER TABLE crm_tasks ADD COLUMN IF NOT EXISTS company_id UUID;
-
-CREATE TABLE IF NOT EXISTS crm_notes (
+-- ============================================================
+-- 5) Tests and attempts
+-- ============================================================
+CREATE TABLE IF NOT EXISTS tests (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  contact_id UUID REFERENCES crm_contacts(id) ON DELETE CASCADE,
-  deal_id UUID REFERENCES crm_deals(id) ON DELETE CASCADE,
+  created_by UUID REFERENCES guardians(id) ON DELETE SET NULL,
+  subject_id TEXT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  lesson_ids TEXT[] NOT NULL DEFAULT '{}',
+  difficulty INT NOT NULL DEFAULT 1 CHECK (difficulty BETWEEN 1 AND 3),
+  question_count INT NOT NULL DEFAULT 5,
+  questions JSONB NOT NULL DEFAULT '[]'::jsonb, -- embedded snapshot
+  answer_key JSONB NOT NULL DEFAULT '[]'::jsonb,
+  is_assignment BOOLEAN NOT NULL DEFAULT FALSE,
+  assigned_to UUID[] NOT NULL DEFAULT '{}',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS attempts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  test_id UUID NOT NULL REFERENCES tests(id) ON DELETE CASCADE,
+  student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  lesson_id TEXT REFERENCES lessons(id) ON DELETE SET NULL,
+  answers JSONB NOT NULL DEFAULT '[]'::jsonb,
+  score_pct NUMERIC(5,2) NOT NULL DEFAULT 0,
+  per_question JSONB NOT NULL DEFAULT '[]'::jsonb,  -- [{qid, correct, given, error_type}]
+  weak_skills TEXT[] NOT NULL DEFAULT '{}',
+  duration_seconds INT,
+  finished_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS attempts_student_idx ON attempts(student_id, finished_at DESC);
+CREATE INDEX IF NOT EXISTS attempts_test_idx ON attempts(test_id);
+
+-- ============================================================
+-- 6) Chat log with the interactive tutor
+-- ============================================================
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id BIGSERIAL PRIMARY KEY,
+  student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  lesson_id TEXT,
+  role TEXT NOT NULL,                           -- user | tutor
   content TEXT NOT NULL,
-  author TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-ALTER TABLE crm_notes ADD COLUMN IF NOT EXISTS company_id UUID;
-
-CREATE TABLE IF NOT EXISTS crm_campaigns (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'draft',
-  channel TEXT,
-  subject TEXT,
-  content TEXT,
-  started_at TIMESTAMPTZ,
-  ended_at TIMESTAMPTZ,
-  metrics JSONB NOT NULL DEFAULT '{}'::jsonb,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-ALTER TABLE crm_campaigns ADD COLUMN IF NOT EXISTS company_id UUID;
-
-CREATE TABLE IF NOT EXISTS b2b_companies (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name TEXT NOT NULL,
-  domain TEXT,
-  status TEXT NOT NULL DEFAULT 'active',
-  plan TEXT NOT NULL DEFAULT 'starter',
-  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-ALTER TABLE b2b_companies ADD COLUMN IF NOT EXISTS limits JSONB NOT NULL DEFAULT '{}'::jsonb;
-
-CREATE TABLE IF NOT EXISTS b2b_team_members (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  company_id UUID NOT NULL REFERENCES b2b_companies(id) ON DELETE CASCADE,
-  name TEXT NOT NULL,
-  email TEXT NOT NULL,
-  role TEXT NOT NULL DEFAULT 'member',
-  status TEXT NOT NULL DEFAULT 'active',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (company_id, email)
-);
-
-CREATE TABLE IF NOT EXISTS b2b_subscriptions (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  company_id UUID NOT NULL REFERENCES b2b_companies(id) ON DELETE CASCADE,
-  plan TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'active',
-  amount NUMERIC(14,2) NOT NULL DEFAULT 0,
-  currency TEXT NOT NULL DEFAULT 'USD',
-  billing_cycle TEXT NOT NULL DEFAULT 'monthly',
-  current_period_start TIMESTAMPTZ,
-  current_period_end TIMESTAMPTZ,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS b2b_invoices (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  company_id UUID NOT NULL REFERENCES b2b_companies(id) ON DELETE CASCADE,
-  subscription_id UUID REFERENCES b2b_subscriptions(id) ON DELETE SET NULL,
-  invoice_number TEXT NOT NULL UNIQUE,
-  status TEXT NOT NULL DEFAULT 'open',
-  amount NUMERIC(14,2) NOT NULL,
-  currency TEXT NOT NULL DEFAULT 'USD',
-  due_at TIMESTAMPTZ,
-  paid_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS b2b_api_keys (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  company_id UUID NOT NULL REFERENCES b2b_companies(id) ON DELETE CASCADE,
-  name TEXT NOT NULL,
-  key_hash TEXT NOT NULL UNIQUE,
-  prefix TEXT NOT NULL,
-  scopes JSONB NOT NULL DEFAULT '[]'::jsonb,
-  revoked_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS b2b_usage (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  company_id UUID NOT NULL REFERENCES b2b_companies(id) ON DELETE CASCADE,
-  metric TEXT NOT NULL,
-  period TEXT NOT NULL,
-  used INTEGER NOT NULL DEFAULT 0,
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (company_id, metric, period)
-);
-
-CREATE TABLE IF NOT EXISTS crm_audit_log (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  company_id UUID NOT NULL,
-  actor TEXT NOT NULL,
-  action TEXT NOT NULL,
-  resource TEXT NOT NULL,
-  record_id UUID,
-  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+  error_type TEXT,                              -- tagged by error analyzer
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS chat_student_idx ON chat_messages(student_id, created_at);
 
-CREATE TABLE IF NOT EXISTS b2b_webhooks (
+-- ============================================================
+-- 7) Study plans
+-- ============================================================
+CREATE TABLE IF NOT EXISTS study_plans (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  company_id UUID NOT NULL REFERENCES b2b_companies(id) ON DELETE CASCADE,
-  name TEXT NOT NULL,
-  url TEXT NOT NULL,
-  events JSONB NOT NULL DEFAULT '[]'::jsonb,
-  secret_hash TEXT NOT NULL,
-  active BOOLEAN NOT NULL DEFAULT TRUE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  plan JSONB NOT NULL DEFAULT '[]'::jsonb,      -- [{lesson_id, action, reason, priority}]
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS plans_student_idx ON study_plans(student_id, created_at DESC);
 
-CREATE TABLE IF NOT EXISTS affiliate_campaigns (
+-- ============================================================
+-- 8) Factory outputs (worksheets, exams, explanations...)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS factory_outputs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name TEXT NOT NULL,
-  objective TEXT,
-  budget NUMERIC(14,2) NOT NULL DEFAULT 0,
-  channel TEXT NOT NULL DEFAULT 'web',
-  status TEXT NOT NULL DEFAULT 'draft',
-  product_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
-  starts_at TIMESTAMPTZ,
-  ends_at TIMESTAMPTZ,
-  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  kind TEXT NOT NULL,                           -- worksheet | exam | answer_key | explanation | drills | diagnostic
+  subject_id TEXT REFERENCES subjects(id) ON DELETE SET NULL,
+  lesson_ids TEXT[] NOT NULL DEFAULT '{}',
+  spec JSONB NOT NULL DEFAULT '{}'::jsonb,
+  document JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_by UUID REFERENCES guardians(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS factory_kind_idx ON factory_outputs(kind, created_at DESC);
 
-CREATE TABLE IF NOT EXISTS affiliate_short_links (
+-- ============================================================
+-- 9) Agent runs (orchestration/audit trail)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS agent_runs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  code TEXT NOT NULL UNIQUE,
-  campaign_id UUID REFERENCES affiliate_campaigns(id) ON DELETE SET NULL,
-  product_id TEXT NOT NULL,
-  target_url TEXT NOT NULL,
-  expires_at TIMESTAMPTZ,
-  active BOOLEAN NOT NULL DEFAULT TRUE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  agent TEXT NOT NULL,                          -- curriculum_analyzer | tutor | ...
+  student_id UUID REFERENCES students(id) ON DELETE SET NULL,
+  input JSONB NOT NULL DEFAULT '{}'::jsonb,
+  output JSONB NOT NULL DEFAULT '{}'::jsonb,
+  status TEXT NOT NULL DEFAULT 'ok',
+  duration_ms INT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS agent_runs_agent_idx ON agent_runs(agent, created_at DESC);
 
-CREATE TABLE IF NOT EXISTS affiliate_click_events (
+-- ============================================================
+-- 10) Curriculum pipeline audit (source-hunting → verification → publish)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS pipeline_runs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  click_id TEXT NOT NULL UNIQUE,
-  short_link_id UUID NOT NULL REFERENCES affiliate_short_links(id) ON DELETE CASCADE,
-  campaign_id UUID REFERENCES affiliate_campaigns(id) ON DELETE SET NULL,
-  product_id TEXT,
-  ip_hash TEXT,
-  country TEXT,
-  user_agent TEXT,
-  referrer TEXT,
-  clicked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS affiliate_conversions (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  transaction_id TEXT NOT NULL UNIQUE,
-  click_id TEXT,
-  short_link_id UUID REFERENCES affiliate_short_links(id) ON DELETE SET NULL,
-  campaign_id UUID REFERENCES affiliate_campaigns(id) ON DELETE SET NULL,
-  product_id TEXT,
-  amount NUMERIC(14,2) NOT NULL DEFAULT 0,
-  refunded BOOLEAN NOT NULL DEFAULT FALSE,
-  converted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS publish_attempts (
-  content_hash TEXT PRIMARY KEY,
-  channel TEXT NOT NULL,
-  campaign TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL,
-  post_id TEXT,
+  subject TEXT NOT NULL,
+  grade TEXT NOT NULL,
+  track TEXT NOT NULL DEFAULT 'general',        -- general | azhar
+  subject_id TEXT,                              -- published curriculum id when saved
+  status TEXT NOT NULL DEFAULT 'running',       -- running | published | blocked | failed
   reason TEXT,
-  attempt_count INTEGER NOT NULL DEFAULT 0,
-  next_attempt_at TIMESTAMPTZ,
-  processing_state TEXT NOT NULL DEFAULT 'pending',
+  steps JSONB NOT NULL DEFAULT '[]'::jsonb,     -- [{agent, status, detail, at}]
+  sources JSONB NOT NULL DEFAULT '[]'::jsonb,   -- [{url, title, trust}]
+  verification JSONB NOT NULL DEFAULT '{}'::jsonb,
+  stats JSONB NOT NULL DEFAULT '{}'::jsonb,     -- {units, lessons, questions}
+  duration_ms INT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  finished_at TIMESTAMPTZ
 );
+CREATE INDEX IF NOT EXISTS pipeline_runs_subject_idx ON pipeline_runs(subject, grade, created_at DESC);
 
-CREATE TABLE IF NOT EXISTS agent_run_events (
-  run_id TEXT PRIMARY KEY,
-  correlation_id TEXT NOT NULL,
-  agent TEXT NOT NULL,
-  tool TEXT NOT NULL,
-  status TEXT NOT NULL,
-  duration_ms INTEGER NOT NULL DEFAULT 0,
-  cost_usd NUMERIC(12,6) NOT NULL DEFAULT 0,
-  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+CREATE TABLE IF NOT EXISTS published_curricula (
+  subject_id TEXT PRIMARY KEY,                  -- e.g. science-g5-national
+  name TEXT NOT NULL,
+  grade TEXT NOT NULL,
+  curriculum TEXT NOT NULL,                     -- national | azhar
+  units INT NOT NULL DEFAULT 0,
+  lessons INT NOT NULL DEFAULT 0,
+  questions INT NOT NULL DEFAULT 0,
+  provenance JSONB NOT NULL DEFAULT '{}'::jsonb, -- sources + verification summary
+  run_id UUID REFERENCES pipeline_runs(id) ON DELETE SET NULL,
+  published_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
-CREATE TABLE IF NOT EXISTS evidence_claims (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  claim TEXT NOT NULL,
-  source_url TEXT NOT NULL,
-  source_title TEXT,
-  published_at TIMESTAMPTZ,
-  evidence_excerpt TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'pending',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS experiments (
-  id TEXT PRIMARY KEY,
-  hypothesis TEXT NOT NULL,
-  control_successes INTEGER NOT NULL DEFAULT 0,
-  control_trials INTEGER NOT NULL DEFAULT 0,
-  variant_successes INTEGER NOT NULL DEFAULT 0,
-  variant_trials INTEGER NOT NULL DEFAULT 0,
-  status TEXT NOT NULL DEFAULT 'collecting',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS idx_crm_deals_stage ON crm_deals(stage);
-CREATE INDEX IF NOT EXISTS idx_crm_deals_status ON crm_deals(status);
-CREATE INDEX IF NOT EXISTS idx_crm_tasks_status ON crm_tasks(status);
-CREATE INDEX IF NOT EXISTS idx_b2b_team_company ON b2b_team_members(company_id);
-CREATE INDEX IF NOT EXISTS idx_b2b_subscriptions_company ON b2b_subscriptions(company_id);
-CREATE INDEX IF NOT EXISTS idx_b2b_invoices_company ON b2b_invoices(company_id);
-CREATE INDEX IF NOT EXISTS idx_b2b_api_keys_company ON b2b_api_keys(company_id);
-CREATE INDEX IF NOT EXISTS idx_crm_contacts_company ON crm_contacts(company_id);
-CREATE INDEX IF NOT EXISTS idx_crm_deals_company ON crm_deals(company_id);
-CREATE INDEX IF NOT EXISTS idx_crm_tasks_company ON crm_tasks(company_id);
-CREATE INDEX IF NOT EXISTS idx_crm_notes_company ON crm_notes(company_id);
-CREATE INDEX IF NOT EXISTS idx_crm_campaigns_company ON crm_campaigns(company_id);
-CREATE INDEX IF NOT EXISTS idx_audit_company ON crm_audit_log(company_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_affiliate_links_campaign ON affiliate_short_links(campaign_id);
-CREATE INDEX IF NOT EXISTS idx_affiliate_clicks_campaign ON affiliate_click_events(campaign_id, clicked_at DESC);
-CREATE INDEX IF NOT EXISTS idx_affiliate_conversions_campaign ON affiliate_conversions(campaign_id, converted_at DESC);

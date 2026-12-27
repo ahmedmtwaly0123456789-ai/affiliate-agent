@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خط تجميع المناهج — المدرّس الذكي</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#fff; --ink:#1c2333; --muted:#66708a;
+  --brand:#7c3aed; --brand-soft:#f1ecfe; --ok:#0e9f6e; --ok-soft:#e6f7f1;
+  --bad:#e02424; --bad-soft:#fdeaea; --warn:#b45309; --warn-soft:#fdf3e3;
+  --line:#e4e7f2; --radius:14px; --shadow:0 4px 18px rgba(28,35,51,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI","Noto Sans Arabic",Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;font-size:16px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+header.top{background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff;padding:18px 16px;box-shadow:var(--shadow)}
+header.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:1.3rem;font-weight:800}
+.badge{font-size:.75rem;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px;box-shadow:var(--shadow)}
+.card h2{font-size:1.12rem;margin-bottom:10px}
+.hint{color:var(--muted);font-size:.88rem}
+.pill{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(1.08)}
+.btn.soft{background:#eef1f7;color:var(--ink)}
+.btn.small{padding:6px 12px;font-size:.82rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+label.field{display:block;margin:10px 0 4px;font-size:.9rem;font-weight:600}
+input[type=text],input[type=number],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:.95rem}
+.grid{display:grid;gap:12px}
+@media(min-width:640px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+.stat .num{font-size:1.6rem;font-weight:800;color:var(--brand)}
+.stat .lbl{font-size:.82rem;color:var(--muted)}
+
+/* agents flow */
+.agents-flow{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.agent-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfcff;flex-wrap:wrap}
+.agent-row .n{width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0}
+.agent-row .info{flex:1;min-width:180px}
+.agent-row .info b{font-size:.93rem}
+.agent-row .info .hint{font-size:.8rem}
+.agent-row .st{font-size:.75rem;font-weight:700}
+
+/* steps log */
+.step-log{margin-top:10px;font-size:.88rem}
+.step{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-radius:8px;margin-top:6px;background:#fbfcff;border:1px solid var(--line)}
+.step.ok{border-inline-start:3px solid var(--ok)}
+.step.blocked,.step.failed{border-inline-start:3px solid var(--bad)}
+.step.pending{border-inline-start:3px solid var(--warn)}
+.step .agent{font-weight:700;min-width:90px}
+.step .detail{color:var(--muted);flex:1}
+
+/* coverage matrix */
+.matrix{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:640px}
+th,td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#f8fafc;color:var(--muted);font-size:.75rem}
+td.ready{background:var(--ok-soft)}
+td.missing{background:#fff}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.dot.on{background:var(--ok)} .dot.off{background:#d5d9e6}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;z-index:50;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-size:.9rem;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1}
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.src{border:1px dashed var(--line);border-radius:8px;padding:6px 10px;margin-top:6px;font-size:.8rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 12px}
+a{color:var(--brand)}
+.src a{word-break:break-all}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="logo">🕸️ خط تجميع المناهج</div>
+    <span class="badge">المرحلة الأهم — كل شيء يعتمد عليها</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>🔑 مفتاح الوصول</h2>
+    <p class="hint">تشغيل الخط محمي بـ ADMIN_SECRET (على Vercel). محلياً بدون مفتاح يعمل مباشرة.</p>
+    <div class="grid two">
+      <input type="text" id="adminKey" placeholder="ADMIN_SECRET">
+      <div class="btn-row"><button class="btn soft small" id="saveKeyBtn">حفظ</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🤖 وكلاء التجميع الثمانية</h2>
+    <p class="hint">يجمعون المنهج من الإنترنت ويقسمونه ويتحققون منه عبر مصدرين مستقلين على الأقل قبل النشر.</p>
+    <div class="agents-flow" id="agentsFlow"><span class="hint">…</span></div>
+    <p class="hint" style="margin-top:10px" id="policyHint"></p>
+  </div>
+
+  <div class="card">
+    <h2>▶️ تشغيل الخط على مادة</h2>
+    <div class="grid two">
+      <div>
+        <label class="field">المسار</label>
+        <select id="trackSelect"><option value="general">التعليم العام</option><option value="azhar">التعليم الأزهري</option></select>
+        <label class="field">الصف</label>
+        <select id="gradeSelect"></select>
+      </div>
+      <div>
+        <label class="field">المادة</label>
+        <select id="subjectSelect"></select>
+        <div class="btn-row">
+          <button class="btn" id="runBtn">🕸️ اجمع المنهج الآن</button>
+        </div>
+        <p class="hint" style="margin-top:6px">⚠️ يحتاج مفتاح ذكاء اصطناعي (GEMINI_API_KEY) لخطوة التحليل والتنقية والتوليد. بدونه يتوقف الخط بعد الجمع بأمان.</p>
+      </div>
+    </div>
+    <div class="step-log hidden" id="runLog"></div>
+    <div id="runResult" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>🗺️ تغطية المناهج (المسار × الصف)</h2>
+    <div class="btn-row"><button class="btn soft small" id="reloadMapBtn">🔄 تحديث</button></div>
+    <div class="matrix" id="coverageMatrix">…</div>
+  </div>
+
+  <div class="card">
+    <h2>📦 المناهج المنشورة</h2>
+    <div class="grid three" id="curriculaStats"></div>
+    <div id="curriculaList" style="margin-top:10px"></div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+<footer><a href="/">واجهة الطالب</a> · <a href="/dashboard">لوحة المعلم</a> · <a href="/factory">مصنع المحتوى</a></footer>
+<script src="/pipeline.js"></script>
+</body>
+</html>

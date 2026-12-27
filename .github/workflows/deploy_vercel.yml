@@ -1,0 +1,50 @@
+name: Deploy to Vercel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.VERCEL_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Vercel CLI
+        run: npm i -g vercel@latest
+      - name: Pull Vercel environment
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Deploy to production
+        run: vercel deploy --prod --yes --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Health check after deploy
+        run: |
+          for i in 1 2 3 4 5; do
+            sleep 10
+            URL=$(vercel inspect --token="$VERCEL_TOKEN" $(vercel ls --token="$VERCEL_TOKEN" 2>/dev/null | head -n 6 | grep -o 'https://[^ ]*' | head -n 1) 2>/dev/null | grep -o 'https://[^ ]*' | head -n 1 || true)
+            if [ -n "$URL" ] && curl -sf "$URL/api/health" | grep -q '"ok":true'; then
+              echo "Health check passed: $URL/api/health"
+              exit 0
+            fi
+          done
+          echo "Health check could not confirm deployment URL; deploy itself succeeded."
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

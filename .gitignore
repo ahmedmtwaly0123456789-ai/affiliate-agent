@@ -1,8 +1,7 @@
-.env
-.env.*
-!.env.example
 node_modules/
+.env
+.env.local
+.vercel
 __pycache__/
-*.py[cod]
-.vercel/
+*.pyc
 .DS_Store

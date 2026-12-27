@@ -1,23 +1,74 @@
+/**
+ * Smart Tutor Cloud — single Vercel serverless API.
+ *
+ * Public routes (student):
+ *   GET  /api/health                     — status + AI provider + storage mode
+ *   GET  /api/subjects                   — list curricula (grade/subject/curriculum)
+ *   GET  /api/subjects/:id               — full subject tree (units → lessons)
+ *   GET  /api/subjects/:id/lessons/:lid  — one lesson
+ *   POST /api/students                   — { name, grade, curriculum } → student
+ *   GET  /api/students/:id/overview      — progress dashboard data
+ *   POST /api/explain                    — { subjectId, lessonId, style, studentId } → explanation
+ *   POST /api/reexplain                  — re-explain weak points differently
+ *   POST /api/chat                       — interactive tutor (text), logs history
+ *   POST /api/quiz                       — generate adaptive quiz
+ *   POST /api/quiz/grade                 — grade answers → error analysis → mastery step
+ *   GET  /api/students/:id/plan          — personal study plan
+ *   GET  /api/agents                     — agent registry
+ *   POST /api/curriculum/analyze         — curriculum analyzer agent on raw text
+ *
+ * Teacher/guardian routes (require ADMIN_SECRET via Bearer/?secret=/x-admin-secret):
+ *   GET    /api/admin/students           — all students with levels
+ *   GET    /api/admin/students/:id/report — full diagnostic report
+ *   POST   /api/admin/tests              — create test/assignment for students
+ *   GET    /api/admin/tests              — list tests
+ *   POST   /api/admin/agents/run         — run an agent on demand
+ *
+ * Factory routes (standalone, ADMIN_SECRET protected):
+ *   GET  /api/factory/kinds              — the six document types
+ *   POST /api/factory/produce            — { kind, subjectId, lessonIds, ... }
+ *   GET  /api/factory/outputs            — recent outputs
+ */
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { AGENTS, MASTERY_THRESHOLD } from "../lib/agents.js";
+import { PIPELINE_AGENTS, VERIFICATION_POLICY, pipelineStatus, runCurriculumPipeline } from "../lib/pipeline.js";
+import { isAiEnabled, aiProvider } from "../lib/ai.js";
+import { repoMode } from "../lib/repository.js";
 import {
-  DEFAULT_DISCLOSURE_AR,
-  buildAffiliateRedirectUrl,
-  getCatalog,
-  getPosts,
-  matchCatalogByQuery,
-  sanitizeTrackingToken
-} from "../lib/catalog.js";
-import { askGeminiForRecommendation, generateWithGemini, isGeminiEnabled } from "../lib/gemini.js";
+  listSubjects,
+  getSubject,
+  getLesson,
+  analyzeCurriculumText,
+  saveCurriculum
+} from "../lib/curriculum.js";
+import * as repo from "../lib/repository.js";
 import {
-  getStorageMode,
-  kvGetJson,
-  kvListJson,
-  kvSetJson,
-  StorageError
-} from "../lib/storage.js";
-import { databaseQuery, DatabaseError, getDatabaseUrl } from "../lib/database.js";
-import { handleCrmB2b } from "../lib/crm-b2b.js";
-import { handleCampaigns, handleLinks, handleGo } from "../lib/affiliate-campaigns.js";
+  tutorExplain,
+  tutorReExplain,
+  tutorChat,
+  generateQuiz,
+  assessLevel,
+  gradeAttempt,
+  analyzeErrors,
+  buildStudyPlan,
+  reviewContent,
+  masteryNextStep
+} from "../lib/agents.js";
+import {
+  FACTORY_KINDS,
+  produceWorksheet,
+  produceExam,
+  produceAnswerKey,
+  produceExplanation,
+  produceDrills,
+  produceDiagnostic,
+  enrichWithAi
+} from "../lib/factory.js";
+
+/* ------------------------------ helpers ------------------------------ */
 
 function safeCompare(a, b) {
   if (!a || !b) return false;
@@ -27,37 +78,18 @@ function safeCompare(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-function escapeXml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
+function extractAdminToken(req, url) {
+  const auth = String(req.headers.authorization || "");
+  if (auth.startsWith("Bearer ")) return auth.slice(7).trim();
+  return String(url.searchParams.get("secret") || req.headers["x-admin-secret"] || "").trim();
 }
 
-function getBaseUrl(req) {
-  const proto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0].trim();
-  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "localhost").split(",")[0].trim();
-  return `${proto}://${host}`;
-}
-
-const BOT_UA =
-  /bot\b|bot\/|crawler|spider|slurp|preview|facebookexternalhit|whatsapp|curl|wget|python-|headless|monitor/i;
-
-export function isAutomatedRequest(req) {
-  const ua = String(req.headers["user-agent"] || "");
-  return req.method === "HEAD" || BOT_UA.test(ua);
-}
-
-export function scrubQuestion(text) {
-  return String(text || "")
-    .replace(/https?:\/\/\S+/g, "[رابط]")
-    .replace(/\S+@\S+/g, "[بريد]")
-    .replace(/@\w+/g, "[مستخدم]")
-    .replace(/\+?[\d٠-٩][\d٠-٩\s-]{5,}[\d٠-٩]/g, "[رقم]")
-    .slice(0, 200)
-    .trim();
+function isAdmin(req, url) {
+  // accept both ADMIN_SECRET (new) and CRM_ADMIN_SECRET (legacy name kept for
+  // continuity with the affiliate-agent platform variables)
+  const secret = process.env.ADMIN_SECRET || process.env.CRM_ADMIN_SECRET;
+  if (!secret) return true; // open mode when unconfigured (local/demo)
+  return safeCompare(extractAdminToken(req, url), secret);
 }
 
 async function readBody(req) {
@@ -75,10 +107,6 @@ async function readBody(req) {
   for await (const chunk of req) chunks.push(chunk);
   const raw = Buffer.concat(chunks).toString("utf8").trim();
   if (!raw) return {};
-  const contentType = String(req.headers["content-type"] || "");
-  if (contentType.includes("application/x-www-form-urlencoded")) {
-    return Object.fromEntries(new URLSearchParams(raw));
-  }
   try {
     return JSON.parse(raw);
   } catch {
@@ -86,657 +114,522 @@ async function readBody(req) {
   }
 }
 
-function extractAdminToken(req, url) {
-  const auth = String(req.headers.authorization || "");
-  if (auth.startsWith("Bearer ")) return auth.slice(7).trim();
-  return String(url.searchParams.get("secret") || req.headers["x-admin-secret"] || "").trim();
+function ok(res, data) {
+  res.status(200).json({ ok: true, ...data });
+}
+function fail(res, code, message) {
+  res.status(code).json({ ok: false, error: message });
 }
 
-async function sendTelegram(method, payload) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  if (!token) return false;
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
-
-  async function recordAffiliateConversion(record) {
-    if (!getDatabaseUrl()) return;
-    let campaignId = null;
-    let shortLinkId = null;
-    if (record.click_id) {
-      const clickRows = await databaseQuery(
-        `SELECT campaign_id, short_link_id FROM affiliate_click_events
-         WHERE click_id = $1 LIMIT 1`,
-        [record.click_id]
-      );
-      campaignId = clickRows[0]?.campaign_id || null;
-      shortLinkId = clickRows[0]?.short_link_id || null;
-    }
-    await databaseQuery(
-      `INSERT INTO affiliate_conversions
-       (transaction_id, click_id, short_link_id, campaign_id, product_id, amount, refunded)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       ON CONFLICT (transaction_id) DO NOTHING`,
-      [
-        record.tx_id,
-        record.click_id || null,
-        shortLinkId,
-        campaignId,
-        record.product_id,
-        record.revenue_usd,
-        record.refunded
-      ]
-    );
-  }
-}
-
-function buildCategoryKeyboard() {
-  return {
-    inline_keyboard: [
-      [
-        { text: "أفضل العروض", callback_data: "cat:top" },
-        { text: "لياقة وصحة", callback_data: "cat:health" }
-      ],
-      [
-        { text: "عمل حر وبيزنس", callback_data: "cat:business" },
-        { text: "تنظيم وإنتاجية", callback_data: "cat:productivity" }
-      ]
-    ]
-  };
-}
-
-function formatFallbackReply(items, baseUrl, channel = "telegram") {
-  const list = items.slice(0, 3);
-  if (!list.length) {
-    return `لا توجد منتجات متاحة حالياً ضمن هذا التصنيف.\n\n${DEFAULT_DISCLOSURE_AR}`;
-  }
-  const lines = list.map((it) => {
-    const price = it.price_display ? ` (${it.price_display})` : "";
-    const link = `${baseUrl}/api/r?id=${encodeURIComponent(it.id)}&ch=${encodeURIComponent(channel)}`;
-    return [
-      `• ${it.name}${price}`,
-      `  ميزة: ${it.pro || "-"}`,
-      `  عيب: ${it.con || "-"}`,
-      `  الرابط: ${link}`
-    ].join("\n");
-  });
-  return `أفضل الترشيحات المتاحة الآن:\n\n${lines.join("\n\n")}\n\n${DEFAULT_DISCLOSURE_AR}`;
-}
-
-async function computeStats() {
-  const [catalog, clicks, convs] = await Promise.all([
-    getCatalog({ includeInactive: true }),
-    kvListJson("click:", { scope: "events", limit: 20000 }),
-    kvListJson("conv:", { scope: "events", limit: 5000 })
-  ]);
-
-  const clicksByProduct = {};
-  const clicksByChannel = {};
-  for (const c of clicks) {
-    const pid = String(c.product_id || c.id || "unknown");
-    const ch = String(c.ch || "direct");
-    clicksByProduct[pid] = (clicksByProduct[pid] || 0) + 1;
-    clicksByChannel[ch] = (clicksByChannel[ch] || 0) + 1;
-  }
-
-  let totalConversions = 0;
-  let totalRevenue = 0;
-  const convByProduct = {};
-  for (const cv of convs) {
-    if (cv.refunded) continue;
-    const count = Number(cv.conversions ?? 1);
-    const rev = Number(cv.revenue_usd ?? cv.amount ?? 0);
-    const pid = String(cv.catalog_id || cv.product_id || "unknown");
-    totalConversions += Number.isFinite(count) ? count : 0;
-    totalRevenue += Number.isFinite(rev) ? rev : 0;
-    if (!convByProduct[pid]) convByProduct[pid] = { conversions: 0, revenue_usd: 0 };
-    convByProduct[pid].conversions += Number.isFinite(count) ? count : 0;
-    convByProduct[pid].revenue_usd += Number.isFinite(rev) ? rev : 0;
-  }
-
-  const totalClicks = clicks.length;
-  const epc = totalClicks > 0 ? totalRevenue / totalClicks : 0;
-  const cr = totalClicks > 0 ? (totalConversions / totalClicks) * 100 : 0;
-
-  return {
-    ok: true,
-    storage: getStorageMode(),
-    generated_at: new Date().toISOString(),
-    totals: {
-      catalog_active: catalog.filter((x) => x.active !== false).length,
-      catalog_total: catalog.length,
-      clicks: totalClicks,
-      conversions: totalConversions,
-      revenue_usd: Number(totalRevenue.toFixed(2)),
-      conversion_rate_pct: Number(cr.toFixed(2)),
-      epc_usd: Number(epc.toFixed(3))
-    },
-    clicks_by_product: clicksByProduct,
-    clicks_by_channel: clicksByChannel,
-    conversions_by_product: convByProduct,
-    top_catalog: catalog
-      .filter((x) => x.active !== false)
-      .sort((a, b) => (b.dynamic_score ?? 1) - (a.dynamic_score ?? 1))
-      .slice(0, 10)
-      .map((x) => ({
-        id: x.id,
-        name: x.name,
-        category: x.category,
-        price_display: x.price_display || "",
-        dynamic_score: x.dynamic_score ?? 1,
-        clicks: clicksByProduct[x.id] || 0
-      }))
-  };
-}
-
-function renderRssXml({ baseUrl, catalog, posts }) {
-  const siteTitle = process.env.SITE_TITLE || "مُختار — ترشيحات وأدوات رقمية منتقاة";
-  const siteDesc =
-    process.env.SITE_DESCRIPTION ||
-    "مراجعات مختصرة وترشيحات ذكية محدثة تلقائياً لأفضل الدورات والأدوات الرقمية.";
-
-  const entries = [];
-
-  for (const post of posts.slice(0, 20)) {
-    const link = `${baseUrl}/api/r?id=${encodeURIComponent(post.product_id || "")}&ch=rss&sub=${encodeURIComponent(post.id || "")}`;
-    const pubDate = post.created_at ? new Date(post.created_at).toUTCString() : new Date().toUTCString();
-    entries.push(`
-    <item>
-      <title>${escapeXml(post.title || post.product_name || "ترشيح اليوم")}</title>
-      <link>${escapeXml(link)}</link>
-      <guid isPermaLink="false">${escapeXml(post.id || link)}</guid>
-      <pubDate>${escapeXml(pubDate)}</pubDate>
-      <category>${escapeXml(post.category || "affiliate")}</category>
-      <description>${escapeXml(post.text || post.summary || "")}</description>
-    </item>`);
-  }
-
-  if (!entries.length) {
-    for (const item of catalog.slice(0, 12)) {
-      const link = `${baseUrl}/api/r?id=${encodeURIComponent(item.id)}&ch=rss`;
-      entries.push(`
-    <item>
-      <title>${escapeXml(item.name)} (${escapeXml(item.price_display || "")})</title>
-      <link>${escapeXml(link)}</link>
-      <guid isPermaLink="false">${escapeXml(`offer-${item.id}`)}</guid>
-      <pubDate>${escapeXml(new Date().toUTCString())}</pubDate>
-      <category>${escapeXml(item.category || "general")}</category>
-      <description>${escapeXml(`${item.description || item.pro || ""} — ميزة: ${item.pro || "-"} | عيب: ${item.con || "-"} | ${DEFAULT_DISCLOSURE_AR}`)}</description>
-    </item>`);
-    }
-  }
-
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>${escapeXml(siteTitle)}</title>
-    <link>${escapeXml(baseUrl)}</link>
-    <description>${escapeXml(siteDesc)}</description>
-    <language>ar</language>
-    <atom:link href="${escapeXml(`${baseUrl}/api/feed`)}" rel="self" type="application/rss+xml"/>
-    ${entries.join("\n")}
-  </channel>
-</rss>`;
-}
+/* ------------------------------ handler ------------------------------ */
 
 export default async function handler(req, res) {
-  const baseUrl = getBaseUrl(req);
-  const rawUrl = req.url || "/";
-  const cleanPath = rawUrl.split("?")[0].replace(/\/+$/, "") || "/";
-  const url = new URL(rawUrl, baseUrl);
-  const route = url.searchParams.get("route");
-  const isIndexPath = cleanPath === "/api/index.js" || cleanPath === "/index.js";
+  const url = new URL(req.url, "http://localhost");
+  const parts = url.pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean);
 
-  // All endpoints share this one function (Vercel Hobby allows at most 12 per deployment)
-  const section = route || cleanPath.match(/^\/(?:api\/)?(crm|b2b|campaigns|links|go)(?:\/|$)/)?.[1];
-  if (section === "crm" || section === "b2b") return handleCrmB2b(req, res, section);
-  if (section === "campaigns") return handleCampaigns(req, res);
-  if (section === "links") return handleLinks(req, res);
-  if (section === "go") return handleGo(req, res);
-
-  // 1. Health check
-  if (
-    cleanPath === "/api/health" ||
-    cleanPath === "/health" ||
-    route === "health" ||
-    (isIndexPath && !route && req.method === "GET")
-  ) {
-    const [catalog, posts] = await Promise.all([getCatalog(), getPosts({ limit: 50 })]);
-    return res.status(200).json({
-      ok: true,
-      storage: getStorageMode(),
-      ai: isGeminiEnabled(),
-      telegram_configured: Boolean(process.env.TELEGRAM_BOT_TOKEN),
-      channel_configured: Boolean(process.env.TELEGRAM_CHANNEL_ID),
-      catalog_count: catalog.length,
-      posts_count: posts.length,
-      endpoints: {
-        catalog: `${baseUrl}/api/catalog`,
-        posts: `${baseUrl}/api/posts`,
-        feed: `${baseUrl}/api/feed`,
-        redirect: `${baseUrl}/api/r?id=fit-1&ch=web`,
-        postback: `${baseUrl}/api/postback`,
-        stats: `${baseUrl}/api/stats`,
-        telegram: `${baseUrl}/api/telegram`
-      }
-    });
-  }
-
-  // 2. Public ranked catalog JSON
-  if ((cleanPath === "/api/catalog" || route === "catalog") && req.method === "GET") {
-    const category = String(url.searchParams.get("category") || "").toLowerCase();
-    const catalog = await getCatalog();
-    const filtered =
-      category && category !== "all"
-        ? catalog.filter((x) => x.category === category)
-        : catalog;
-    res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");
-    return res.status(200).json({
-      ok: true,
-      count: filtered.length,
-      disclosure: DEFAULT_DISCLOSURE_AR,
-      items: filtered.map((it) => ({
-        id: it.id,
-        name: it.name,
-        name_en: it.name_en || it.name,
-        category: it.category,
-        lang: it.lang || "en",
-        price_display: it.price_display || "",
-        pro: it.pro || "",
-        pro_en: it.pro_en || it.pro || "",
-        con: it.con || "",
-        con_en: it.con_en || it.con || "",
-        description: it.description || "",
-        description_en: it.description_en || it.description || "",
-        tags: it.tags || [],
-        featured: Boolean(it.featured),
-        dynamic_score: it.dynamic_score ?? 1.0,
-        track_url: `/api/r?id=${encodeURIComponent(it.id)}&ch=web`
-      }))
-    });
-  }
-
-  // 3. Public auto-generated posts JSON (for Make/Zapier/n8n/syndication)
-  if ((cleanPath === "/api/posts" || route === "posts") && req.method === "GET") {
-    const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit") || 20)));
-    const posts = await getPosts({ limit });
-    res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");
-    return res.status(200).json({ ok: true, count: posts.length, posts });
-  }
-
-  // 4. Live RSS 2.0 XML Feed
-  if ((cleanPath === "/api/feed" || cleanPath === "/feed.xml" || route === "feed") && req.method === "GET") {
-    const [catalog, posts] = await Promise.all([getCatalog(), getPosts({ limit: 25 })]);
-    const xml = renderRssXml({ baseUrl, catalog, posts });
-    res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
-    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
-    return res.status(200).send(xml);
-  }
-
-  // 5. Tracked Redirect (/api/r?id=...&ch=...&sub=...)
-  if (cleanPath === "/api/r" || cleanPath === "/r" || route === "r") {
-    const id = String(url.searchParams.get("id") || "").trim();
-    const channel = sanitizeTrackingToken(url.searchParams.get("ch") || "direct", 48) || "direct";
-    const sub = sanitizeTrackingToken(url.searchParams.get("sub") || "-", 48) || "-";
-    const catalog = await getCatalog({ includeInactive: true });
-    const item = catalog.find((x) => x.id === id);
-    if (!item || !item.url) {
-      return res.status(404).send("Offer not found");
+  try {
+    /* ---------- health ---------- */
+    if (req.method === "GET" && parts[0] === "health") {
+      return ok(res, {
+        service: "smart-tutor-cloud",
+        version: "1.0.0",
+        time: new Date().toISOString(),
+        ai: { enabled: isAiEnabled(), provider: aiProvider() },
+        storage: repoMode(),
+        agents: AGENTS.length
+      });
     }
 
-    const clickId = `${Date.now().toString(36)}_${crypto.randomBytes(4).toString("hex")}`;
-    const event = {
-      click_id: clickId,
-      product_id: item.id,
-      network_product_id: item.product_id || "",
-      name: item.name || "",
-      ch: channel,
-      sub,
-      country: String(req.headers["x-vercel-ip-country"] || ""),
-      time: new Date().toISOString()
-    };
+    /* ---------- agents registry ---------- */
+    if (req.method === "GET" && parts[0] === "agents") {
+      return ok(res, { agents: AGENTS, masteryThreshold: MASTERY_THRESHOLD });
+    }
 
-    // Bots and link previews are redirected but not counted
-    if (!isAutomatedRequest(req)) {
-      console.log("CLICK", JSON.stringify(event));
-      // Persist click (TTL 120 days so storage stays lean)
+    /* ---------- curriculum map (tracks × grades × subjects) ---------- */
+    if (req.method === "GET" && parts[0] === "curriculum" && parts[1] === "map") {
+      const mapPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data", "curriculum-map.json");
+      let map = null;
       try {
-        const stored = await kvSetJson(`click:${clickId}`, event, {
-          scope: "events",
-          ttlSeconds: 120 * 86400
-        });
-        if (!stored && getStorageMode() !== "none") {
-          return res.status(503).send("Click storage unavailable");
-        }
-      } catch (error) {
-        if (error instanceof StorageError) {
-          console.error("Click storage write failed", error);
-          return res.status(503).send("Click storage unavailable");
-        }
-        throw error;
+        map = JSON.parse(fs.readFileSync(mapPath, "utf8"));
+      } catch {
+        return fail(res, 500, "تعذر تحميل خريطة المناهج");
       }
-    }
-
-    const targetUrl = buildAffiliateRedirectUrl(item, { clickId, channel, sub });
-    res.setHeader("Cache-Control", "no-store");
-    return res.redirect(302, targetUrl);
-  }
-
-  // 6. Affiliate network server-to-server postback receiver
-  if (
-    (cleanPath === "/api/postback" || cleanPath === "/postback" || route === "postback") &&
-    (req.method === "GET" || req.method === "POST")
-  ) {
-    const body = req.method === "POST" ? await readBody(req) : {};
-    const params = {
-      ...Object.fromEntries(url.searchParams.entries()),
-      ...body
-    };
-
-    const configuredSecret = process.env.POSTBACK_SECRET || "";
-    const providedSecret = String(params.secret || params.token || req.headers["x-postback-secret"] || "");
-    if (!configuredSecret) {
-      return res.status(503).send("POSTBACK_SECRET is not configured");
-    }
-    if (!safeCompare(providedSecret, configuredSecret)) {
-      return res.status(401).send("Unauthorized");
-    }
-
-    const eventType = String(params.event || params.transaction_type || params.type || "payment").toLowerCase();
-    if (eventType === "connection_test" || eventType === "test") {
-      return res.status(200).send("OK");
-    }
-
-    const txId =
-      sanitizeTrackingToken(params.tx || params.transaction_id || params.order_id || params.purchase_id || "", 80) ||
-      `${Date.now().toString(36)}_${crypto.randomBytes(4).toString("hex")}`;
-
-    const rawProductId = String(params.product_id || params.item_id || "").trim();
-    const clickId = sanitizeTrackingToken(params.cid || params.click_id || params.subId1 || params.subid1 || params.sid || "", 64);
-    const channel = sanitizeTrackingToken(params.sid1 || params.cam || params.ch || "network", 48);
-    const amountRaw = Number(
-      params.amount ?? params.earning_amount ?? params.revenue_usd ?? params.revenue ?? params.gross_amount ?? 0
-    );
-    const revenueUsd = Number.isFinite(amountRaw) ? amountRaw : 0;
-    const isRefund = /refund|chargeback|cancel|revoke/.test(eventType);
-
-    // Match back to catalog item ID
-    const catalog = await getCatalog({ includeInactive: true });
-    const matched = catalog.find(
-      (x) => x.id === rawProductId || (x.product_id && x.product_id === rawProductId)
-    );
-
-    let existing = null;
-    try {
-      existing = await kvGetJson(`conv:${txId}`, { scope: "events" });
-    } catch (error) {
-      if (error instanceof StorageError) {
-        console.error("Conversion storage read failed", error);
-        return res.status(503).send("Conversion storage unavailable");
-      }
-      throw error;
-    }
-    if (existing && !isRefund) {
-      return res.status(200).send("OK");
-    }
-
-    const record = {
-      tx_id: txId,
-      event: eventType,
-      product_id: matched ? matched.id : rawProductId || "unknown",
-      catalog_id: matched ? matched.id : "",
-      network_product_id: matched?.product_id || rawProductId,
-      click_id: clickId,
-      ch: channel,
-      conversions: isRefund ? 0 : 1,
-      revenue_usd: isRefund ? 0 : Number(revenueUsd.toFixed(2)),
-      refunded: isRefund,
-      time: new Date().toISOString()
-    };
-
-    console.log("POSTBACK", JSON.stringify(record));
-    try {
-      const stored = await kvSetJson(`conv:${txId}`, record, {
-        scope: "events",
-        ttlSeconds: 365 * 86400
-      });
-      if (!stored) {
-        return res.status(503).send("Conversion storage unavailable");
-      }
-      try {
-        await recordAffiliateConversion(record);
-      } catch (error) {
-        if (error instanceof DatabaseError) {
-          console.error("Affiliate conversion database write failed", error);
-          return res.status(503).send("Conversion database unavailable");
-        }
-        throw error;
-      }
-    } catch (error) {
-      if (error instanceof StorageError) {
-        console.error("Conversion storage write failed", error);
-        return res.status(503).send("Conversion storage unavailable");
-      }
-      throw error;
-    }
-
-    const adminChatId = process.env.TELEGRAM_CHAT_ID;
-    if (adminChatId && process.env.TELEGRAM_BOT_TOKEN) {
-      const emoji = isRefund ? "↩️" : "💰";
-      const label = isRefund ? "استرداد / إلغاء عملية" : "عملية بيع جديدة!";
-      const msg = [
-        `${emoji} ${label}`,
-        `المنتج: ${matched?.name || rawProductId || "غير محدد"}`,
-        `العمولة/المبلغ: $${revenueUsd.toFixed(2)}`,
-        `القناة: ${channel}`,
-        `رقم العملية: ${txId}`
-      ].join("\n");
-      await sendTelegram("sendMessage", { chat_id: adminChatId, text: msg });
-    }
-
-    return res.status(200).send("OK");
-  }
-
-  // 7. Protected Admin Stats API
-  if ((cleanPath === "/api/stats" || route === "stats") && req.method === "GET") {
-    const adminSecret = process.env.ADMIN_SECRET || "";
-    if (!adminSecret) {
-      return res.status(503).json({
-        ok: false,
-        error: "ADMIN_SECRET is not configured in environment variables."
-      });
-    }
-    const provided = extractAdminToken(req, url);
-    if (!safeCompare(provided, adminSecret)) {
-      return res.status(401).json({ ok: false, error: "Unauthorized" });
-    }
-    try {
-      const stats = await computeStats();
-      return res.status(200).json(stats);
-    } catch (error) {
-      if (error instanceof StorageError) {
-        console.error("Stats storage unavailable", error);
-        return res.status(503).json({
-          ok: false,
-          error: "Statistics storage is temporarily unavailable."
-        });
-      }
-      throw error;
-    }
-  }
-
-  // 8. Telegram Bot Webhook
-  if (
-    (cleanPath === "/api/telegram" ||
-      cleanPath === "/telegram" ||
-      route === "telegram" ||
-      (isIndexPath && req.method === "POST")) &&
-    req.method === "POST"
-  ) {
-    const expectedWebhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET || "";
-    const providedWebhookSecret = String(req.headers["x-telegram-bot-api-secret-token"] || "");
-    if (!expectedWebhookSecret) {
-      return res.status(503).send("TELEGRAM_WEBHOOK_SECRET is not configured");
-    }
-    if (!safeCompare(providedWebhookSecret, expectedWebhookSecret)) {
-      return res.status(401).send("Unauthorized");
-    }
-
-    const body = await readBody(req);
-    const catalog = await getCatalog();
-    const adminChatId = String(process.env.TELEGRAM_CHAT_ID || "").trim();
-
-    // Handle inline button taps
-    if (body.callback_query) {
-      const cb = body.callback_query;
-      const chatId = cb.message?.chat?.id;
-      const data = String(cb.data || "");
-      await sendTelegram("answerCallbackQuery", { callback_query_id: cb.id });
-      if (!chatId) return res.status(200).send("OK");
-
-      if (data.startsWith("cat:")) {
-        const cat = data.slice(4);
-        const filtered =
-          cat === "top"
-            ? catalog.slice(0, 3)
-            : catalog.filter((x) => x.category === cat);
-        const text = formatFallbackReply(filtered.length ? filtered : catalog.slice(0, 3), baseUrl, "telegram");
-        await sendTelegram("sendMessage", {
-          chat_id: chatId,
-          text,
-          disable_web_page_preview: false
-        });
-      }
-      return res.status(200).send("OK");
-    }
-
-    const msg = body.message || body.edited_message;
-    const chatId = msg?.chat?.id;
-    const text = String(msg?.text || "").trim();
-    if (!chatId || !text) return res.status(200).send("OK");
-
-    const isAdmin = Boolean(adminChatId && String(chatId) === adminChatId);
-
-    // /start welcome menu
-    if (text === "/start" || text.startsWith("/start ")) {
-      const welcome = [
-        "أهلاً بك! أنا مساعد الترشيحات الذكي.",
-        "اكتب لي ما تبحث عنه (مثلاً: برنامج لياقة، كورس عمل حر، أداة تنظيم وقت) أو اختر من الأقسام بالأسفل:",
-        "",
-        `تصفّح الموقع مباشرة: ${baseUrl}`
-      ].join("\n");
-      await sendTelegram("sendMessage", {
-        chat_id: chatId,
-        text: welcome,
-        reply_markup: buildCategoryKeyboard()
-      });
-      return res.status(200).send("OK");
-    }
-
-    // Admin commands
-    if (isAdmin && text === "/help_admin") {
-      const help = [
-        "أوامر المشرف:",
-        "/stats — إحصائيات النقرات والمبيعات والإيرادات",
-        "/top — أعلى المنتجات أداءً حسب dynamic_score",
-        "/post — توليد منشور تسويقي جديد فوراً"
-      ].join("\n");
-      await sendTelegram("sendMessage", { chat_id: chatId, text: help });
-      return res.status(200).send("OK");
-    }
-
-    if (isAdmin && text === "/stats") {
-      const stats = await computeStats();
-      const topChannels = Object.entries(stats.clicks_by_channel)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 5)
-        .map(([k, v]) => `• ${k}: ${v}`)
-        .join("\n") || "لا توجد بيانات بعد";
-
-      const report = [
-        "📊 الإحصائيات الفورية",
-        `التخزين: ${stats.storage}`,
-        `المنتجات النشطة: ${stats.totals.catalog_active}/${stats.totals.catalog_total}`,
-        `النقرات: ${stats.totals.clicks}`,
-        `المبيعات: ${stats.totals.conversions}`,
-        `الإيرادات: $${stats.totals.revenue_usd.toFixed(2)}`,
-        `معدل التحويل: ${stats.totals.conversion_rate_pct}% | EPC: $${stats.totals.epc_usd}`,
-        "",
-        "النقرات حسب القناة:",
-        topChannels
-      ].join("\n");
-      await sendTelegram("sendMessage", { chat_id: chatId, text: report });
-      return res.status(200).send("OK");
-    }
-
-    if (isAdmin && text === "/top") {
-      const lines = catalog
-        .slice(0, 6)
-        .map((x, i) => `${i + 1}. ${x.name} — Score: ${(x.dynamic_score ?? 1).toFixed(2)} (${x.category})`)
-        .join("\n");
-      await sendTelegram("sendMessage", {
-        chat_id: chatId,
-        text: `🏆 أعلى المنتجات أداءً:\n\n${lines || "لا توجد منتجات"}`
-      });
-      return res.status(200).send("OK");
-    }
-
-    if (isAdmin && text === "/post") {
-      const pick = catalog[0];
-      if (!pick) {
-        await sendTelegram("sendMessage", { chat_id: chatId, text: "لا توجد منتجات نشطة حالياً." });
-        return res.status(200).send("OK");
-      }
-      const trackLink = `${baseUrl}/api/r?id=${encodeURIComponent(pick.id)}&ch=tg_channel`;
-      const prompt = [
-        "اكتب منشوراً تسويقياً قصيراً وجذاباً باللغة العربية لقناة تيليجرام حول المنتج التالي.",
-        "اذكر ميزة واضحة وملاحظة صريحة واحدة بدون مبالغة.",
-        `المنتج: ${pick.name} (${pick.price_display || ""})`,
-        `ميزة: ${pick.pro || "-"} | ملاحظة: ${pick.con || "-"}`,
-        `الرابط: ${trackLink}`,
-        `اختم بجملة الإفصاح حرفياً: ${DEFAULT_DISCLOSURE_AR}`
-      ].join("\n");
-      const generated =
-        (await generateWithGemini(prompt)) ||
-        `✨ ترشيح اليوم: ${pick.name} (${pick.price_display || ""})\n\n✅ ${pick.pro || ""}\n⚠️ ${pick.con || ""}\n\n🔗 ${trackLink}\n\n${DEFAULT_DISCLOSURE_AR}`;
-      await sendTelegram("sendMessage", { chat_id: chatId, text: generated });
-      return res.status(200).send("OK");
-    }
-
-    // Keep an anonymised copy (no chat id) for 30 days to suggest article topics
-    if (!isAdmin && !text.startsWith("/")) {
-      const key = `q:${Date.now().toString(36)}_${crypto.randomBytes(4).toString("hex")}`;
-      try {
-        await kvSetJson(key, { text: scrubQuestion(text) }, {
-          scope: "events",
-          ttlSeconds: 30 * 86400
-        });
-      } catch (error) {
-        if (error instanceof StorageError) {
-          console.error("Question storage write failed", error);
-        } else {
-          throw error;
+      // annotate each subject with availability (ready = curriculum file exists)
+      const available = new Set(listSubjects().map((s) => s.id));
+      for (const track of map.tracks || []) {
+        for (const [gradeKey, subjects] of Object.entries(track.grades || {})) {
+          track.grades[gradeKey] = subjects.map((subj) => {
+            const subjectId = `${subj}-${gradeKey}-${track.id}`;
+            const altId = `${subj}-${gradeKey}-${track.curriculum}`;
+            return {
+              key: subj,
+              name: map.subjects[subj] || subj,
+              subjectId,
+              ready: available.has(subjectId) || available.has(altId)
+            };
+          });
         }
       }
+      return ok(res, { map });
     }
 
-    // Standard AI or keyword recommendation
-    const aiReply = await askGeminiForRecommendation(catalog, text, baseUrl);
-    const reply = aiReply || formatFallbackReply(matchCatalogByQuery(catalog, text), baseUrl, "telegram");
-    await sendTelegram("sendMessage", {
-      chat_id: chatId,
-      text: reply,
-      reply_markup: buildCategoryKeyboard()
-    });
-    return res.status(200).send("OK");
-  }
+    /* ---------- curriculum pipeline (the critical collection stage) ---------- */
+    if (req.method === "GET" && parts[0] === "pipeline" && parts[1] === "status") {
+      return ok(res, pipelineStatus());
+    }
 
-  return res.status(404).json({ ok: false, error: "Not found" });
+    if (req.method === "GET" && parts[0] === "pipeline" && parts[1] === "agents") {
+      return ok(res, { agents: PIPELINE_AGENTS, policy: VERIFICATION_POLICY });
+    }
+
+    if (req.method === "POST" && parts[0] === "pipeline" && parts[1] === "run") {
+      if (!isAdmin(req, url)) return fail(res, 401, "غير مصرح — تحقق من ADMIN_SECRET");
+      const body = await readBody(req);
+      const subject = String(body.subject || "").trim();
+      const grade = String(body.grade || "").trim();
+      if (!subject || !grade) return fail(res, 400, "subject و grade مطلوبان");
+      const result = await runCurriculumPipeline({
+        subject,
+        grade,
+        track: body.track === "azhar" ? "azhar" : "general",
+        subjectId: body.subjectId || null,
+        maxPages: Math.min(Number(body.maxPages) || 6, 10)
+      });
+      return ok(res, result);
+    }
+
+    /* ---------- curriculum ---------- */
+    if (req.method === "GET" && parts[0] === "subjects") {
+      if (!parts[1]) return ok(res, { subjects: listSubjects() });
+      const subject = getSubject(parts[1]);
+      if (!subject) return fail(res, 404, "المادة غير موجودة");
+      if (parts[2] === "lessons" && parts[3]) {
+        const lesson = getLesson(parts[1], parts[3]);
+        if (!lesson) return fail(res, 404, "الدرس غير موجود");
+        return ok(res, { lesson });
+      }
+      return ok(res, { subject });
+    }
+
+    if (req.method === "POST" && parts[0] === "curriculum" && parts[1] === "analyze") {
+      const body = await readBody(req);
+      if (!body.text || String(body.text).trim().length < 40) {
+        return fail(res, 400, "أرسل نص المادة الدراسية (40 حرفاً على الأقل)");
+      }
+      const analysis = await analyzeCurriculumText(body.text, {
+        grade: body.grade,
+        subject: body.subject,
+        curriculum: body.curriculum
+      });
+      if (!analysis) {
+        return fail(res, 503, "تحليل المنهج يحتاج مفتاح ذكاء اصطناعي (GEMINI_API_KEY أو ZAI_API_KEY)");
+      }
+      if (analysis.units?.length && body.subjectId) {
+        const subject = {
+          id: body.subjectId,
+          name: analysis.title || body.subject || "مادة جديدة",
+          grade: body.grade || "general",
+          curriculum: body.curriculum || "national",
+          description: `تم توليده بواسطة وكيل محلل المناهج في ${new Date().toLocaleDateString("ar")}`,
+          units: analysis.units.map((u, ui) => ({
+            id: u.id || `u${ui + 1}`,
+            title: u.title,
+            lessons: (u.lessons || []).map((l, li) => ({
+              id: l.id || `l${ui + 1}-${li + 1}`,
+              title: l.title,
+              summary: l.summary || "",
+              content: l.content || "",
+              skills: l.skills || [],
+              prerequisites: l.prerequisites || [],
+              questions: []
+            }))
+          }))
+        };
+        try {
+          saveCurriculum(subject);
+          return ok(res, { analysis, saved: subject.id });
+        } catch {
+          return ok(res, { analysis, saved: false });
+        }
+      }
+      return ok(res, { analysis, saved: false });
+    }
+
+    /* ---------- students ---------- */
+    if (req.method === "POST" && parts[0] === "students") {
+      const body = await readBody(req);
+      const name = String(body.name || "").trim();
+      if (!name) return fail(res, 400, "اسم الطالب مطلوب");
+      const student = await repo.createStudent({
+        name,
+        grade: String(body.grade || "grade6"),
+        curriculum: String(body.curriculum || "national")
+      });
+      return ok(res, { student });
+    }
+
+    if (req.method === "GET" && parts[0] === "students" && parts[1] && parts[2] === "overview") {
+      const student = await repo.getStudent(parts[1]);
+      if (!student) return fail(res, 404, "الطالب غير موجود");
+      const [mastery, attempts] = await Promise.all([
+        repo.listMastery(parts[1]),
+        repo.listAttempts(parts[1], 20)
+      ]);
+      return ok(res, {
+        student,
+        mastery,
+        recentAttempts: attempts.map((a) => ({
+          id: a.id,
+          lessonId: a.lesson_id,
+          score: Number(a.score_pct),
+          finishedAt: a.finished_at,
+          weakSkills: a.weak_skills
+        }))
+      });
+    }
+
+    /* ---------- tutor: explain / re-explain / chat ---------- */
+    if (req.method === "POST" && parts[0] === "explain") {
+      const body = await readBody(req);
+      if (!body.subjectId || !body.lessonId) return fail(res, 400, "subjectId و lessonId مطلوبان");
+      const studentLevel =
+        body.studentId
+          ? (await repo.getMastery(body.studentId, body.lessonId))?.level || 1
+          : Number(body.level) || 1;
+      const result = await tutorExplain({
+        subjectId: body.subjectId,
+        lessonId: body.lessonId,
+        style: body.style || "simple",
+        studentLevel
+      });
+      return ok(res, result);
+    }
+
+    if (req.method === "POST" && parts[0] === "reexplain") {
+      const body = await readBody(req);
+      if (!body.subjectId || !body.lessonId) return fail(res, 400, "subjectId و lessonId مطلوبان");
+      const studentLevel = body.studentId
+        ? (await repo.getMastery(body.studentId, body.lessonId))?.level || 1
+        : Number(body.level) || 1;
+      const result = await tutorReExplain({
+        subjectId: body.subjectId,
+        lessonId: body.lessonId,
+        studentLevel,
+        wrongSkills: body.weakSkills || [],
+        missContext: body.missContext || ""
+      });
+      return ok(res, result);
+    }
+
+    if (req.method === "POST" && parts[0] === "chat") {
+      const body = await readBody(req);
+      const message = String(body.message || "").trim();
+      if (!message) return fail(res, 400, "الرسالة مطلوبة");
+      if (!body.studentId) return fail(res, 400, "studentId مطلوب");
+      const history = body.history || (await repo.listChat(body.studentId, 8));
+      const result = await tutorChat({
+        subjectId: body.subjectId,
+        lessonId: body.lessonId,
+        message,
+        history
+      });
+      await repo.saveChatMessage({
+        student_id: body.studentId,
+        lesson_id: body.lessonId || null,
+        role: "user",
+        content: message
+      });
+      await repo.saveChatMessage({
+        student_id: body.studentId,
+        lesson_id: body.lessonId || null,
+        role: "tutor",
+        content: result.reply
+      });
+      return ok(res, result);
+    }
+
+    /* ---------- quiz generation + grading (mastery loop) ---------- */
+    if (req.method === "POST" && parts[0] === "quiz" && !parts[1]) {
+      const body = await readBody(req);
+      if (!body.subjectId || !body.lessonId) return fail(res, 400, "subjectId و lessonId مطلوبان");
+
+      let difficulty = body.difficulty;
+      if (body.studentId && !difficulty) {
+        const assessed = await assessLevel({ studentId: body.studentId, subjectId: body.subjectId });
+        difficulty = body.useLessonMastery
+          ? (await repo.getMastery(body.studentId, body.lessonId))?.level || assessed.level
+          : assessed.level;
+      }
+      const quiz = await generateQuiz({
+        subjectId: body.subjectId,
+        lessonId: body.lessonId,
+        difficulty: difficulty || 1,
+        count: Math.min(Math.max(Number(body.count) || 5, 1), 20),
+        focusSkills: body.focusSkills || []
+      });
+      // persist the quiz as a test; answer key stays server-side
+      const testId = crypto.randomUUID();
+      await repo.saveTest({
+        id: testId,
+        subjectId: body.subjectId,
+        title: `تدريب — ${quiz.lessonTitle}`,
+        lessonIds: [body.lessonId],
+        difficulty: difficulty || 1,
+        questionCount: quiz.questions.length,
+        questions: quiz.questions,
+        answerKey: quiz.answerKey,
+        isAssignment: false
+      });
+      const { answerKey, ...clientQuiz } = quiz;
+      return ok(res, { testId, ...clientQuiz });
+    }
+
+    if (req.method === "POST" && parts[0] === "quiz" && parts[1] === "grade") {
+      const body = await readBody(req);
+      if (!body.testId || !body.studentId) return fail(res, 400, "testId و studentId مطلوبان");
+      const test = await repo.getTest(body.testId);
+      if (!test) return fail(res, 404, "الاختبار غير موجود");
+
+      const answerRows = test.answer_key || test.answerKey || [];
+      const questions = (test.questions || []).map((q) => {
+        const key = answerRows.find((r) => r.qid === q.id);
+        return { ...q, answer: key?.answer, explanation: key?.explanation, skill: key?.skill || q.skill };
+      });
+
+      const graded = await gradeAttempt({
+        questions,
+        answers: body.answers || {},
+        studentId: body.studentId,
+        lessonId: (test.lesson_ids || test.lessonIds || [])[0] || null
+      });
+
+      const lessonId = graded.lessonId;
+      const analysis = await analyzeErrors({
+        subjectId: test.subject_id,
+        lessonId,
+        perQuestion: graded.perQuestion,
+        questions
+      });
+
+      const step = lessonId
+        ? await masteryNextStep({
+            studentId: body.studentId,
+            subjectId: test.subject_id,
+            lessonId,
+            scorePct: graded.scorePct,
+            weakSkills: analysis.weakSkills
+          })
+        : null;
+
+      await repo.saveAttempt({
+        id: crypto.randomUUID(),
+        test_id: test.id,
+        student_id: body.studentId,
+        lesson_id: lessonId,
+        answers: body.answers || {},
+        score_pct: graded.scorePct,
+        per_question: graded.perQuestion,
+        weak_skills: analysis.weakSkills,
+        duration_seconds: body.durationSeconds || null
+      });
+
+      return ok(res, {
+        scorePct: graded.scorePct,
+        correct: graded.correct,
+        total: graded.total,
+        perQuestion: graded.perQuestion,
+        errorAnalysis: analysis,
+        nextStep: step
+      });
+    }
+
+    /* ---------- study plan ---------- */
+    if (req.method === "GET" && parts[0] === "students" && parts[1] && parts[2] === "plan") {
+      if (!parts[3]) {
+        return fail(res, 400, "أضف معرف المادة: /api/students/:id/plan/:subjectId");
+      }
+      const plan = await buildStudyPlan({ studentId: parts[1], subjectId: parts[3] });
+      await repo.savePlan(parts[1], plan.plan);
+      return ok(res, plan);
+    }
+
+    /* ---------- factory (standalone) ---------- */
+    if (req.method === "GET" && parts[0] === "factory" && parts[1] === "kinds") {
+      return ok(res, { kinds: FACTORY_KINDS });
+    }
+
+    if (req.method === "POST" && parts[0] === "factory" && parts[1] === "produce") {
+      if (!isAdmin(req, url)) return fail(res, 401, "غير مصرح — أضف ADMIN_SECRET");
+      const body = await readBody(req);
+      const kind = String(body.kind || "");
+      const subjectId = body.subjectId;
+      if (!subjectId && kind !== "diagnostic") return fail(res, 400, "subjectId مطلوب");
+
+      let doc;
+      const lessonId = body.lessonId || (Array.isArray(body.lessonIds) ? body.lessonIds[0] : null);
+      if (kind === "worksheet") {
+        doc = await produceWorksheet({ subjectId, lessonIds: body.lessonIds || [], count: body.count || 8, title: body.title });
+      } else if (kind === "exam") {
+        const produced = await produceExam({
+          subjectId,
+          lessonIds: body.lessonIds || [],
+          count: body.count || 10,
+          difficulty: body.difficulty || null,
+          title: body.title
+        });
+        doc = produced.doc;
+        const key = await produceAnswerKey({ questions: produced.answerQuestions, title: `${doc.title} — نموذج الإجابة` });
+        return ok(res, { document: doc, answerKey: key });
+      } else if (kind === "answer_key") {
+        if (!Array.isArray(body.questions) || !body.questions.length) {
+          return fail(res, 400, "أرسل أسئلة الاختبار في questions");
+        }
+        doc = await produceAnswerKey({ questions: body.questions, title: body.title });
+      } else if (kind === "explanation") {
+        if (!lessonId) return fail(res, 400, "lessonId مطلوب");
+        doc = await produceExplanation({ subjectId, lessonId, style: body.style || "simple", title: body.title });
+      } else if (kind === "drills") {
+        if (!lessonId) return fail(res, 400, "lessonId مطلوب");
+        doc = await produceDrills({ subjectId, lessonId, count: body.count || 9, title: body.title });
+      } else if (kind === "diagnostic") {
+        if (!body.studentId) return fail(res, 400, "studentId مطلوب");
+        doc = await produceDiagnostic({ studentId: body.studentId, subjectId, title: body.title });
+        await repo.saveFactoryOutput({
+          kind: "diagnostic",
+          subject_id: subjectId || null,
+          lesson_ids: [],
+          spec: { studentId: body.studentId },
+          document: doc
+        });
+      } else {
+        return fail(res, 400, "نوع غير معروف. الأنواع: worksheet, exam, answer_key, explanation, drills, diagnostic");
+      }
+
+      if (body.enrich) doc = await enrichWithAi(doc);
+      return ok(res, { document: doc });
+    }
+
+    if (req.method === "GET" && parts[0] === "factory" && parts[1] === "outputs") {
+      const kind = url.searchParams.get("kind") || null;
+      const outputs = await repo.listFactoryOutputs(kind, 30);
+      return ok(res, { outputs });
+    }
+
+    /* ---------- admin (teacher / guardian) ---------- */
+    if (parts[0] === "admin") {
+      if (!isAdmin(req, url)) return fail(res, 401, "غير مصرح — تحقق من ADMIN_SECRET");
+
+      if (req.method === "GET" && parts[1] === "students" && parts[2] && parts[3] === "report") {
+        const student = await repo.getStudent(parts[2]);
+        if (!student) return fail(res, 404, "الطالب غير موجود");
+        const subjectId = url.searchParams.get("subjectId");
+        if (!subjectId) return fail(res, 400, "حدد subjectId");
+        const doc = await produceDiagnostic({ studentId: parts[2], subjectId });
+        return ok(res, { student, report: doc });
+      }
+
+      if (req.method === "GET" && parts[1] === "students") {
+        const students = await repo.listStudents();
+        const withLevels = [];
+        for (const s of students) {
+          const mastery = await repo.listMastery(s.id);
+          const attempts = await repo.listAttempts(s.id, 5);
+          const scores = attempts.map((a) => Number(a.score_pct) || 0);
+          withLevels.push({
+            ...s,
+            masteredLessons: mastery.filter((m) => m.mastered_at).length,
+            lessonsInProgress: mastery.filter((m) => !m.mastered_at && m.attempts > 0).length,
+            lastScore: scores[0] ?? null,
+            avgScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null,
+            lastActivity: attempts[0]?.finished_at || null
+          });
+        }
+        return ok(res, { students: withLevels });
+      }
+
+      if (req.method === "POST" && parts[1] === "tests") {
+        const body = await readBody(req);
+        if (!body.subjectId || !Array.isArray(body.lessonIds) || !body.lessonIds.length) {
+          return fail(res, 400, "subjectId و lessonIds مطلوبان");
+        }
+        const produced = await produceExam({
+          subjectId: body.subjectId,
+          lessonIds: body.lessonIds,
+          count: Math.min(Math.max(Number(body.count) || 10, 1), 30),
+          difficulty: body.difficulty || null,
+          title: body.title
+        });
+        const testId = crypto.randomUUID();
+        await repo.saveTest({
+          id: testId,
+          subjectId: body.subjectId,
+          title: produced.doc.title,
+          lessonIds: body.lessonIds,
+          difficulty: body.difficulty || 2,
+          questionCount: produced.answerQuestions.length,
+          questions: produced.answerQuestions.map((q) => ({
+            id: q.id,
+            kind: q.kind,
+            difficulty: q.difficulty,
+            prompt: q.prompt,
+            options: q.options || [],
+            skill: q.skill || null
+          })),
+          answerKey: produced.answerQuestions.map((q) => ({
+            qid: q.id,
+            answer: q.answer ?? q.correct,
+            explanation: q.explanation || "",
+            skill: q.skill || null
+          })),
+          isAssignment: Boolean(body.isAssignment),
+          assignedTo: body.assignedTo || []
+        });
+        return ok(res, { testId, document: produced.doc });
+      }
+
+      if (req.method === "GET" && parts[1] === "tests") {
+        const tests = await repo.listTests(50);
+        return ok(res, { tests });
+      }
+
+      if (req.method === "GET" && parts[1] === "tests" && parts[2] && parts[3] === "attempt") {
+        const test = await repo.getTest(parts[2]);
+        if (!test) return fail(res, 404, "الاختبار غير موجود");
+        return ok(res, {
+          test: {
+            id: test.id,
+            title: test.title,
+            questions: test.questions,
+            isAssignment: test.is_assignment ?? test.isAssignment,
+            assignedTo: test.assigned_to ?? test.assignedTo
+          }
+        });
+      }
+
+      if (req.method === "POST" && parts[1] === "agents" && parts[2] === "run") {
+        const body = await readBody(req);
+        const agentId = String(body.agent || "");
+        const map = {
+          tutor: () => tutorExplain(body),
+          question_generator: () => generateQuiz(body),
+          level_assessor: () => assessLevel(body),
+          study_planner: () => buildStudyPlan(body),
+          reviewer: () => reviewContent(body),
+          curriculum_analyzer: () => analyzeCurriculumText(body.text, body)
+        };
+        if (!map[agentId]) return fail(res, 400, `وكيل غير معروف. المتاح: ${Object.keys(map).join(", ")}`);
+        const output = await map[agentId]();
+        return ok(res, { agent: agentId, output });
+      }
+
+      if (req.method === "GET" && parts[1] === "runs") {
+        return ok(res, { runs: repo.listAgentRunsMemory() });
+      }
+    }
+
+    return fail(res, 404, "المسار غير موجود");
+  } catch (error) {
+    return fail(res, 500, String(error?.message || "خطأ داخلي"));
+  }
 }
+

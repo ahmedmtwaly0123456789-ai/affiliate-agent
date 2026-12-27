@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "updated": "2026-12-27",
+  "grades": {
+    "g1": "الصف الأول الابتدائي",
+    "g2": "الصف الثاني الابتدائي",
+    "g3": "الصف الثالث الابتدائي",
+    "g4": "الصف الرابع الابتدائي",
+    "g5": "الصف الخامس الابتدائي",
+    "g6": "الصف السادس الابتدائي",
+    "g7": "الصف الأول الإعدادي",
+    "g8": "الصف الثاني الإعدادي",
+    "g9": "الصف الثالث الإعدادي"
+  },
+  "subjects": {
+    "quran": "القرآن الكريم",
+    "arabic": "اللغة العربية",
+    "math": "الرياضيات",
+    "science": "العلوم",
+    "social": "الدراسات الاجتماعية",
+    "english": "اللغة الإنجليزية",
+    "ict": "تكنولوجيا المعلومات والاتصالات",
+    "nahw": "النحو",
+    "sarf": "الصرف",
+    "fiqh": "الفقه",
+    "tawhid": "أصول الدين (التوحيد والتفسير والحديث والسيرة)",
+    "tajwid": "التجويد"
+  },
+  "tracks": [
+    {
+      "id": "general",
+      "name": "التعليم العام",
+      "curriculum": "national",
+      "grades": {
+        "g1": ["arabic", "math"],
+        "g2": ["arabic", "math"],
+        "g3": ["arabic", "math"],
+        "g4": ["arabic", "math", "science", "social", "english"],
+        "g5": ["arabic", "math", "science", "social", "english", "ict"],
+        "g6": ["arabic", "math", "science", "social", "english", "ict"],
+        "g7": ["arabic", "math", "science", "social", "english", "ict"],
+        "g8": ["arabic", "math", "science", "social", "english", "ict"],
+        "g9": ["arabic", "math", "science", "social", "english", "ict"]
+      }
+    },
+    {
+      "id": "azhar",
+      "name": "التعليم الأزهري",
+      "curriculum": "azhar",
+      "grades": {
+        "g1": ["quran", "arabic", "math", "fiqh", "tawhid"],
+        "g2": ["quran", "arabic", "math", "fiqh", "tawhid"],
+        "g3": ["quran", "arabic", "math", "fiqh", "tawhid"],
+        "g4": ["quran", "nahw", "sarf", "math", "fiqh", "tawhid", "tajwid"],
+        "g5": ["quran", "nahw", "sarf", "math", "fiqh", "tawhid", "tajwid"],
+        "g6": ["quran", "nahw", "sarf", "math", "fiqh", "tawhid", "tajwid"],
+        "g7": ["quran", "nahw", "sarf", "math", "fiqh", "tawhid", "tajwid", "english"],
+        "g8": ["quran", "nahw", "sarf", "math", "fiqh", "tawhid", "tajwid", "english"],
+        "g9": ["quran", "nahw", "sarf", "math", "fiqh", "tawhid", "tajwid", "english"]
+      }
+    }
+  ],
+  "notes": [
+    "الخريطة تستند إلى المقررات المعلنة: مكتبة وزارة التربية والتعليم (ekb.moe.gov.eg) وقطاع المعاهد الأزهرية (azhar.eg).",
+    "كل مادة في الخريطة هدف لخط تجميع المناهج؛ الجاهزة منها لها ملف في data/curricula والباقي تنتجه الوكلاء.",
+    "الفقه في الأزهري الإعدادي يُدرَّس على المذاهب (حنفي/شافعي/مالكي) — يُجمع المقرر الافتراضي ثم يُتحقق منه."
+  ]
+}

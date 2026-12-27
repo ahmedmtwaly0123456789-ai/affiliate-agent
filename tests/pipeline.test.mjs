@@ -1,0 +1,309 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import handler from "../api/[...path].js";
+import {
+  PIPELINE_AGENTS,
+  VERIFICATION_POLICY,
+  sourceHunter,
+  sanitizer,
+  verifier,
+  gateReviewer,
+  enricher,
+  questionBuilder
+} from "../lib/pipeline.js";
+import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains } from "../lib/websearch.js";
+import { gradeAnswers } from "../lib/agents.js";
+import { getSubject } from "../lib/curriculum.js";
+
+function makeMockRes() {
+  return {
+    statusCode: 200,
+    headers: {},
+    body: null,
+    setHeader(k, v) {
+      this.headers[k.toLowerCase()] = v;
+    },
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(obj) {
+      this.body = obj;
+      return this;
+    }
+  };
+}
+
+async function callApi(method, path, body = null) {
+  const req = {
+    method,
+    url: `http://localhost/api/${path}`,
+    headers: {},
+    [Symbol.asyncIterator]() {
+      let done = false;
+      return {
+        next() {
+          if (done) return Promise.resolve({ done: true });
+          done = true;
+          return Promise.resolve({ value: Buffer.from(body ? JSON.stringify(body) : ""), done: false });
+        }
+      };
+    }
+  };
+  const res = makeMockRes();
+  await handler(req, res);
+  return res;
+}
+
+/* ---------------- curriculum map ---------------- */
+
+test("curriculum map covers 2 tracks × 9 grades with real subjects", async () => {
+  const res = await callApi("GET", "curriculum/map");
+  assert.equal(res.statusCode, 200);
+  const map = res.body.map;
+  assert.equal(map.tracks.length, 2, "general + azhar");
+  assert.equal(Object.keys(map.grades).length, 9, "grades 1-9");
+
+  const general = map.tracks.find((t) => t.id === "general");
+  const azhar = map.tracks.find((t) => t.id === "azhar");
+  assert.ok(general, "general track exists");
+  assert.ok(azhar, "azhar track exists");
+
+  // general: primary 1-3 has arabic+math only
+  assert.deepEqual(
+    general.grades.g1.map((s) => s.key).sort(),
+    ["arabic", "math"]
+  );
+  // general: from g4 science & social appear
+  assert.ok(general.grades.g4.some((s) => s.key === "science"));
+  assert.ok(general.grades.g4.some((s) => s.key === "social"));
+  // azhar: quran, nahw, fiqh present
+  assert.ok(azhar.grades.g1.some((s) => s.key === "quran"));
+  assert.ok(azhar.grades.g6.some((s) => s.key === "nahw"));
+  assert.ok(azhar.grades.g9.some((s) => s.key === "fiqh"));
+
+  // readiness flags: nahw-g6-azhar should be ready (seed curriculum exists)
+  const nahw = azhar.grades.g6.find((s) => s.key === "nahw");
+  assert.equal(nahw.ready, true, "seed nahw curriculum marked ready");
+  // math g6 general ready via national alias
+  const mathG6 = general.grades.g6.find((s) => s.key === "math");
+  assert.equal(mathG6.ready, true, "seed math-g6 curriculum marked ready");
+  // something not ready
+  const sciG5 = general.grades.g5.find((s) => s.key === "science");
+  assert.equal(sciG5.ready, false, "science g5 not collected yet");
+});
+
+test("seed curricula resolve through both naming conventions", () => {
+  const viaNational = getSubject("math-g6-national");
+  const viaGeneral = getSubject("math-g6-general");
+  assert.ok(viaNational && viaGeneral);
+  assert.equal(viaNational.id, viaGeneral.id);
+});
+
+/* ---------------- pipeline registry + policy ---------------- */
+
+test("pipeline exposes 8 collection agents and a strict verification policy", async () => {
+  const res = await callApi("GET", "pipeline/agents");
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.agents.length, 8);
+  const ids = res.body.agents.map((a) => a.id);
+  assert.deepEqual(ids, [
+    "source_hunter", "collector", "analyst", "sanitizer",
+    "verifier", "enricher", "question_builder", "gate_reviewer"
+  ]);
+  assert.ok(res.body.agents.every((a) => a.name && a.role));
+  assert.equal(res.body.policy.minSourcesPerUnit, 2);
+  assert.equal(res.body.policy.minIndependentDomains, 2);
+});
+
+test("pipeline status lists published curricula with provenance", async () => {
+  const res = await callApi("GET", "pipeline/status");
+  assert.equal(res.statusCode, 200);
+  const list = res.body.curricula;
+  assert.ok(list.length >= 4, "4 seed curricula");
+  const nahw = list.find((c) => c.subjectId === "nahw-g6-azhar");
+  assert.ok(nahw, "azhar nahw listed");
+  assert.equal(nahw.provenance, "seed");
+  assert.ok(nahw.questions >= 50);
+});
+
+/* ---------------- websearch helpers (no network) ---------------- */
+
+test("htmlToText strips scripts, nav and junk", () => {
+  const html = `
+    <html><head><script>evil()</script><style>.x{}</style></head>
+    <body>
+      <nav>القائمة الرئيسية رابط رابط</nav>
+      <header>شعار الموقع</header>
+      <h1>وحدة الأولى: الكسور</h1>
+      <p>الدرس الأول: جمع الكسور المتشابهة.</p>
+      <ul><li>نحتفظ بالمقام</li><li>نجمع البسطين</li></ul>
+      <footer>جميع الحقوق محفوظة</footer>
+      <script>another()</script>
+    </body></html>`;
+  const text = htmlToText(html);
+  assert.ok(text.includes("وحدة الأولى: الكسور"));
+  assert.ok(text.includes("• نحتفظ بالمقام"));
+  assert.ok(!text.includes("evil()"));
+  assert.ok(!text.includes("جميع الحقوق"));
+  assert.ok(!text.includes("القائمة الرئيسية"));
+});
+
+test("domainTrust ranks ministry/azhar highest and blocks video/social domains", () => {
+  assert.equal(domainTrust("https://ekb.moe.gov.eg/book/1"), 1.0);
+  assert.equal(domainTrust("https://azhar.eg/student"), 1.0);
+  assert.ok(domainTrust("https://aladwaa.com/x") > domainTrust("https://random-blog.org/x"));
+  assert.equal(domainTrust("https://unknown.example.com/x"), 0.25);
+
+  assert.ok(isBlockedDomain("https://www.youtube.com/watch?v=1"));
+  assert.ok(isBlockedDomain("https://facebook.com/groups/1"));
+  assert.ok(!isBlockedDomain("https://aladwaa.com/lesson"));
+});
+
+test("countIndependentDomains counts distinct hosts", () => {
+  assert.equal(
+    countIndependentDomains(["https://a.com/1", "https://a.com/2", "https://b.com/1"]),
+    2
+  );
+  assert.equal(countIndependentDomains(["https://x.com/1"]), 1);
+});
+
+/* ---------------- sanitizer (deterministic fallback) ---------------- */
+
+test("sanitizer dedupes lessons and strips junk lines", async () => {
+  const units = [
+    {
+      id: "u1",
+      title: "الوحدة الأولى",
+      lessons: [
+        { id: "l1", title: "جمع الكسور", summary: "ملخص", content: "قاعدة 1\nاضغط هنا لتحميل الكتاب\nشارك الصفحة", skills: [] },
+        { id: "l2", title: "جمع  الكسور", summary: "", content: "", skills: [] }, // duplicate after normalization
+        { id: "l3", title: "طرح الكسور", summary: "", content: "", skills: [] }
+      ]
+    }
+  ];
+  const out = await sanitizer({ units, pages: [] });
+  assert.equal(out.units[0].lessons.length, 2, "duplicate removed");
+  assert.ok(out.removedCount >= 1);
+  const l1 = out.units[0].lessons[0];
+  assert.ok(!l1.content.includes("اضغط هنا"));
+  assert.ok(!l1.content.includes("شارك"));
+  assert.ok(l1.content.includes("قاعدة 1"));
+});
+
+/* ---------------- verifier (dual-source policy core) ---------------- */
+
+test("verifier marks units by source independence and official boost", async () => {
+  const pages = [
+    { url: "https://ekb.moe.gov.eg/1", text: "x", trust: 1.0 },
+    { url: "https://aladwaa.com/1", text: "x", trust: 0.65 },
+    { url: "https://aladwaa.com/2", text: "x", trust: 0.65 }
+  ];
+  const units = [
+    { id: "u1", title: "قوية", sources: [1, 2] },       // 2 sources, 2 domains, official
+    { id: "u2", title: "ضعيفة", sources: [3] },          // single non-official domain
+    { id: "u3", title: "مكرر النطاق", sources: [2, 3] }  // 2 sources but same domain
+  ];
+  const out = await verifier({ subject: "الرياضيات", grade: "g6", track: "general", units, pages });
+
+  const u1 = out.unitReports.find((r) => r.unitId === "u1");
+  assert.equal(u1.status, "verified");
+  assert.equal(u1.hasOfficialSource, true);
+  assert.ok(u1.confidence >= VERIFICATION_POLICY.minOverallConfidence);
+
+  const u2 = out.unitReports.find((r) => r.unitId === "u2");
+  assert.ok(u2.status !== "verified", "single weak source is not verified");
+
+  const u3 = out.unitReports.find((r) => r.unitId === "u3");
+  assert.equal(u3.independentDomains, 1, "same domain counted once");
+  assert.ok(u3.status !== "verified" || u3.confidence < u1.confidence);
+
+  assert.ok(out.summary.total === 3);
+  assert.ok(out.summary.verified >= 1);
+});
+
+/* ---------------- gate reviewer ---------------- */
+
+test("gate reviewer blocks empty curricula and weak verification", async () => {
+  const blocked = await gateReviewer({
+    subject: "اختبار",
+    grade: "g6",
+    units: [],
+    verification: { summary: { rejected: 2, verified: 0, needsReview: 0, overallConfidence: 0.3 } },
+    questionStats: { total: 0 }
+  });
+  assert.equal(blocked.approved, false);
+  assert.ok(blocked.blockers.length >= 2);
+
+  const approved = await gateReviewer({
+    subject: "اختبار",
+    grade: "g6",
+    units: [{ id: "u1", title: "و", lessons: [{ id: "l1", title: "د", questions: [{}] }] }],
+    verification: { summary: { rejected: 0, verified: 3, needsReview: 0, overallConfidence: 0.9 } },
+    questionStats: { total: 9 }
+  });
+  assert.equal(approved.approved, true);
+});
+
+/* ---------------- question builder (seed mode, no AI) ---------------- */
+
+test("question builder keeps bank questions and tags new ones", async () => {
+  const units = [
+    {
+      id: "u1",
+      title: "الوحدة",
+      lessons: [
+        {
+          id: "l1",
+          title: "جمع الكسور",
+          skills: ["جمع المتشابهة"],
+          content: "قاعدة",
+          questions: [{ id: "l1-q1", kind: "mcq", difficulty: 1, prompt: "س", options: ["أ"], answer: "أ", explanation: "ت" }]
+        }
+      ]
+    }
+  ];
+  const out = await questionBuilder({ subject: "رياضيات", grade: "g6", units });
+  // without AI key, existing bank questions pass through
+  assert.equal(out.units[0].lessons[0].questions.length, 1);
+  assert.equal(out.totalQuestions, 1);
+});
+
+/* ---------------- cross-curriculum grading integrity ---------------- */
+
+test("seeded Azhar nahw questions grade correctly", () => {
+  const subject = getSubject("nahw-g6-azhar");
+  assert.ok(subject, "nahw curriculum");
+  const lesson = subject.units[0].lessons[0];
+  const questions = lesson.questions.filter((q) => q.kind === "mcq").slice(0, 5);
+  // answer everything correctly → 100%
+  const answers = Object.fromEntries(questions.map((q) => [q.id, q.answer]));
+  const result = gradeAnswers(questions, answers);
+  assert.equal(result.scorePct, 100);
+  // answer wrong → 0
+  const wrong = Object.fromEntries(questions.map((q) => [q.id, "إجابة أخرى"]));
+  const result2 = gradeAnswers(questions, wrong);
+  assert.equal(result2.scorePct, 0);
+});
+
+test("g7 and g9 math seed answers are computationally correct", () => {
+  const g7 = getSubject("math-g7-national");
+  const g9 = getSubject("math-g9-national");
+  assert.ok(g7 && g9);
+  // find the pythagoras question and verify numerically
+  const g9Pyth = g9.units[2].lessons[0].questions.find((q) => q.prompt.includes("الوتر"));
+  const match = g9Pyth.prompt.match(/(\d+)\s*سم و\s*(\d+)\s*سم/);
+  const [a, b] = [Number(match[1]), Number(match[2])];
+  const c = Math.sqrt(a * a + b * b);
+  assert.equal(g9Pyth.answer, String(c), "hypotenuse computed correctly");
+});
+
+/* ---------------- pipeline run API (no AI → stops safely) ---------------- */
+
+test("POST pipeline/run validates input", async () => {
+  let res = await callApi("POST", "pipeline/run", {});
+  assert.equal(res.statusCode, 400);
+
+  res = await callApi("POST", "pipeline/run", { subject: "الرياضيات" });
+  assert.equal(res.statusCode, 400);
+});
