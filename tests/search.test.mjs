@@ -44,3 +44,33 @@ test("quota error cools the search provider down; retired model (404) disables a
   assert.equal(classifyProviderFailure(404), "configuration_error");
   assert.equal(classifyProviderFailure(429), "quota_exhausted");
 });
+
+import { pickModel } from "../lib/ai.js";
+test("model discovery prefers current chat models and skips non-chat ones", () => {
+  assert.equal(pickModel(["whisper-large-v3", "llama-guard-4", "llama-3.1-8b-instant", "llama-3.3-70b-versatile"], "groq"), "llama-3.3-70b-versatile");
+  assert.equal(pickModel(["text-embedding-3", "gpt-4o", "gpt-4o-mini"], "openai"), "gpt-4o-mini");
+  assert.equal(pickModel(["gemini-x-flash-lite", "gemini-x-flash", "gemini-x-pro"], "gemini"), "gemini-x-flash");
+  assert.equal(pickModel(["whisper"], "groq"), null);
+});
+
+test("a retired model (404) is replaced by a discovered one and the call succeeds", async () => {
+  const realFetch = globalThis.fetch;
+  process.env.GROQ_API_KEY = "gk";
+  const { aiComplete } = await import("../lib/ai.js");
+  const seen = [];
+  globalThis.fetch = async (url, init) => {
+    const u = String(url);
+    seen.push(u);
+    if (u.endsWith("/models")) return new Response(JSON.stringify({ data: [{ id: "whisper-x" }, { id: "llama-4-scout" }] }), { status: 200 });
+    const model = JSON.parse(init.body).model;
+    if (model === "llama-3.3-70b-versatile") return new Response(JSON.stringify({ error: { message: "model does not exist" } }), { status: 404 });
+    return new Response(JSON.stringify({ choices: [{ message: { content: "مرحبا" } }] }), { status: 200 });
+  };
+  try {
+    assert.equal(await aiComplete("s", "u"), "مرحبا");
+    assert.ok(seen.some((u) => u.endsWith("/models")));
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.GROQ_API_KEY;
+  }
+});

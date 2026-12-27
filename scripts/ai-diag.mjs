@@ -8,7 +8,7 @@ console.log("Search providers configured:", searchProvidersConfigured().join(", 
 // one call per provider: ask the router repeatedly until each provider has been tried or enough rounds pass
 const seen = new Map();
 for (let i = 0; i < providers.length * 3 && seen.size < providers.length; i += 1) {
-  const { value, attempts } = await aiJsonWithDiagnostics("أجب بـ JSON فقط", 'أعد {"ok": true}', { maxTokens: 64, timeoutMs: 30000 });
+  const { value, attempts } = await aiJsonWithDiagnostics("أجب بـ JSON فقط", 'أعد {"ok": true}', { maxTokens: 1024, timeoutMs: 30000 });
   for (const a of attempts) if (!seen.has(a.provider) || a.status === "success") seen.set(a.provider, a);
   if (!value && attempts.length === 0) break;
 }
