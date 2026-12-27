@@ -16,7 +16,7 @@ import {
 import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains, isPublicAddress } from "../lib/websearch.js";
 import { gradeAnswers } from "../lib/agents.js";
 import { getSubject } from "../lib/curriculum.js";
-import { buildStatements } from "../lib/curriculum-store.js";
+import { buildStatements, recordCurriculumReviews, listCurriculumVersions, listCurriculumReviews } from "../lib/curriculum-store.js";
 
 function makeMockRes() {
   return {
@@ -405,4 +405,28 @@ test("curriculum version and review history endpoints require admin auth", async
     if (previous.admin === undefined) delete process.env.ADMIN_SECRET; else process.env.ADMIN_SECRET = previous.admin;
     if (previous.legacy === undefined) delete process.env.CRM_ADMIN_SECRET; else process.env.CRM_ADMIN_SECRET = previous.legacy;
   }
+});
+
+
+test("review verdicts and version history use parameterized database operations", async () => {
+  const calls = [];
+  const adapter = {
+    async exec(statements) { calls.push({ type: "exec", statements }); },
+    async all(sql, params) { calls.push({ type: "all", sql, params }); return []; }
+  };
+  const peerReviews = {
+    reviewers: [
+      { reviewerId: "subject_matter_reviewer", status: "completed", approved: true, summary: "سليم", issues: [] },
+      { reviewerId: "pedagogy_reviewer", status: "completed", approved: true, summary: "سليم", issues: [] },
+      { reviewerId: "assessment_reviewer", status: "completed", approved: false, summary: "ملاحظة", issues: [{ severity: "major", issue: "خطأ" }] }
+    ]
+  };
+  const saved = await recordCurriculumReviews("00000000-0000-0000-0000-000000000001", "math-g5", peerReviews, { adapter });
+  assert.equal(saved, 3);
+  assert.equal(calls[0].statements.length, 3);
+  assert.ok(calls[0].statements.every(([sql]) => sql.includes("INSERT INTO curriculum_reviews")));
+  await listCurriculumVersions("math-g5", 500, { adapter });
+  await listCurriculumReviews("00000000-0000-0000-0000-000000000001", { adapter });
+  assert.deepEqual(calls[1].params, ["math-g5", 100], "history limit is capped");
+  assert.deepEqual(calls[2].params, ["00000000-0000-0000-0000-000000000001"]);
 });
