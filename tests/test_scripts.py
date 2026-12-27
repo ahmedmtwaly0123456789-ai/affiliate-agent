@@ -122,13 +122,6 @@ class AffiliateScriptsTests(unittest.TestCase):
         self.assertIsNone(affiliate_networks.normalize_impact_entry({**entry, "Url": "http://insecure.example"}))
         self.assertIsNone(affiliate_networks.normalize_impact_entry({"Name": "x"}))
 
-    def test_cj_normalization_needs_link_and_advertiser(self):
-        entry = {"id": "p1", "title": "Course", "link": "https://www.anrdoezrs.net/click-1", "advertiserId": "99",
-                 "price": {"amount": 19.5, "currency": "USD"}}
-        item = affiliate_networks.normalize_cj_entry(entry)
-        self.assertEqual((item["network"], item["product_id"], item["price_display"]), ("cj", "99:p1", "$19.50"))
-        self.assertIsNone(affiliate_networks.normalize_cj_entry({**entry, "advertiserId": ""}))
-
     def test_discovery_keywords_rotate(self):
         first = affiliate_networks.discovery_settings(0)["keywords"]
         later = affiliate_networks.discovery_settings(1)["keywords"]

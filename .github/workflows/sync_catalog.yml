@@ -18,13 +18,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Discover and enrich products (Impact, CJ)
+      - name: Discover and enrich products (Impact)
         env:
           AFFILIATE_NETWORKS: ${{ vars.AFFILIATE_NETWORKS }}
           IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
           IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
-          CJ_COMPANY_ID: ${{ secrets.CJ_COMPANY_ID }}
-          CJ_ACCESS_TOKEN: ${{ secrets.CJ_ACCESS_TOKEN }}
           DISCOVERY_KEYWORDS: ${{ vars.DISCOVERY_KEYWORDS }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}

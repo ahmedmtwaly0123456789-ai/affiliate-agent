@@ -1,4 +1,4 @@
-"""Automatic product discovery from Impact and CJ Affiliate, with AI enrichment.
+"""Automatic product discovery from Impact, with AI enrichment.
 
 Each run searches a few rotating keywords on every configured network, keeps products
 that have the partner's own tracking link, asks the model for an honest pro/con, and
@@ -19,9 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from affiliate_networks import (
     discovery_settings,
-    fetch_cj_products,
     fetch_impact_items,
-    normalize_cj_entry,
     normalize_impact_entry,
 )
 from common import check_url, generate_with_gemini, load_catalog, save_catalog, utc_now_iso
@@ -96,10 +94,8 @@ def build_item(normalized: dict[str, Any], extra: dict[str, Any]) -> dict[str, A
 
 def fetchers(keyword: str) -> dict[str, Callable[[], tuple[list, Callable]]]:
     sid, token = os.environ.get("IMPACT_ACCOUNT_SID", "").strip(), os.environ.get("IMPACT_AUTH_TOKEN", "").strip()
-    cid, pat = os.environ.get("CJ_COMPANY_ID", "").strip(), os.environ.get("CJ_ACCESS_TOKEN", "").strip()
     return {
         "impact": lambda: (fetch_impact_items(sid, token, keyword), normalize_impact_entry) if sid and token else ([], None),
-        "cj": lambda: (fetch_cj_products(cid, pat, keyword), normalize_cj_entry) if cid and pat else ([], None),
     }
 
 

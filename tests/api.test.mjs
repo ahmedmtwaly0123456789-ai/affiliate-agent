@@ -77,8 +77,6 @@ test("buildAffiliateRedirectUrl appends sanitized network sub-ids", () => {
   assert.equal(parsed.searchParams.get("subId1"), "clk_123");
   assert.equal(parsed.searchParams.get("subId2"), "tg_channel");
   assert.equal(parsed.searchParams.get("subId3"), "post_1");
-  const cj = new URL(buildAffiliateRedirectUrl({ ...item, network: "cj" }, { clickId: "abc" }));
-  assert.equal(cj.searchParams.get("sid"), "abc");
 });
 
 test("matchCatalogByQuery favors matching category", () => {

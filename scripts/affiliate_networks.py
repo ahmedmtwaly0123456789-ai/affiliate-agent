@@ -1,6 +1,6 @@
-"""Affiliate network connectors: Impact (Catalogs API) and CJ Affiliate (GraphQL product search).
+"""Affiliate network connector: Impact (Catalogs API).
 
-Both lists come from official publisher APIs and carry the partner's own tracking link.
+The list comes from the official publisher API and carries the partner's own tracking link.
 Parsing is tolerant: a missing field skips the item instead of failing the run.
 """
 
@@ -16,9 +16,8 @@ from typing import Any
 
 UA = "AffiliateAgentBot/2.0"
 IMPACT_BASE = "https://api.impact.com/Mediapartners"
-CJ_URL = "https://ads.api.cj.com/query"
 DEFAULT_KEYWORDS = ["software", "online course", "productivity", "fitness", "business tools", "web hosting"]
-NETWORKS = ("impact", "cj")
+NETWORKS = ("impact",)
 
 
 def _safe_id(value: Any, prefix: str) -> str:
@@ -81,56 +80,6 @@ def normalize_impact_entry(entry: dict[str, Any]) -> dict[str, Any] | None:
         "image_url": str(entry.get("ImageUrl") or ""),
         "priority": 1.1,
         "tags": [t for t in ("impact", str(entry.get("Manufacturer") or "").strip()) if t],
-    }
-
-
-# -------------------------------------------------------------------- CJ
-
-CJ_QUERY = """
-query($company: ID!, $keywords: [String!], $limit: Int) {
-  shoppingProducts(companyId: $company, keywords: $keywords, limit: $limit) {
-    resultList { id title description link imageLink brand productType advertiserId advertiserName price { amount currency } }
-  }
-}
-"""
-
-
-def fetch_cj_products(company_id: str, token: str, keyword: str, limit: int = 25) -> list[dict[str, Any]]:
-    if not company_id or not token or not keyword:
-        return []
-    body = json.dumps({"query": CJ_QUERY, "variables": {"company": company_id, "keywords": [keyword], "limit": limit}}).encode()
-    payload = _request(CJ_URL, {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}, body)
-    if isinstance(payload, dict) and payload.get("errors"):
-        message = str((payload["errors"][0] or {}).get("message", "unknown"))[:200]
-        raise RuntimeError(f"CJ GraphQL error: {message}")
-    products = (((payload or {}).get("data") or {}).get("shoppingProducts") or {}).get("resultList")
-    return [item for item in products or [] if isinstance(item, dict)]
-
-
-def normalize_cj_entry(entry: dict[str, Any]) -> dict[str, Any] | None:
-    advertiser = str(entry.get("advertiserId") or "").strip()
-    pid = str(entry.get("id") or "").strip() or str(entry.get("link") or "").strip()[-40:]
-    name = str(entry.get("title") or "").strip()
-    link = str(entry.get("link") or "").strip()
-    if not advertiser or not pid or not name or not link.startswith("https://"):
-        return None
-    price = entry.get("price") if isinstance(entry.get("price"), dict) else {}
-    return {
-        "network": "cj",
-        "source": "cj_api",
-        "product_id": f"{advertiser}:{pid}",
-        "id": _safe_id(f"{advertiser}-{pid}", "cj"),
-        "name": name,
-        "name_en": name,
-        "category": str(entry.get("productType") or entry.get("brand") or "general"),
-        "lang": "en",
-        "price_display": _money(price.get("amount"), price.get("currency")),
-        "commission_pct": 0,
-        "description": re.sub(r"<[^>]+>", " ", str(entry.get("description") or "")).strip()[:400],
-        "url": link,
-        "image_url": str(entry.get("imageLink") or ""),
-        "priority": 1.1,
-        "tags": [t for t in ("cj", str(entry.get("advertiserName") or "").strip()) if t],
     }
 
 

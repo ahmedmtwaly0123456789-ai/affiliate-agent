@@ -1,8 +1,8 @@
 # مُختار — نظام التسويق بالعمولة السحابي والأوتوماتيكي
 
 نظام متكامل يعمل سحابياً عبر **Vercel + GitHub Actions** بدون خادم خاص، ويغطي:
-- **اختيار وتحديث المنتجات تلقائياً** من شبكتي **Impact** و**CJ Affiliate** مع فحص يومي للروابط وتعطيل المعطّل.
-- **اكتشاف متعدد الشبكات** من Impact وCJ عبر APIs رسمية، مع فحص الروابط ودمج المنتجات في الكتالوج.
+- **اختيار وتحديث المنتجات تلقائياً** من شبكة **Impact** مع فحص يومي للروابط وتعطيل المعطّل.
+- **اكتشاف متعدد الشبكات** من Impact عبر API رسمية، مع فحص الروابط ودمج المنتجات في الكتالوج.
 - **صفحة هبوط عربية/إنجليزية متجاوبة (Link Hub)** على Vercel تُحدَّث تلقائياً من `catalog.json` ومنشورات الذكاء الاصطناعي.
 - **بوت تيليجرام ذكي (Gemini)** يرد على استفسارات المستخدمين بأزرار تصنيفات + أوامر إدارة للمشرف (`/stats`, `/top`, `/post`).
 - **نشر تلقائي متعدد القنوات** مرتين يومياً:
@@ -43,7 +43,7 @@ scripts/
   common.py             # أدوات مشتركة بدون أي مكتبات خارجية
   agent_runtime.py      # Runtime الوكلاء الحقيقي مع Gemini tool-calling
   mcp_server.py         # MCP server لسجل الأدوات
-  affiliate_networks.py # موصّلات Impact وCJ
+  affiliate_networks.py # موصّل Impact
   discover_products.py  # اكتشاف المنتجات وإثرائها عبر Gemini
   content_quality.py    # بوابة الجودة والامتثال
   seo_agent.py          # تحليل Niches وSEO
@@ -74,7 +74,6 @@ scripts/
 | `POSTBACK_SECRET` | Vercel (إلزامي) | رمز سري لحماية رابط `/api/postback`، وبدونه تُرفض الطلبات |
 | `TELEGRAM_WEBHOOK_SECRET` | Vercel (إلزامي للبوت) | يجب أن يطابق `secret_token` المرسل عند تفعيل الـ Webhook |
 | `IMPACT_ACCOUNT_SID` و`IMPACT_AUTH_TOKEN` | GitHub | بيانات واجهة Impact لسرد المنتجات تلقائياً |
-| `CJ_COMPANY_ID` و`CJ_ACCESS_TOKEN` | GitHub | رقم ناشر CJ ورمز الوصول الشخصي |
 | `DATABASE_URL` | Vercel + GitHub | connection string من Neon PostgreSQL |
 | `CRM_ADMIN_SECRET` | Vercel + GitHub | سر حماية واجهات CRM والحملات |
 | `VERCEL_TOKEN` | GitHub | توكن نشر Vercel الآلي |
@@ -98,7 +97,7 @@ curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
 ---
 
 ## 3. ربط تتبع المبيعات التلقائي (Postback)
-في Impact (Event notifications / Postbacks) أو CJ (Postback URL) ضع الرابط التالي. تُرسل الشبكتان معرّف النقرة الذي أضافه المشروع (`subId1` في Impact و`sid` في CJ):
+في Impact (Event notifications / Postbacks) ضع الرابط التالي. تُرسل الشبكة معرّف النقرة الذي أضافه المشروع (`subId1`):
 ```text
 https://<YOUR_VERCEL_DOMAIN>/api/postback?secret=<POSTBACK_SECRET>&event=payment&product_id={product_id}&amount={earning_amount}&cid={cid}&subId1={SubId1}&tx={ActionId}
 ```
@@ -235,18 +234,14 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 
 ## 4.10 اكتشاف المنتجات عبر عدة شبكات
 
-يبحث `scripts/discover_products.py` كل يوم بكلمتين مختارتين بالتناوب من `DISCOVERY_KEYWORDS`:
+يبحث `scripts/discover_products.py` كل يوم بكلمتين مختارتين بالتناوب من `DISCOVERY_KEYWORDS` عبر واجهة Impact Catalogs (بحث العناصر) برابط التتبع الخاص بك. تظهر فقط منتجات المعلنين الذين قبلوك في برامجهم.
 
-- Impact: واجهة Catalogs (بحث العناصر) برابط التتبع الخاص بك.
-- CJ Affiliate: واجهة GraphQL لبحث المنتجات (تحتاج الانضمام لبرامج المعلنين).
-
-تُضاف حتى 4 منتجات جديدة في الدورة، بعد فحص الرابط وكتابة المزايا والعيب بالذكاء الاصطناعي. ClickBank غير مدعوم لأن واجهته الموثقة تخص منتجات حسابك كبائع.
+تُضاف حتى 4 منتجات جديدة في الدورة، بعد فحص الرابط وكتابة المزايا والعيب بالذكاء الاصطناعي. CJ وClickBank غير مدعومين حالياً (ClickBank لأن واجهته الموثقة تخص منتجات حسابك كبائع).
 
 ```text
 IMPACT_ACCOUNT_SID, IMPACT_AUTH_TOKEN
-CJ_COMPANY_ID, CJ_ACCESS_TOKEN
 DISCOVERY_KEYWORDS=software,online course,productivity
-AFFILIATE_NETWORKS=impact,cj
+AFFILIATE_NETWORKS=impact
 DISCOVERY_MAX_ITEMS=12
 ```
 
