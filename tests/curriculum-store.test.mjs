@@ -57,3 +57,18 @@ test("question quality rules", () => {
   assert.match(questionProblem({ kind: "mcq", difficulty: 1, prompt: "سؤال طويل كفاية؟", options: ["أ", "أ", "ج"], answer: "أ" }), /مكررة/);
   assert.match(questionProblem({ kind: "short", difficulty: 5, prompt: "سؤال طويل كفاية؟", answer: "x" }), /صعوبة/);
 });
+
+import { masteryNextStep } from "../lib/agents.js";
+import { listMastery, getMastery, lessonKey, splitLessonKey } from "../lib/repository.js";
+
+test("student progress does not collide between subjects sharing lesson ids", async () => {
+  const sid = "00000000-0000-4000-8000-000000000001";
+  await masteryNextStep({ studentId: sid, subjectId: "math-g6-national", lessonId: "l1", scorePct: 95 });
+  assert.equal((await getMastery(sid, "l1", "math-g6-national")).attempts, 1);
+  assert.equal(await getMastery(sid, "l1", "science-g6-national"), null);
+  await masteryNextStep({ studentId: sid, subjectId: "science-g6-national", lessonId: "l1", scorePct: 40 });
+  const rows = (await listMastery(sid)).map((m) => splitLessonKey(m.lesson_id));
+  assert.equal(rows.length, 2);
+  assert.equal(lessonKey("a", "l1"), "a:l1");
+  assert.equal(lessonKey("a", "a:l1"), "a:l1");
+});

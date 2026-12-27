@@ -168,7 +168,7 @@ function renderUnits() {
 async function refreshLessonBars() {
   try {
     const { mastery } = await api(`students/${state.student.id}/overview`);
-    const byLesson = new Map(mastery.map((m) => [m.lesson_id, m]));
+    const byLesson = new Map(mastery.filter((m) => !m.subject_id || m.subject_id === state.subjectId).map((m) => [m.lesson_id, m]));
     for (const u of state.subject.units) {
       for (const l of u.lessons || []) {
         const m = byLesson.get(l.id);
@@ -526,7 +526,7 @@ async function loadProgress() {
       <div class="stat"><div class="num">${inProgress}</div><div class="lbl">قيد التعلم</div></div>
     `;
 
-    const byLesson = new Map(mastery.map((m) => [m.lesson_id, m]));
+    const byLesson = new Map(mastery.filter((m) => !m.subject_id || m.subject_id === state.subjectId).map((m) => [m.lesson_id, m]));
     $("#progressLessons").innerHTML = (state.subject?.units || [])
       .flatMap((u) => u.lessons || [])
       .map((l) => {

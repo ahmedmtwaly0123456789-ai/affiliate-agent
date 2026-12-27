@@ -45,6 +45,9 @@ import {
   saveCurriculum
 } from "../lib/curriculum.js";
 import * as repo from "../lib/repository.js";
+import { getDatabaseUrl } from "../lib/database.js";
+import { loadCurriculaFromDb } from "../lib/curriculum-store.js";
+import { setDbCurricula, dbCurriculaStale } from "../lib/curriculum.js";
 import {
   tutorExplain,
   tutorReExplain,
@@ -128,6 +131,17 @@ export default async function handler(req, res) {
   const parts = url.pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean);
 
   try {
+    // curricula live in Neon (system of record); files are the fallback
+    if (parts[0] !== "health" && getDatabaseUrl() && dbCurriculaStale()) {
+      try {
+        const fromDb = await loadCurriculaFromDb();
+        if (fromDb) setDbCurricula(fromDb);
+      } catch (e) {
+        console.error("curricula DB load failed, using files:", e?.cause?.message || e?.message);
+        setDbCurricula([]); // mark fresh so we do not retry on every request
+      }
+    }
+
     /* ---------- health ---------- */
     if (req.method === "GET" && parts[0] === "health") {
       return ok(res, {
@@ -136,6 +150,7 @@ export default async function handler(req, res) {
         time: new Date().toISOString(),
         ai: { enabled: isAiEnabled(), provider: aiProvider() },
         storage: repoMode(),
+        curriculaSource: getDatabaseUrl() ? "neon+files" : "files",
         agents: AGENTS.length
       });
     }
@@ -277,10 +292,11 @@ export default async function handler(req, res) {
       ]);
       return ok(res, {
         student,
-        mastery,
+        mastery: mastery.map((m) => ({ ...m, ...repo.splitLessonKey(m.lesson_id) })),
         recentAttempts: attempts.map((a) => ({
           id: a.id,
-          lessonId: a.lesson_id,
+          subjectId: repo.splitLessonKey(a.lesson_id).subject_id,
+          lessonId: repo.splitLessonKey(a.lesson_id).lesson_id,
           score: Number(a.score_pct),
           finishedAt: a.finished_at,
           weakSkills: a.weak_skills
@@ -294,7 +310,7 @@ export default async function handler(req, res) {
       if (!body.subjectId || !body.lessonId) return fail(res, 400, "subjectId و lessonId مطلوبان");
       const studentLevel =
         body.studentId
-          ? (await repo.getMastery(body.studentId, body.lessonId))?.level || 1
+          ? (await repo.getMastery(body.studentId, body.lessonId, body.subjectId))?.level || 1
           : Number(body.level) || 1;
       const result = await tutorExplain({
         subjectId: body.subjectId,
@@ -309,7 +325,7 @@ export default async function handler(req, res) {
       const body = await readBody(req);
       if (!body.subjectId || !body.lessonId) return fail(res, 400, "subjectId و lessonId مطلوبان");
       const studentLevel = body.studentId
-        ? (await repo.getMastery(body.studentId, body.lessonId))?.level || 1
+        ? (await repo.getMastery(body.studentId, body.lessonId, body.subjectId))?.level || 1
         : Number(body.level) || 1;
       const result = await tutorReExplain({
         subjectId: body.subjectId,
@@ -335,13 +351,13 @@ export default async function handler(req, res) {
       });
       await repo.saveChatMessage({
         student_id: body.studentId,
-        lesson_id: body.lessonId || null,
+        lesson_id: repo.lessonKey(body.subjectId, body.lessonId),
         role: "user",
         content: message
       });
       await repo.saveChatMessage({
         student_id: body.studentId,
-        lesson_id: body.lessonId || null,
+        lesson_id: repo.lessonKey(body.subjectId, body.lessonId),
         role: "tutor",
         content: result.reply
       });
@@ -357,7 +373,7 @@ export default async function handler(req, res) {
       if (body.studentId && !difficulty) {
         const assessed = await assessLevel({ studentId: body.studentId, subjectId: body.subjectId });
         difficulty = body.useLessonMastery
-          ? (await repo.getMastery(body.studentId, body.lessonId))?.level || assessed.level
+          ? (await repo.getMastery(body.studentId, body.lessonId, body.subjectId))?.level || assessed.level
           : assessed.level;
       }
       const quiz = await generateQuiz({
@@ -425,7 +441,7 @@ export default async function handler(req, res) {
         id: crypto.randomUUID(),
         test_id: test.id,
         student_id: body.studentId,
-        lesson_id: lessonId,
+        lesson_id: repo.lessonKey(test.subject_id || test.subjectId, lessonId),
         answers: body.answers || {},
         score_pct: graded.scorePct,
         per_question: graded.perQuestion,
