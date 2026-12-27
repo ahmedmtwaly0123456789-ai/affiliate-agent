@@ -3,6 +3,9 @@
   "days": {
     "2026-12-26": {
       "agent_run": 9
+    },
+    "2026-12-27": {
+      "agent_run": 1
     }
   },
   "publish_attempts": {},

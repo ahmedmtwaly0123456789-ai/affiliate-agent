@@ -1,4 +1,24 @@
 {
   "version": 1,
-  "records": []
+  "updated_at": "2026-12-27T06:05:18Z",
+  "records": [
+    {
+      "time": "2026-12-27T06:04:45Z",
+      "agent": "affiliate-testing",
+      "kind": "job",
+      "content": {
+        "job": "monitor",
+        "status": "passed"
+      }
+    },
+    {
+      "time": "2026-12-27T06:05:18Z",
+      "agent": "affiliate-testing",
+      "kind": "job",
+      "content": {
+        "job": "fix",
+        "status": "passed"
+      }
+    }
+  ]
 }
