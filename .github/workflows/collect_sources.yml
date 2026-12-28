@@ -28,6 +28,9 @@ jobs:
   collect:
     runs-on: [self-hosted, egypt]
     timeout-minutes: 350
+    defaults:
+      run:
+        shell: cmd # PowerShell scripts are blocked by the home PC's execution policy
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
