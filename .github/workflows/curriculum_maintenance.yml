@@ -1,0 +1,74 @@
+name: Curriculum Maintenance
+
+# Weekly: the maintenance agent drafts evidence-backed update proposals for published curricula.
+# It never edits live content; proposals wait for admin approval.
+on:
+  schedule:
+    - cron: "0 2 * * 5"   # Friday 04:00 Cairo
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "أقصى عدد مواد"
+        default: "3"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: curriculum-pipeline
+  cancel-in-progress: false
+
+jobs:
+  maintain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+      MOONSHOT_API_KEY: ${{ secrets.MOONSHOT_API_KEY }}
+      KIMI_MODEL: ${{ vars.KIMI_MODEL }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL }}
+      MIXLAYER_API_KEY: ${{ secrets.MIXLAYER_API_KEY }}
+      MIXLAYER_MODEL: ${{ vars.MIXLAYER_MODEL }}
+      ITERACOMPUTE_API_KEY: ${{ secrets.ITERACOMPUTE_API_KEY }}
+      ITERACOMPUTE_MODEL: ${{ vars.ITERACOMPUTE_MODEL }}
+      SILICONFLOW_API_KEY: ${{ secrets.SILICONFLOW_API_KEY }}
+      SILICONFLOW_MODEL: ${{ vars.SILICONFLOW_MODEL }}
+      VAAYA_API_KEY: ${{ secrets.VAAYA_API_KEY }}
+      VAAYA_MODEL: ${{ vars.VAAYA_MODEL }}
+      SYNAP_API_KEY: ${{ secrets.SYNAP_API_KEY }}
+      SYNAP402_MODEL: ${{ vars.SYNAP402_MODEL }}
+      CLOD_API_KEY: ${{ secrets.CLOD_API_KEY }}
+      CLOD_MODEL: ${{ vars.CLOD_MODEL }}
+      SAMBANOVA_API_KEY: ${{ secrets.SAMBANOVA_API_KEY }}
+      SAMBANOVA_MODEL: ${{ vars.SAMBANOVA_MODEL }}
+      POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+      POLLINATIONS_MODEL: ${{ vars.POLLINATIONS_MODEL }}
+      INFERBASE_API_KEY: ${{ secrets.INFERBASE_API_KEY }}
+      INFERBASE_MODEL: ${{ vars.INFERBASE_MODEL }}
+      KIOSAPI_API_KEY: ${{ secrets.KIOSAPI_API_KEY }}
+      KIOSAPI_MODEL: ${{ vars.KIOSAPI_MODEL }}
+      RUNCRATE_API_KEY: ${{ secrets.RUNCRATE_API_KEY }}
+      RUNCRATE_MODEL: ${{ vars.RUNCRATE_MODEL }}
+      AIONLABS_API_KEY: ${{ secrets.AIONLABS_API_KEY }}
+      AIONLABS_MODEL: ${{ vars.AIONLABS_MODEL }}
+      AIHUBMIX_API_KEY: ${{ secrets.AIHUBMIX_API_KEY }}
+      AIHUBMIX_MODEL: ${{ vars.AIHUBMIX_MODEL }}
+      BAZAARLINK_API_KEY: ${{ secrets.BAZAARLINK_API_KEY }}
+      BAZAARLINK_MODEL: ${{ vars.BAZAARLINK_MODEL }}
+      INOLA_API_KEY: ${{ secrets.INOLA_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: node scripts/migrate-db.js
+      - run: node scripts/maintain-curricula.mjs --limit ${{ inputs.limit || 3 }}
