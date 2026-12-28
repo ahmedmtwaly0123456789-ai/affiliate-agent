@@ -541,3 +541,16 @@ test("recoverEvidence accepts only verbatim, topic-bearing quotes",async()=>{
  assert.equal(out.units[0].lessons[0].evidence[0].quote,good);
  assert.equal(out.units[0].lessons[1].evidence.length,0);
 });
+
+test("recoverEvidence corroborates a one-domain lesson from a second domain",async()=>{
+ const { recoverEvidence, lessonEvidence } = await import("../lib/pipeline.js");
+ const t1="يتعلم الطالب في هذا الدرس ضرب الأعداد العشرية بخطوات واضحة ومثال محلول.";
+ const t2="شرح مفصل لدرس ضرب الأعداد العشرية للصف الخامس مع تدريبات متنوعة ومحلولة.";
+ const pages=[{url:"https://a.example/x",text:t1},{url:"https://b.example/y",text:t2}];
+ const lesson={id:"l1",title:"ضرب الأعداد العشرية",evidence:[{source:1,quote:t1}]};
+ const q2="شرح مفصل لدرس ضرب الأعداد العشرية للصف الخامس";
+ const ask=async()=>({value:{lessons:[{id:"l1",evidence:[{source:2,quote:q2}]}]}});
+ const out=await recoverEvidence({units:[{id:"u1",title:"x",lessons:[lesson]}],pages,ask});
+ assert.equal(out.recovered,1);
+ assert.equal(new Set(lessonEvidence(out.units[0].lessons[0],pages).map(e=>e.domain)).size,2);
+});
