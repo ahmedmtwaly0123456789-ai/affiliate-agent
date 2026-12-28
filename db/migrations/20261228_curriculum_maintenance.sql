@@ -1,3 +1,17 @@
+-- Persistent source corpus used by the post-publication maintenance agent.
+CREATE TABLE IF NOT EXISTS source_pages (
+  subject_id TEXT NOT NULL,
+  url TEXT NOT NULL,
+  title TEXT,
+  trust NUMERIC(5,4) NOT NULL DEFAULT 0.25,
+  relevance NUMERIC(5,4),
+  text TEXT NOT NULL,
+  fetched_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (subject_id, url)
+);
+CREATE INDEX IF NOT EXISTS source_pages_subject_fetched_idx
+  ON source_pages(subject_id, fetched_at DESC);
+
 -- Human-reviewed curriculum maintenance proposals; never auto-apply model edits.
 CREATE TABLE IF NOT EXISTS curriculum_maintenance_proposals (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
