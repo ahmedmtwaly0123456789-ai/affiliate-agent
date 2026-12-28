@@ -112,3 +112,21 @@ test("short rate-limit 429 recovers quickly instead of disabling the provider fo
     delete process.env.DEEPSEEK_API_KEY;
   }
 });
+
+import { aiOutageCount, resetAiOutage, aiAvailableNow } from "../lib/ai.js";
+test("an unanswerable AI request is counted as an outage and availability reflects cooldowns", async () => {
+  const realFetch = globalThis.fetch;
+  process.env.OPENAI_API_KEY = "ok";
+  const { aiJsonWithDiagnostics } = await import("../lib/ai.js");
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: "You have no credits remaining" } }), { status: 429 });
+  try {
+    resetAiOutage();
+    const r = await aiJsonWithDiagnostics("s", "u");
+    assert.equal(r.value, null);
+    assert.equal(aiOutageCount(), 1);
+    assert.equal(aiAvailableNow(), false, "provider is cooling down for the day");
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.OPENAI_API_KEY;
+  }
+});
