@@ -48,7 +48,7 @@ for (const item of queue) {
   console.log(`▶ ${item.subjectId} — ${item.subject} / ${item.grade}`);
   try {
     const h = await sourceHunter({ subject: item.subject, grade: item.grade, track: item.track });
-    const c = await collector({ candidates: h.candidates, maxPages: 6, subject: item.subject, grade: item.grade });
+    const c = await collector({ candidates: h.candidates, maxPages: 10, maxFetches: 24, subject: item.subject, grade: item.grade });
     if (!c.pages.length) {
       empty += 1;
       console.log(`  ✗ لا صفحات ذات صلة (مرشحة: ${h.candidates.length}؛ مستبعد: ${c.rejected.map((r) => r.why).slice(0, 3).join(" | ")})`);

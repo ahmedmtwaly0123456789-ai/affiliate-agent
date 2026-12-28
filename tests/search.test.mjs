@@ -74,3 +74,22 @@ test("a retired model (404) is replaced by a discovered one and the call succeed
     delete process.env.GROQ_API_KEY;
   }
 });
+
+import { mergeOutlines, windowAround } from "../lib/pipeline.js";
+test("consensus outline keeps only units that several independent domains agree on", () => {
+  const out = mergeOutlines([
+    { host: "a.com", units: [{ title: "الوحدة الأولى: الأعداد الصحيحة", lessons: ["جمع الأعداد الصحيحة", "طرح الأعداد الصحيحة"] }, { title: "إعلان", lessons: [] }] },
+    { host: "b.com", units: [{ title: "الأعداد الصحيحة", lessons: ["جمع الأعداد الصحيحة"] }] },
+    { host: "c.com", units: [{ title: "الكسور العادية", lessons: ["مقارنة الكسور"] }] }
+  ]);
+  assert.equal(out.length, 1, "الكسور appears on one domain only");
+  assert.equal(out[0].support, 2);
+  assert.deepEqual(out[0].lessons.map((l) => l.support), [2], "lesson seen once is dropped");
+  const trusted = mergeOutlines([{ host: "moe.gov.eg", units: [{ title: "الهندسة", lessons: [] }] }], { trustedHosts: ["moe.gov.eg"] });
+  assert.equal(trusted.length, 1);
+});
+
+test("windowAround centres on the unit title", () => {
+  const text = "ا".repeat(6000) + " وحدة الكسور العادية والمقارنة " + "ب".repeat(6000);
+  assert.ok(windowAround(text, "الكسور العادية", 1500).includes("الكسور"));
+});
