@@ -7,6 +7,9 @@ import {
   applyCurriculumRevisionEdits,
   gateReviewer,
   VERIFICATION_POLICY,
+  groundLessons,
+  lessonEvidence,
+  semanticTitleScore,
   sourceHunter,
   sanitizer,
   verifier,
@@ -174,6 +177,44 @@ test("countIndependentDomains counts distinct hosts", () => {
     2
   );
   assert.equal(countIndependentDomains(["https://x.com/1"]), 1);
+});
+
+/* ---------------- quote-level source grounding ---------------- */
+
+test("grounding accepts semantically matching verbatim evidence and records provenance", () => {
+  const quote = "يتناول الدرس جمع الكسور المتشابهة مع توحيد المقامات ثم جمع البسطين للوصول إلى الناتج الصحيح.";
+  const pages = [{ url: "https://textbook.edu.eg/science", title: "كتاب الرياضيات", text: `فهرس الكتاب. ${quote} نهاية النص.` }];
+  const units = [{ id: "u1", title: "الكسور", lessons: [{
+    id: "l1", title: "إضافة الكسور المتشابهة",
+    evidence: [{ source: 1, quote }]
+  }] }];
+  const result = groundLessons(units, pages);
+  assert.equal(result.units.length, 1);
+  assert.equal(result.units[0].lessons[0].grounded, true);
+  assert.equal(result.units[0].lessons[0].evidence[0].url, pages[0].url);
+  assert.deepEqual(result.dropped, []);
+  assert.ok(semanticTitleScore("جمع الكسور المتشابهة", quote) >= 0.66);
+});
+
+test("grounding rejects invented, mismatched, or missing quotations with an audit reason", () => {
+  const pages = [{ url: "https://textbook.edu.eg", text: "يتناول النص النباتات وأجزاءها ووظائف الجذر والساق والأوراق في حياة النبات." }];
+  const units = [{ id: "u1", title: "الوحدة", lessons: [
+    { id: "l1", title: "الحروب العالمية", evidence: [{ source: 1, quote: "يتناول الدرس الحروب العالمية وأسبابها ونتائجها التاريخية بالتفصيل." }] },
+    { id: "l2", title: "العمليات الحسابية", evidence: [{ source: 1, quote: "هذا اقتباس مختلق لا يظهر في نص الصفحة إطلاقا مهما بحثنا." }] },
+    { id: "l3", title: "النباتات", evidence: [] }
+  ] }];
+  const result = groundLessons(units, pages);
+  assert.equal(result.units.length, 0);
+  assert.equal(result.dropped.length, 3);
+  assert.ok(result.dropped.every((item) => item.reason && Array.isArray(item.candidateSources)));
+  assert.match(result.dropped[0].reason, /غير موجود حرفياً|تطابقاً دلالياً/);
+  assert.match(result.dropped[2].reason, /لم يقدم المحلل اقتباساً/);
+});
+
+test("analyst evidence must reference an existing source and a sufficiently long exact excerpt", () => {
+  const pages = [{ url: "https://book.edu", text: "الدرس يشرح دورة الماء والتبخر والتكاثف والهطول في الطبيعة." }];
+  assert.deepEqual(lessonEvidence({ title: "دورة الماء", evidence: [{ source: 2, quote: "الدرس يشرح دورة الماء والتبخر والتكاثف والهطول في الطبيعة." }] }, pages), []);
+  assert.deepEqual(lessonEvidence({ title: "دورة الماء", evidence: [{ source: 1, quote: "دورة الماء" }] }, pages), []);
 });
 
 /* ---------------- sanitizer (deterministic fallback) ---------------- */
