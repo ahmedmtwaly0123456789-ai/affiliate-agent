@@ -2,6 +2,11 @@ name: Site Check (home runner)
 
 on:
   workflow_dispatch:
+    inputs:
+      urls:
+        description: "روابط للفحص (مفصولة بمسافة) — اتركها فارغة للافتراضي"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -16,3 +21,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node scripts/site-check.mjs
+      - run: node scripts/site-links.mjs ${{ inputs.urls }}
