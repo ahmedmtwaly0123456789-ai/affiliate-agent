@@ -708,9 +708,9 @@ test("acceptance: dashboard computes every metric and evaluates thresholds", asy
 test("pipeline: runCurriculumPipeline exposes gate results and audit chain", async () => {
   process.env.AUDIT_LOG_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "audit-"));
   const { runCurriculumPipeline, pipelineStatus, VERIFICATION_POLICY, PIPELINE_AGENTS } = await import("../lib/pipeline.js");
-  assert.equal(PIPELINE_AGENTS.length, 8);
+  assert.equal(PIPELINE_AGENTS.length, 9);
   const status = pipelineStatus();
-  assert.ok(status.agents.length >= 8);
+  assert.ok(status.agents.length >= 9);
   // without search keys the hunter finds no candidates → run fails closed,
   // and the failure itself is audit-logged with a valid hash chain.
   const result = await runCurriculumPipeline({ subject: "رياضيات", grade: "السادس", track: "general", maxPages: 1, dryRun: true });
