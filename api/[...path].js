@@ -49,7 +49,7 @@ import {
 import * as repo from "../lib/repository.js";
 import { getDatabaseUrl } from "../lib/database.js";
 import { loadCurriculaFromDb, listCurriculumVersions, listCurriculumReviews } from "../lib/curriculum-store.js";
-import { setDbCurricula, dbCurriculaStale } from "../lib/curriculum.js";
+import { setDbCurricula, dbCurriculaStale, curriculumStatusSnapshot } from "../lib/curriculum.js";
 import {
   tutorExplain,
   tutorReExplain,
@@ -208,24 +208,20 @@ export default async function handler(req, res) {
 
     if (req.method === "GET" && parts[0] === "pipeline" && parts[1] === "status") {
       const status = pipelineStatus();
+      let stored = null;
       try {
-        const stored = await loadCurriculaFromDb();
-        if (stored) {
-          status.databaseBacked = true;
-          status.curricula = stored.map((c) => ({
-            subjectId: c.id, name: c.name, grade: c.grade, curriculum: c.curriculum,
-            units: c.units.length,
-            lessons: c.units.reduce((n, u) => n + u.lessons.length, 0),
-            questions: c.units.reduce((n, u) => n + u.lessons.reduce((m, l) => m + l.questions.length, 0), 0),
-            provenance: c.provenance?.pipeline ? "pipeline" : "seed"
-          }));
-        } else {
-          status.databaseBacked = false;
-        }
+        stored = await loadCurriculaFromDb();
+        status.databaseBacked = stored !== null;
       } catch (error) {
         status.databaseBacked = false;
         status.databaseError = String(error?.message || error);
       }
+
+      // An empty database result is not a usable curriculum catalog. Keep the
+      // bundled seed curricula visible until at least one DB curriculum exists.
+      const snapshot = curriculumStatusSnapshot(stored);
+      status.curriculaSource = snapshot.source;
+      status.curricula = snapshot.curricula;
       return ok(res, status);
     }
 
