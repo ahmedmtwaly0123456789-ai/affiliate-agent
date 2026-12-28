@@ -30,6 +30,7 @@ test("new provider model ids are required when no safe default is known",()=>{
   process.env.SILICONFLOW_API_KEY="test";
   delete process.env.SILICONFLOW_MODEL;
   assert.equal(getAiProviders().some(p=>p.id==="siliconflow"),false);
+  assert.equal(isAiEnabled(), getAiProviders().length > 0);
   process.env.SILICONFLOW_MODEL="model-from-live-catalog";
   assert.equal(getAiProviders().some(p=>p.id==="siliconflow"),true);
  } finally {
