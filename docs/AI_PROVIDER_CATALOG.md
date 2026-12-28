@@ -12,21 +12,14 @@ This catalog distinguishes API compatibility from price. **A working API is not 
 | OpenRouter | OpenAI-compatible gateway | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Only models explicitly marked free; other routes may be paid |
 | Gemini | Google Generative Language API (native adapter) | `GEMINI_API_KEY`, `GEMINI_MODEL` | Google account quota applies |
 | Z.AI | OpenAI-compatible | `ZAI_API_KEY`, `ZAI_MODEL` | No free quota assumed |
-| Kimi / Moonshot | OpenAI-compatible, `https://api.moonshot.ai/v1` | `MOONSHOT_API_KEY`, `KIMI_MODEL` | No free API quota verified here; choose a current ID from Moonshot’s model list |
-| NVIDIA NIM | OpenAI-compatible, `https://integrate.api.nvidia.com/v1` | `NVIDIA_API_KEY`, `NVIDIA_MODEL` | Some Build endpoints are marked free; model ID is intentionally required from the live catalog |
 | Mixlayer | OpenAI-compatible, `https://mixlayer.ai/v1` | `MIXLAYER_API_KEY`, `MIXLAYER_MODEL` | Docs show a model named `qwen/qwen3.5-4b-free`; verify current catalog |
 | IteraCompute | OpenAI-compatible, `https://api.iteracompute.com/v1` | `ITERACOMPUTE_API_KEY`, `ITERACOMPUTE_MODEL` | Docs state 3 free Auto test calls in console; API-key use requires a token plan or wallet |
-| SiliconFlow | OpenAI-compatible, `https://api.siliconflow.com/v1` | `SILICONFLOW_API_KEY`, `SILICONFLOW_MODEL` | No free API quota assumed; select model from live catalog |
 | Vaaya | OpenAI-compatible router, `https://vaaya.ai/api/llm/v1` | `VAAYA_API_KEY`, `VAAYA_MODEL` | Metered per token from Vaaya balance |
-| Synap402 | OpenAI-compatible, `https://synap402.com/v1` | `SYNAP_API_KEY`, `SYNAP402_MODEL` | Free-group daily allowance is limited; other models require credits |
-| CLōD | OpenAI-compatible aggregator, `https://api.clod.io/v1` | `CLOD_API_KEY`, `CLOD_MODEL` | Free text models: 50 requests and 200K tokens/day; paid balance/top-ups also exist |
 | SambaNova | OpenAI-compatible, `https://api.sambanova.ai/v1` | `SAMBANOVA_API_KEY`, `SAMBANOVA_MODEL` | SambaCloud has a Free Tier when no payment method is linked; quotas vary by model |
 | Pollinations | OpenAI-compatible, `https://gen.pollinations.ai/v1` | `POLLINATIONS_API_KEY`, `POLLINATIONS_MODEL` | Text API requires a key; usage depends on model/key balance. Legacy free image endpoint is not a free text quota |
 | Inferbase | OpenAI-compatible gateway, `https://api.inferbase.ai/api/v1/inference` | `INFERBASE_API_KEY`, `INFERBASE_MODEL` | Pricing/allowance is account and route dependent; no free quota assumed |
 | KiosAPI | OpenAI-compatible, `https://kiosapi.com/v1` | `KIOSAPI_API_KEY`, `KIOSAPI_MODEL` | Free group available after one-time Telegram verification; use the Free-group key |
-| Runcrate | OpenAI-compatible, `https://api.runcrate.ai/v1` | `RUNCRATE_API_KEY`, `RUNCRATE_MODEL` | Model inference billed from account balance |
 | AionLabs | OpenAI-compatible, `https://api.aionlabs.ai/v1` | `AIONLABS_API_KEY`, `AIONLABS_MODEL` | 20,000 tokens/day free; card verification required but not charged |
-| AIHubMix | OpenAI-compatible, `https://aihubmix.com/v1` | `AIHUBMIX_API_KEY`, `AIHUBMIX_MODEL` | Gateway key and account pricing; no free quota assumed |
 | BazaarLink | OpenAI-compatible, `https://api.bazaarlink.ai/v1` | `BAZAARLINK_API_KEY`, `BAZAARLINK_MODEL` | Model/route prices vary; no free quota assumed |
 
 ## Separate document-security service
@@ -51,20 +44,13 @@ This catalog distinguishes API compatibility from price. **A working API is not 
 
 ## Official documentation checked for the expanded providers
 
-- Moonshot / Kimi: https://platform.kimi.ai/docs
-- NVIDIA NIM: https://build.nvidia.com/
 - Mixlayer: https://docs.mixlayer.com/quickstart
 - IteraCompute: https://iteracompute.com/docs.html
-- SiliconFlow: https://docs.siliconflow.com/
 - Vaaya: https://vaaya.ai/docs/reference/llm
-- Synap402: https://synap402.com/api
-- CLōD: https://app.clod.io/docs
 - SambaNova: https://docs.sambanova.ai/
 - Pollinations: https://gen.pollinations.ai/docs
 - Inferbase: https://inferbase.ai/docs/api
 - KiosAPI: https://kiosapi.mintlify.app/getting-started/free-models
-- Runcrate: https://www.runcrate.ai/docs/welcome/home
 - Aion Labs: https://api.aionlabs.ai/docs/
-- AIHubMix: https://docs.aihubmix.com/en/api-reference/openai-compatible/create-a-chat-completion
 - BazaarLink: https://bazaarlink.ai/en/docs
 - Inola Cordon: https://inola.ai/docs/models/cordon/
