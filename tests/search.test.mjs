@@ -93,3 +93,22 @@ test("windowAround centres on the unit title", () => {
   const text = "ا".repeat(6000) + " وحدة الكسور العادية والمقارنة " + "ب".repeat(6000);
   assert.ok(windowAround(text, "الكسور العادية", 1500).includes("الكسور"));
 });
+
+test("short rate-limit 429 recovers quickly instead of disabling the provider for a day", async () => {
+  const realFetch = globalThis.fetch;
+  process.env.DEEPSEEK_API_KEY = "dk";
+  const { aiComplete } = await import("../lib/ai.js");
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    if (calls === 1) return new Response(JSON.stringify({ error: { message: "Rate limit reached: tokens per minute" } }), { status: 429, headers: { "retry-after": "1" } });
+    return new Response(JSON.stringify({ choices: [{ message: { content: "تم" } }] }), { status: 200 });
+  };
+  try {
+    assert.equal(await aiComplete("s", "u"), null, "first call fails (single provider)");
+    assert.equal(await aiComplete("s", "u"), "تم", "after the 1s cooldown the provider is used again");
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.DEEPSEEK_API_KEY;
+  }
+});
