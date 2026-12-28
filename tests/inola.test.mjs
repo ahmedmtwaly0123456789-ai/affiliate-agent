@@ -50,3 +50,19 @@ test("Cordon rejects malformed responses and does not silently mark them clean",
     /invalid decision payload/
   );
 });
+
+test("Inola screening retries a 429 and then succeeds",async()=>{
+ const { screenIndirectPromptInjection } = await import("../lib/inola.js");
+ let calls=0; const waits=[];
+ const fetchImpl=async()=>{ calls+=1;
+  if (calls<3) return new Response("{}",{status:429,headers:{"retry-after":"2"}});
+  return new Response(JSON.stringify({output:{answers:{injection:{verdict:false,noul:0.01}}}}),{status:200});
+ };
+ const out=await screenIndirectPromptInjection({text:"نص عادي",apiKey:"k",fetchImpl,sleep:async(ms)=>waits.push(ms)});
+ assert.equal(out.verdict,"clean"); assert.equal(calls,3); assert.deepEqual(waits,[2000,2000]);
+});
+test("Inola screening still fails closed after exhausting retries",async()=>{
+ const { screenIndirectPromptInjection } = await import("../lib/inola.js");
+ const fetchImpl=async()=>new Response("{}",{status:429});
+ await assert.rejects(()=>screenIndirectPromptInjection({text:"x",apiKey:"k",fetchImpl,sleep:async()=>{},retries:2}),/HTTP 429/);
+});
