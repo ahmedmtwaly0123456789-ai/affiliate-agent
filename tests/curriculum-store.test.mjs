@@ -29,25 +29,37 @@ test("storeCurriculum returns null without a database and runs statements with a
   assert.ok(n >= 7);
 });
 
-test("grounding drops lessons that no fetched source mentions", () => {
-  const pages = [{ url: "https://a.com", text: "الوحدة الأولى: دورة الماء في الطبيعة" }, { url: "https://b.com", text: "شرح دورة الماء" }];
+test("grounding accepts only lessons with exact, semantically relevant source quotations", () => {
+  const quote = "تحدث دورة الماء في الطبيعة عندما تتبخر المياه بفعل حرارة الشمس ثم يتكاثف بخار الماء ويهطل مطرا.";
+  const pages = [
+    { url: "https://a.com", text: `الوحدة الأولى: ${quote}` },
+    { url: "https://b.com", text: "شرح مبسط لأجزاء النبات ووظائف الجذر والساق والأوراق." }
+  ];
   const { units, dropped } = groundLessons(
-    [{ id: "u1", title: "الماء", lessons: [{ id: "l1", title: "دورة الماء" }, { id: "l2", title: "الكواكب الغازية العملاقة" }] }], pages);
+    [{ id: "u1", title: "الماء", lessons: [
+      { id: "l1", title: "دورة الماء", evidence: [{ source: 1, quote }] },
+      { id: "l2", title: "الكواكب الغازية العملاقة" }
+    ] }], pages);
   assert.equal(units[0].lessons.length, 1);
-  assert.deepEqual(units[0].lessons[0].sources, [1, 2]);
+  assert.deepEqual(units[0].lessons[0].sources, [1]);
+  assert.equal(units[0].lessons[0].evidence[0].quote, quote);
   assert.equal(dropped.length, 1);
+  assert.match(dropped[0].reason, /لم يقدم المحلل اقتباساً/);
   assert.ok(groundedRatio("الألوان", "نص عن الماء") < 0.5);
   assert.equal(normalizeAr("الْمَاءُ"), "الماء");
 });
 
-test("verifier trusts page text, not the model's claimed sources", async () => {
+test("verifier trusts validated quotations, not the model's claimed sources", async () => {
+  const quote = "تحدث دورة الماء في الطبيعة عندما تتبخر المياه بفعل حرارة الشمس ثم يتكاثف بخار الماء ويهطل مطرا.";
   const pages = [
-    { url: "https://ekb.moe.gov.eg/1", text: "دورة الماء", trust: 1 },
-    { url: "https://other.com/1", text: "لا علاقة", trust: 0.65 }
+    { url: "https://ekb.moe.gov.eg/1", text: quote, trust: 1 },
+    { url: "https://other.com/1", text: "هذا النص يتناول أجزاء النبات ووظائف الجذر والساق والأوراق.", trust: 0.65 }
   ];
-  const units = [{ id: "u1", title: "الماء", sources: [1, 2], lessons: [{ id: "l1", title: "دورة الماء" }] }];
+  const units = [{ id: "u1", title: "الماء", sources: [1, 2], lessons: [
+    { id: "l1", title: "دورة الماء", evidence: [{ source: 1, quote }] }
+  ] }];
   const out = await verifier({ subject: "s", grade: "g", track: "general", units, pages });
-  assert.equal(out.unitReports[0].sources, 1, "only the page that really contains the lesson counts");
+  assert.equal(out.unitReports[0].sources, 1, "only the page with validated lesson evidence counts");
   assert.notEqual(out.unitReports[0].status, "verified");
 });
 
