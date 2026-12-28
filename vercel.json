@@ -6,10 +6,7 @@
       "includeFiles": "data/curricula/*.json"
     },
     "api/curriculum/map.js": {
-      "includeFiles": [
-        "data/curricula/*.json",
-        "data/curriculum-map.json"
-      ]
+      "includeFiles": "data/**/*"
     },
     "api/pipeline/status.js": {
       "includeFiles": "data/curricula/*.json"
