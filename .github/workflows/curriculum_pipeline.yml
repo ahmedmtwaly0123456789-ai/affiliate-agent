@@ -73,7 +73,7 @@ jobs:
       SILICONFLOW_MODEL: ${{ vars.SILICONFLOW_MODEL }}
       VAAYA_API_KEY: ${{ secrets.VAAYA_API_KEY }}
       VAAYA_MODEL: ${{ vars.VAAYA_MODEL }}
-      SYNAP402_API_KEY: ${{ secrets.SYNAP402_API_KEY }}
+      SYNAP_API_KEY: ${{ secrets.SYNAP_API_KEY }}
       SYNAP402_MODEL: ${{ vars.SYNAP402_MODEL }}
       CLOD_API_KEY: ${{ secrets.CLOD_API_KEY }}
       CLOD_MODEL: ${{ vars.CLOD_MODEL }}
