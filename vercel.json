@@ -4,6 +4,12 @@
   "functions": {
     "api/[...path].js": {
       "includeFiles": "data/curricula/*.json"
+    },
+    "api/curriculum/map.js": {
+      "includeFiles": "data/**/*"
+    },
+    "api/pipeline/status.js": {
+      "includeFiles": "data/curricula/*.json"
     }
   },
   "headers": [
