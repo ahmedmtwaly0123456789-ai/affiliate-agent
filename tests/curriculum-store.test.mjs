@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildStatements, storeCurriculum, nsId } from "../lib/curriculum-store.js";
+import { curriculumStatusSnapshot } from "../lib/curriculum.js";
 import { groundLessons, groundedRatio, questionProblem, verifier, normalizeAr } from "../lib/pipeline.js";
 
 const curriculum = {
@@ -83,4 +84,20 @@ test("student progress does not collide between subjects sharing lesson ids", as
   assert.equal(rows.length, 2);
   assert.equal(lessonKey("a", "l1"), "a:l1");
   assert.equal(lessonKey("a", "a:l1"), "a:l1");
+});
+
+
+test("pipeline status falls back to bundled seed curricula when Neon is empty", () => {
+  const fileCurricula = [{ id: "math-g6-national", name: "رياضيات", grade: "g6", curriculum: "national", units: [
+    { lessons: [{ questions: [{}, {}] }] }
+  ] }];
+  const emptyDb = curriculumStatusSnapshot([], fileCurricula);
+  assert.equal(emptyDb.source, "files-fallback");
+  assert.equal(emptyDb.curricula.length, 1);
+  assert.equal(emptyDb.curricula[0].subjectId, "math-g6-national");
+  assert.equal(emptyDb.curricula[0].questions, 2);
+
+  const dbCurricula = curriculumStatusSnapshot([{ ...fileCurricula[0], name: "نسخة Neon" }], fileCurricula);
+  assert.equal(dbCurricula.source, "neon");
+  assert.equal(dbCurricula.curricula[0].name, "نسخة Neon");
 });
