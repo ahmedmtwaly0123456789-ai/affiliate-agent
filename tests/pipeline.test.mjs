@@ -528,3 +528,16 @@ test("each peer reviewer must explicitly approve before curriculum publication",
   assert.equal(result.approved, false);
   assert.ok(result.blockers.some((x) => x.includes("لم يمنح موافقة صريحة")));
 });
+
+test("recoverEvidence accepts only verbatim, topic-bearing quotes",async()=>{
+ const { recoverEvidence } = await import("../lib/pipeline.js");
+ const text="يتعلم الطالب في هذا الدرس ضرب الأعداد العشرية بخطوات واضحة ومثال محلول بالتفصيل. نص آخر لا علاقة له.";
+ const pages=[{url:"https://a.example/x",text}];
+ const units=[{id:"u1",title:"الأعداد العشرية",lessons:[{id:"l1",title:"ضرب الأعداد العشرية",evidence:[]},{id:"l2",title:"ضرب الأعداد العشرية",evidence:[]}]}];
+ const good="يتعلم الطالب في هذا الدرس ضرب الأعداد العشرية بخطوات واضحة";
+ const ask=async()=>({value:{lessons:[{id:"l1",evidence:[{source:1,quote:good}]},{id:"l2",evidence:[{source:1,quote:"اقتباس مختلق غير موجود في النص إطلاقاً أبداً"}]}]}});
+ const out=await recoverEvidence({units,pages,ask});
+ assert.equal(out.recovered,1);
+ assert.equal(out.units[0].lessons[0].evidence[0].quote,good);
+ assert.equal(out.units[0].lessons[1].evidence.length,0);
+});
