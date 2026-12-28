@@ -36,6 +36,8 @@ import { fileURLToPath } from "node:url";
 import { AGENTS, MASTERY_THRESHOLD } from "../lib/agents.js";
 import { PIPELINE_AGENTS, CURRICULUM_REVIEW_AGENTS, CURRICULUM_REVISION_AGENT, VERIFICATION_POLICY, pipelineStatus, runCurriculumPipeline } from "../lib/pipeline.js";
 import { isAiEnabled, aiProvider } from "../lib/ai.js";
+import { runTeachingSession, TEACHING_AGENT_ROLES } from "../lib/teaching-orchestrator.js";
+import { proposeCurriculumMaintenance, approveMaintenanceProposal, rejectMaintenanceProposal } from "../lib/curriculum-maintenance.js";
 import { repoMode } from "../lib/repository.js";
 import {
   listSubjects,
@@ -158,7 +160,7 @@ export default async function handler(req, res) {
 
     /* ---------- agents registry ---------- */
     if (req.method === "GET" && parts[0] === "agents") {
-      return ok(res, { agents: AGENTS, masteryThreshold: MASTERY_THRESHOLD });
+      return ok(res, { agents: AGENTS, teachingAgents: TEACHING_AGENT_ROLES, masteryThreshold: MASTERY_THRESHOLD });
     }
 
     /* ---------- curriculum map (tracks × grades × subjects) ---------- */
@@ -336,6 +338,22 @@ export default async function handler(req, res) {
           weakSkills: a.weak_skills
         }))
       });
+    }
+
+    /* ---------- coordinated adaptive teaching session ---------- */
+    if (req.method === "POST" && parts[0] === "teaching" && parts[1] === "session") {
+      const body = await readBody(req);
+      if (!body.studentId || !body.subjectId) {
+        return fail(res, 400, "studentId و subjectId مطلوبان");
+      }
+      const result = await runTeachingSession({
+        studentId: body.studentId,
+        subjectId: body.subjectId,
+        lessonId: body.lessonId || null,
+        style: body.style || "simple",
+        questionCount: Math.min(Math.max(Number(body.questionCount) || 5, 1), 10)
+      });
+      return ok(res, result);
     }
 
     /* ---------- tutor: explain / re-explain / chat ---------- */
@@ -571,6 +589,31 @@ export default async function handler(req, res) {
     if (parts[0] === "admin") {
       res.setHeader("Cache-Control", "no-store");
       if (!isAdmin(req)) return fail(res, 401, "غير مصرح — تحقق من ADMIN_SECRET");
+
+      if (req.method === "POST" && parts[1] === "curriculum" && parts[2] === "maintenance" && parts[3] === "propose") {
+        const body = await readBody(req);
+        if (!body.subjectId) return fail(res, 400, "subjectId مطلوب");
+        const proposal = await proposeCurriculumMaintenance({ subjectId: body.subjectId });
+        return ok(res, proposal);
+      }
+
+      if (req.method === "POST" && parts[1] === "curriculum" && parts[2] === "maintenance" && parts[4] === "approve") {
+        const body = await readBody(req);
+        const result = await approveMaintenanceProposal({
+          proposalId: parts[3],
+          reviewerNotes: body.reviewerNotes || ""
+        });
+        return ok(res, result);
+      }
+
+      if (req.method === "POST" && parts[1] === "curriculum" && parts[2] === "maintenance" && parts[4] === "reject") {
+        const body = await readBody(req);
+        const result = await rejectMaintenanceProposal({
+          proposalId: parts[3],
+          reviewerNotes: body.reviewerNotes || ""
+        });
+        return ok(res, result);
+      }
 
       if (req.method === "GET" && parts[1] === "students" && parts[2] && parts[3] === "report") {
         const student = await repo.getStudent(parts[2]);

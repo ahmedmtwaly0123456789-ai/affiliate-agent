@@ -1,23 +1,51 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyProviderFailure, getAiProviders, parseDiagnosticJson, shuffleProviders } from "../lib/ai.js";
+import { classifyProviderFailure, getAiProviders, parseDiagnosticJson, shuffleProviders, isAiEnabled } from "../lib/ai.js";
 
-test("only configured AI providers are eligible",()=>{
- const names=["OPENAI_API_KEY","GROQ_API_KEY","DEEPSEEK_API_KEY","OPENROUTER_API_KEY","GEMINI_API_KEY","GEMINI_API_KEY_FALLBACK","ZAI_API_KEY"];
- const old=Object.fromEntries(names.map(n=>[n,process.env[n]]));
+const ENV_NAMES=["OPENAI_API_KEY","GROQ_API_KEY","DEEPSEEK_API_KEY","OPENROUTER_API_KEY","GEMINI_API_KEY","GEMINI_API_KEY_FALLBACK","ZAI_API_KEY","MOONSHOT_API_KEY","NVIDIA_API_KEY","MIXLAYER_API_KEY","ITERACOMPUTE_API_KEY","SILICONFLOW_API_KEY","VAAYA_API_KEY","SYNAP_API_KEY","CLOD_API_KEY","SAMBANOVA_API_KEY","POLLINATIONS_API_KEY","INFERBASE_API_KEY","KIOSAPI_API_KEY","RUNCRATE_API_KEY","AIONLABS_API_KEY","AIHUBMIX_API_KEY","BAZAARLINK_API_KEY","INOLA_API_KEY","SILICONFLOW_MODEL","SYNAP402_MODEL","CLOD_MODEL","KIOSAPI_MODEL","RUNCRATE_MODEL","AIONLABS_MODEL","AIHUBMIX_MODEL"];
+
+test("only configured AI providers with a model are eligible",()=>{
+ const old=Object.fromEntries(ENV_NAMES.map(n=>[n,process.env[n]]));
  try {
-  names.forEach(n=>delete process.env[n]);
+  ENV_NAMES.forEach(n=>delete process.env[n]);
   assert.deepEqual(getAiProviders(),[]);
-  process.env.OPENAI_API_KEY="test"; process.env.GROQ_API_KEY="test"; process.env.GEMINI_API_KEY_FALLBACK="test";
-  assert.deepEqual(getAiProviders().map(x=>x.id).sort(),["gemini","groq","openai"]);
- } finally { names.forEach(n=>old[n]===undefined?delete process.env[n]:process.env[n]=old[n]); }
+  assert.equal(isAiEnabled(),false);
+  process.env.OPENAI_API_KEY="test";
+  process.env.GROQ_API_KEY="test";
+  process.env.GEMINI_API_KEY_FALLBACK="test";
+  process.env.CLOD_API_KEY="test";
+  process.env.CLOD_MODEL="some-live-model-id";
+  process.env.INOLA_API_KEY="test";
+  const ids=getAiProviders().map(x=>x.id).sort();
+  assert.deepEqual(ids,["clod","gemini","groq","openai"]);
+  assert.equal(ids.includes("inola"),false);
+ } finally {
+  ENV_NAMES.forEach(n=>old[n]===undefined?delete process.env[n]:process.env[n]=old[n]);
+ }
 });
+
+test("new provider model ids are required when no safe default is known",()=>{
+ const old={SILICONFLOW_API_KEY:process.env.SILICONFLOW_API_KEY,SILICONFLOW_MODEL:process.env.SILICONFLOW_MODEL};
+ try {
+  process.env.SILICONFLOW_API_KEY="test";
+  delete process.env.SILICONFLOW_MODEL;
+  assert.equal(getAiProviders().some(p=>p.id==="siliconflow"),false);
+  assert.equal(isAiEnabled(), getAiProviders().length > 0);
+  process.env.SILICONFLOW_MODEL="model-from-live-catalog";
+  assert.equal(getAiProviders().some(p=>p.id==="siliconflow"),true);
+ } finally {
+  old.SILICONFLOW_API_KEY===undefined?delete process.env.SILICONFLOW_API_KEY:process.env.SILICONFLOW_API_KEY=old.SILICONFLOW_API_KEY;
+  old.SILICONFLOW_MODEL===undefined?delete process.env.SILICONFLOW_MODEL:process.env.SILICONFLOW_MODEL=old.SILICONFLOW_MODEL;
+ }
+});
+
 test("provider shuffle preserves entries and supports deterministic tests",()=>{
  const input=[{id:"a"},{id:"b"},{id:"c"}];
  assert.deepEqual(shuffleProviders(input,()=>0).map(x=>x.id),["b","c","a"]);
  assert.deepEqual(shuffleProviders(input,()=>0.99).map(x=>x.id).sort(),["a","b","c"]);
  assert.deepEqual(input.map(x=>x.id),["a","b","c"]);
 });
+
 test("quota, credential, and transient failures are distinct",()=>{
  assert.equal(classifyProviderFailure(429),"quota_exhausted");
  assert.equal(classifyProviderFailure(402),"quota_exhausted");
@@ -26,8 +54,9 @@ test("quota, credential, and transient failures are distinct",()=>{
  assert.equal(classifyProviderFailure(503),"provider_server_error");
  assert.equal(classifyProviderFailure(400),"request_error");
 });
+
 test("JSON parser accepts objects and fenced JSON only",()=>{
  assert.deepEqual(parseDiagnosticJson('{"ok":true}'),{ok:true});
- assert.deepEqual(parseDiagnosticJson('```json\n{"ok":true}\n```'),{ok:true});
+ assert.deepEqual(parseDiagnosticJson('\u0060\u0060\u0060json\n{"ok":true}\n\u0060\u0060\u0060'),{ok:true});
  assert.equal(parseDiagnosticJson("not json"),null);
 });
