@@ -105,13 +105,13 @@ test("seed curricula resolve through both naming conventions", () => {
 
 /* ---------------- pipeline registry + policy ---------------- */
 
-test("pipeline exposes 8 collection agents and a strict verification policy", async () => {
+test("pipeline exposes 9 collection agents and a strict verification policy", async () => {
   const res = await callApi("GET", "pipeline/agents");
   assert.equal(res.statusCode, 200);
-  assert.equal(res.body.agents.length, 8);
+  assert.equal(res.body.agents.length, 9);
   const ids = res.body.agents.map((a) => a.id);
   assert.deepEqual(ids, [
-    "source_hunter", "collector", "analyst", "sanitizer",
+    "source_hunter", "collector", "inola_cordon", "analyst", "sanitizer",
     "verifier", "enricher", "question_builder", "gate_reviewer"
   ]);
   assert.ok(res.body.agents.every((a) => a.name && a.role));
