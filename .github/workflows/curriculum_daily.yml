@@ -61,10 +61,10 @@ jobs:
         run: |
           git config user.name "curriculum-bot"
           git config user.email "bot@users.noreply.github.com"
-          if git diff --quiet data/curricula data/pipeline; then
+          if [ -z "$(git status --porcelain -- data)" ]; then
             echo "No new curricula files."
           else
-            git add data/curricula data/pipeline
+            git add data
             git commit -m "📚 curriculum: daily fill ($(date -u +%F))"
             git pull --rebase -q origin main && git push
           fi
