@@ -61,6 +61,39 @@ jobs:
       ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
       ZAI_MODEL: ${{ vars.ZAI_MODEL }}
       ZAI_BASE_URL: ${{ vars.ZAI_BASE_URL }}
+      MOONSHOT_API_KEY: ${{ secrets.MOONSHOT_API_KEY }}
+      KIMI_MODEL: ${{ vars.KIMI_MODEL }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL }}
+      MIXLAYER_API_KEY: ${{ secrets.MIXLAYER_API_KEY }}
+      MIXLAYER_MODEL: ${{ vars.MIXLAYER_MODEL }}
+      ITERACOMPUTE_API_KEY: ${{ secrets.ITERACOMPUTE_API_KEY }}
+      ITERACOMPUTE_MODEL: ${{ vars.ITERACOMPUTE_MODEL }}
+      SILICONFLOW_API_KEY: ${{ secrets.SILICONFLOW_API_KEY }}
+      SILICONFLOW_MODEL: ${{ vars.SILICONFLOW_MODEL }}
+      VAAYA_API_KEY: ${{ secrets.VAAYA_API_KEY }}
+      VAAYA_MODEL: ${{ vars.VAAYA_MODEL }}
+      SYNAP402_API_KEY: ${{ secrets.SYNAP402_API_KEY }}
+      SYNAP402_MODEL: ${{ vars.SYNAP402_MODEL }}
+      CLOD_API_KEY: ${{ secrets.CLOD_API_KEY }}
+      CLOD_MODEL: ${{ vars.CLOD_MODEL }}
+      SAMBANOVA_API_KEY: ${{ secrets.SAMBANOVA_API_KEY }}
+      SAMBANOVA_MODEL: ${{ vars.SAMBANOVA_MODEL }}
+      POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+      POLLINATIONS_MODEL: ${{ vars.POLLINATIONS_MODEL }}
+      INFERBASE_API_KEY: ${{ secrets.INFERBASE_API_KEY }}
+      INFERBASE_MODEL: ${{ vars.INFERBASE_MODEL }}
+      KIOSAPI_API_KEY: ${{ secrets.KIOSAPI_API_KEY }}
+      KIOSAPI_MODEL: ${{ vars.KIOSAPI_MODEL }}
+      RUNCRATE_API_KEY: ${{ secrets.RUNCRATE_API_KEY }}
+      RUNCRATE_MODEL: ${{ vars.RUNCRATE_MODEL }}
+      AIONLABS_API_KEY: ${{ secrets.AIONLABS_API_KEY }}
+      AIONLABS_MODEL: ${{ vars.AIONLABS_MODEL }}
+      AIHUBMIX_API_KEY: ${{ secrets.AIHUBMIX_API_KEY }}
+      AIHUBMIX_MODEL: ${{ vars.AIHUBMIX_MODEL }}
+      BAZAARLINK_API_KEY: ${{ secrets.BAZAARLINK_API_KEY }}
+      BAZAARLINK_MODEL: ${{ vars.BAZAARLINK_MODEL }}
+      INOLA_API_KEY: ${{ secrets.INOLA_API_KEY }}
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
       SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
