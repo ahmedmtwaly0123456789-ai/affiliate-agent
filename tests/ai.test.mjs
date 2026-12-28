@@ -60,3 +60,20 @@ test("JSON parser accepts objects and fenced JSON only",()=>{
  assert.deepEqual(parseDiagnosticJson('\u0060\u0060\u0060json\n{"ok":true}\n\u0060\u0060\u0060'),{ok:true});
  assert.equal(parseDiagnosticJson("not json"),null);
 });
+
+test("a provider that rejects temperature is retried once without it",async()=>{
+ const keys=["ITERACOMPUTE_API_KEY"]; const old=process.env.ITERACOMPUTE_API_KEY; const realFetch=globalThis.fetch;
+ const bodies=[];
+ try {
+  process.env.ITERACOMPUTE_API_KEY="k";
+  globalThis.fetch=async(_u,init)=>{
+   const body=JSON.parse(init.body); bodies.push(body);
+   if ("temperature" in body) return new Response(JSON.stringify({error:{message:"temperature is disabled for this model."}}),{status:400});
+   return new Response(JSON.stringify({choices:[{message:{content:"ok"}}]}),{status:200});
+  };
+  const { aiComplete } = await import("../lib/ai.js");
+  const out=await aiComplete("s","u");
+  assert.equal(out,"ok");
+  assert.ok("temperature" in bodies[0] && !("temperature" in bodies[1]));
+ } finally { globalThis.fetch=realFetch; old===undefined?delete process.env[keys[0]]:process.env[keys[0]]=old; }
+});
