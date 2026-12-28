@@ -36,9 +36,9 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
+      # uses the Node.js installed on the home computer (setup-node cannot extract on this runner)
+      - name: Check Node.js
+        run: node -v
       - run: npm ci
       - name: Apply database schema
         run: node scripts/migrate-db.js
