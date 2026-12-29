@@ -46,7 +46,7 @@ try {
   assert(health.service === "smart-tutor-cloud", "Health endpoint returned the wrong service.");
 
   const catalog = await request("subjects");
-  assert(Array.isArray(catalog.subjects) && catalog.subjects.length > 0, "GET /subjects returned no subjects.");
+  assert(Array.isArray(catalog.subjects) && catalog.subjects.length > 0, "GET /subjects returned no verified curricula. Neon may contain seed rows, but only records with status=verified and pipeline provenance are student-visible.");
   const selectedSubject = catalog.subjects.find((subject) => subject.id === "math-g6-national") || catalog.subjects[0];
   const subjectId = selectedSubject.id;
 
