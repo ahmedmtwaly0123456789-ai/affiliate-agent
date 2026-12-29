@@ -194,3 +194,26 @@ test("structured inference falls back after a provider returns invalid JSON", as
   oldDb===undefined?delete process.env.DATABASE_URL:process.env.DATABASE_URL=oldDb;
  }
 });
+
+
+test("provider cooldown cache reconciles rows cleared by another worker", async () => {
+ const { reconcileProviderCooldownStates } = await import("../lib/ai.js");
+ const now=Date.now();
+ const states=new Map([
+  ["openrouter",{until:now+86400000,disabled:false,reason:"quota_exhausted",persisted:true}],
+  ["pollinations",{until:now+3600000,disabled:false,reason:"invalid_json",persisted:true}],
+  ["nvidia",{until:now+60000,disabled:false,reason:"quota_exhausted",persisted:false}],
+  ["gemini",{until:Infinity,disabled:true,persisted:false}]
+ ]);
+ const rows=[
+  {provider_id:"pollinations",cooldown_until:new Date(now+1800000).toISOString(),reason:"invalid_json"},
+  {provider_id:"openai",cooldown_until:new Date(now+300000).toISOString(),reason:"quota_exhausted"}
+ ];
+ reconcileProviderCooldownStates(states,rows,now);
+ assert.equal(states.has("openrouter"),false,"a persisted cooldown deleted by a health check must be removed from memory");
+ assert.equal(states.get("pollinations").until,now+3600000,"a longer in-memory cooldown must not be shortened");
+ assert.equal(states.get("pollinations").reason,"invalid_json");
+ assert.equal(states.get("nvidia").persisted,false,"local state is preserved when a DB write failed");
+ assert.equal(states.get("gemini").disabled,true,"non-persisted model-disable state is preserved");
+ assert.equal(states.get("openai").persisted,true,"new DB cooldown rows are loaded");
+});
