@@ -19,7 +19,7 @@ import {
 } from "../lib/pipeline.js";
 import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains, isPublicAddress } from "../lib/websearch.js";
 import { gradeAnswers } from "../lib/agents.js";
-import { getSubject } from "../lib/curriculum.js";
+import { getSubject, isVerifiedCurriculum } from "../lib/curriculum.js";
 import { buildStatements, recordCurriculumReviews, listCurriculumVersions, listCurriculumReviews } from "../lib/curriculum-store.js";
 
 function makeMockRes() {
