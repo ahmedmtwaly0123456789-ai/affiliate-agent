@@ -26,11 +26,8 @@ concurrency:
 
 jobs:
   collect:
-    runs-on: [self-hosted, egypt]
+    runs-on: ubuntu-latest
     timeout-minutes: 350
-    defaults:
-      run:
-        shell: cmd # PowerShell scripts are blocked by the home PC's execution policy
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
@@ -39,9 +36,11 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
-      # uses the Node.js installed on the home computer (setup-node cannot extract on this runner)
-      - name: Check Node.js
-        run: node -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install PDF text extraction and Arabic OCR
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-ara
       - run: npm ci
       - name: Apply database schema
         run: node scripts/migrate-db.js
