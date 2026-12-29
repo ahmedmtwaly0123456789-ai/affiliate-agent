@@ -18,3 +18,18 @@ for (const provider of catalog) {
 const r = await webSearch("منهج الرياضيات الصف الخامس الابتدائي وزارة التربية والتعليم المصرية", { limit: 5 });
 console.log(`search test: ${r.length} results`);
 for (const x of r) console.log("   ", x.url.slice(0, 90), "|", (x.title || "").slice(0, 50));
+
+if (process.env.DATABASE_URL) {
+  try {
+    const { neon } = await import("@neondatabase/serverless");
+    const sql = neon(process.env.DATABASE_URL);
+    const cooldowns = await sql.query(
+      "SELECT provider_id, cooldown_until FROM ai_provider_cooldowns WHERE cooldown_until > NOW() ORDER BY cooldown_until DESC"
+    );
+    console.log("Persisted quota cooldowns:", cooldowns.map((row) =>
+      `${row.provider_id} until ${new Date(row.cooldown_until).toISOString()}`
+    ).join(", ") || "none");
+  } catch (error) {
+    console.log("Persisted quota cooldown check unavailable:", String(error?.message || error).slice(0, 160));
+  }
+}
