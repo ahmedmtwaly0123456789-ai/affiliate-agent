@@ -1,4 +1,4 @@
-name: Deploy to Vercel
+name: Verify production deployment
 
 on:
   push:
@@ -9,65 +9,36 @@ permissions:
   contents: read
 
 concurrency:
-  group: vercel-deploy
+  group: smart-tutor-production-smoke
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SMOKE_URL: https://affiliate-agent-eight.vercel.app
     steps:
-      - name: Skip when VERCEL_TOKEN is not set
-        if: ${{ env.VERCEL_TOKEN == '' }}
-        run: echo "VERCEL_TOKEN not set; relying on Vercel Git integration."
       - uses: actions/checkout@v4
-        if: ${{ env.VERCEL_TOKEN != '' }}
+
       - uses: actions/setup-node@v4
-        if: ${{ env.VERCEL_TOKEN != '' }}
         with:
           node-version: "22"
-      - name: Install Vercel CLI
-        if: ${{ env.VERCEL_TOKEN != '' }}
-        run: npm i -g vercel@latest
-      - name: Pull Vercel environment
-        if: ${{ env.VERCEL_TOKEN != '' }}
-        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      - name: Deploy to production
-        if: ${{ env.VERCEL_TOKEN != '' }}
-        run: vercel deploy --prod --yes --token="$VERCEL_TOKEN"
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      - name: Health check after deploy
-        if: ${{ env.VERCEL_TOKEN != '' }}
-        run: |
-          URL="https://affiliate-agent-eight.vercel.app"
-          for i in 1 2 3 4 5 6; do
-            if curl --fail --silent --show-error "$URL/api/health" | grep -q '"ok":true'; then
-              echo "Health check passed: $URL/api/health"
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "::error::Production health endpoint did not return ok=true."
-          exit 1
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
-      - name: Install project dependencies for production smoke test
-        if: ${{ env.VERCEL_TOKEN != '' }}
+      - name: Install project dependencies
         run: npm ci
 
-      - name: Smoke test production curriculum and student learning APIs
-        if: ${{ env.VERCEL_TOKEN != '' }}
-        run: npm run smoke:production
-        env:
-          SMOKE_URL: https://affiliate-agent-eight.vercel.app
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Wait for Vercel Git integration and test production APIs
+        shell: bash
+        run: |
+          for attempt in $(seq 1 12); do
+            echo "Production API smoke test attempt ${attempt}/12"
+            if npm run smoke:production; then
+              echo "Production curriculum and student API smoke tests passed."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Production API smoke tests failed after 12 attempts."
+          exit 1
