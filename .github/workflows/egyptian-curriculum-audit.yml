@@ -1,0 +1,131 @@
+name: Egyptian Curriculum Source Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/egyptian-curriculum-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: egyptian-curriculum-audit
+  cancel-in-progress: false
+
+jobs:
+  collect-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+      TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+      BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+      OPENROUTER_SITE_URL: ${{ vars.OPENROUTER_SITE_URL }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY_FALLBACK: ${{ secrets.GEMINI_API_KEY_FALLBACK }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+      ZAI_MODEL: ${{ vars.ZAI_MODEL }}
+      ZAI_BASE_URL: ${{ vars.ZAI_BASE_URL }}
+      MIXLAYER_API_KEY: ${{ secrets.MIXLAYER_API_KEY }}
+      MIXLAYER_MODEL: ${{ vars.MIXLAYER_MODEL }}
+      ITERACOMPUTE_API_KEY: ${{ secrets.ITERACOMPUTE_API_KEY }}
+      ITERACOMPUTE_MODEL: ${{ vars.ITERACOMPUTE_MODEL }}
+      VAAYA_API_KEY: ${{ secrets.VAAYA_API_KEY }}
+      VAAYA_MODEL: ${{ vars.VAAYA_MODEL }}
+      SAMBANOVA_API_KEY: ${{ secrets.SAMBANOVA_API_KEY }}
+      SAMBANOVA_MODEL: ${{ vars.SAMBANOVA_MODEL }}
+      POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+      POLLINATIONS_MODEL: ${{ vars.POLLINATIONS_MODEL }}
+      INFERBASE_API_KEY: ${{ secrets.INFERBASE_API_KEY }}
+      INFERBASE_MODEL: ${{ vars.INFERBASE_MODEL }}
+      KIOSAPI_API_KEY: ${{ secrets.KIOSAPI_API_KEY }}
+      KIOSAPI_MODEL: ${{ vars.KIOSAPI_MODEL }}
+      AIONLABS_API_KEY: ${{ secrets.AIONLABS_API_KEY }}
+      AIONLABS_MODEL: ${{ vars.AIONLABS_MODEL }}
+      BAZAARLINK_API_KEY: ${{ secrets.BAZAARLINK_API_KEY }}
+      BAZAARLINK_MODEL: ${{ vars.BAZAARLINK_MODEL }}
+      MOONSHOT_API_KEY: ${{ secrets.MOONSHOT_API_KEY }}
+      MOONSHOT_MODEL: ${{ vars.MOONSHOT_MODEL }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL }}
+      SILICONFLOW_API_KEY: ${{ secrets.SILICONFLOW_API_KEY }}
+      SILICONFLOW_MODEL: ${{ vars.SILICONFLOW_MODEL }}
+      CLOD_API_KEY: ${{ secrets.CLOD_API_KEY }}
+      CLOD_MODEL: ${{ vars.CLOD_MODEL }}
+      AIHUBMIX_API_KEY: ${{ secrets.AIHUBMIX_API_KEY }}
+      AIHUBMIX_MODEL: ${{ vars.AIHUBMIX_MODEL }}
+      SYNAP_API_KEY: ${{ secrets.SYNAP_API_KEY }}
+      SYNAP402_API_KEY: ${{ secrets.SYNAP402_API_KEY }}
+      SYNAP402_MODEL: ${{ vars.SYNAP402_MODEL }}
+      RUNCRATE_API_KEY: ${{ secrets.RUNCRATE_API_KEY }}
+      RUNCRATE_MODEL: ${{ vars.RUNCRATE_MODEL }}
+      INOLA_API_KEY: ${{ secrets.INOLA_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install PDF extraction and Arabic OCR
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
+      - name: Install dependencies and verify map identifiers
+        run: |
+          npm ci
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const map = JSON.parse(fs.readFileSync('data/curriculum-map.json', 'utf8'));
+          for (const track of map.tracks) {
+            for (const [grade, subjects] of Object.entries(track.grades)) {
+              for (const subject of subjects) {
+                const id = `${subject}-${grade}-${track.curriculum || (track.id === 'general' ? 'national' : track.id)}`;
+                if (!id.endsWith('-national') && !id.endsWith('-azhar')) throw new Error(`Invalid curriculum id: ${id}`);
+              }
+            }
+          }
+          console.log('Curriculum map identifiers match national/azhar subject IDs.');
+          NODE
+      - name: Collect official and Egyptian supplementary source pages with OCR
+        run: |
+          set -e
+          node scripts/collect-sources.mjs --limit 1 --subject-id math-g6-national --force
+          node scripts/collect-sources.mjs --limit 1 --subject-id math-g7-national --force
+          node scripts/collect-sources.mjs --limit 1 --subject-id math-g9-national --force
+          node scripts/collect-sources.mjs --limit 1 --subject-id nahw-g6-azhar --force
+      - name: Run evidence-gated curriculum audits (dry-run only)
+        run: |
+          set +e
+          run_one() {
+            subject="$1"; grade="$2"; track="$3"; subject_id="$4"
+            echo "::group::${subject_id}"
+            node scripts/pipeline-run.mjs --subject "${subject}" --grade "${grade}" --track "${track}" --subject-id "${subject_id}" --max-pages 10 --dry-run
+            status=$?
+            echo "CURRICULUM_AUDIT_RESULT subject_id=${subject_id} exit_code=${status}"
+            echo "::endgroup::"
+          }
+          run_one "الرياضيات" "الصف السادس الابتدائي" "general" "math-g6-national"
+          run_one "الرياضيات" "الصف الأول الإعدادي" "general" "math-g7-national"
+          run_one "الرياضيات" "الصف الثالث الإعدادي" "general" "math-g9-national"
+          run_one "النحو" "الصف السادس الابتدائي" "azhar" "nahw-g6-azhar"
+      - name: Upload audit logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: egyptian-curriculum-audit
+          path: |
+            data/pipeline/
+            data/progress/
+          if-no-files-found: ignore
