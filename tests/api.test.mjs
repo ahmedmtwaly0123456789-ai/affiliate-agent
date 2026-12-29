@@ -160,6 +160,15 @@ test("level assessor starts beginners at level 1", async () => {
   assert.ok(assessed.reason);
 });
 
+/* ---------------- API routing ---------------- */
+
+test("API: rewritten multi-segment route reaches the shared handler", async () => {
+  const res = await callApi("GET", "index?__smart_tutor_route=subjects%2Fmath-g6-national");
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.subject.id, "math-g6-national");
+  assert.ok(res.body.subject.units.length > 0);
+});
+
 /* ---------------- API end-to-end (in-memory mode) ---------------- */
 
 test("API: health, subjects, lesson, student, quiz, grade flow", async () => {
