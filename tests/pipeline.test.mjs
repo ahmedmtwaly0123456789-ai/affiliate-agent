@@ -22,7 +22,7 @@ import {
   enricher,
   questionBuilder
 } from "../lib/pipeline.js";
-import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains, isPublicAddress } from "../lib/websearch.js";
+import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains, isPublicAddress, pdfPageNeedsOcr } from "../lib/websearch.js";
 import { gradeAnswers } from "../lib/agents.js";
 import { mafcGate, explainMafcRejection } from "../lib/gates/mafc.js";
 import { makeEvidenceNode, verifyEvidenceNode } from "../lib/gates/svs.js";
@@ -672,4 +672,10 @@ test("MAFC accepts a verbatim quote from one official Egyptian textbook", () => 
   assert.equal(judged[0].judgments[0].verdict, 1);
   assert.equal(judged[0].judgments[1].verdict, 1);
   assert.equal(result.passed, true);
+});
+
+
+test("PDF extraction identifies sparse pages for OCR in mixed searchable/scanned books", () => {
+  assert.equal(pdfPageNeedsOcr("غلاف الكتاب واسم المادة والصف"), true);
+  assert.equal(pdfPageNeedsOcr("نص الكتاب الرسمي يشرح القواعد والأمثلة والتدريبات. ".repeat(8)), false);
 });
