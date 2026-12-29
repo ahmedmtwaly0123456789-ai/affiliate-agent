@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyProviderFailure, getAiProviders, parseDiagnosticJson, shuffleProviders, isAiEnabled } from "../lib/ai.js";
+import { classifyProviderFailure, getAiProviders, parseDiagnosticJson, shuffleProviders, isAiEnabled, quotaResetAt } from "../lib/ai.js";
 
 const ENV_NAMES=["OPENAI_API_KEY","GROQ_API_KEY","DEEPSEEK_API_KEY","OPENROUTER_API_KEY","GEMINI_API_KEY","GEMINI_API_KEY_FALLBACK","ZAI_API_KEY","MIXLAYER_API_KEY","ITERACOMPUTE_API_KEY","VAAYA_API_KEY","SAMBANOVA_API_KEY","POLLINATIONS_API_KEY","INFERBASE_API_KEY","KIOSAPI_API_KEY","AIONLABS_API_KEY","BAZAARLINK_API_KEY","MOONSHOT_API_KEY","MOONSHOT_MODEL","NVIDIA_MODEL","SILICONFLOW_MODEL","CLOD_MODEL","AIHUBMIX_MODEL","RUNCRATE_MODEL","SYNAP402_MODEL","NVIDIA_API_KEY","SILICONFLOW_API_KEY","CLOD_API_KEY","AIHUBMIX_API_KEY","SYNAP402_API_KEY","SYNAP_API_KEY","RUNCRATE_API_KEY","INOLA_API_KEY","SILICONFLOW_MODEL","SYNAP402_MODEL","CLOD_MODEL","KIOSAPI_MODEL","RUNCRATE_MODEL","AIONLABS_MODEL","AIHUBMIX_MODEL"];
 
@@ -216,4 +216,27 @@ test("provider cooldown cache reconciles rows cleared by another worker", async 
  assert.equal(states.get("nvidia").persisted,false,"local state is preserved when a DB write failed");
  assert.equal(states.get("gemini").disabled,true,"non-persisted model-disable state is preserved");
  assert.equal(states.get("openai").persisted,true,"new DB cooldown rows are loaded");
+});
+
+
+test("daily provider quota messages cool down until the actual UTC reset", () => {
+ const now = Date.parse("2026-12-29T15:28:00.000Z");
+ const response = { headers: { get: () => null } };
+ const until = quotaResetAt(response,
+  "Free plan limit: 50 requests per UTC day. It resets at 00:00 UTC.", now);
+ assert.equal(until, Date.parse("2026-12-30T00:00:05.000Z"));
+});
+
+test("daily quota wording without a clock resets at the next UTC midnight", () => {
+ const now = Date.parse("2026-12-29T23:59:50.000Z");
+ const response = { headers: { get: () => null } };
+ const until = quotaResetAt(response, "Daily quota exhausted", now);
+ assert.equal(until, Date.parse("2026-12-30T00:00:05.000Z"));
+});
+
+test("short rate limits still use their short retry window", () => {
+ const now = Date.parse("2026-12-29T15:28:00.000Z");
+ const response = { headers: { get: () => null } };
+ const until = quotaResetAt(response, "Rate limit exceeded per minute", now);
+ assert.equal(until, now + 65_000);
 });
