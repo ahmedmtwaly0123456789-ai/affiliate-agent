@@ -18,9 +18,11 @@ const request = async (path, options = {}) => {
     ...options,
     headers: { "content-type": "application/json", ...(options.headers || {}) }
   });
-  const data = await response.json().catch(() => ({}));
+  const raw = await response.text();
+  let data = {};
+  try { data = raw ? JSON.parse(raw) : {}; } catch { data = {}; }
   if (!response.ok || data.ok === false) {
-    throw new Error(`API ${path} failed (HTTP ${response.status}): ${data.error || "unexpected response"}`);
+    throw new Error(`API ${path} failed (HTTP ${response.status}): ${data.error || raw.slice(0, 300) || "empty response"}`);
   }
   return data;
 };
