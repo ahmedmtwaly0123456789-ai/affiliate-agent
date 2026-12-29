@@ -66,6 +66,7 @@ jobs:
       CLOD_MODEL: ${{ vars.CLOD_MODEL }}
       AIHUBMIX_API_KEY: ${{ secrets.AIHUBMIX_API_KEY }}
       AIHUBMIX_MODEL: ${{ vars.AIHUBMIX_MODEL }}
+      SYNAP_API_KEY: ${{ secrets.SYNAP_API_KEY }}
       SYNAP402_API_KEY: ${{ secrets.SYNAP402_API_KEY }}
       SYNAP402_MODEL: ${{ vars.SYNAP402_MODEL }}
       RUNCRATE_API_KEY: ${{ secrets.RUNCRATE_API_KEY }}

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { classifyProviderFailure, getAiProviders, parseDiagnosticJson, shuffleProviders, isAiEnabled } from "../lib/ai.js";
 
-const ENV_NAMES=["OPENAI_API_KEY","GROQ_API_KEY","DEEPSEEK_API_KEY","OPENROUTER_API_KEY","GEMINI_API_KEY","GEMINI_API_KEY_FALLBACK","ZAI_API_KEY","MIXLAYER_API_KEY","ITERACOMPUTE_API_KEY","VAAYA_API_KEY","SAMBANOVA_API_KEY","POLLINATIONS_API_KEY","INFERBASE_API_KEY","KIOSAPI_API_KEY","AIONLABS_API_KEY","BAZAARLINK_API_KEY","MOONSHOT_API_KEY","NVIDIA_API_KEY","SILICONFLOW_API_KEY","CLOD_API_KEY","AIHUBMIX_API_KEY","SYNAP402_API_KEY","RUNCRATE_API_KEY","INOLA_API_KEY","SILICONFLOW_MODEL","SYNAP402_MODEL","CLOD_MODEL","KIOSAPI_MODEL","RUNCRATE_MODEL","AIONLABS_MODEL","AIHUBMIX_MODEL"];
+const ENV_NAMES=["OPENAI_API_KEY","GROQ_API_KEY","DEEPSEEK_API_KEY","OPENROUTER_API_KEY","GEMINI_API_KEY","GEMINI_API_KEY_FALLBACK","ZAI_API_KEY","MIXLAYER_API_KEY","ITERACOMPUTE_API_KEY","VAAYA_API_KEY","SAMBANOVA_API_KEY","POLLINATIONS_API_KEY","INFERBASE_API_KEY","KIOSAPI_API_KEY","AIONLABS_API_KEY","BAZAARLINK_API_KEY","MOONSHOT_API_KEY","MOONSHOT_MODEL","NVIDIA_MODEL","SILICONFLOW_MODEL","CLOD_MODEL","AIHUBMIX_MODEL","RUNCRATE_MODEL","SYNAP402_MODEL","NVIDIA_API_KEY","SILICONFLOW_API_KEY","CLOD_API_KEY","AIHUBMIX_API_KEY","SYNAP402_API_KEY","SYNAP_API_KEY","RUNCRATE_API_KEY","INOLA_API_KEY","SILICONFLOW_MODEL","SYNAP402_MODEL","CLOD_MODEL","KIOSAPI_MODEL","RUNCRATE_MODEL","AIONLABS_MODEL","AIHUBMIX_MODEL"];
 
 test("only configured AI providers with a model are eligible",()=>{
  const old=Object.fromEntries(ENV_NAMES.map(n=>[n,process.env[n]]));
@@ -60,4 +60,39 @@ test("a provider that rejects temperature is retried once without it",async()=>{
   assert.equal(out,"ok");
   assert.ok("temperature" in bodies[0] && !("temperature" in bodies[1]));
  } finally { globalThis.fetch=realFetch; old===undefined?delete process.env[keys[0]]:process.env[keys[0]]=old; }
+});
+
+
+test("a quota-exhausted primary is skipped and the next provider answers", async () => {
+ const old=Object.fromEntries(ENV_NAMES.map(n=>[n,process.env[n]]));
+ const oldDb=process.env.DATABASE_URL, realFetch=globalThis.fetch, realRandom=Math.random;
+ let primaryCalls=0, fallbackCalls=0;
+ try {
+  ENV_NAMES.forEach(n=>delete process.env[n]);
+  delete process.env.DATABASE_URL;
+  process.env.OPENAI_API_KEY="test-openai";
+  process.env.GROQ_API_KEY="test-groq";
+  Math.random=()=>0.99; // stable order: OpenAI, then Groq
+  globalThis.fetch=async(url)=>{
+   if(String(url).includes("api.openai.com")) {
+    primaryCalls++;
+    return new Response(JSON.stringify({error:{message:"daily quota exhausted"}}),{status:429});
+   }
+   if(String(url).includes("api.groq.com")) {
+    fallbackCalls++;
+    return new Response(JSON.stringify({choices:[{message:{content:"fallback-ok"}}]}),{status:200});
+   }
+   throw new Error("Unexpected provider endpoint");
+  };
+  const { aiComplete }=await import("../lib/ai.js");
+  assert.equal(await aiComplete("system","user"),"fallback-ok");
+  assert.equal(await aiComplete("system","user"),"fallback-ok");
+  assert.equal(primaryCalls,1,"the exhausted provider must be skipped on the next request");
+  assert.equal(fallbackCalls,2,"the next configured provider must serve both requests");
+ } finally {
+  globalThis.fetch=realFetch;
+  Math.random=realRandom;
+  ENV_NAMES.forEach(n=>old[n]===undefined?delete process.env[n]:process.env[n]=old[n]);
+  oldDb===undefined?delete process.env.DATABASE_URL:process.env.DATABASE_URL=oldDb;
+ }
 });
