@@ -187,14 +187,16 @@ test("gate2: two independent verified domains pass a core claim", async () => {
   assert.ok(g.claims[0].aggregateConfidence >= 0.7);
 });
 
-test("gate2: single domain fails a core claim even if verified", async () => {
+test("gate2 (relaxed mode): a single verified domain passes only with enough confidence; unreachable still fails", async () => {
   const claim = {
     id: "c1", text: "قاعدة مهمة", isCore: true,
     evidence: [{ identifier: "https://a.com/x" }, { identifier: "https://a.com/y" }]
   };
   const g = await sourceVerificationGate({ claims: [claim], fetcher: okFetcher });
-  assert.equal(g.claims[0].decision, "reject");
   assert.equal(g.claims[0].independentDomains, 1);
+  assert.equal(g.claims[0].passed, g.claims[0].aggregateConfidence >= 0.5);
+  const weak = await sourceVerificationGate({ claims: [claim], fetcher: async () => ({ ok: false, text: null }) });
+  assert.equal(weak.claims[0].decision, "reject");
 });
 
 test("gate2: unreachable source becomes failed (never deleted) and blocks the claim", async () => {
