@@ -696,7 +696,7 @@ test("PDF quality check sends garbled text layers to OCR", () => {
 
 
 test("PDF metadata page count and form-feed page boundaries are parsed correctly", () => {
-  assert.equal(parsePdfPageCount("Title: textbook\\nPages: 124\\nPage size: A4"), 124);
+  assert.equal(parsePdfPageCount(["Title: textbook", "Pages: 124", "Page size: A4"].join(String.fromCharCode(10))), 124);
   assert.deepEqual(
     splitPdfTextPages(["cover text", "chapter one", "chapter two"].join(String.fromCharCode(12))),
     ["cover text", "chapter one", "chapter two"]
