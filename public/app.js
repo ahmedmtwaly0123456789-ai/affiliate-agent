@@ -202,6 +202,10 @@ async function openLesson(lessonId) {
   $("#resultCard").classList.add("hidden");
   $("#lessonTitle").textContent = lesson.title;
   $("#lessonSummary").textContent = lesson.summary || "";
+  // Lesson summaries can contain bare TeX from OCR/imported source text.
+  // Typeset them immediately instead of waiting for the AI explanation panel.
+  await window.renderMath?.($("#lessonTitle"));
+  await window.renderMath?.($("#lessonSummary"));
   $("#explanationBox").textContent = "اضغط «اشرح لي الدرس» لتبدأ.";
   $("#lessonStatus").innerHTML = lesson.skills?.length
     ? lesson.skills.map((s) => `<span class="pill">${s}</span>`).join(" ")
