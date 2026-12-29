@@ -705,7 +705,7 @@ test("PDF metadata page count and form-feed page boundaries are parsed correctly
 
 
 test("OCR text wins over a longer but corrupted embedded PDF text layer", () => {
-  const garbled = "SWING | ———_ OO 8 الصف السادس الابتدائي 5 il SS مسي الجن التلميث OLS".repeat(5);
+  const garbled = "SWING | ———_ OO 8 الصف السادس الابتدائي 5 il SS مسي الجن التلميث OLS".repeat(8);
   const readable = "يشرح الكتاب الرسمي مفهوم الأعداد النسبية وطرق تمثيلها على خط الأعداد، ويعرض أمثلة وتدريبات تساعد الطالب على المقارنة والترتيب وحل المسائل.".repeat(3);
   assert.ok(garbled.length > readable.length);
   assert.equal(pdfPageNeedsOcr(garbled), true);
