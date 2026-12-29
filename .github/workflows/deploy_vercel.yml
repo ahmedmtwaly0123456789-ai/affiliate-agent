@@ -48,17 +48,22 @@ jobs:
       - name: Health check after deploy
         if: ${{ env.VERCEL_TOKEN != '' }}
         run: |
-          for i in 1 2 3 4 5; do
-            sleep 10
-            URL=$(vercel inspect --token="$VERCEL_TOKEN" $(vercel ls --token="$VERCEL_TOKEN" 2>/dev/null | head -n 6 | grep -o 'https://[^ ]*' | head -n 1) 2>/dev/null | grep -o 'https://[^ ]*' | head -n 1 || true)
-            if [ -n "$URL" ] && curl -sf "$URL/api/health" | grep -q '"ok":true'; then
+          URL="https://affiliate-agent-eight.vercel.app"
+          for i in 1 2 3 4 5 6; do
+            if curl --fail --silent --show-error "$URL/api/health" | grep -q '"ok":true'; then
               echo "Health check passed: $URL/api/health"
               exit 0
             fi
+            sleep 5
           done
-          echo "Health check could not confirm deployment URL; deploy itself succeeded."
+          echo "::error::Production health endpoint did not return ok=true."
+          exit 1
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+      - name: Install project dependencies for production smoke test
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        run: npm ci
 
       - name: Smoke test production curriculum and student learning APIs
         if: ${{ env.VERCEL_TOKEN != '' }}
