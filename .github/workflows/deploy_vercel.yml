@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
       - name: Skip when VERCEL_TOKEN is not set
         if: ${{ env.VERCEL_TOKEN == '' }}
@@ -58,3 +59,10 @@ jobs:
           echo "Health check could not confirm deployment URL; deploy itself succeeded."
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+      - name: Smoke test production curriculum and student learning APIs
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        run: npm run smoke:production
+        env:
+          SMOKE_URL: https://affiliate-agent-eight.vercel.app
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
