@@ -11,6 +11,7 @@ import {
   lessonEvidence,
   semanticTitleScore,
   sourceHunter,
+  isEgyptianCurriculumPage,
   sanitizer,
   verifier,
   enricher,
@@ -90,10 +91,10 @@ test("curriculum map covers 2 tracks × 9 grades with real subjects", async () =
 
   // readiness flags: nahw-g6-azhar should be ready (seed curriculum exists)
   const nahw = azhar.grades.g6.find((s) => s.key === "nahw");
-  assert.equal(nahw.ready, true, "seed nahw curriculum marked ready");
+  assert.equal(nahw.ready, false, "unverified seed curricula are not marked ready");
   // math g6 general ready via national alias
   const mathG6 = general.grades.g6.find((s) => s.key === "math");
-  assert.equal(mathG6.ready, true, "seed math-g6 curriculum marked ready");
+  assert.equal(mathG6.ready, false, "unverified seed math curriculum is not marked ready");
   // something not ready
   const sciG5 = general.grades.g5.find((s) => s.key === "science");
   assert.equal(sciG5.ready, false, "science g5 not collected yet");
@@ -107,6 +108,13 @@ test("seed curricula resolve through both naming conventions", () => {
 });
 
 /* ---------------- pipeline registry + policy ---------------- */
+
+test("only Egyptian curricula and the requested educational track pass source validation", () => {
+  assert.equal(isEgyptianCurriculumPage("وزارة التربية والتعليم المصرية كتاب الرياضيات الصف السادس الوحدة الأولى", "https://studentbooks.moe.gov.eg/book.pdf", "general"), true);
+  assert.equal(isEgyptianCurriculumPage("منهج الرياضيات للصف السادس في المملكة العربية السعودية", "https://example.com/book.pdf", "general"), false);
+  assert.equal(isEgyptianCurriculumPage("الأزهر الشريف قطاع المعاهد الأزهرية منهج النحو", "https://azhar.eg/book.pdf", "azhar"), true);
+  assert.equal(isEgyptianCurriculumPage("كتاب الرياضيات وزارة التربية والتعليم المصرية", "https://studentbooks.moe.gov.eg/book.pdf", "azhar"), false);
+});
 
 test("pipeline exposes 9 collection agents and a strict verification policy", async () => {
   const res = await callApi("GET", "pipeline/agents");
