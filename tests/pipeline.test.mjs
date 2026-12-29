@@ -15,6 +15,7 @@ import {
   isEgyptianCurriculumPage,
   claimBelongsToUnit,
   claimsForUnits,
+  buildClaimsFromUnits,
   sanitizer,
   verifier,
   enricher,
@@ -23,6 +24,7 @@ import {
 import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains, isPublicAddress } from "../lib/websearch.js";
 import { gradeAnswers } from "../lib/agents.js";
 import { mafcGate, explainMafcRejection } from "../lib/gates/mafc.js";
+import { makeEvidenceNode, verifyEvidenceNode } from "../lib/gates/svs.js";
 import { pdsScore, PERSPECTIVE_POLICY } from "../lib/bias/perspectives.js";
 import { getSubject, isVerifiedCurriculum } from "../lib/curriculum.js";
 import { buildStatements, recordCurriculumReviews, listCurriculumVersions, listCurriculumReviews } from "../lib/curriculum-store.js";
@@ -616,4 +618,35 @@ test("perspective quorum and PDS floor agree for three of four reviewers", () =>
   assert.equal(PERSPECTIVE_POLICY.minEngaged, 3);
   assert.equal(PERSPECTIVE_POLICY.pdsFloor, 0.75);
   assert.equal(pdsScore(reviews), 0.75);
+});
+
+
+test("core claims use validated verbatim lesson evidence, not generated objective text", () => {
+  const quote = "يوضح الكتاب الرسمي خطوات حل المعادلة الخطية ذات المتغير الواحد باستخدام خواص المساواة.";
+  const pages = [{ url: "https://studentbooks.moe.gov.eg/math.pdf", text: quote }];
+  const units = [{
+    id: "u1", title: "المعادلات الخطية",
+    objectives: [{ id: "o1", text: "يحل الطالب المعادلات الخطية" }],
+    lessons: [{ id: "l1", title: "حل المعادلات الخطية", evidence: [{ source: 1, quote }] }]
+  }];
+  const claims = buildClaimsFromUnits(units, pages);
+  assert.equal(claims.length, 1);
+  assert.equal(claims[0].evidence[0].retrievedSnippet, quote);
+  assert.notEqual(claims[0].evidence[0].retrievedSnippet, claims[0].text);
+});
+
+test("SVS verifies the quoted excerpt before paraphrased claim wording", async () => {
+  const quote = "يوضح الكتاب الرسمي خطوات حل المعادلة الخطية ذات المتغير الواحد باستخدام خواص المساواة.";
+  const node = makeEvidenceNode({
+    id: "e1", claimId: "u1:o1",
+    identifier: "https://studentbooks.moe.gov.eg/math.pdf",
+    sourceType: "official_ministry",
+    retrievedSnippet: quote
+  });
+  const result = await verifyEvidenceNode(node, {
+    claimText: "يحل الطالب المعادلات الخطية باستخدام العمليات الجبرية",
+    fetcher: async () => ({ ok: true, text: `نص الكتاب: ${quote}` })
+  });
+  assert.equal(result.verificationStatus, "verified");
+  assert.equal(result.confidence, 0.95);
 });
