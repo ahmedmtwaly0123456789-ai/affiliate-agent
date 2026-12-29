@@ -8,7 +8,7 @@ on:
       - "scripts/ai-diag.mjs"
       - ".github/workflows/provider_health.yml"
   workflow_run:
-    workflows: ["Neon Database Migration"]
+    workflows: ["Neon Database Migration", "CI Checks"]
     types: [completed]
 
 permissions:
