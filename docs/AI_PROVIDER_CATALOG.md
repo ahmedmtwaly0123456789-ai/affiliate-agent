@@ -12,7 +12,7 @@ This catalog distinguishes API compatibility from price. **A working API is not 
 | OpenRouter | OpenAI-compatible gateway | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Only models explicitly marked free; other routes may be paid |
 | Gemini | Google Generative Language API (native adapter) | `GEMINI_API_KEY`, `GEMINI_MODEL` | Google account quota applies |
 | Z.AI | OpenAI-compatible | `ZAI_API_KEY`, `ZAI_MODEL` | No free quota assumed |
-| Mixlayer | OpenAI-compatible, `https://mixlayer.ai/v1` | `MIXLAYER_API_KEY`, `MIXLAYER_MODEL` | Docs show a model named `qwen/qwen3.5-4b-free`; verify current catalog |
+| Mixlayer | OpenAI-compatible, `https://models.mixlayer.ai/v1` | `MIXLAYER_API_KEY`, `MIXLAYER_MODEL` | Docs show a model named `qwen/qwen3.5-4b-free`; verify current catalog |
 | IteraCompute | OpenAI-compatible, `https://api.iteracompute.com/v1` | `ITERACOMPUTE_API_KEY`, `ITERACOMPUTE_MODEL` | Docs state 3 free Auto test calls in console; API-key use requires a token plan or wallet |
 | Vaaya | OpenAI-compatible router, `https://vaaya.ai/api/llm/v1` | `VAAYA_API_KEY`, `VAAYA_MODEL` | Metered per token from Vaaya balance |
 | SambaNova | OpenAI-compatible, `https://api.sambanova.ai/v1` | `SAMBANOVA_API_KEY`, `SAMBANOVA_MODEL` | SambaCloud has a Free Tier when no payment method is linked; quotas vary by model |
@@ -26,7 +26,7 @@ This catalog distinguishes API compatibility from price. **A working API is not 
 | SiliconFlow | OpenAI-compatible, `https://api.siliconflow.com/v1` | `SILICONFLOW_API_KEY`, `SILICONFLOW_MODEL` | Metered service; no free quota assumed |
 | CLōD | OpenAI-compatible, `https://api.clod.io/v1` | `CLOD_API_KEY`, `CLOD_MODEL` | Official docs advertise 50 free text requests and 200K tokens/day for free text models |
 | AIHubMix | OpenAI-compatible, `https://aihubmix.com/v1` | `AIHUBMIX_API_KEY`, `AIHUBMIX_MODEL` | Account/model billing varies; no free quota assumed |
-| Synap402 | OpenAI-compatible, `https://synap402.com/v1` | `SYNAP402_API_KEY`, `SYNAP402_MODEL` | Daily free allowance is documented for eligible models; paid models require credits |
+| Synap402 | OpenAI-compatible, `https://synap402.com/v1` | `SYNAP_API_KEY`, `SYNAP402_MODEL` | Default model `synap-v1` uses automatic routing; daily free allowance applies to eligible accounts/models |
 | Runcrate | OpenAI-compatible, `https://api.runcrate.ai/v1` | `RUNCRATE_API_KEY`, `RUNCRATE_MODEL` | Pay-per-token inference; no free quota assumed |
 
 ## Separate document-security service
