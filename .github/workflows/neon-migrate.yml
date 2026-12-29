@@ -73,9 +73,12 @@ jobs:
               (SELECT COUNT(*)::int FROM questions) AS questions,
               (SELECT COUNT(*)::int FROM curriculum_drafts) AS drafts
           `);
-          console.log("Schema verification:", JSON.stringify(result.rows[0]));
-          console.log("Database row counts:", JSON.stringify(counts.rows[0]));
-          if (Object.values(result.rows[0]).some((value) => value !== true)) {
+          const schemaRow = Array.isArray(result) ? result[0] : result.rows?.[0];
+          const countsRow = Array.isArray(counts) ? counts[0] : counts.rows?.[0];
+          if (!schemaRow || !countsRow) throw new Error("Database verification returned no rows.");
+          console.log("Schema verification:", JSON.stringify(schemaRow));
+          console.log("Database row counts:", JSON.stringify(countsRow));
+          if (Object.values(schemaRow).some((value) => value !== true)) {
             throw new Error("One or more required Smart Tutor tables are missing.");
           }
           NODE
