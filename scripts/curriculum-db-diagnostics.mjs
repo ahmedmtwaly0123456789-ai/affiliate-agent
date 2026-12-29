@@ -15,7 +15,7 @@ async function rows(query) {
 const [subjectStatus, subjectRows, sourceRows, runRows, versionRows] = await Promise.all([
   rows("SELECT status, COUNT(*)::int AS count FROM subjects GROUP BY status ORDER BY status"),
   rows("SELECT id, name, grade, curriculum, status, COALESCE(provenance->>'pipeline','') AS pipeline, confidence, (SELECT COUNT(*)::int FROM units u WHERE u.subject_id=s.id) AS units, (SELECT COUNT(*)::int FROM lessons l WHERE l.subject_id=s.id) AS lessons FROM subjects s ORDER BY id"),
-  rows("SELECT subject_id, COUNT(*)::int AS pages, SUM(LENGTH(text))::int AS chars, MAX(fetched_at) AS latest FROM source_pages GROUP BY subject_id ORDER BY subject_id"),
+  rows("SELECT subject_id, url, title, trust, relevance, LENGTH(text)::int AS chars, LEFT(text, 500) AS preview, fetched_at FROM source_pages WHERE subject_id IN ('math-g6-national','math-g7-national','math-g9-national','nahw-g6-azhar') ORDER BY subject_id, trust DESC, relevance DESC NULLS LAST"),
   rows("SELECT status, COUNT(*)::int AS count FROM pipeline_runs GROUP BY status ORDER BY status"),
   rows("SELECT subject_id, MAX(version)::int AS latest_version, MAX(status) AS latest_status FROM curriculum_versions GROUP BY subject_id ORDER BY subject_id")
 ]);
