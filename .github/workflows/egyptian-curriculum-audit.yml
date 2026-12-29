@@ -7,6 +7,7 @@ on:
       - ".github/workflows/egyptian-curriculum-audit.yml"
       - "lib/pipeline.js"
       - "lib/websearch.js"
+      - "lib/ai.js"
       - "scripts/collect-sources.mjs"
   workflow_dispatch:
 
