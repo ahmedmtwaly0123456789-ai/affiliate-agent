@@ -23,7 +23,7 @@ import {
   enricher,
   questionBuilder
 } from "../lib/pipeline.js";
-import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains, isPublicAddress, pdfPageNeedsOcr } from "../lib/websearch.js";
+import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains, isPublicAddress, pdfPageNeedsOcr, parsePdfPageCount, splitPdfTextPages } from "../lib/websearch.js";
 import { gradeAnswers } from "../lib/agents.js";
 import { mafcGate, explainMafcRejection } from "../lib/gates/mafc.js";
 import { makeEvidenceNode, verifyEvidenceNode } from "../lib/gates/svs.js";
@@ -692,4 +692,13 @@ test("PDF quality check sends garbled text layers to OCR", () => {
   const readableArabic = "يشرح الكتاب الرسمي مفهوم الأعداد النسبية وطرق تمثيلها على خط الأعداد، ويعرض أمثلة وتدريبات تساعد الطالب على المقارنة والترتيب وحل المسائل.".repeat(5);
   assert.equal(pdfPageNeedsOcr(garbled), true);
   assert.equal(pdfPageNeedsOcr(readableArabic), false);
+});
+
+
+test("PDF metadata page count and form-feed page boundaries are parsed correctly", () => {
+  assert.equal(parsePdfPageCount("Title: textbook\\nPages: 124\\nPage size: A4"), 124);
+  assert.deepEqual(
+    splitPdfTextPages(["cover text", "chapter one", "chapter two"].join(String.fromCharCode(12))),
+    ["cover text", "chapter one", "chapter two"]
+  );
 });
