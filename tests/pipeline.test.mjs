@@ -11,6 +11,7 @@ import {
   lessonEvidence,
   semanticTitleScore,
   sourceHunter,
+  officialCurriculumCandidates,
   isEgyptianCurriculumPage,
   sanitizer,
   verifier,
@@ -106,6 +107,18 @@ test("unverified sample curricula fail the student publication gate", () => {
 });
 
 /* ---------------- pipeline registry + policy ---------------- */
+
+test("official curriculum candidates point to the exact current-year Egyptian Ministry files", () => {
+  const g6 = officialCurriculumCandidates({ subject: "الرياضيات", grade: "الصف السادس الابتدائي", track: "general" });
+  const g7 = officialCurriculumCandidates({ subject: "الرياضيات", grade: "الصف الأول الإعدادي", track: "general" });
+  const g9 = officialCurriculumCandidates({ subject: "الرياضيات", grade: "الصف الثالث الإعدادي", track: "general" });
+  assert.match(g6[0].url, /Math_Primary6_T1\\.pdf$/);
+  assert.match(g7[0].url, /Math_Prep1_T1\\.pdf$/);
+  assert.match(g9[0].url, /Math_ar_prep3_t1_Assmt\\.pdf$/);
+  assert.equal(g9[0].sourceKind, "official_ministry_assessments");
+  assert.equal(officialCurriculumCandidates({ subject: "اللغة العربية", grade: "الصف السادس الابتدائي", track: "general" }).length, 0);
+  assert.equal(officialCurriculumCandidates({ subject: "الرياضيات", grade: "الصف السادس الابتدائي", track: "azhar" }).length, 0);
+});
 
 test("only Egyptian curricula and the requested educational track pass source validation", () => {
   assert.equal(isEgyptianCurriculumPage("وزارة التربية والتعليم المصرية كتاب الرياضيات الصف السادس الوحدة الأولى", "https://studentbooks.moe.gov.eg/book.pdf", "general"), true);
