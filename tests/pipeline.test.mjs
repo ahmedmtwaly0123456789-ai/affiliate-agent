@@ -734,8 +734,8 @@ test("official Azhar grade-six Nahw candidate is scoped to the Azhar track", () 
 
 test("OCR PDF relevance requires the requested subject and grade on the same page", () => {
   const title = "الخطة الرسمية الأزهرية 2026/2027 — النحو — الصف السادس الابتدائي";
-  const gradeOnly = title + "\\n[PDF page 1]\\nالصف السادس الابتدائي — موضوعات المرحلة الابتدائية";
-  const matchingPage = title + "\\n[PDF page 1]\\nالصف السادس الابتدائي — النحو — موضوعات المنهج";
+  const gradeOnly = title + "\n[PDF page 1]\nالصف السادس الابتدائي — موضوعات المرحلة الابتدائية";
+  const matchingPage = title + "\n[PDF page 1]\nالصف السادس الابتدائي — النحو — موضوعات المنهج";
   assert.equal(pageRelevance(gradeOnly, "النحو", "الصف السادس الابتدائي"), 0);
   assert.ok(pageRelevance(matchingPage, "النحو", "الصف السادس الابتدائي") >= 0.45);
 });
