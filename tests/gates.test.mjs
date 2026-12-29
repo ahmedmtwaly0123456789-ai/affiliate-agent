@@ -723,3 +723,16 @@ test("pipeline: runCurriculumPipeline exposes gate results and audit chain", asy
     assert.equal(result.auditChainValid, true);
   }
 });
+
+test("relaxSvsForReview: low-confidence core claims become review, failed evidence still blocks", async () => {
+ const { relaxSvsForReview } = await import("../lib/gates/svs.js");
+ const svs={passed:false,summary:{total:2},rejectionReason:"x",claims:[
+  {claimId:"u1:o1",isCore:true,passed:false,hasFailed:false},
+  {claimId:"u2:o1",isCore:true,passed:false,hasFailed:true}]};
+ const out=relaxSvsForReview(svs);
+ assert.deepEqual(out.softClaims,["u1:o1"]);
+ assert.equal(out.claims[0].passed,true); assert.equal(out.claims[1].passed,false);
+ assert.equal(out.passed,false);
+ const only=relaxSvsForReview({...svs,claims:[svs.claims[0]]});
+ assert.equal(only.passed,true); assert.equal(only.rejectionReason,null);
+});
