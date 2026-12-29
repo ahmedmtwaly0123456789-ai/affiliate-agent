@@ -100,3 +100,12 @@ test("pipeline status falls back to bundled seed curricula when Neon is empty", 
   assert.equal(dbCurricula.source, "neon");
   assert.equal(dbCurricula.curricula[0].name, "نسخة Neon");
 });
+
+test("draft statement writes only to curriculum_drafts and is idempotent", async () => {
+  const { buildDraftStatement } = await import("../lib/curriculum-store.js");
+  const [sql, params] = buildDraftStatement({ id: "math-g5-general", units: [] }, { blockers: "x", stats: { a: 1 }, runId: null });
+  assert.match(sql, /INSERT INTO curriculum_drafts/);
+  assert.match(sql, /ON CONFLICT \(subject_id\) DO UPDATE/);
+  assert.doesNotMatch(sql, /subjects|lessons|units/);
+  assert.equal(params[0], "math-g5-general");
+});

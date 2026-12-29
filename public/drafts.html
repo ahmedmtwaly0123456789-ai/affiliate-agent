@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مسودات المناهج (للإدارة)</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#1c2430;--card:#fff;--line:#dfe3ea;--mut:#5c6675;--warn:#a05a00;--acc:#1f5fbf}
+@media(prefers-color-scheme:dark){:root{--bg:#12161c;--fg:#e8ecf2;--card:#1b212a;--line:#2b3340;--mut:#9aa6b6;--warn:#f0b35a;--acc:#7fb0ff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif;padding:16px;max-width:900px;margin-inline:auto}
+h1{font-size:1.3rem}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.warn{color:var(--warn)}.mut{color:var(--mut);font-size:.9rem}
+button,input{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+button{cursor:pointer;background:var(--acc);color:#fff;border:0}a{color:var(--acc);cursor:pointer}
+details{margin:6px 0}summary{cursor:pointer}.q{margin:6px 0;padding-inline-start:12px;border-inline-start:3px solid var(--line)}
+</style>
+</head>
+<body>
+<h1>مسودات المناهج — للمراجعة الإدارية فقط</h1>
+<p class="mut">هذه مناهج بُنيت ولم تجتز كل بوابات النشر. لا تظهر للطلاب، وتحتاج مراجعة بشرية قبل اعتمادها.</p>
+<div class="card"><input id="secret" type="password" placeholder="ADMIN_SECRET" autocomplete="off"> <button id="go">عرض المسودات</button></div>
+<div id="out"></div>
+<script>
+const out=document.getElementById("out"),box=document.getElementById("secret");
+try{box.value=sessionStorage.getItem("adm")||""}catch{}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(path){const r=await fetch(path,{headers:{Authorization:"Bearer "+box.value.trim()}});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||j.message||("HTTP "+r.status));return j.data||j}
+async function list(){out.innerHTML="جارٍ التحميل…";
+ try{try{sessionStorage.setItem("adm",box.value)}catch{}
+  const d=(await api("/api/admin/drafts")).drafts||[];
+  out.innerHTML=d.length?d.map(x=>`<div class="card"><b>${esc(x.subject_id)}</b> · ${esc(x.units)} وحدات<div class="warn">${esc(x.blockers)}</div><div class="mut">${esc(x.updated_at)}</div><a data-id="${esc(x.subject_id)}">فتح المسودة</a><div class="body"></div></div>`).join(""):"<p>لا توجد مسودات بعد.</p>";
+  out.querySelectorAll("a[data-id]").forEach(a=>a.onclick=()=>open(a))}
+ catch(e){out.innerHTML=`<p class="warn">${esc(e.message)}</p>`}}
+async function open(a){const body=a.parentElement.querySelector(".body");body.textContent="…";
+ try{const c=(await api("/api/admin/drafts/"+encodeURIComponent(a.dataset.id))).draft.curriculum;
+  body.innerHTML=(c.units||[]).map(u=>`<details open><summary><b>${esc(u.title)}</b>${u.verification&&u.verification.needsHumanReview?' <span class="warn">(يحتاج مراجعة بشرية)</span>':""}</summary>${(u.lessons||[]).map(l=>`<details><summary>${esc(l.title)}</summary><p>${esc(l.summary)}</p><p>${esc(l.content)}</p>${(l.questions||[]).map(q=>`<div class="q">${esc(q.prompt)}<div class="mut">الإجابة: ${esc(q.answer)}</div></div>`).join("")}</details>`).join("")}</details>`).join("")}
+ catch(e){body.innerHTML=`<p class="warn">${esc(e.message)}</p>`}}
+document.getElementById("go").onclick=list;
+</script>
+</body>
+</html>

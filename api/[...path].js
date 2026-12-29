@@ -48,7 +48,7 @@ import {
 } from "../lib/curriculum.js";
 import * as repo from "../lib/repository.js";
 import { getDatabaseUrl } from "../lib/database.js";
-import { loadCurriculaFromDb, listCurriculumVersions, listCurriculumReviews } from "../lib/curriculum-store.js";
+import { loadCurriculaFromDb, listCurriculumVersions, listCurriculumReviews, listDrafts, getDraft } from "../lib/curriculum-store.js";
 import { setDbCurricula, dbCurriculaStale, curriculumStatusSnapshot } from "../lib/curriculum.js";
 import {
   tutorExplain,
@@ -515,6 +515,15 @@ export default async function handler(req, res) {
       const plan = await buildStudyPlan({ studentId: parts[1], subjectId: parts[3] });
       await repo.savePlan(parts[1], plan.plan);
       return ok(res, plan);
+    }
+
+    /* ---------- unpublished curriculum drafts (admin only; never shown to students) ---------- */
+    if (req.method === "GET" && parts[0] === "admin" && parts[1] === "drafts") {
+      if (!isAdmin(req)) return fail(res, 401, "غير مصرح — أضف ADMIN_SECRET");
+      if (!getDatabaseUrl()) return ok(res, { drafts: [], note: "لا توجد قاعدة بيانات" });
+      if (!parts[2]) return ok(res, { drafts: await listDrafts() });
+      const draft = await getDraft(decodeURIComponent(parts[2]));
+      return draft ? ok(res, { draft }) : fail(res, 404, "المسودة غير موجودة");
     }
 
     /* ---------- factory (standalone) ---------- */
