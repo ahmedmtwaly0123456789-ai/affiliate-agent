@@ -103,6 +103,7 @@ jobs:
           NODE
       - name: Collect official and Egyptian supplementary source pages with OCR
         run: |
+          # Ministry PDFs can exceed 50 MB; websearch.js now allows full textbook downloads.
           set -e
           node scripts/collect-sources.mjs --limit 1 --subject-id math-g6-national --force
           node scripts/collect-sources.mjs --limit 1 --subject-id math-g7-national --force
