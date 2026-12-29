@@ -23,7 +23,7 @@ import {
   enricher,
   questionBuilder
 } from "../lib/pipeline.js";
-import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains, isPublicAddress, pdfPageNeedsOcr, parsePdfPageCount, splitPdfTextPages } from "../lib/websearch.js";
+import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains, isPublicAddress, pdfPageNeedsOcr, chooseBetterPdfPageText, parsePdfPageCount, splitPdfTextPages } from "../lib/websearch.js";
 import { gradeAnswers } from "../lib/agents.js";
 import { mafcGate, explainMafcRejection } from "../lib/gates/mafc.js";
 import { makeEvidenceNode, verifyEvidenceNode } from "../lib/gates/svs.js";
@@ -701,4 +701,15 @@ test("PDF metadata page count and form-feed page boundaries are parsed correctly
     splitPdfTextPages(["cover text", "chapter one", "chapter two"].join(String.fromCharCode(12))),
     ["cover text", "chapter one", "chapter two"]
   );
+});
+
+
+test("OCR text wins over a longer but corrupted embedded PDF text layer", () => {
+  const garbled = "SWING | ———_ OO 8 الصف السادس الابتدائي 5 il SS مسي الجن التلميث OLS".repeat(5);
+  const readable = "يشرح الكتاب الرسمي مفهوم الأعداد النسبية وطرق تمثيلها على خط الأعداد، ويعرض أمثلة وتدريبات تساعد الطالب على المقارنة والترتيب وحل المسائل.".repeat(3);
+  assert.ok(garbled.length > readable.length);
+  assert.equal(pdfPageNeedsOcr(garbled), true);
+  assert.equal(pdfPageNeedsOcr(readable), false);
+  assert.equal(chooseBetterPdfPageText(garbled, readable), readable);
+  assert.equal(chooseBetterPdfPageText(readable, garbled), readable);
 });
