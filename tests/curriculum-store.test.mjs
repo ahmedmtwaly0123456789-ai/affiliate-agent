@@ -86,19 +86,25 @@ test("student progress does not collide between subjects sharing lesson ids", as
 });
 
 
-test("pipeline status falls back to bundled seed curricula when Neon is empty", () => {
+test("pipeline status hides unverified seed curricula and lists verified Neon curricula", () => {
   const fileCurricula = [{ id: "math-g6-national", name: "رياضيات", grade: "g6", curriculum: "national", units: [
     { lessons: [{ questions: [{}, {}] }] }
-  ] }];
+  }];
   const emptyDb = curriculumStatusSnapshot([], fileCurricula);
   assert.equal(emptyDb.source, "files-fallback");
-  assert.equal(emptyDb.curricula.length, 1);
-  assert.equal(emptyDb.curricula[0].subjectId, "math-g6-national");
-  assert.equal(emptyDb.curricula[0].questions, 2);
+  assert.equal(emptyDb.curricula.length, 0, "unverified file fixtures are not presented as live curricula");
 
-  const dbCurricula = curriculumStatusSnapshot([{ ...fileCurricula[0], name: "نسخة Neon" }], fileCurricula);
+  const verified = {
+    ...fileCurricula[0],
+    name: "نسخة Neon",
+    status: "verified",
+    provenance: { pipeline: "v1" }
+  };
+  const dbCurricula = curriculumStatusSnapshot([verified], fileCurricula);
   assert.equal(dbCurricula.source, "neon");
+  assert.equal(dbCurricula.curricula.length, 1);
   assert.equal(dbCurricula.curricula[0].name, "نسخة Neon");
+  assert.equal(dbCurricula.curricula[0].provenance, "pipeline");
 });
 
 test("draft statement writes only to curriculum_drafts and is idempotent", async () => {
