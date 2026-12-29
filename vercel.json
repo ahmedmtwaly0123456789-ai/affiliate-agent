@@ -28,7 +28,7 @@
   ],
   "rewrites": [
     {
-      "source": "/api/(?!index(?:/|$))(.*)",
+      "source": "/api/(.*)",
       "destination": "/api/index?__smart_tutor_route=$1"
     },
     {
