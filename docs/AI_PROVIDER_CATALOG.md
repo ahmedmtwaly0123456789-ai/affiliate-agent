@@ -26,6 +26,8 @@ This catalog distinguishes API compatibility from price. **A working API is not 
 | SiliconFlow | OpenAI-compatible, `https://api.siliconflow.com/v1` | `SILICONFLOW_API_KEY`, `SILICONFLOW_MODEL` | Metered service; no free quota assumed |
 | CLōD | OpenAI-compatible, `https://api.clod.io/v1` | `CLOD_API_KEY`, `CLOD_MODEL` | Official docs advertise 50 free text requests and 200K tokens/day for free text models |
 | AIHubMix | OpenAI-compatible, `https://aihubmix.com/v1` | `AIHUBMIX_API_KEY`, `AIHUBMIX_MODEL` | Account/model billing varies; no free quota assumed |
+| Synap402 | OpenAI-compatible, `https://synap402.com/v1` | `SYNAP402_API_KEY`, `SYNAP402_MODEL` | Daily free allowance is documented for eligible models; paid models require credits |
+| Runcrate | OpenAI-compatible, `https://api.runcrate.ai/v1` | `RUNCRATE_API_KEY`, `RUNCRATE_MODEL` | Pay-per-token inference; no free quota assumed |
 
 ## Separate document-security service
 
@@ -64,3 +66,6 @@ This catalog distinguishes API compatibility from price. **A working API is not 
 ## Quota-aware fallback (Neon-backed)
 
 When a provider returns HTTP 402/429, its cooldown is persisted in the Neon table `ai_provider_cooldowns`. New Vercel serverless instances load active cooldowns before routing, so an exhausted daily provider is skipped and the next configured provider is tried. Short `Retry-After` values are respected; otherwise quota errors default to a 24-hour cooldown. Providers are randomized among the remaining eligible providers per request.
+
+- Synap402: https://synap402.com/api
+- Runcrate: https://www.runcrate.ai/docs/getting-started/concepts
