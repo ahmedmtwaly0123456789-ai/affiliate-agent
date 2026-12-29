@@ -31,6 +31,8 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
       - name: Check JS syntax & run Node tests
+        env:
+          NODE_ENV: test
         run: npm run check && npm run test:node
       - name: Validate curriculum JSON integrity
         run: python scripts/validate_curriculum.py
