@@ -143,6 +143,20 @@ a{color:var(--brand)}
 </div>
 <div class="toast" id="toast"></div>
 <footer><a href="/">واجهة الطالب</a> · <a href="/dashboard">لوحة المعلم</a> · <a href="/factory">مصنع المحتوى</a></footer>
-<script src="/pipeline.js"></script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [["\\(", "\\)"], ["$", "$"]],
+    displayMath: [["\\[", "\\]"], ["$", "$"]],
+    processEscapes: true,
+    packages: { "[+]": ["ams"] }
+  },
+  loader: { load: ["[tex]/ams"] },
+  options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="/math-render.js"></script>
+<script defer src="/pipeline.js"></script>
 </body>
 </html>
