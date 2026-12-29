@@ -59,9 +59,7 @@ try {
       safeEmptyCatalog: true,
       studentLearningFlow: "deferred_until_verified_curriculum"
     }));
-    return;
-  }
-
+  } else {
   const selectedSubject = catalog.subjects.find((subject) => subject.id === "math-g6-national") || catalog.subjects[0];
   const subjectId = selectedSubject.id;
 
@@ -111,6 +109,7 @@ try {
     quizAndGrading: true,
     studyPlan: true
   }));
+  }
 } finally {
   try {
     if (testId) await sql.query("DELETE FROM tests WHERE id = $1", [testId]);
