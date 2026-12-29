@@ -21,6 +21,11 @@ This catalog distinguishes API compatibility from price. **A working API is not 
 | KiosAPI | OpenAI-compatible, `https://kiosapi.com/v1` | `KIOSAPI_API_KEY`, `KIOSAPI_MODEL` | Free group available after one-time Telegram verification; use the Free-group key |
 | AionLabs | OpenAI-compatible, `https://api.aionlabs.ai/v1` | `AIONLABS_API_KEY`, `AIONLABS_MODEL` | 20,000 tokens/day free; card verification required but not charged |
 | BazaarLink | OpenAI-compatible, `https://api.bazaarlink.ai/v1` | `BAZAARLINK_API_KEY`, `BAZAARLINK_MODEL` | Model/route prices vary; no free quota assumed |
+| Kimi / Moonshot | OpenAI-compatible, `https://api.moonshot.ai/v1` | `MOONSHOT_API_KEY`, `MOONSHOT_MODEL` | Account/model quota; no free quota assumed |
+| NVIDIA NIM | OpenAI-compatible, `https://integrate.api.nvidia.com/v1` | `NVIDIA_API_KEY`, `NVIDIA_MODEL` | Model and account limits vary; no free quota assumed |
+| SiliconFlow | OpenAI-compatible, `https://api.siliconflow.com/v1` | `SILICONFLOW_API_KEY`, `SILICONFLOW_MODEL` | Metered service; no free quota assumed |
+| CLōD | OpenAI-compatible, `https://api.clod.io/v1` | `CLOD_API_KEY`, `CLOD_MODEL` | Official docs advertise 50 free text requests and 200K tokens/day for free text models |
+| AIHubMix | OpenAI-compatible, `https://aihubmix.com/v1` | `AIHUBMIX_API_KEY`, `AIHUBMIX_MODEL` | Account/model billing varies; no free quota assumed |
 
 ## Separate document-security service
 
@@ -54,3 +59,8 @@ This catalog distinguishes API compatibility from price. **A working API is not 
 - Aion Labs: https://api.aionlabs.ai/docs/
 - BazaarLink: https://bazaarlink.ai/en/docs
 - Inola Cordon: https://inola.ai/docs/models/cordon/
+
+
+## Quota-aware fallback (Neon-backed)
+
+When a provider returns HTTP 402/429, its cooldown is persisted in the Neon table `ai_provider_cooldowns`. New Vercel serverless instances load active cooldowns before routing, so an exhausted daily provider is skipped and the next configured provider is tried. Short `Retry-After` values are respected; otherwise quota errors default to a 24-hour cooldown. Providers are randomized among the remaining eligible providers per request.
