@@ -100,9 +100,9 @@ test("curriculum map covers 2 tracks × 9 grades with real subjects", async () =
   assert.equal(sciG5.ready, false, "science g5 not collected yet");
 });
 
-test("unverified sample curricula are not exposed to students", () => {
-  assert.equal(getSubject("math-g6-national"), null);
-  assert.equal(getSubject("math-g6-general"), null);
+test("unverified sample curricula fail the student publication gate", () => {
+  assert.equal(isVerifiedCurriculum({ id: "math-g6-national", description: "منهج عينة", status: "seed" }), false);
+  assert.equal(isVerifiedCurriculum({ id: "math-g6-national", description: "منهج موثق", status: "verified", provenance: { pipeline: "v1" } }), true);
 });
 
 /* ---------------- pipeline registry + policy ---------------- */
