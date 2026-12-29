@@ -154,3 +154,43 @@ test("invalid JSON provider is quarantined for structured tasks but remains avai
   oldDb===undefined?delete process.env.DATABASE_URL:process.env.DATABASE_URL=oldDb;
  }
 });
+
+
+test("structured inference falls back after a provider returns invalid JSON", async () => {
+ const names=["OPENROUTER_API_KEY","OPENROUTER_MODEL","POLLINATIONS_API_KEY","POLLINATIONS_MODEL"];
+ const old=Object.fromEntries(names.map(n=>[n,process.env[n]]));
+ const oldDb=process.env.DATABASE_URL, realFetch=globalThis.fetch, realRandom=Math.random;
+ let pollinationsCalls=0, openrouterCalls=0;
+ try {
+  names.forEach(n=>delete process.env[n]);
+  delete process.env.DATABASE_URL;
+  process.env.OPENROUTER_API_KEY="test-openrouter";
+  process.env.OPENROUTER_MODEL="openai/gpt-4o-mini";
+  process.env.POLLINATIONS_API_KEY="test-pollinations";
+  process.env.POLLINATIONS_MODEL="openai/gpt-5.4-nano";
+  Math.random=()=>0; // Pollinations first, then OpenRouter.
+  globalThis.fetch=async(url)=>{
+   if(String(url).includes("gen.pollinations.ai")) {
+    pollinationsCalls++;
+    return new Response(JSON.stringify({choices:[{message:{content:"not json"}}]}),{status:200});
+   }
+   if(String(url).includes("openrouter.ai")) {
+    openrouterCalls++;
+    return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({ready:true})}}]}),{status:200});
+   }
+   throw new Error("Unexpected provider endpoint");
+  };
+  const { aiJsonWithDiagnostics } = await import("../lib/ai.js");
+  const first=await aiJsonWithDiagnostics("system","user");
+  assert.deepEqual(first.value,{ready:true});
+  const second=await aiJsonWithDiagnostics("system","user");
+  assert.deepEqual(second.value,{ready:true});
+  assert.equal(pollinationsCalls,1,"invalid JSON provider should be quarantined for structured calls");
+  assert.equal(openrouterCalls,2,"healthy structured fallback should answer both requests");
+ } finally {
+  globalThis.fetch=realFetch;
+  Math.random=realRandom;
+  names.forEach(n=>old[n]===undefined?delete process.env[n]:process.env[n]=old[n]);
+  oldDb===undefined?delete process.env.DATABASE_URL:process.env.DATABASE_URL=oldDb;
+ }
+});
