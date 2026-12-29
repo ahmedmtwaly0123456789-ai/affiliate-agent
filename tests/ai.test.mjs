@@ -109,7 +109,7 @@ test("successful provider health check clears a stale quota cooldown", async () 
   globalThis.fetch=async () => {
    calls += 1;
    if (calls === 1) return new Response(JSON.stringify({error:{message:"daily quota exhausted"}}),{status:429});
-   const content = calls === 2 ? "READY" : "recovered";
+   const content = calls === 2 ? JSON.stringify({ready:true}) : "recovered";
    return new Response(JSON.stringify({choices:[{message:{content}}]}),{status:200});
   };
   const { aiComplete, testAiProvider } = await import("../lib/ai.js");
@@ -117,6 +117,36 @@ test("successful provider health check clears a stale quota cooldown", async () 
   assert.equal((await testAiProvider("nvidia")).status, "success");
   assert.equal(await aiComplete("system","user"), "recovered");
   assert.equal(calls, 3, "health success must re-enable the provider for normal inference");
+ } finally {
+  globalThis.fetch=realFetch;
+  oldKey===undefined?delete process.env.NVIDIA_API_KEY:process.env.NVIDIA_API_KEY=oldKey;
+  oldModel===undefined?delete process.env.NVIDIA_MODEL:process.env.NVIDIA_MODEL=oldModel;
+  oldDb===undefined?delete process.env.DATABASE_URL:process.env.DATABASE_URL=oldDb;
+ }
+});
+
+
+test("invalid JSON provider is quarantined for structured tasks but remains available for text", async () => {
+ const oldKey=process.env.NVIDIA_API_KEY, oldModel=process.env.NVIDIA_MODEL, oldDb=process.env.DATABASE_URL;
+ const realFetch=globalThis.fetch;
+ let calls=0;
+ try {
+  process.env.NVIDIA_API_KEY="test-nvidia-key";
+  process.env.NVIDIA_MODEL="meta/llama-3.1-8b-instruct";
+  delete process.env.DATABASE_URL;
+  globalThis.fetch=async () => {
+   calls += 1;
+   const content = calls === 1 ? "not valid json" : "text response works";
+   return new Response(JSON.stringify({choices:[{message:{content}}]}),{status:200});
+  };
+  const { aiComplete, aiJsonWithDiagnostics, testAiProvider } = await import("../lib/ai.js");
+  const health = await testAiProvider("nvidia");
+  assert.equal(health.status, "invalid_json");
+  assert.equal(health.jsonStatus, "unsupported_or_invalid");
+  assert.equal(await aiComplete("system","user"), "text response works");
+  const structured = await aiJsonWithDiagnostics("system","user");
+  assert.equal(structured.value, null);
+  assert.equal(calls, 2, "structured inference must skip a provider known to return invalid JSON");
  } finally {
   globalThis.fetch=realFetch;
   oldKey===undefined?delete process.env.NVIDIA_API_KEY:process.env.NVIDIA_API_KEY=oldKey;
