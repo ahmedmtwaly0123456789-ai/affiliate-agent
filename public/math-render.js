@@ -20,7 +20,9 @@
     const commandIndex = line.search(TEX_COMMAND);
     const before = line.slice(0, commandIndex);
     const prefixMatch = before.match(/([A-Za-z0-9\s=+\-*\/^_{}().,:]+)$/);
-    const mathPrefix = prefixMatch?.[1] || "";
+    const matchedPrefix = prefixMatch?.[1] || "";
+    const leadingWhitespace = matchedPrefix.match(/^\s*/)?.[0] || "";
+    const mathPrefix = matchedPrefix.slice(leadingWhitespace.length);
     const prosePrefix = before.slice(0, before.length - mathPrefix.length);
     const formula = (mathPrefix + line.slice(commandIndex)).trim();
     if (formula.length < 3) return null;
