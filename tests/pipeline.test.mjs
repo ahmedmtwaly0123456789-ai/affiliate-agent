@@ -117,9 +117,9 @@ test("unverified sample curricula fail the student publication gate", () => {
 /* ---------------- pipeline registry + policy ---------------- */
 
 test("official curriculum candidates point to the exact current-year Egyptian Ministry files", () => {
-  const g6 = officialCurriculumCandidates({ subject: "الرياضيات", grade: "الصف السادس الابتدائي", track: "general" });
-  const g7 = officialCurriculumCandidates({ subject: "الرياضيات", grade: "الصف الأول الإعدادي", track: "general" });
-  const g9 = officialCurriculumCandidates({ subject: "الرياضيات", grade: "الصف الثالث الإعدادي", track: "general" });
+  const g6 = officialCurriculumCandidates({ subject: "الرياضيات", grade: "الصف السادس الابتدائي", track: "general", year: 2026 });
+  const g7 = officialCurriculumCandidates({ subject: "الرياضيات", grade: "الصف الأول الإعدادي", track: "general", year: 2026 });
+  const g9 = officialCurriculumCandidates({ subject: "الرياضيات", grade: "الصف الثالث الإعدادي", track: "general", year: 2026 });
   assert.match(g6[0].url, /Math_Primary6_T1\.pdf$/);
   assert.match(g7[0].url, /Math_Prep1_T1\.pdf$/);
   assert.match(g9[0].url, /StudentBook\/Math_EN_prep3_t1\.pdf$/);
@@ -127,8 +127,8 @@ test("official curriculum candidates point to the exact current-year Egyptian Mi
   assert.equal(g9[0].language, "en");
   assert.match(g9[1].url, /Math_ar_prep3_t1_Assmt\.pdf$/);
   assert.equal(g9[1].sourceKind, "official_ministry_assessments");
-  assert.equal(officialCurriculumCandidates({ subject: "اللغة العربية", grade: "الصف السادس الابتدائي", track: "general" }).length, 0);
-  assert.equal(officialCurriculumCandidates({ subject: "الرياضيات", grade: "الصف السادس الابتدائي", track: "azhar" }).length, 0);
+  assert.equal(officialCurriculumCandidates({ subject: "اللغة العربية", grade: "الصف السادس الابتدائي", track: "general", year: 2026 }).length, 0);
+  assert.equal(officialCurriculumCandidates({ subject: "الرياضيات", grade: "الصف السادس الابتدائي", track: "azhar", year: 2026 }).length, 0);
 });
 
 test("only Egyptian curricula and the requested educational track pass source validation", () => {
@@ -719,7 +719,8 @@ test("official Azhar grade-six Nahw candidate is scoped to the Azhar track", () 
   const candidates = officialCurriculumCandidates({
     subject: "النحو",
     grade: "الصف السادس الابتدائي",
-    track: "azhar"
+    track: "azhar",
+    year: 2026
   });
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0].sourceKind, "official_azhar_curriculum_plan");
@@ -728,7 +729,8 @@ test("official Azhar grade-six Nahw candidate is scoped to the Azhar track", () 
   assert.equal(officialCurriculumCandidates({
     subject: "النحو",
     grade: "الصف السادس الابتدائي",
-    track: "general"
+    track: "general",
+    year: 2026
   }).length, 0);
 });
 
