@@ -96,3 +96,101 @@ test("a quota-exhausted primary is skipped and the next provider answers", async
   oldDb===undefined?delete process.env.DATABASE_URL:process.env.DATABASE_URL=oldDb;
  }
 });
+
+
+test("successful provider health check clears a stale quota cooldown", async () => {
+ const oldKey=process.env.NVIDIA_API_KEY, oldModel=process.env.NVIDIA_MODEL, oldDb=process.env.DATABASE_URL;
+ const realFetch=globalThis.fetch;
+ let calls=0;
+ try {
+  process.env.NVIDIA_API_KEY="test-nvidia-key";
+  process.env.NVIDIA_MODEL="meta/llama-3.1-8b-instruct";
+  delete process.env.DATABASE_URL;
+  globalThis.fetch=async () => {
+   calls += 1;
+   if (calls === 1) return new Response(JSON.stringify({error:{message:"daily quota exhausted"}}),{status:429});
+   const content = calls === 2 ? JSON.stringify({ready:true}) : "recovered";
+   return new Response(JSON.stringify({choices:[{message:{content}}]}),{status:200});
+  };
+  const { aiComplete, testAiProvider } = await import("../lib/ai.js");
+  assert.equal(await aiComplete("system","user"), null);
+  assert.equal((await testAiProvider("nvidia")).status, "success");
+  assert.equal(await aiComplete("system","user"), "recovered");
+  assert.equal(calls, 3, "health success must re-enable the provider for normal inference");
+ } finally {
+  globalThis.fetch=realFetch;
+  oldKey===undefined?delete process.env.NVIDIA_API_KEY:process.env.NVIDIA_API_KEY=oldKey;
+  oldModel===undefined?delete process.env.NVIDIA_MODEL:process.env.NVIDIA_MODEL=oldModel;
+  oldDb===undefined?delete process.env.DATABASE_URL:process.env.DATABASE_URL=oldDb;
+ }
+});
+
+
+test("invalid JSON provider is quarantined for structured tasks but remains available for text", async () => {
+ const oldKey=process.env.NVIDIA_API_KEY, oldModel=process.env.NVIDIA_MODEL, oldDb=process.env.DATABASE_URL;
+ const realFetch=globalThis.fetch;
+ let calls=0;
+ try {
+  process.env.NVIDIA_API_KEY="test-nvidia-key";
+  process.env.NVIDIA_MODEL="meta/llama-3.1-8b-instruct";
+  delete process.env.DATABASE_URL;
+  globalThis.fetch=async () => {
+   calls += 1;
+   const content = calls === 1 ? "not valid json" : "text response works";
+   return new Response(JSON.stringify({choices:[{message:{content}}]}),{status:200});
+  };
+  const { aiComplete, aiJsonWithDiagnostics, testAiProvider } = await import("../lib/ai.js");
+  const health = await testAiProvider("nvidia");
+  assert.equal(health.status, "invalid_json");
+  assert.equal(health.jsonStatus, "unsupported_or_invalid");
+  assert.equal(await aiComplete("system","user"), "text response works");
+  const structured = await aiJsonWithDiagnostics("system","user");
+  assert.equal(structured.value, null);
+  assert.equal(calls, 2, "structured inference must skip a provider known to return invalid JSON");
+ } finally {
+  globalThis.fetch=realFetch;
+  oldKey===undefined?delete process.env.NVIDIA_API_KEY:process.env.NVIDIA_API_KEY=oldKey;
+  oldModel===undefined?delete process.env.NVIDIA_MODEL:process.env.NVIDIA_MODEL=oldModel;
+  oldDb===undefined?delete process.env.DATABASE_URL:process.env.DATABASE_URL=oldDb;
+ }
+});
+
+
+test("structured inference falls back after a provider returns invalid JSON", async () => {
+ const names=["OPENROUTER_API_KEY","OPENROUTER_MODEL","POLLINATIONS_API_KEY","POLLINATIONS_MODEL"];
+ const old=Object.fromEntries(names.map(n=>[n,process.env[n]]));
+ const oldDb=process.env.DATABASE_URL, realFetch=globalThis.fetch, realRandom=Math.random;
+ let pollinationsCalls=0, openrouterCalls=0;
+ try {
+  names.forEach(n=>delete process.env[n]);
+  delete process.env.DATABASE_URL;
+  process.env.OPENROUTER_API_KEY="test-openrouter";
+  process.env.OPENROUTER_MODEL="openai/gpt-4o-mini";
+  process.env.POLLINATIONS_API_KEY="test-pollinations";
+  process.env.POLLINATIONS_MODEL="openai/gpt-5.4-nano";
+  Math.random=()=>0; // Pollinations first, then OpenRouter.
+  globalThis.fetch=async(url)=>{
+   if(String(url).includes("gen.pollinations.ai")) {
+    pollinationsCalls++;
+    return new Response(JSON.stringify({choices:[{message:{content:"not json"}}]}),{status:200});
+   }
+   if(String(url).includes("openrouter.ai")) {
+    openrouterCalls++;
+    return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({ready:true})}}]}),{status:200});
+   }
+   throw new Error("Unexpected provider endpoint");
+  };
+  const { aiJsonWithDiagnostics } = await import("../lib/ai.js");
+  const first=await aiJsonWithDiagnostics("system","user");
+  assert.deepEqual(first.value,{ready:true});
+  const second=await aiJsonWithDiagnostics("system","user");
+  assert.deepEqual(second.value,{ready:true});
+  assert.equal(pollinationsCalls,1,"invalid JSON provider should be quarantined for structured calls");
+  assert.equal(openrouterCalls,2,"healthy structured fallback should answer both requests");
+ } finally {
+  globalThis.fetch=realFetch;
+  Math.random=realRandom;
+  names.forEach(n=>old[n]===undefined?delete process.env[n]:process.env[n]=old[n]);
+  oldDb===undefined?delete process.env.DATABASE_URL:process.env.DATABASE_URL=oldDb;
+ }
+});

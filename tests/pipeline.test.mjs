@@ -13,6 +13,7 @@ import {
   sourceHunter,
   officialCurriculumCandidates,
   isEgyptianCurriculumPage,
+  pageRelevance,
   claimBelongsToUnit,
   claimsForUnits,
   buildClaimsFromUnits,
@@ -678,4 +679,17 @@ test("MAFC accepts a verbatim quote from one official Egyptian textbook", () => 
 test("PDF extraction identifies sparse pages for OCR in mixed searchable/scanned books", () => {
   assert.equal(pdfPageNeedsOcr("غلاف الكتاب واسم المادة والصف"), true);
   assert.equal(pdfPageNeedsOcr("نص الكتاب الرسمي يشرح القواعد والأمثلة والتدريبات. ".repeat(12)), false);
+});
+
+
+test("page relevance rejects a different named subject even when the grade matches", () => {
+  const arabicInteractivePage = "المحتوى التفاعلي الرسمي - اللغة العربية - الصف السادس الابتدائي - الفصل الدراسي الأول 2026/2027 الوحدة الأولى الدرس الأول قواعد نحوية";
+  assert.equal(pageRelevance(arabicInteractivePage, "الرياضيات", "الصف السادس الابتدائي"), 0);
+});
+
+test("PDF quality check sends garbled text layers to OCR", () => {
+  const garbled = "SWING | ———_ OO 8 ‏ف‎ الصف السادس الابتدائي 5 il SS 5 2 7 ae مسي الجن التلميث OLS 2 Ay".repeat(5);
+  const readableArabic = "يشرح الكتاب الرسمي مفهوم الأعداد النسبية وطرق تمثيلها على خط الأعداد، ويعرض أمثلة وتدريبات تساعد الطالب على المقارنة والترتيب وحل المسائل.".repeat(5);
+  assert.equal(pdfPageNeedsOcr(garbled), true);
+  assert.equal(pdfPageNeedsOcr(readableArabic), false);
 });
