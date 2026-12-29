@@ -2,12 +2,6 @@ name: Neon Database Migration
 
 on:
   workflow_dispatch:
-    inputs:
-      sync_seed_curricula:
-        description: "Also copy bundled seed curricula into Neon (leave false to avoid replacing existing subject records)."
-        required: true
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -45,10 +39,6 @@ jobs:
 
       - name: Apply idempotent database schema and migrations
         run: npm run db:migrate
-
-      - name: Optionally sync bundled seed curricula
-        if: inputs.sync_seed_curricula
-        run: npm run db:sync
 
       - name: Verify required tables and report curriculum counts
         shell: bash
