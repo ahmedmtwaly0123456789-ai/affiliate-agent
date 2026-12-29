@@ -226,6 +226,7 @@ async function explainLesson(style = "simple", reExplain = false) {
     state.explanation = result;
     const box = $("#explanationBox");
     box.textContent = result.explanation;
+    await window.renderMath?.(box);
     box.dataset.source = result.source;
     if (state.speakOn && reExplain) speak(result.explanation.slice(0, 300));
   } catch (e) {
@@ -298,7 +299,8 @@ function renderQuiz() {
     </div>`
     )
     .join("");
-  $$("#quizArea input[type=radio]").forEach((r) =>
+  window.renderMath?.(area);
+  $("#quizArea input[type=radio]").forEach((r) =>
     r.addEventListener("change", () => {
       state.quizAnswers[r.name.replace("q-", "")] = r.value;
       const card = r.closest(".q-card");
@@ -388,6 +390,7 @@ function renderResult(result) {
     <h3>📝 مراجعة الأسئلة</h3>${perQ}
   `;
 
+  window.renderMath?.(box.querySelector("#resultArea"));
   $("#resultReexplainBtn").classList.toggle("hidden", !next?.needsReExplanation);
   box.scrollIntoView({ behavior: "smooth" });
   if (state.speakOn && next?.message) speak(next.message);
@@ -412,6 +415,7 @@ function appendMsg(role, text) {
   div.className = `msg ${role}`;
   div.textContent = text;
   box.appendChild(div);
+  window.renderMath?.(div);
   box.scrollTop = box.scrollHeight;
   return div;
 }
@@ -437,6 +441,7 @@ async function sendChat(text) {
       }
     });
     thinking.textContent = reply;
+    await window.renderMath?.(thinking);
     state.chatHistory.push({ role: "tutor", content: reply });
     if (state.chatHistory.length > 20) state.chatHistory = state.chatHistory.slice(-20);
     if (state.speakOn) speak(reply);
