@@ -2,7 +2,8 @@
 import { neon } from "@neondatabase/serverless";
 
 const databaseUrl = String(process.env.DATABASE_URL || "").trim();
-const base = String(process.env.SMOKE_URL || "").replace(/\\/+$/, "");
+let base = String(process.env.SMOKE_URL || "");
+while (base.endsWith("/")) base = base.slice(0, -1);
 if (!databaseUrl) throw new Error("DATABASE_URL is required");
 const sql = neon(databaseUrl);
 
