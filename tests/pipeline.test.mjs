@@ -16,6 +16,7 @@ import {
   claimBelongsToUnit,
   claimsForUnits,
   buildClaimsFromUnits,
+  groundedJudgments,
   sanitizer,
   verifier,
   enricher,
@@ -649,4 +650,26 @@ test("SVS verifies the quoted excerpt before paraphrased claim wording", async (
   });
   assert.equal(result.verificationStatus, "verified");
   assert.equal(result.confidence, 0.95);
+});
+
+
+test("MAFC accepts a verbatim quote from one official Egyptian textbook", () => {
+  const quote = "يوضح الكتاب الرسمي خطوات حل المعادلة الخطية ذات المتغير الواحد باستخدام خواص المساواة.";
+  const url = "https://studentbooks.moe.gov.eg/math.pdf";
+  const claim = {
+    id: "u1:o1", text: "يحل الطالب المعادلات الخطية — وحدة المعادلات",
+    isCore: true,
+    evidence: [{ identifier: url, retrievedSnippet: quote }]
+  };
+  const judged = [...groundedJudgments({ claims: [claim], pages: [{ url, text: quote }] }).values()];
+  const result = mafcGate({
+    claims: judged,
+    verifierSpecs: [
+      { id: "grounded_strict", model: "deterministic-token-overlap", systemPromptRoot: "strict-grounding", sourceRules: "fetched-pages-only" },
+      { id: "domain_independent", model: "deterministic-domain-graph", systemPromptRoot: "domain-independence", sourceRules: "registrable-domains" }
+    ]
+  });
+  assert.equal(judged[0].judgments[0].verdict, 1);
+  assert.equal(judged[0].judgments[1].verdict, 1);
+  assert.equal(result.passed, true);
 });
