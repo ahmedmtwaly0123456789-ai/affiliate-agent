@@ -115,3 +115,9 @@ test("draft statement writes only to curriculum_drafts and is idempotent", async
   assert.doesNotMatch(sql, /subjects|lessons|units/);
   assert.equal(params[0], "math-g5-general");
 });
+
+
+test("sample curriculum marker is detected with Arabic whitespace", async () => {
+  const { isVerifiedCurriculum } = await import("../lib/curriculum.js");
+  assert.equal(isVerifiedCurriculum({ status: "verified", description: "منهج عينة محسوبة", provenance: { pipeline: "v1" } }), false);
+});
