@@ -319,6 +319,20 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 12px}
 <div class="toast" id="toast"></div>
 <footer>منصة المدرّس الذكي — تعلم تكيفي حتى الإتقان · <a href="/dashboard" style="color:inherit">واجهة المعلم/ولي الأمر</a> · <a href="/factory" style="color:inherit">مصنع المحتوى</a> · <a href="/pipeline" style="color:inherit">خط تجميع المناهج</a></footer>
 
-<script src="/app.js"></script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [["\\(", "\\)"], ["$", "$"]],
+    displayMath: [["\\[", "\\]"], ["$", "$"]],
+    processEscapes: true,
+    packages: { "[+]": ["ams"] }
+  },
+  loader: { load: ["[tex]/ams"] },
+  options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="/math-render.js"></script>
+<script defer src="/app.js"></script>
 </body>
 </html>

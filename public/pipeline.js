@@ -238,6 +238,7 @@ async function runPipeline() {
         `</div>`;
     }
     $("#runResult").innerHTML = html;
+    window.renderMath?.($("#runResult"));
     toast(result.published ? "نُشر المنهج بنجاح ✅" : "اكتمل التشغيل — راجع النتيجة");
     loadMap(); // refresh matrix + list
   } catch (e) {

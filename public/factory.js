@@ -154,6 +154,7 @@ function renderDoc(doc, answerKey) {
     html += `</ol></div>`;
   }
   area.innerHTML = html;
+  window.renderMath?.(area);
 }
 
 async function loadOutputs() {
