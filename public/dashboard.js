@@ -255,6 +255,7 @@ async function createTest() {
           .join("")}
         <div class="btn-row"><button class="btn soft small" id="printTestBtn">🖨️ طباعة</button></div>
       </div>`;
+    window.renderMath?.($("#testResult"));
     $("#printTestBtn").addEventListener("click", () => window.print());
     loadTests();
   } catch (e) {
@@ -299,6 +300,7 @@ async function viewTest(id) {
           )
           .join("")}
       </div>`;
+    window.renderMath?.($("#testResult"));
   } catch (e) {
     toast(e.message);
   }
