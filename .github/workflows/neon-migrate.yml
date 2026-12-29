@@ -1,6 +1,13 @@
 name: Neon Database Migration
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/neon-migrate.yml"
+      - "db/schema.sql"
+      - "db/migrations/**"
+      - "scripts/migrate-db.js"
   workflow_dispatch:
 
 permissions:
