@@ -649,7 +649,7 @@ test("SVS verifies the quoted excerpt before paraphrased claim wording", async (
     fetcher: async () => ({ ok: true, text: `نص الكتاب: ${quote}` })
   });
   assert.equal(result.verificationStatus, "verified");
-  assert.equal(result.confidence, 0.95);
+  assert.equal(result.confidence, 1, "official Ministry domain trust may raise the initial confidence to 1");
 });
 
 
