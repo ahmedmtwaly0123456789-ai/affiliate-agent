@@ -739,3 +739,11 @@ test("OCR PDF relevance requires the requested subject and grade on the same pag
   assert.equal(pageRelevance(gradeOnly, "النحو", "الصف السادس الابتدائي"), 0);
   assert.ok(pageRelevance(matchingPage, "النحو", "الصف السادس الابتدائي") >= 0.45);
 });
+
+
+test("official Azhar government host is accepted only for Azhar curriculum", () => {
+  const url = "https://mtrl.azhar.gov.eg/education/curr-2026/plan.pdf";
+  const text = "خطة توزيع مقررات قطاع المعاهد الأزهرية للصف السادس الابتدائي 2026/2027";
+  assert.equal(isEgyptianCurriculumPage(text, url, "azhar"), true);
+  assert.equal(isEgyptianCurriculumPage(text, url, "general"), false);
+});
