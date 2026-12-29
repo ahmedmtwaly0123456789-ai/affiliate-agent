@@ -1,0 +1,33 @@
+name: Curriculum Database Diagnostics
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/curriculum-db-diagnostics.mjs"
+      - ".github/workflows/curriculum-db-diagnostics.yml"
+      - "lib/curriculum.js"
+      - "lib/curriculum-store.js"
+      - "lib/pipeline.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SMOKE_URL: https://affiliate-agent-eight.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Read-only Neon and production API diagnostics
+        run: node scripts/curriculum-db-diagnostics.mjs
