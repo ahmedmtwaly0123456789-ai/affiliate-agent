@@ -13,6 +13,7 @@
     "db:migrate": "node scripts/migrate-db.js",
     "db:sync": "node scripts/sync-curricula-db.mjs",
     "db:seed-empty": "node scripts/seed-empty-curricula-db.mjs",
+    "smoke:production": "node scripts/smoke-production-api.mjs",
     "pipeline": "node scripts/pipeline-run.mjs",
     "pipeline:fill": "node scripts/pipeline-fill.mjs"
   },
