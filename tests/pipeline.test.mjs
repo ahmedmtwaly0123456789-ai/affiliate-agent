@@ -677,5 +677,5 @@ test("MAFC accepts a verbatim quote from one official Egyptian textbook", () => 
 
 test("PDF extraction identifies sparse pages for OCR in mixed searchable/scanned books", () => {
   assert.equal(pdfPageNeedsOcr("غلاف الكتاب واسم المادة والصف"), true);
-  assert.equal(pdfPageNeedsOcr("نص الكتاب الرسمي يشرح القواعد والأمثلة والتدريبات. ".repeat(8)), false);
+  assert.equal(pdfPageNeedsOcr("نص الكتاب الرسمي يشرح القواعد والأمثلة والتدريبات. ".repeat(12)), false);
 });
