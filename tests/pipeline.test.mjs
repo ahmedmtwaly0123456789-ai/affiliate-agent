@@ -112,6 +112,7 @@ test("only Egyptian curricula and the requested educational track pass source va
   assert.equal(isEgyptianCurriculumPage("منهج الرياضيات للصف السادس في المملكة العربية السعودية", "https://example.com/book.pdf", "general"), false);
   assert.equal(isEgyptianCurriculumPage("الأزهر الشريف قطاع المعاهد الأزهرية منهج النحو", "https://azhar.eg/book.pdf", "azhar"), true);
   assert.equal(isEgyptianCurriculumPage("كتاب الرياضيات وزارة التربية والتعليم المصرية", "https://studentbooks.moe.gov.eg/book.pdf", "azhar"), false);
+  assert.equal(isEgyptianCurriculumPage("الرياضيات الصف السادس الابتدائي الفصل الدراسي الأول وزارة التربية والتعليم جمهورية مصر العربية 2026/2027", "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Primary/Primary6/Term1/StudentBook/Math_Ar_prim6_TR1.pdf", "general"), true);
 });
 
 test("pipeline exposes 9 collection agents and a strict verification policy", async () => {
