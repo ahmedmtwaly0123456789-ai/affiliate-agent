@@ -713,3 +713,29 @@ test("OCR text wins over a longer but corrupted embedded PDF text layer", () => 
   assert.equal(chooseBetterPdfPageText(garbled, readable), readable);
   assert.equal(chooseBetterPdfPageText(readable, garbled), readable);
 });
+
+
+test("official Azhar grade-six Nahw candidate is scoped to the Azhar track", () => {
+  const candidates = officialCurriculumCandidates({
+    subject: "النحو",
+    grade: "الصف السادس الابتدائي",
+    track: "azhar"
+  });
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].sourceKind, "official_azhar_curriculum_plan");
+  assert.equal(candidates[0].official, true);
+  assert.match(candidates[0].url, /^https:\/\/mtrl\.azhar\.gov\.eg\//);
+  assert.equal(officialCurriculumCandidates({
+    subject: "النحو",
+    grade: "الصف السادس الابتدائي",
+    track: "general"
+  }).length, 0);
+});
+
+test("OCR PDF relevance requires the requested subject and grade on the same page", () => {
+  const title = "الخطة الرسمية الأزهرية 2026/2027 — النحو — الصف السادس الابتدائي";
+  const gradeOnly = title + "\\n[PDF page 1]\\nالصف السادس الابتدائي — موضوعات المرحلة الابتدائية";
+  const matchingPage = title + "\\n[PDF page 1]\\nالصف السادس الابتدائي — النحو — موضوعات المنهج";
+  assert.equal(pageRelevance(gradeOnly, "النحو", "الصف السادس الابتدائي"), 0);
+  assert.ok(pageRelevance(matchingPage, "النحو", "الصف السادس الابتدائي") >= 0.45);
+});
