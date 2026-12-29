@@ -49,7 +49,7 @@ test("bare TeX is wrapped on its own line without swallowing surrounding Arabic 
   await window.renderMath(root);
   const spans = root.children.filter((child) => child.tagName === "SPAN");
   assert.equal(spans.length, 1);
-  assert.equal(spans[0].textContent, String.raw`\\(\\text{الميل } m = \\frac{y_2 - y_1}{x_2 - x_1}\\)`);
+  assert.equal(spans[0].textContent, String.raw`\(\text{الميل } m = \frac{y_2 - y_1}{x_2 - x_1}\)`);
   assert.equal(root.children[0].textContent, "نحسب الميل باستخدام الصيغة التالية:");
   assert.equal(root.children[1].textContent, "\n");
   assert.equal(root.children[3].textContent, "\n");
@@ -60,7 +60,7 @@ test("inline bare TeX preserves its Arabic label outside math mode", async () =>
   const { window, root } = loadRenderer(String.raw`الميل: m = \frac{y_2-y_1}{x_2-x_1}`);
   await window.renderMath(root);
   assert.equal(root.children[0].textContent, "الميل: ");
-  assert.equal(root.children[1].textContent, String.raw`\\(m = \\frac{y_2-y_1}{x_2-x_1}\\)`);
+  assert.equal(root.children[1].textContent, String.raw`\(m = \frac{y_2-y_1}{x_2-x_1}\)`);
 });
 
 test("code and preformatted nodes are not rewritten", async () => {
