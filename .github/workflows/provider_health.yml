@@ -1,12 +1,6 @@
 name: AI Provider Health Check
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "lib/ai.js"
-      - "scripts/ai-diag.mjs"
-      - ".github/workflows/provider_health.yml"
   workflow_run:
     workflows: ["Neon Database Migration", "CI Checks"]
     types: [completed]
