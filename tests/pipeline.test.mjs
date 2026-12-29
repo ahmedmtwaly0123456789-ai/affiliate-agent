@@ -749,3 +749,12 @@ test("official Azhar government host is accepted only for Azhar curriculum", () 
   assert.equal(isEgyptianCurriculumPage(text, url, "azhar"), true);
   assert.equal(isEgyptianCurriculumPage(text, url, "general"), false);
 });
+
+test("elfahrasIndexUrl builds lesson-index URLs only for known stage/grade/subject patterns", async () => {
+ const { elfahrasIndexUrl } = await import("../lib/pipeline.js");
+ assert.equal(elfahrasIndexUrl({subject:"الرياضيات",grade:"الصف الخامس الابتدائي"}),"https://elfahras.com/eg/5pr/math/lessons/");
+ assert.equal(elfahrasIndexUrl({subject:"العلوم",grade:"الصف الأول الإعدادي"}),"https://elfahras.com/eg/1prep/science/lessons/");
+ assert.equal(elfahrasIndexUrl({subject:"الرياضيات",grade:"الصف الخامس الابتدائي",track:"azhar"}),null);
+ assert.equal(elfahrasIndexUrl({subject:"الرياضيات",grade:"الصف الخامس الإعدادي"}),null);
+ assert.equal(elfahrasIndexUrl({subject:"الفلسفة",grade:"الصف الثالث الثانوي"}),null);
+});
