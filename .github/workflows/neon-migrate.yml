@@ -66,7 +66,9 @@ jobs:
               to_regclass('public.lessons') IS NOT NULL AS lessons_table,
               to_regclass('public.questions') IS NOT NULL AS questions_table,
               to_regclass('public.students') IS NOT NULL AS students_table,
-              to_regclass('public.curriculum_drafts') IS NOT NULL AS drafts_table,\n              to_regclass('public.ai_provider_cooldowns') IS NOT NULL AS provider_cooldowns_table,\n              to_regclass('public.curriculum_source_catalog') IS NOT NULL AS source_catalog_table
+              to_regclass('public.curriculum_drafts') IS NOT NULL AS drafts_table,
+              to_regclass('public.ai_provider_cooldowns') IS NOT NULL AS provider_cooldowns_table,
+              to_regclass('public.curriculum_source_catalog') IS NOT NULL AS source_catalog_table
           `);
           const counts = await sql.query(`
             SELECT
@@ -74,7 +76,8 @@ jobs:
               (SELECT COUNT(*)::int FROM units) AS units,
               (SELECT COUNT(*)::int FROM lessons) AS lessons,
               (SELECT COUNT(*)::int FROM questions) AS questions,
-              (SELECT COUNT(*)::int FROM curriculum_drafts) AS drafts,\n              (SELECT COUNT(*)::int FROM curriculum_source_catalog WHERE enabled = TRUE) AS curriculum_sources
+              (SELECT COUNT(*)::int FROM curriculum_drafts) AS drafts,
+              (SELECT COUNT(*)::int FROM curriculum_source_catalog WHERE enabled = TRUE) AS curriculum_sources
           `);
           const schemaRow = Array.isArray(result) ? result[0] : result.rows?.[0];
           const countsRow = Array.isArray(counts) ? counts[0] : counts.rows?.[0];
