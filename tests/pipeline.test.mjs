@@ -118,8 +118,8 @@ test("pipeline exposes 9 collection agents and a strict verification policy", as
     "verifier", "enricher", "question_builder", "gate_reviewer"
   ]);
   assert.ok(res.body.agents.every((a) => a.name && a.role));
-  assert.equal(res.body.policy.minSourcesPerUnit, 2);
-  assert.equal(res.body.policy.minIndependentDomains, 2);
+  assert.equal(res.body.policy.minSourcesPerUnit, 1);
+  assert.equal(res.body.policy.minIndependentDomains, 1);
   assert.equal(res.body.reviewerAgents.length, 3);
   assert.equal(res.body.revisionAgent.id, "curriculum_revision");
   assert.deepEqual(res.body.reviewerAgents.map((a) => a.id), [
@@ -261,7 +261,11 @@ test("verifier marks units by source independence and official boost", async () 
   assert.ok(u1.confidence >= VERIFICATION_POLICY.minOverallConfidence);
 
   const u2 = out.unitReports.find((r) => r.unitId === "u2");
-  assert.ok(u2.status !== "verified", "single weak source is not verified");
+  assert.equal(u2.independentDomains, 1);
+  assert.equal(u2.status, "verified", "relaxed mode: one trusted source (trust >= 0.5) verifies");
+
+  const low = await verifier({ subject: "x", grade: "g6", track: "general", units: [{ id: "u9", title: "ض", sources: [1] }], pages: [{ url: "https://weak.example/1", text: "x", trust: 0.2 }] });
+  assert.notEqual(low.unitReports[0].status, "verified", "an untrusted single source never auto-verifies");
 
   const u3 = out.unitReports.find((r) => r.unitId === "u3");
   assert.equal(u3.independentDomains, 1, "same domain counted once");

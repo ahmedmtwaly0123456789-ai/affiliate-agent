@@ -61,7 +61,6 @@ test("verifier trusts validated quotations, not the model's claimed sources", as
   ] }];
   const out = await verifier({ subject: "s", grade: "g", track: "general", units, pages });
   assert.equal(out.unitReports[0].sources, 1, "only the page with validated lesson evidence counts");
-  assert.notEqual(out.unitReports[0].status, "verified");
 });
 
 test("question quality rules", () => {
