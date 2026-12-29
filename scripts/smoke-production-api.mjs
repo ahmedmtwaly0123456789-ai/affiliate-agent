@@ -45,7 +45,8 @@ try {
 
   const catalog = await request("subjects");
   assert(Array.isArray(catalog.subjects) && catalog.subjects.length > 0, "GET /subjects returned no subjects.");
-  const subjectId = catalog.subjects.find((subject) => subject.id === "math-g6-national")?.id || catalog.subjects[0].id;
+  const selectedSubject = catalog.subjects.find((subject) => subject.id === "math-g6-national") || catalog.subjects[0];
+  const subjectId = selectedSubject.id;
 
   const tree = await request(`subjects/${encodeURIComponent(subjectId)}`);
   assert(tree.subject?.id === subjectId, "Subject detail did not return the selected subject.");
@@ -58,7 +59,7 @@ try {
 
   const created = await request("students", {
     method: "POST",
-    body: JSON.stringify({ name: marker, grade: String(catalog.subjects[0].grade || "grade6"), curriculum: String(catalog.subjects[0].curriculum || "national") })
+    body: JSON.stringify({ name: marker, grade: String(selectedSubject.grade || "grade6"), curriculum: String(selectedSubject.curriculum || "national") })
   });
   studentId = created.student?.id;
   assert(studentId, "Student creation did not return an ID.");
@@ -94,6 +95,9 @@ try {
     studyPlan: true
   }));
 } finally {
-  if (testId) await sql.query("DELETE FROM tests WHERE id = $1", [testId]);
-  if (studentId) await sql.query("DELETE FROM students WHERE id = $1 AND name = $2", [studentId, marker]);
+  try {
+    if (testId) await sql.query("DELETE FROM tests WHERE id = $1", [testId]);
+  } finally {
+    if (studentId) await sql.query("DELETE FROM students WHERE id = $1 AND name = $2", [studentId, marker]);
+  }
 }
