@@ -13,6 +13,8 @@ import {
   sourceHunter,
   officialCurriculumCandidates,
   isEgyptianCurriculumPage,
+  claimBelongsToUnit,
+  claimsForUnits,
   sanitizer,
   verifier,
   enricher,
@@ -20,6 +22,8 @@ import {
 } from "../lib/pipeline.js";
 import { htmlToText, domainTrust, isBlockedDomain, countIndependentDomains, isPublicAddress } from "../lib/websearch.js";
 import { gradeAnswers } from "../lib/agents.js";
+import { mafcGate, explainMafcRejection } from "../lib/gates/mafc.js";
+import { pdsScore, PERSPECTIVE_POLICY } from "../lib/bias/perspectives.js";
 import { getSubject, isVerifiedCurriculum } from "../lib/curriculum.js";
 import { buildStatements, recordCurriculumReviews, listCurriculumVersions, listCurriculumReviews } from "../lib/curriculum-store.js";
 
@@ -576,4 +580,40 @@ test("recoverEvidence corroborates a one-domain lesson from a second domain",asy
  const out=await recoverEvidence({units:[{id:"u1",title:"x",lessons:[lesson]}],pages,ask});
  assert.equal(out.recovered,1);
  assert.equal(new Set(lessonEvidence(out.units[0].lessons[0],pages).map(e=>e.domain)).size,2);
+});
+
+
+/* ---------------- curriculum gate regression fixes ---------------- */
+
+test("raw MAFC claims and SVS claim results both match their owning unit", () => {
+  const unit = { id: "u2" };
+  assert.equal(claimBelongsToUnit({ id: "u2:o1" }, unit), true);
+  assert.equal(claimBelongsToUnit({ claimId: "u2:o1" }, unit), true);
+  assert.equal(claimBelongsToUnit({ id: "u3:o1" }, unit), false);
+  assert.deepEqual(
+    claimsForUnits([{ id: "u1:o1" }, { id: "u2:o1" }, { id: "u3:o1" }], [unit]),
+    [{ id: "u2:o1" }]
+  );
+});
+
+test("MAFC fails closed when the pipeline supplies no claims", () => {
+  const result = mafcGate({ claims: [], verifierSpecs: [
+    { id: "a", model: "m1", systemPromptRoot: "strict", sourceRules: "pages" },
+    { id: "b", model: "m2", systemPromptRoot: "independent", sourceRules: "domains" }
+  ] });
+  assert.equal(result.passed, false);
+  assert.match(explainMafcRejection(result), /لا توجد ادعاءات أساسية/);
+});
+
+test("perspective quorum and PDS floor agree for three of four reviewers", () => {
+  const reviews = [
+    { status: "completed", summary: "مراجعة فعلية مكتملة لهذا المنهج." },
+    { status: "completed", summary: "مراجعة فعلية مكتملة لهذا المنهج." },
+    { status: "completed", summary: "مراجعة فعلية مكتملة لهذا المنهج." },
+    { status: "unavailable", summary: "" }
+  ];
+  assert.equal(PERSPECTIVE_POLICY.quorum, 3);
+  assert.equal(PERSPECTIVE_POLICY.minEngaged, 3);
+  assert.equal(PERSPECTIVE_POLICY.pdsFloor, 0.75);
+  assert.equal(pdsScore(reviews), 0.75);
 });
