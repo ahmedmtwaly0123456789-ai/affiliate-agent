@@ -100,11 +100,9 @@ test("curriculum map covers 2 tracks × 9 grades with real subjects", async () =
   assert.equal(sciG5.ready, false, "science g5 not collected yet");
 });
 
-test("seed curricula resolve through both naming conventions", () => {
-  const viaNational = getSubject("math-g6-national");
-  const viaGeneral = getSubject("math-g6-general");
-  assert.ok(viaNational && viaGeneral);
-  assert.equal(viaNational.id, viaGeneral.id);
+test("unverified sample curricula are not exposed to students", () => {
+  assert.equal(getSubject("math-g6-national"), null);
+  assert.equal(getSubject("math-g6-general"), null);
 });
 
 /* ---------------- pipeline registry + policy ---------------- */
@@ -139,11 +137,7 @@ test("pipeline status lists published curricula with provenance", async () => {
   const res = await callApi("GET", "pipeline/status");
   assert.equal(res.statusCode, 200);
   const list = res.body.curricula;
-  assert.ok(list.length >= 4, "4 seed curricula");
-  const nahw = list.find((c) => c.subjectId === "nahw-g6-azhar");
-  assert.ok(nahw, "azhar nahw listed");
-  assert.equal(nahw.provenance, "seed");
-  assert.ok(nahw.questions >= 50);
+  assert.ok(list.every((item) => item.provenance === "pipeline"), "only verified pipeline curricula are listed");
 });
 
 /* ---------------- websearch helpers (no network) ---------------- */
