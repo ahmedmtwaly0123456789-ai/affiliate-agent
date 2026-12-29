@@ -12,6 +12,7 @@
     "test:node": "node --test tests/ai.test.mjs tests/inola.test.mjs tests/curriculum-maintenance.test.mjs tests/teaching-orchestrator.test.mjs tests/api.test.mjs tests/pipeline.test.mjs tests/curriculum-store.test.mjs tests/gates.test.mjs tests/search.test.mjs",
     "db:migrate": "node scripts/migrate-db.js",
     "db:sync": "node scripts/sync-curricula-db.mjs",
+    "db:seed-empty": "node scripts/seed-empty-curricula-db.mjs",
     "pipeline": "node scripts/pipeline-run.mjs",
     "pipeline:fill": "node scripts/pipeline-fill.mjs"
   },
