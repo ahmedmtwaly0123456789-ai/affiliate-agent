@@ -8,6 +8,9 @@ on:
       - "db/schema.sql"
       - "db/migrations/**"
       - "scripts/migrate-db.js"
+      - "scripts/seed-empty-curricula-db.mjs"
+      - "package.json"
+      - "package-lock.json"
   workflow_dispatch:
 
 permissions:
@@ -47,6 +50,9 @@ jobs:
       - name: Apply idempotent database schema and migrations
         run: npm run db:migrate
 
+      - name: Seed bundled curricula only when Neon has no published subjects
+        run: npm run db:seed-empty
+
       - name: Verify required tables and report curriculum counts
         shell: bash
         run: |
@@ -77,5 +83,8 @@ jobs:
           console.log("Database row counts:", JSON.stringify(countsRow));
           if (Object.values(schemaRow).some((value) => value !== true)) {
             throw new Error("One or more required Smart Tutor tables are missing.");
+          }
+          if (Number(countsRow.subjects) < 1 || Number(countsRow.lessons) < 1) {
+            throw new Error("Neon has no published curricula after the guarded initial seed.");
           }
           NODE
