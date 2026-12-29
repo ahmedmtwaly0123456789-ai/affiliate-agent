@@ -34,7 +34,7 @@ const queue = [];
 for (const track of map.tracks) {
   for (const g of GRADE_ORDER) {
     for (const subj of track.grades[g] || []) {
-      queue.push({ track: track.id, subjectKey: subj, subject: map.subjects[subj], grade: map.grades[g], subjectId: `${subj}-${g}-${track.id}` });
+      queue.push({ track: track.id, subjectKey: subj, subject: map.subjects[subj], grade: map.grades[g], subjectId: `${subj}-${g}-${track.curriculum || (track.id === "general" ? "national" : track.id)}` });
     }
   }
 }
