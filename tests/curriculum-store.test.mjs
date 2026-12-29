@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildStatements, storeCurriculum, nsId } from "../lib/curriculum-store.js";
 import { curriculumStatusSnapshot } from "../lib/curriculum.js";
-import { groundLessons, groundedRatio, questionProblem, verifier, normalizeAr } from "../lib/pipeline.js";
+import { groundLessons, groundedRatio, questionProblem, verifier, normalizeAr, pageRelevance } from "../lib/pipeline.js";
 
 const curriculum = {
   id: "science-g5-national", name: "العلوم", grade: "g5", curriculum: "national",
@@ -120,4 +120,13 @@ test("draft statement writes only to curriculum_drafts and is idempotent", async
 test("sample curriculum marker is detected with Arabic whitespace", async () => {
   const { isVerifiedCurriculum } = await import("../lib/curriculum.js");
   assert.equal(isVerifiedCurriculum({ status: "verified", description: "منهج عينة محسوبة", provenance: { pipeline: "v1" } }), false);
+});
+
+
+test("page relevance requires the requested subject and grade, not generic curriculum markers", () => {
+  const unrelatedArabic = "اللغة العربية للصف السادس الابتدائي الفصل الدراسي الاول الوحدة الأولى الدرس الأول القراءة والقواعد النحوية";
+  assert.equal(pageRelevance(unrelatedArabic, "الرياضيات", "الصف السادس الابتدائي"), 0);
+  const mathPage = "كتاب الرياضيات للصف السادس الابتدائي الوحدة الأولى الدرس الأول الأعداد والعمليات الحسابية";
+  assert.ok(pageRelevance(mathPage, "الرياضيات", "الصف السادس الابتدائي") >= 0.5);
+  assert.equal(pageRelevance("كتاب الرياضيات للصف الأول الثانوي الوحدة الأولى الدرس الأول", "الرياضيات", "الصف السادس الابتدائي"), 0);
 });
