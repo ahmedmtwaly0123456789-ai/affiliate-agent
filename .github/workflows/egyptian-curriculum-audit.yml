@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: egyptian-curriculum-audit
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   collect-and-verify:
