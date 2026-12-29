@@ -89,7 +89,7 @@ test("student progress does not collide between subjects sharing lesson ids", as
 test("pipeline status hides unverified seed curricula and lists verified Neon curricula", () => {
   const fileCurricula = [{ id: "math-g6-national", name: "رياضيات", grade: "g6", curriculum: "national", units: [
     { lessons: [{ questions: [{}, {}] }] }
-  }];
+  ] }];
   const emptyDb = curriculumStatusSnapshot([], fileCurricula);
   assert.equal(emptyDb.source, "files-fallback");
   assert.equal(emptyDb.curricula.length, 0, "unverified file fixtures are not presented as live curricula");
