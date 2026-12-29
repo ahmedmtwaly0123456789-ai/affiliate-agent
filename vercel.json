@@ -10,6 +10,9 @@
     },
     "api/pipeline/status.js": {
       "includeFiles": "data/curricula/*.json"
+    },
+    "api/index.js": {
+      "includeFiles": "data/curricula/*.json"
     }
   },
   "headers": [
@@ -25,8 +28,12 @@
   ],
   "rewrites": [
     {
+      "source": "/api/(?!index(?:/|$))(.*)",
+      "destination": "/api/index?__smart_tutor_route=$1"
+    },
+    {
       "source": "/api",
-      "destination": "/api/health"
+      "destination": "/api/index?__smart_tutor_route=health"
     },
     {
       "source": "/dashboard",
