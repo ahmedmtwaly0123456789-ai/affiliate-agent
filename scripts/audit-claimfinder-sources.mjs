@@ -11,7 +11,8 @@ const allowedHosts = new Set([
   "unclaimed.org", "missingmoney.com", "fiscal.treasury.gov", "www.dol.gov", "webapps.dol.gov",
   "www.pbgc.gov", "closedbanks.fdic.gov", "moneysmart.gov.au",
   "www.ato.gov.au", "www.unclaimedproperties.bankofcanada.ca",
-  "www.alberta.ca", "www.revenuquebec.ca", "www.mylostaccount.org.uk", "www.gov.uk"
+  "www.alberta.ca", "www.revenuquebec.ca", "www.mylostaccount.org.uk", "www.gov.uk",
+  "www.ird.govt.nz", "www.unclaimedmonies.gov.sg", "ciclade.caissedesdepots.fr", "www.gpaa.gov.za"
 ]);
 
 function validateUrl(raw) {
