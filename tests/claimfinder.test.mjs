@@ -28,6 +28,7 @@ test("source directory contains the four target countries and official HTTPS lin
  const r=await call("GET","https://local.test/api/claimfinder/sources");
  assert.equal(r.status,200);
  assert.deepEqual(r.body.catalog.countries.map(x=>x.code),["US","AU","CA","GB"]);
+ assert.ok(["database","bundled"].includes(r.body.source));
  for(const country of r.body.catalog.countries) for(const source of country.sources) {
   assert.match(source.url,/^https:\/\//);
   assert.notEqual(source.automation,"approved");
