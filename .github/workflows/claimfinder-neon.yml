@@ -54,6 +54,26 @@ jobs:
           WHERE c.relkind IN ('r','p')
             AND n.nspname NOT IN ('pg_catalog','information_schema','pg_toast')
           ORDER BY n.nspname,c.relname;
+          \echo '=== Exact row counts for all application tables ==='
+          DO $body$
+          DECLARE r RECORD; n BIGINT;
+          BEGIN
+            FOR r IN
+              SELECT schemaname, tablename
+              FROM pg_tables
+              WHERE schemaname NOT IN ('pg_catalog','information_schema')
+              ORDER BY schemaname, tablename
+            LOOP
+              EXECUTE format('SELECT count(*) FROM %I.%I', r.schemaname, r.tablename) INTO n;
+              RAISE NOTICE '% %.% rows', n, r.schemaname, r.tablename;
+            END LOOP;
+          END $body$;
+          \echo '=== Foreign-key dependencies ==='
+          SELECT conname, conrelid::regclass AS child_table, confrelid::regclass AS parent_table
+          FROM pg_constraint
+          WHERE contype='f'
+            AND connamespace NOT IN ('pg_catalog'::regnamespace,'information_schema'::regnamespace)
+          ORDER BY child_table::text, parent_table::text;
           \echo '=== ClaimFinder source count ==='
           SELECT COUNT(*) AS source_count FROM claimfinder.official_sources;
           SQL
