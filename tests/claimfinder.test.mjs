@@ -32,6 +32,10 @@ test("source directory contains the four target countries and official HTTPS lin
  for(const country of r.body.catalog.countries) for(const source of country.sources) {
   assert.match(source.url,/^https:\/\//);
   assert.notEqual(source.automation,"approved");
+  assert.equal(source.contentVerificationStatus,"verified");
+  assert.equal(new URL(source.evidenceUrl).protocol,"https:");
+  assert.ok(source.authority);
+  assert.ok(source.verificationNote);
  }
 });
 test("legacy Smart Tutor endpoints are no longer exposed",async()=>{
