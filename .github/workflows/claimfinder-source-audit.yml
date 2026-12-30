@@ -1,0 +1,31 @@
+name: ClaimFinder source link audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 6 1 * *"
+  push:
+    branches: [main]
+    paths:
+      - "data/claimfinder/sources.json"
+      - "scripts/audit-claimfinder-sources.mjs"
+      - ".github/workflows/claimfinder-source-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claimfinder-source-audit
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check official source URLs without scraping records
+        run: node scripts/audit-claimfinder-sources.mjs
