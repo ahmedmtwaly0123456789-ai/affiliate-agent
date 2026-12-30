@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "product": "ClaimFinder",
+  "reviewedAt": "2026-12-30T00:00:00.000Z",
+  "reviewMethod": "manual_review_of_publisher_or_government_primary_pages",
+  "statusMeaning": "verified means the publisher/authority identity and the stated service scope were checked against the linked primary evidence; it does not mean a person is entitled to money, that a record exists, that coverage is complete, or that automated access is permitted.",
+  "entries": [
+    {
+      "sourceId": "us-naupa",
+      "status": "verified",
+      "evidenceUrl": "https://unclaimed.org/search/",
+      "note": "NAUPA identifies state-maintained official databases, links to state programs, and says official state searches are free. NAUPA is an association/directory, not the holder of a national government database."
+    },
+    {
+      "sourceId": "us-missingmoney",
+      "status": "verified",
+      "evidenceUrl": "https://unclaimed.org/search-beyond-your-state/",
+      "note": "NAUPA describes MissingMoney as its free sponsored portal for participating state databases and says matches link users to official government claim sites. Participation is not universal."
+    },
+    {
+      "sourceId": "us-treasury",
+      "status": "verified",
+      "evidenceUrl": "https://fiscal.treasury.gov/about-us/unclaimed-assets",
+      "note": "Treasury Fiscal Service explicitly says there is no centralized government-wide database and directs users to separate agency records and selected program databases."
+    },
+    {
+      "sourceId": "us-dol-workers-owed-wages",
+      "status": "verified",
+      "evidenceUrl": "https://webapps.dol.gov/WOW",
+      "note": "DOL Wage and Hour Division explains its back-wage database, employer/name search, direct claim process, and transfer of unlocated funds to Treasury after three years."
+    },
+    {
+      "sourceId": "us-pbgc-missing-benefits",
+      "status": "verified",
+      "evidenceUrl": "https://www.pbgc.gov/workers-retirees/find-unclaimed-retirement-benefits/search-unclaimed",
+      "note": "PBGC identifies its searchable database for benefits held after plan termination, says matches are preliminary, describes follow-up identity checks, and states quarterly update frequency."
+    },
+    {
+      "sourceId": "us-fdic-unclaimed-deposits",
+      "status": "verified",
+      "evidenceUrl": "https://closedbanks.fdic.gov/funds/",
+      "note": "FDIC describes the funds as arising from failed insured financial institutions and provides its own claim route and verification process."
+    },
+    {
+      "sourceId": "au-moneysmart-asic",
+      "status": "verified",
+      "evidenceUrl": "https://moneysmart.gov.au/find-unclaimed-money",
+      "note": "Australian Government Moneysmart page identifies ASIC as the register holder, lists covered asset types, free search, 7-year dormant bank account rule, data limitations, and use restrictions."
+    },
+    {
+      "sourceId": "au-ato-super",
+      "status": "verified",
+      "evidenceUrl": "https://www.ato.gov.au/forms-and-instructions/superannuation-searching-for-lost-superannuation",
+      "note": "ATO explains lost versus ATO-held super and directs users to ATO online services/myGov or official ATO channels; login must remain entirely with ATO."
+    },
+    {
+      "sourceId": "ca-bank-of-canada",
+      "status": "verified",
+      "evidenceUrl": "https://www.unclaimedproperties.bankofcanada.ca/app/unclaimed-properties-bank-balances",
+      "note": "Bank of Canada describes qualifying federally regulated bank balances, 10-year inactivity transfer, covered/excluded categories, search minimum, retention and no claim processing fee."
+    },
+    {
+      "sourceId": "ca-alberta-unclaimed-property",
+      "status": "verified",
+      "evidenceUrl": "https://www.alberta.ca/unclaimed-property",
+      "note": "Alberta government confirms the central provincial registry, property types including unpaid wages/refunds, varying dormancy periods, free search/claim, claim deadlines and proof requirements."
+    },
+    {
+      "sourceId": "ca-quebec-unclaimed-property",
+      "status": "verified",
+      "evidenceUrl": "https://www.revenuquebec.ca/en/unclaimed-property/searches/register-of-unclaimed-property/",
+      "note": "Revenu Québec confirms the register's remit and free consultation; its current deadlines/fees page separately defines thresholds, succession periods and indexed fees."
+    },
+    {
+      "sourceId": "gb-my-lost-account",
+      "status": "verified",
+      "evidenceUrl": "https://www.mylostaccount.org.uk/about-service",
+      "note": "Service operators and official scope are stated by My Lost Account; it is a free application-based trace for UK personal bank/building-society/NS&I accounts with provider-side identity checks."
+    },
+    {
+      "sourceId": "gb-mylostaccount-about",
+      "status": "verified",
+      "evidenceUrl": "https://www.mylostaccount.org.uk/about-service",
+      "note": "This record is guidance for the same My Lost Account service, not an independent database; the page documents scope, exclusions, process and provider verification."
+    },
+    {
+      "sourceId": "gb-pension-tracing-service",
+      "status": "verified",
+      "evidenceUrl": "https://www.gov.uk/find-pension-contact-details",
+      "note": "GOV.UK confirms the service provides scheme/provider contact details only, requires an employer/provider name, and cannot confirm pension existence or value."
+    }
+  ]
+}
