@@ -373,3 +373,23 @@ test("repository refuses ephemeral memory storage in production", () => {
     restore("CF_CATALOG_KV_ID", previousCfCatalog);
   }
 });
+
+
+test("API: ClaimFinder source directory is public, official-link-only metadata", async () => {
+  const res = await callApi("GET", "claimfinder/sources");
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.ok, true);
+  const catalog = res.body.catalog;
+  assert.equal(catalog.product, "ClaimFinder");
+  assert.deepEqual(catalog.countries.map((country) => country.code), ["US", "AU", "CA", "GB"]);
+  assert.equal(catalog.policy.bulkPersonalDataCollection, false);
+  assert.equal(catalog.policy.storeIdentityDocuments, false);
+  assert.equal(catalog.policy.submitClaimsForUsers, false);
+  for (const country of catalog.countries) {
+    assert.ok(country.sources.length > 0);
+    for (const source of country.sources) {
+      assert.match(source.url, /^https:\/\//);
+      assert.equal(source.automation, "not_approved");
+    }
+  }
+});
