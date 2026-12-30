@@ -43,7 +43,7 @@ for (const statement of additiveColumns) await sql.query(statement);
 await sql.query(`
   CREATE TABLE IF NOT EXISTS claimfinder.source_audit_events (
     event_id BIGSERIAL PRIMARY KEY,
-    source_id TEXT NOT NULL REFERENCES claimfinder.official_sources(source_id) ON DELETE CASCADE,
+    source_id TEXT NOT NULL REFERENCES claimfinder.official_sources(source_id),
     audit_kind TEXT NOT NULL CHECK (audit_kind IN ('link','content')),
     link_status TEXT CHECK (link_status IN ('reachable','redirect','forbidden','timeout','invalid','network_error','http_error')),
     content_verification_status TEXT CHECK (content_verification_status IN ('needs_review','verified','rejected')),
