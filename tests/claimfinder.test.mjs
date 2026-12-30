@@ -104,4 +104,5 @@ test("source audit schema keeps link reachability separate from content verifica
   assert.match(schema, /audit_kind = 'content'.*link_status IS NULL/s);
   assert.match(migration, /content_verification_status = 'verified'/);
   assert.doesNotMatch(migration, /content_verification_status\s*=\s*'verified'\s*,/);
+  assert.doesNotMatch(migration, /content_verification_status\\s*=\\s*EXCLUDED/);
 });
