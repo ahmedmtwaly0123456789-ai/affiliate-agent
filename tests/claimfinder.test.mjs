@@ -67,3 +67,28 @@ test("matcher provides country-specific guidance for all supported countries",as
   assert.ok(r.body.guidance.warning.length>0,country);
  }
 });
+
+test("asset matching covers documented country-specific categories",async()=>{
+ const cases = [
+  ["US","bank_accounts","us-missingmoney"],
+  ["AU","bank_accounts","au-moneysmart-asic"],
+  ["AU","investments","au-moneysmart-asic"],
+  ["AU","insurance","au-moneysmart-asic"],
+  ["AU","retirement","au-ato-super"],
+  ["CA","bank_accounts","ca-bank-of-canada"],
+  ["CA","government_payments","ca-bank-of-canada"],
+  ["GB","bank_accounts","gb-my-lost-account"]
+ ];
+ for (const [country, assetType, expectedId] of cases) {
+  const r = await call("POST","https://local.test/api/claimfinder/match",{country,assetType});
+  assert.equal(r.status,200, country+"/"+assetType);
+  assert.ok(r.body.matches.some(item=>item.id===expectedId), country+"/"+assetType+" should include "+expectedId);
+ }
+});
+
+test("matching rejects array payloads and does not accept arbitrary query fields",async()=>{
+ const a=await call("POST","https://local.test/api/claimfinder/match",["US","bank_accounts"]);
+ const b=await call("POST","https://local.test/api/claimfinder/match",{country:"US",assetType:"bank_accounts",query:"John Smith"});
+ assert.equal(a.status,400);
+ assert.equal(b.status,400);
+});
