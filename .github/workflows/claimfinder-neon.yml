@@ -73,7 +73,7 @@ jobs:
           FROM pg_constraint
           WHERE contype='f'
             AND connamespace NOT IN ('pg_catalog'::regnamespace,'information_schema'::regnamespace)
-          ORDER BY child_table::text, parent_table::text;
+          ORDER BY conrelid::regclass::text, confrelid::regclass::text;
           \echo '=== ClaimFinder source count ==='
           SELECT COUNT(*) AS source_count FROM claimfinder.official_sources;
           SQL
