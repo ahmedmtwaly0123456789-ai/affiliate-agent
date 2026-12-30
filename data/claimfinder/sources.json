@@ -172,7 +172,7 @@
             "inactive_financial_assets",
             "unclaimed_successions"
           ],
-          "notes": "Official Revenu Québec register covering property administered by the Minister, including unclaimed successions and inactive financial assets. Register consultation is free; claim administration fees and statutory deadlines may apply depending on asset value. The authority's website may block automated HTTP checks; use the official page directly."
+          "notes": "Official Revenu Québec register covering property administered by the Minister, including unclaimed successions and inactive financial assets. Register consultation is free. For unclaimed financial assets, the claim deadline depends on value: generally 10 years after remittance for assets worth less than $500, with no deadline for assets worth $500 or more. An heir generally has 10 years from the opening of a succession (or the date they became entitled to inherit) to claim succession property. Administration and liquidation fees may apply; check the authority's current rules. The authority's website may block automated HTTP checks; use the official page directly."
         }
       ]
     },
