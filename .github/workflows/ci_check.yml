@@ -2,7 +2,10 @@ name: ClaimFinder CI
 
 on:
   push:
-    branches: [main, claimfinder-foundation]
+    branches:
+      - main
+      - claimfinder-foundation
+      - "claimfinder/**"
   pull_request:
   workflow_dispatch:
 
