@@ -3,7 +3,7 @@
   "trailingSlash": false,
   "functions": {
     "api/[...path].js": {
-      "includeFiles": "data/curricula/*.json"
+      "includeFiles": "data/curricula/*.json,data/claimfinder/*.json"
     },
     "api/curriculum/map.js": {
       "includeFiles": "data/**/*"
@@ -12,7 +12,7 @@
       "includeFiles": "data/curricula/*.json"
     },
     "api/index.js": {
-      "includeFiles": "data/curricula/*.json"
+      "includeFiles": "data/curricula/*.json,data/claimfinder/*.json"
     }
   },
   "headers": [
