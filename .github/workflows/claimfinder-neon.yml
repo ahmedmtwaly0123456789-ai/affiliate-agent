@@ -55,7 +55,7 @@ jobs:
             AND n.nspname NOT IN ('pg_catalog','information_schema','pg_toast')
           ORDER BY n.nspname,c.relname;
           \echo '=== Exact row counts for all application tables ==='
-          DO $
+          DO $body$
           DECLARE r RECORD; n BIGINT;
           BEGIN
             FOR r IN
@@ -67,7 +67,7 @@ jobs:
               EXECUTE format('SELECT count(*) FROM %I.%I', r.schemaname, r.tablename) INTO n;
               RAISE NOTICE '% %.% rows', n, r.schemaname, r.tablename;
             END LOOP;
-          END $;
+          END $body$;
           \echo '=== Foreign-key dependencies ==='
           SELECT conname, conrelid::regclass AS child_table, confrelid::regclass AS parent_table
           FROM pg_constraint
