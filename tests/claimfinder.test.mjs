@@ -57,3 +57,13 @@ test("matching rejects unsupported countries and asset types",async()=>{
  const b=await call("POST","https://local.test/api/claimfinder/match",{country:"US",assetType:"unknown"});
  assert.equal(a.status,400);assert.equal(b.status,400);
 });
+
+test("matcher provides country-specific guidance for all supported countries",async()=>{
+ for(const country of ["US","AU","CA","GB"]){
+  const r=await call("POST","https://local.test/api/claimfinder/match",{country,assetType:"other"});
+  assert.equal(r.status,200,country);
+  assert.equal(r.body.guidance.title.length>0,true,country);
+  assert.ok(r.body.guidance.steps.length>=2,country);
+  assert.ok(r.body.guidance.warning.length>0,country);
+ }
+});

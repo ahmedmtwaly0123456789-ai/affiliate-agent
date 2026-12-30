@@ -54,6 +54,14 @@ document.getElementById("match-form").addEventListener("submit",async(event)=>{
   const data=await response.json();out.replaceChildren();
   if(!response.ok)throw new Error(data.error||"تعذر إكمال المطابقة");
   out.append(el("p","muted",data.limitations));
+  if(data.guidance){
+   const guide=el("div","source");
+   guide.append(el("h3","",data.guidance.title));
+   const steps=el("ol","");
+   for(const step of data.guidance.steps||[])steps.append(el("li","",step));
+   guide.append(steps,el("p","muted",data.guidance.warning||""));
+   out.append(guide);
+  }
   if(!data.matches.length){out.append(el("p","muted","لا يوجد تطابق محدد في الدليل الحالي. يمكنك استعراض جميع المصادر أدناه."));return}
   for(const item of data.matches){const card=el("div","source");card.append(el("h3","",item.name),el("p","muted",item.notes));const link=el("a","","انتقل إلى المصدر الرسمي");link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";card.append(link);out.append(card)}
  }catch(error){out.replaceChildren(el("p","muted",error.message||"تعذر إكمال المطابقة"))}
