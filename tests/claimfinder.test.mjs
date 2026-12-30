@@ -6,9 +6,9 @@ import handler from "../api/index.js";
 function response() {
   return { statusCode:200, headers:{}, body:"", setHeader(k,v){this.headers[k]=v;}, end(v){this.body=v;} };
 }
-async function call(method,url) {
+async function call(method,url,body) {
   const res=response();
-  await handler({method,url},res);
+  await handler({method,url,body},res);
   return {status:res.statusCode,headers:res.headers,body:JSON.parse(res.body)};
 }
 
