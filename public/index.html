@@ -19,6 +19,18 @@ footer{padding:16px 20px;color:var(--muted);font-size:.86rem}#status{padding:10p
 <main>
 <section class="notice"><strong>تنبيه مهم:</strong> ClaimFinder دليل إرشادي فقط. لا نضمن وجود أموال باسمك، ولا نؤكد ملكية أي نتيجة. لا ترسل إلينا كلمات مرور أو بيانات بنكية أو صور هوية. البحث والمطالبة يتمان لدى الجهة الرسمية ووفق شروطها.</section>
 <section class="card"><h2>كيف تستخدم الخدمة؟</h2><ol><li>اختر الدولة التي عشت أو عملت أو تعاملت فيها.</li><li>افتح المصدر الرسمي وابحث بنفسك، وأدخل بياناتك داخل موقع الجهة فقط.</li><li>اتبع تعليمات الجهة الرسمية للتحقق والمطالبة.</li></ol><p class="muted">لا نجمع أسماء الأشخاص أو نتائج البحث، ولا نقدم المطالبات نيابة عنك.</p></section>
+
+<section class="card" style="margin-top:16px">
+<h2>ابحث عن المصادر المناسبة لحالتك</h2>
+<p class="muted">اختر الدولة ونوع المستحق فقط. لا تدخل اسمك أو تاريخ ميلادك أو أي بيانات تعريفية.</p>
+<form id="match-form" class="grid">
+<label>الدولة<select id="match-country" required><option value="US">الولايات المتحدة</option><option value="AU">أستراليا</option><option value="CA">كندا</option><option value="GB">المملكة المتحدة</option></select></label>
+<label>نوع المستحق<select id="match-type" required><option value="bank_accounts">حسابات بنكية وأرصدة</option><option value="investments">أسهم واستثمارات</option><option value="insurance">تأمين على الحياة</option><option value="retirement">معاشات ومدخرات تقاعد</option><option value="government_payments">مدفوعات أو مستحقات حكومية</option><option value="other">أنواع أخرى / استكشاف كل المصادر</option></select></label>
+<button type="submit">اعرض المصادر المناسبة</button>
+</form>
+<div id="match-results" aria-live="polite"></div>
+</section>
+
 <div style="display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 10px"><div><h2>الدول المدعومة مبدئياً</h2><p class="muted">مصادر رسمية مختارة. نطاق كل مصدر محدود ومذكور بوضوح.</p></div><span id="status" aria-live="polite">جارٍ تحميل دليل المصادر…</span></div>
 <section id="countries" class="grid" aria-live="polite"></section>
 </main>
@@ -33,5 +45,19 @@ async function load(){const status=document.getElementById("status"),root=docume
   for(const source of country.sources){const section=el("div","source");section.append(el("h3","",source.name),el("p","muted",source.notes));const link=el("a","","افتح الموقع الرسمي");link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";section.append(link);for(const asset of source.coverage||[])section.append(el("span","tag",asset.replaceAll("_"," ")));card.append(section)}root.append(card)}
  status.textContent="تم تحميل "+catalog.countries.length+" دول.";
  }catch{status.textContent="تعذر تحميل المصادر. حاول تحديث الصفحة."}}
+document.getElementById("match-form").addEventListener("submit",async(event)=>{
+ event.preventDefault();
+ const out=document.getElementById("match-results");
+ out.replaceChildren(el("p","muted","جارٍ مطابقة المصادر…"));
+ try{
+  const response=await fetch("/api/claimfinder/match",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({country:document.getElementById("match-country").value,assetType:document.getElementById("match-type").value})});
+  const data=await response.json();out.replaceChildren();
+  if(!response.ok)throw new Error(data.error||"تعذر إكمال المطابقة");
+  out.append(el("p","muted",data.limitations));
+  if(!data.matches.length){out.append(el("p","muted","لا يوجد تطابق محدد في الدليل الحالي. يمكنك استعراض جميع المصادر أدناه."));return}
+  for(const item of data.matches){const card=el("div","source");card.append(el("h3","",item.name),el("p","muted",item.notes));const link=el("a","","انتقل إلى المصدر الرسمي");link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";card.append(link);out.append(card)}
+ }catch(error){out.replaceChildren(el("p","muted",error.message||"تعذر إكمال المطابقة"))}
+});
+
 load();
 </script></body></html>

@@ -6,9 +6,9 @@ import handler from "../api/index.js";
 function response() {
   return { statusCode:200, headers:{}, body:"", setHeader(k,v){this.headers[k]=v;}, end(v){this.body=v;} };
 }
-async function call(method,url) {
+async function call(method,url,body) {
   const res=response();
-  await handler({method,url},res);
+  await handler({method,url,body},res);
   return {status:res.statusCode,headers:res.headers,body:JSON.parse(res.body)};
 }
 
@@ -39,4 +39,21 @@ test("legacy Smart Tutor endpoints are no longer exposed",async()=>{
   const r=await call("GET","https://local.test/api/"+route);
   assert.equal(r.status,404,route+" should be retired");
  }
+});
+
+test("matching returns relevant official sources without personal data",async()=>{
+ const r=await call("POST","https://local.test/api/claimfinder/match",{country:"US",assetType:"bank_accounts"});
+ assert.equal(r.status,200);
+ assert.equal(r.body.ok,true);
+ assert.ok(r.body.matches.length>0);
+ assert.ok(r.body.matches.every(x=>x.url.startsWith("https://")));
+});
+test("matching rejects personal-data fields",async()=>{
+ const r=await call("POST","https://local.test/api/claimfinder/match",{country:"US",assetType:"bank_accounts",name:"test"});
+ assert.equal(r.status,400);
+});
+test("matching rejects unsupported countries and asset types",async()=>{
+ const a=await call("POST","https://local.test/api/claimfinder/match",{country:"EG",assetType:"bank_accounts"});
+ const b=await call("POST","https://local.test/api/claimfinder/match",{country:"US",assetType:"unknown"});
+ assert.equal(a.status,400);assert.equal(b.status,400);
 });

@@ -1,0 +1,48 @@
+name: ClaimFinder legacy database inventory
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/claimfinder-legacy-db-inventory.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Inventory schemas and table sizes without reading personal records
+        run: |
+          set -euo pipefail
+          test -n "$DATABASE_URL"
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \pset pager off
+          \echo '=== Non-system schemas ==='
+          SELECT schema_name
+          FROM information_schema.schemata
+          WHERE schema_name NOT IN ('pg_catalog','information_schema','pg_toast')
+          ORDER BY schema_name;
+          \echo '=== Tables, approximate row counts, and sizes ==='
+          SELECT n.nspname AS schema_name,
+                 c.relname AS table_name,
+                 c.reltuples::bigint AS estimated_rows,
+                 pg_size_pretty(pg_total_relation_size(c.oid)) AS total_size
+          FROM pg_class c
+          JOIN pg_namespace n ON n.oid=c.relnamespace
+          WHERE c.relkind IN ('r','p')
+            AND n.nspname NOT IN ('pg_catalog','information_schema','pg_toast')
+          ORDER BY n.nspname,c.relname;
+          \echo '=== ClaimFinder registry exact count ==='
+          SELECT COUNT(*) AS claimfinder_source_count
+          FROM claimfinder.official_sources;
+          SQL
