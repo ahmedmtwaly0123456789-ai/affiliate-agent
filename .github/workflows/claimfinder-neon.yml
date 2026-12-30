@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "data/claimfinder/sources.json"
+      - "db/claimfinder/**"
       - "scripts/migrate-claimfinder-db.mjs"
       - ".github/workflows/claimfinder-neon.yml"
 
