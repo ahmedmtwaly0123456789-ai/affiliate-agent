@@ -44,8 +44,13 @@ jobs:
           const sources = await fetch(base + "/api/claimfinder/sources");
           if (!sources.ok) throw new Error("Source directory endpoint failed");
           const body = await sources.json();
-          if (!["US", "AU", "CA", "GB"].every(code => body.catalog.countries.some(country => country.code === code))) {
-            throw new Error("One or more target countries are missing");
+          const expectedCountries = ["US", "AU", "CA", "GB", "NZ", "SG", "FR", "ZA"];
+          if (!expectedCountries.every(code => body.catalog.countries.some(country => country.code === code))) {
+            throw new Error("One or more of the eight target countries are missing");
+          }
+          const allSources = body.catalog.countries.flatMap(country => country.sources);
+          if (allSources.length !== 19 || !allSources.every(source => source.contentVerificationStatus === "verified" && source.evidenceUrl)) {
+            throw new Error("Production must expose 19 evidence-backed, content-verified sources");
           }
           const match = await fetch(base + "/api/claimfinder/match", {
             method: "POST",
@@ -56,6 +61,13 @@ jobs:
           const matched = await match.json();
           if (matched.guidance?.title !== "أستراليا" || !matched.matches.some(source => source.id === "au-ato-super")) {
             throw new Error("Country-specific retirement guidance or ATO source is missing");
+          }
+          const france = await fetch(base + "/api/claimfinder/match", {
+            method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ country: "FR", assetType: "bank_accounts" })
+          });
+          if (!france.ok || !(await france.json()).matches.some(source => source.id === "fr-ciclade-unclaimed-assets")) {
+            throw new Error("France Ciclade source matching is missing");
           }
           const legacy = await fetch(base + "/api/students");
           if (legacy.status !== 404) throw new Error("Legacy Smart Tutor API is still exposed");
