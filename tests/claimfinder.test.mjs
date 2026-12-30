@@ -68,17 +68,8 @@ test("matcher provides country-specific guidance for all supported countries",as
  }
 });
 
-test("asset matching covers documented country-specific categories",async()=>{
- const cases = [
-  ["US","bank_accounts","us-missingmoney"],
-  ["AU","bank_accounts","au-moneysmart-asic"],
-  ["AU","investments","au-moneysmart-asic"],
-  ["AU","insurance","au-moneysmart-asic"],
-  ["AU","retirement","au-ato-super"],
-  ["CA","bank_accounts","ca-bank-of-canada"],
-  ["CA","government_payments","ca-bank-of-canada"],
-  ["GB","bank_accounts","gb-my-lost-account"]
- ];
+test("asset matching covers documented official sources across all supported countries",async()=>{
+ const cases = [["US","bank_accounts","us-fdic-unclaimed-deposits"],["US","retirement","us-pbgc-missing-benefits"],["US","employment_income","us-dol-workers-owed-wages"],["AU","bank_accounts","au-moneysmart-asic"],["AU","investments","au-moneysmart-asic"],["AU","insurance","au-moneysmart-asic"],["AU","retirement","au-ato-super"],["CA","bank_accounts","ca-bank-of-canada"],["CA","bank_accounts","ca-alberta-unclaimed-property"],["CA","bank_accounts","ca-quebec-unclaimed-property"],["CA","government_payments","ca-bank-of-canada"],["GB","bank_accounts","gb-my-lost-account"],["GB","retirement","gb-pension-tracing-service"]];
  for (const [country, assetType, expectedId] of cases) {
   const r = await call("POST","https://local.test/api/claimfinder/match",{country,assetType});
   assert.equal(r.status,200, country+"/"+assetType);
@@ -91,4 +82,14 @@ test("matching rejects array payloads and does not accept arbitrary query fields
  const b=await call("POST","https://local.test/api/claimfinder/match",{country:"US",assetType:"bank_accounts",query:"John Smith"});
  assert.equal(a.status,400);
  assert.equal(b.status,400);
+});
+
+test("expanded catalog includes documented provincial and pension paths",async()=>{
+ const r=await call("GET","https://local.test/api/claimfinder/sources");
+ const countries=r.body.catalog.countries;
+ const ca=countries.find(x=>x.code==="CA");
+ const gb=countries.find(x=>x.code==="GB");
+ assert.ok(ca.sources.some(x=>x.id==="ca-alberta-unclaimed-property"));
+ assert.ok(ca.sources.some(x=>x.id==="ca-quebec-unclaimed-property"));
+ assert.ok(gb.sources.some(x=>x.id==="gb-pension-tracing-service"));
 });

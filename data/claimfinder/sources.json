@@ -54,6 +54,42 @@
             "selected_federal_payments_and_securities"
           ],
           "notes": "There is no single government-wide federal database; different agencies maintain separate records."
+        },
+        {
+          "id": "us-dol-workers-owed-wages",
+          "name": "U.S. Department of Labor — Workers Owed Wages",
+          "url": "https://www.dol.gov/agencies/whd/wow",
+          "role": "federal_unpaid_wage_search",
+          "access": "user_initiated_search_only",
+          "automation": "not_approved",
+          "coverage": [
+            "unpaid_wages"
+          ],
+          "notes": "Search federal wage recovery records for workers owed back wages. This does not cover every state wage claim; users may need their state labor agency."
+        },
+        {
+          "id": "us-pbgc-missing-benefits",
+          "name": "Pension Benefit Guaranty Corporation — Find unclaimed retirement benefits",
+          "url": "https://www.pbgc.gov/workers-retirees/find-unclaimed-retirement-benefits",
+          "role": "federal_pension_search",
+          "access": "user_initiated_search_only",
+          "automation": "not_approved",
+          "coverage": [
+            "unclaimed_employer_pensions"
+          ],
+          "notes": "Covers certain private-sector defined-benefit pensions, not all retirement accounts or 401(k) plans."
+        },
+        {
+          "id": "us-fdic-unclaimed-deposits",
+          "name": "FDIC — Unclaimed insured deposits",
+          "url": "https://closedbanks.fdic.gov/funds/",
+          "role": "federal_bank_failure_search",
+          "access": "user_initiated_search_only",
+          "automation": "not_approved",
+          "coverage": [
+            "failed_bank_deposits"
+          ],
+          "notes": "Only relevant to deposits at failed FDIC-insured institutions; not a general bank-account locator."
         }
       ]
     },
@@ -109,6 +145,34 @@
             "separate_government_bonds_and_cheques_services"
           ],
           "notes": "The searchable bank-balance service is not a complete national asset registry. Some asset classes and provincial assets are excluded."
+        },
+        {
+          "id": "ca-alberta-unclaimed-property",
+          "name": "Government of Alberta — Unclaimed Property",
+          "url": "https://www.alberta.ca/unclaimed-property",
+          "role": "provincial_official_registry",
+          "access": "user_initiated_search_only",
+          "automation": "not_approved",
+          "coverage": [
+            "provincial_unclaimed_property",
+            "unpaid_salary",
+            "refunds"
+          ],
+          "notes": "Alberta maintains its own searchable registry. Claims and supporting documents are handled directly by the provincial authority."
+        },
+        {
+          "id": "ca-quebec-unclaimed-property",
+          "name": "Revenu Québec — Register of Unclaimed Property",
+          "url": "https://www.revenuquebec.ca/en/unclaimed-property/searches/register-of-unclaimed-property/",
+          "role": "provincial_official_registry",
+          "access": "user_initiated_search_only",
+          "automation": "not_approved",
+          "coverage": [
+            "provincial_unclaimed_property",
+            "inactive_financial_assets",
+            "unclaimed_successions"
+          ],
+          "notes": "Free register search for property administered by Revenu Québec. Certain claims may involve statutory fees and deadlines; use the authority's current instructions."
         }
       ]
     },
@@ -142,6 +206,18 @@
             "lost_personal_accounts"
           ],
           "notes": "Users must complete the official application and provider identity checks themselves."
+        },
+        {
+          "id": "gb-pension-tracing-service",
+          "name": "UK Government — Pension Tracing Service",
+          "url": "https://www.gov.uk/find-pension-contact-details",
+          "role": "government_pension_directory",
+          "access": "manual_link_out_only",
+          "automation": "not_approved",
+          "coverage": [
+            "lost_workplace_and_personal_pensions"
+          ],
+          "notes": "Provides contact details for pension schemes and providers; it does not confirm whether a pension exists or disclose its value."
         }
       ]
     }
