@@ -83,3 +83,13 @@ test("matching rejects array payloads and does not accept arbitrary query fields
  assert.equal(a.status,400);
  assert.equal(b.status,400);
 });
+
+test("expanded catalog includes documented provincial and pension paths",async()=>{
+ const r=await call("GET","https://local.test/api/claimfinder/sources");
+ const countries=r.body.catalog.countries;
+ const ca=countries.find(x=>x.code==="CA");
+ const gb=countries.find(x=>x.code==="GB");
+ assert.ok(ca.sources.some(x=>x.id==="ca-alberta-unclaimed-property"));
+ assert.ok(ca.sources.some(x=>x.id==="ca-quebec-unclaimed-property"));
+ assert.ok(gb.sources.some(x=>x.id==="gb-pension-tracing-service"));
+});
