@@ -45,5 +45,19 @@ async function load(){const status=document.getElementById("status"),root=docume
   for(const source of country.sources){const section=el("div","source");section.append(el("h3","",source.name),el("p","muted",source.notes));const link=el("a","","افتح الموقع الرسمي");link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";section.append(link);for(const asset of source.coverage||[])section.append(el("span","tag",asset.replaceAll("_"," ")));card.append(section)}root.append(card)}
  status.textContent="تم تحميل "+catalog.countries.length+" دول.";
  }catch{status.textContent="تعذر تحميل المصادر. حاول تحديث الصفحة."}}
+document.getElementById("match-form").addEventListener("submit",async(event)=>{
+ event.preventDefault();
+ const out=document.getElementById("match-results");
+ out.replaceChildren(el("p","muted","جارٍ مطابقة المصادر…"));
+ try{
+  const response=await fetch("/api/claimfinder/match",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({country:document.getElementById("match-country").value,assetType:document.getElementById("match-type").value})});
+  const data=await response.json();out.replaceChildren();
+  if(!response.ok)throw new Error(data.error||"تعذر إكمال المطابقة");
+  out.append(el("p","muted",data.limitations));
+  if(!data.matches.length){out.append(el("p","muted","لا يوجد تطابق محدد في الدليل الحالي. يمكنك استعراض جميع المصادر أدناه."));return}
+  for(const item of data.matches){const card=el("div","source");card.append(el("h3","",item.name),el("p","muted",item.notes));const link=el("a","","انتقل إلى المصدر الرسمي");link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";card.append(link);out.append(card)}
+ }catch(error){out.replaceChildren(el("p","muted",error.message||"تعذر إكمال المطابقة"))}
+});
+
 load();
 </script></body></html>
