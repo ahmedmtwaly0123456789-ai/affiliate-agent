@@ -126,7 +126,7 @@ test("manual source review has one HTTPS evidence record per catalog source", ()
   assert.equal(new Set(review.entries.map(entry => entry.sourceId)).size, ids.length);
   for (const entry of review.entries) {
     assert.equal(entry.status, "verified");
-    assert.match(entry.evidenceUrl, /^https:\\/\\//);
+    assert.equal(new URL(entry.evidenceUrl).protocol, "https:");
     assert.ok(entry.note.length > 20);
   }
   assert.ok(catalog.countries.flatMap(country => country.sources).every(source => source.automation !== "approved"));
