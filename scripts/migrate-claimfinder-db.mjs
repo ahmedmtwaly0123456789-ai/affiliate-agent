@@ -87,4 +87,5 @@ const result = await sql.query(`
   FROM claimfinder.official_sources
   GROUP BY country_code ORDER BY country_code
 `);
-console.log("ClaimFinder additive source audit schema and registry sync complete:", JSON.stringify(result));
+const totals = await sql.query(`SELECT COUNT(*)::int AS total_sources, COUNT(DISTINCT country_code)::int AS countries FROM claimfinder.official_sources`);
+console.log("ClaimFinder additive source audit schema and registry sync complete:", JSON.stringify({ totals, byCountry: result }));
