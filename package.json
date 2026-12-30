@@ -8,7 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "check": "node --check api/index.js && node --check api/[...path].js && node --check lib/api-handler.js && node --check scripts/migrate-claimfinder-db.mjs",
+    "check": "node --check api/index.js && node --check api/[...path].js && node --check lib/api-handler.js && node --check scripts/migrate-claimfinder-db.mjs && node --check scripts/audit-claimfinder-sources.mjs",
     "test:node": "node --test tests/claimfinder.test.mjs",
     "db:migrate:claimfinder": "node scripts/migrate-claimfinder-db.mjs"
   },
