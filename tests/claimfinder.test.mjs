@@ -115,3 +115,27 @@ test("link audit persists only reachability events and never verifies content", 
   assert.ok(!audit.includes("content_verification_status"));
 });
 
+
+test("manual source review has one HTTPS evidence record per catalog source", () => {
+  const catalog = JSON.parse(fs.readFileSync(new URL("../data/claimfinder/sources.json", import.meta.url), "utf8"));
+  const review = JSON.parse(fs.readFileSync(new URL("../data/claimfinder/source-verification.json", import.meta.url), "utf8"));
+  const ids = catalog.countries.flatMap(country => country.sources.map(source => source.id));
+  assert.equal(ids.length, 14);
+  assert.equal(review.entries.length, ids.length);
+  assert.deepEqual([...review.entries.map(entry => entry.sourceId)].sort(), [...ids].sort());
+  assert.equal(new Set(review.entries.map(entry => entry.sourceId)).size, ids.length);
+  for (const entry of review.entries) {
+    assert.equal(entry.status, "verified");
+    assert.equal(new URL(entry.evidenceUrl).protocol, "https:");
+    assert.ok(entry.note.length > 20);
+  }
+  assert.ok(catalog.countries.flatMap(country => country.sources).every(source => source.automation !== "approved"));
+});
+
+test("content review persistence appends content events and does not depend on link status", () => {
+  const script = fs.readFileSync(new URL("../scripts/record-claimfinder-content-review.mjs", import.meta.url), "utf8");
+  assert.ok(script.includes("content_verification_status"));
+  assert.ok(script.includes("INSERT INTO claimfinder.source_audit_events"));
+  assert.ok(script.includes("audit_kind='content'"));
+  assert.ok(!script.includes("SET link_status"));
+});

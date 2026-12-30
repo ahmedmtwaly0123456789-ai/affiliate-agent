@@ -8,7 +8,7 @@ const catalog = JSON.parse(fs.readFileSync(path.join(root, "data/claimfinder/sou
 const timeoutMs = Number(process.env.SOURCE_AUDIT_TIMEOUT_MS || 10000);
 const strict = process.argv.includes("--strict");
 const allowedHosts = new Set([
-  "unclaimed.org", "missingmoney.com", "fiscal.treasury.gov", "www.dol.gov",
+  "unclaimed.org", "missingmoney.com", "fiscal.treasury.gov", "www.dol.gov", "webapps.dol.gov",
   "www.pbgc.gov", "closedbanks.fdic.gov", "moneysmart.gov.au",
   "www.ato.gov.au", "www.unclaimedproperties.bankofcanada.ca",
   "www.alberta.ca", "www.revenuquebec.ca", "www.mylostaccount.org.uk", "www.gov.uk"

@@ -1,0 +1,36 @@
+name: ClaimFinder content verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "data/claimfinder/sources.json"
+      - "data/claimfinder/source-verification.json"
+      - "scripts/record-claimfinder-content-review.mjs"
+      - ".github/workflows/claimfinder-content-review.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claimfinder-content-verification
+  cancel-in-progress: false
+
+jobs:
+  record-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Record manually reviewed source evidence in Neon
+        run: |
+          test -n "$DATABASE_URL"
+          node scripts/record-claimfinder-content-review.mjs
