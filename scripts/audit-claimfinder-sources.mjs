@@ -42,7 +42,7 @@ async function check(source) {
     if (response.status === 405 || response.status === 501) {
       response = await fetch(source.url, {
         method: "GET",
-        redirect: "follow",
+        redirect: "manual",
         signal: controller.signal,
         headers: { "user-agent": "ClaimFinder-Source-Audit/1.0", range: "bytes=0-0" }
       });
@@ -50,14 +50,15 @@ async function check(source) {
     }
     const finalUrl = new URL(response.url || source.url);
     const safeRedirect = finalUrl.protocol === "https:" && !finalUrl.username && !finalUrl.password;
-    const ok = response.status >= 200 && response.status < 400 && safeRedirect;
+    const isRedirect = response.status >= 300 && response.status < 400;
+    const ok = response.status >= 200 && response.status < 300 && safeRedirect;
     return {
       id: source.id,
       url: source.url,
       status: ok ? "reachable_needs_content_review" : "needs_review",
       httpStatus: response.status,
       finalHost: finalUrl.host,
-      reason: safeRedirect ? (ok ? "http_reachable_only_content_and_authority_not_verified" : "http_status_or_redirect_requires_review") : "unsafe_redirect"
+      reason: !safeRedirect ? "unsafe_redirect" : (isRedirect ? "redirect_requires_human_review_no_redirect_followed" : (ok ? "http_reachable_only_content_and_authority_not_verified" : "http_status_requires_review"))
     };
   } catch (error) {
     return {
