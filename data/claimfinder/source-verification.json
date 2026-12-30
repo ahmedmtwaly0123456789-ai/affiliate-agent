@@ -88,6 +88,36 @@
       "status": "verified",
       "evidenceUrl": "https://www.gov.uk/find-pension-contact-details",
       "note": "GOV.UK confirms the service provides scheme/provider contact details only, requires an employer/provider name, and cannot confirm pension existence or value."
+    },
+    {
+      "sourceId": "nz-ird-unclaimed-money",
+      "status": "verified",
+      "evidenceUrl": "https://www.ird.govt.nz/unclaimedmoney/claiming-unclaimed-money/search-the-database",
+      "note": "IRD confirms public search by person or organisation name, evidence requirements, myIR login for claims, at-least-12-week processing and 20-year holding limit."
+    },
+    {
+      "sourceId": "sg-government-unclaimed-monies",
+      "status": "verified",
+      "evidenceUrl": "https://www.unclaimedmonies.gov.sg/",
+      "note": "Accountant-General's Department identifies the register as participating Singapore public-sector agencies' reported unclaimed amounts, describes direct agency claims and exclusions, states listed names do not prove entitlement, and requires prior written permission to reproduce or distribute content; ClaimFinder is link-out only."
+    },
+    {
+      "sourceId": "fr-ciclade-unclaimed-assets",
+      "status": "verified",
+      "evidenceUrl": "https://ciclade.caissedesdepots.fr/en/discover-ciclade",
+      "note": "Caisse des Dépôts describes Ciclade as the free official service for transferred dormant bank accounts, employee savings and unclaimed insurance, open to any nationality for products opened in France and specified overseas territories; related official guidance describes the 20/30-year timelines and claimant verification."
+    },
+    {
+      "sourceId": "za-gpaa-gepf-unclaimed-benefits",
+      "status": "verified",
+      "evidenceUrl": "https://www.gpaa.gov.za/unclaimedbenefits.html",
+      "note": "GPAA identifies GEPF resignation benefits unpaid after 24 months, eligible members and beneficiaries, and the direct forms and identity/banking/death documentation required. It is fund-specific guidance, not a national public search."
+    },
+    {
+      "sourceId": "gb-bona-vacantia-estates",
+      "status": "verified",
+      "evidenceUrl": "https://www.gov.uk/government/news/unclaimed-estates-list-reinstated-following-review",
+      "note": "GOV.UK confirms the Bona Vacantia list was reinstated in January 2026 with reduced public fields for deceased persons and case references; GOV.UK guidance identifies claim routes and jurisdictional exclusions. This source is a limited estate list, not a money-search database."
     }
   ]
 }
