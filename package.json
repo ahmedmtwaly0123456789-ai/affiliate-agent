@@ -1,5 +1,5 @@
 {
-  "name": "smart-tutor-cloud",
+  "name": "claimfinder-cloud",
   "version": "1.0.0",
   "private": true,
   "license": "MIT",
@@ -8,14 +8,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "check": "node --check 'api/[...path].js' && node --check api/index.js && node --check lib/api-handler.js && node --check lib/ai.js && node --check lib/inola.js && node --check lib/teaching-orchestrator.js && node --check lib/curriculum-maintenance.js && node --check lib/agents.js && node --check lib/curriculum.js && node --check lib/factory.js && node --check lib/repository.js && node --check lib/database.js && node --check lib/storage.js && node --check tests/database.test.mjs && node --check scripts/migrate-db.js && node --check scripts/seed-empty-curricula-db.mjs && node --check scripts/smoke-production-api.mjs && node --check public/math-render.js && node --check public/app.js && node --check public/dashboard.js && node --check public/factory.js && node --check lib/pipeline.js && node --check lib/gates/audit.js && node --check lib/gates/svs.js && node --check lib/gates/constraints.js && node --check lib/gates/mafc.js && node --check lib/gates/structural.js && node --check lib/gates/human.js && node --check lib/gates/index.js && node --check lib/bias/ver.js && node --check lib/bias/perspectives.js && node --check lib/bias/blind.js && node --check lib/explain/attribution.js && node --check lib/websearch.js && node --check lib/pipeline-progress.js && node --check scripts/pipeline-fill.mjs && node --check scripts/progress-report.mjs && node --check scripts/collect-sources.mjs && node --check scripts/ai-diag.mjs && node --check scripts/search-diag.mjs && node --check scripts/pipeline-probe.mjs && node --check lib/curriculum-store.js && node --check lib/draft-approval.js && node --check lib/curriculum-import.js && node --check lib/elfahras-skeleton.js && node --check scripts/elfahras-skeleton.mjs && node --check scripts/import-curriculum.mjs && node --check scripts/sync-curricula-db.mjs && node --check scripts/pipeline-run.mjs && node --check scripts/pipeline-fill.mjs && node --check scripts/maintain-curricula.mjs && node --check public/pipeline.js",
-    "test:node": "node --test tests/ai.test.mjs tests/inola.test.mjs tests/curriculum-maintenance.test.mjs tests/teaching-orchestrator.test.mjs tests/api.test.mjs tests/pipeline.test.mjs tests/curriculum-store.test.mjs tests/gates.test.mjs tests/draft-approval.test.mjs tests/curriculum-import.test.mjs tests/elfahras-skeleton.test.mjs tests/search.test.mjs",
-    "db:migrate": "node scripts/migrate-db.js",
-    "db:sync": "node scripts/sync-curricula-db.mjs",
-    "db:seed-empty": "node scripts/seed-empty-curricula-db.mjs",
-    "smoke:production": "node scripts/smoke-production-api.mjs",
-    "pipeline": "node scripts/pipeline-run.mjs",
-    "pipeline:fill": "node scripts/pipeline-fill.mjs"
+    "check": "node --check api/index.js && node --check api/[...path].js && node --check lib/api-handler.js && node --check scripts/migrate-claimfinder-db.mjs",
+    "test:node": "node --test tests/claimfinder.test.mjs",
+    "db:migrate:claimfinder": "node scripts/migrate-claimfinder-db.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2"

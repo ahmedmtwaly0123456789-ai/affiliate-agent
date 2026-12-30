@@ -1,21 +1,13 @@
-name: CI Checks
+name: ClaimFinder CI
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "api/**"
-      - "lib/**"
-      - "public/**"
-      - "scripts/**"
-      - "tests/**"
-      - "data/curricula/**"
-      - "db/**"
-      - ".github/workflows/ci_check.yml"
-      - "package.json"
-      - "vercel.json"
+    branches: [main, claimfinder-foundation]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   verify:
@@ -25,14 +17,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install Node dependencies
-        run: npm ci
-      - name: Check JS syntax & run Node tests
+          cache: npm
+      - run: npm ci
+      - name: Syntax checks and tests
         env:
           NODE_ENV: test
         run: npm run check && npm run test:node
-      - name: Validate curriculum JSON integrity
-        run: python scripts/validate_curriculum.py

@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "product": "ClaimFinder",
+  "status": "research-foundation",
+  "policy": {
+    "userInitiatedSearchOnly": true,
+    "bulkPersonalDataCollection": false,
+    "scrapePersonalRecords": false,
+    "storeIdentityDocuments": false,
+    "storeBankCredentials": false,
+    "submitClaimsForUsers": false,
+    "chargeForOfficialSearchOrClaim": false,
+    "useOfficialClaimLinks": true,
+    "requireTermsAndPrivacyReviewBeforeAutomation": true
+  },
+  "countries": [
+    {
+      "code": "US",
+      "name": "United States",
+      "coverageModel": "state_programs_plus_selected_federal_programs",
+      "sources": [
+        {
+          "id": "us-naupa",
+          "name": "National Association of Unclaimed Property Administrators",
+          "url": "https://unclaimed.org/search/",
+          "role": "directory_to_official_state_programs",
+          "access": "public_information_and_link_out",
+          "automation": "not_approved",
+          "coverage": [
+            "state_unclaimed_property_programs"
+          ],
+          "notes": "Most states participate in MissingMoney; each state maintains its own official program. Check every state in which the user lived or did business."
+        },
+        {
+          "id": "us-missingmoney",
+          "name": "MissingMoney",
+          "url": "https://missingmoney.com/",
+          "role": "multi_state_search_portal",
+          "access": "user_initiated_search_only",
+          "automation": "not_approved",
+          "coverage": [
+            "participating_state_unclaimed_property"
+          ],
+          "notes": "Use the portal directly unless documented terms explicitly authorize a technical integration."
+        },
+        {
+          "id": "us-treasury",
+          "name": "U.S. Treasury — Unclaimed Assets",
+          "url": "https://fiscal.treasury.gov/about-us/unclaimed-assets",
+          "role": "federal_agency_directory",
+          "access": "official_guidance_and_agency_links",
+          "automation": "not_approved",
+          "coverage": [
+            "selected_federal_payments_and_securities"
+          ],
+          "notes": "There is no single government-wide federal database; different agencies maintain separate records."
+        }
+      ]
+    },
+    {
+      "code": "AU",
+      "name": "Australia",
+      "coverageModel": "national_asic_register_plus_separate_government_registers",
+      "sources": [
+        {
+          "id": "au-moneysmart-asic",
+          "name": "Moneysmart — Find unclaimed money",
+          "url": "https://moneysmart.gov.au/find-unclaimed-money",
+          "role": "official_public_search",
+          "access": "user_initiated_search_only",
+          "automation": "not_approved",
+          "coverage": [
+            "lost_bank_accounts",
+            "shares_and_investments",
+            "life_insurance",
+            "selected_company_money"
+          ],
+          "notes": "The register terms restrict use to searching and claiming records. Do not harvest or reuse records for marketing."
+        },
+        {
+          "id": "au-ato-super",
+          "name": "Australian Taxation Office — Super",
+          "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families",
+          "role": "account_holder_portal",
+          "access": "user_login_required",
+          "automation": "prohibited_without_explicit_authorization",
+          "coverage": [
+            "lost_and_unclaimed_superannuation"
+          ],
+          "notes": "Direct users to myGov/ATO. ClaimFinder must not request or handle myGov credentials."
+        }
+      ]
+    },
+    {
+      "code": "CA",
+      "name": "Canada",
+      "coverageModel": "federal_bank_balance_program_plus_provincial_registries",
+      "sources": [
+        {
+          "id": "ca-bank-of-canada",
+          "name": "Bank of Canada — Unclaimed Properties Office",
+          "url": "https://www.unclaimedproperties.bankofcanada.ca/",
+          "role": "official_public_search",
+          "access": "user_initiated_search_only",
+          "automation": "not_approved",
+          "coverage": [
+            "federally_regulated_bank_balances",
+            "eligible_bank_instruments",
+            "separate_government_bonds_and_cheques_services"
+          ],
+          "notes": "The searchable bank-balance service is not a complete national asset registry. Some asset classes and provincial assets are excluded."
+        }
+      ]
+    },
+    {
+      "code": "GB",
+      "name": "United Kingdom",
+      "coverageModel": "personal_lost_account_tracing_service_plus_separate_asset_schemes",
+      "sources": [
+        {
+          "id": "gb-my-lost-account",
+          "name": "My Lost Account",
+          "url": "https://www.mylostaccount.org.uk/",
+          "role": "free_account_tracing_application",
+          "access": "user_application_and_provider_search",
+          "automation": "not_approved",
+          "coverage": [
+            "personal_bank_accounts",
+            "building_society_accounts",
+            "nsandi_products"
+          ],
+          "notes": "The service sends a user-submitted application to selected account providers; it is not a public searchable database or bulk data source. Personal accounts only."
+        },
+        {
+          "id": "gb-mylostaccount-about",
+          "name": "My Lost Account — About the service",
+          "url": "https://www.mylostaccount.org.uk/about-service",
+          "role": "scope_and_process_guidance",
+          "access": "public_guidance",
+          "automation": "manual_link_out_only",
+          "coverage": [
+            "lost_personal_accounts"
+          ],
+          "notes": "Users must complete the official application and provider identity checks themselves."
+        }
+      ]
+    }
+  ]
+}
