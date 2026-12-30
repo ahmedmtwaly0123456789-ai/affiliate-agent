@@ -3,16 +3,10 @@
   "trailingSlash": false,
   "functions": {
     "api/[...path].js": {
-      "includeFiles": "data/curricula/*.json,data/claimfinder/*.json"
-    },
-    "api/curriculum/map.js": {
-      "includeFiles": "data/**/*"
-    },
-    "api/pipeline/status.js": {
-      "includeFiles": "data/curricula/*.json"
+      "includeFiles": "data/claimfinder/*.json"
     },
     "api/index.js": {
-      "includeFiles": "data/curricula/*.json,data/claimfinder/*.json"
+      "includeFiles": "data/claimfinder/*.json"
     }
   },
   "headers": [
@@ -22,6 +16,14 @@
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
         }
       ]
     }
@@ -29,23 +31,11 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/api/index?__smart_tutor_route=$1"
+      "destination": "/api/index?__claimfinder_route=$1"
     },
     {
       "source": "/api",
-      "destination": "/api/index?__smart_tutor_route=health"
-    },
-    {
-      "source": "/dashboard",
-      "destination": "/dashboard.html"
-    },
-    {
-      "source": "/factory",
-      "destination": "/factory.html"
-    },
-    {
-      "source": "/pipeline",
-      "destination": "/pipeline.html"
+      "destination": "/api/index?__claimfinder_route=health"
     }
   ]
 }
