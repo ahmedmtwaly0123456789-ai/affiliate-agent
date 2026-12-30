@@ -93,3 +93,16 @@ test("expanded catalog includes documented provincial and pension paths",async()
  assert.ok(ca.sources.some(x=>x.id==="ca-quebec-unclaimed-property"));
  assert.ok(gb.sources.some(x=>x.id==="gb-pension-tracing-service"));
 });
+
+test("source audit schema keeps link reachability separate from content verification", () => {
+  const schema = fs.readFileSync(new URL("../db/claimfinder/schema.sql", import.meta.url), "utf8");
+  const migration = fs.readFileSync(new URL("../scripts/migrate-claimfinder-db.mjs", import.meta.url), "utf8");
+  assert.match(schema, /link_status TEXT NOT NULL DEFAULT 'not_checked'/);
+  assert.match(schema, /content_verification_status TEXT NOT NULL DEFAULT 'not_reviewed'/);
+  assert.match(schema, /source_audit_events/);
+  assert.match(schema, /audit_kind = 'link'.*content_verification_status IS NULL/s);
+  assert.match(schema, /audit_kind = 'content'.*link_status IS NULL/s);
+  assert.match(migration, /content_verification_status = 'verified'/);
+  assert.doesNotMatch(migration, /content_verification_status\s*=\s*'verified'\s*,/);
+  assert.doesNotMatch(migration, /content_verification_status\\s*=\\s*EXCLUDED/);
+});
