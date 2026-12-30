@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import handler from "../api/index.js";
 
 function response() {
@@ -10,6 +11,12 @@ async function call(method,url) {
   await handler({method,url},res);
   return {status:res.statusCode,headers:res.headers,body:JSON.parse(res.body)};
 }
+
+test("homepage is the ClaimFinder product and contains no Smart Tutor branding",()=>{
+ const html=fs.readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
+ assert.match(html,/ClaimFinder/);
+ assert.doesNotMatch(html,/المدرّس الذكي|Smart Tutor/i);
+});
 
 test("health identifies ClaimFinder only",async()=>{
  const r=await call("GET","https://local.test/api/health");
