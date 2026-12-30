@@ -232,6 +232,112 @@
           ],
           "notes": "Official directory that returns contact details for a workplace or personal pension scheme/provider when the user supplies an employer or provider name. It does not confirm that a pension exists or disclose its value. Users must contact the scheme/provider and complete their own checks.",
           "authority": "UK Government — Department for Work and Pensions, Pension Tracing Service"
+        },
+        {
+          "id": "gb-bona-vacantia-estates",
+          "name": "GOV.UK — Bona Vacantia unclaimed estates",
+          "authority": "Bona Vacantia Division, Government Legal Department, UK Government",
+          "url": "https://www.gov.uk/unclaimed-estates-bona-vacantia",
+          "role": "official_unclaimed_estates_list_and_claim_guidance",
+          "access": "public_limited_estate_listing_then_direct_claim",
+          "automation": "not_approved",
+          "coverage": [
+            "unclaimed_estates",
+            "deceased_person_estates"
+          ],
+          "notes": "Official route for estates of people who died without a will or known family and whose property passes as bona vacantia. The published list was reinstated in January 2026 after review but now limits public fields to the deceased's name, date of death, area and BVD case reference to protect integrity. The list does not cover every UK jurisdiction: Scotland, Northern Ireland and the Duchies have separate authorities. A relative must prove entitlement; non-relatives may apply only where legally eligible. The data.gov.uk dataset notes the list may be incomplete and not guaranteed correct. Do not scrape or republish estate records; link users to GOV.UK."
+        }
+      ]
+    },
+    {
+      "code": "NZ",
+      "name": "New Zealand",
+      "coverageModel": "inland_revenue_central_unclaimed_money_register_plus_public_trust_and_treasury_paths",
+      "sources": [
+        {
+          "id": "nz-ird-unclaimed-money",
+          "name": "Inland Revenue — Search for and claim unclaimed money",
+          "authority": "New Zealand Inland Revenue Department (IRD)",
+          "url": "https://www.ird.govt.nz/unclaimedmoney/claiming-unclaimed-money/search-the-database",
+          "role": "national_public_search_and_claim_guidance",
+          "access": "public_name_search_claim_requires_myir",
+          "automation": "not_approved",
+          "coverage": [
+            "unclaimed_bank_deposits",
+            "solicitor_trust_money",
+            "unpaid_wages",
+            "employee_benefits",
+            "life_insurance_proceeds"
+          ],
+          "notes": "IRD receives qualifying unclaimed money after the holder has been unable to contact the owner for five years; examples include bank/financial-institution deposits, solicitors' trust money, unpaid wages/holiday pay and life-insurance proceeds. Search by person or organisation name on the public website; submitting a claim requires myIR login and evidence of ownership/authority. IRD states claims take at least 12 weeks. IRD holds money for 20 years; after that it is removed from the list and cannot be claimed. Does not cover tax refunds or all ownerless property; Treasury/Public Trust administer separate categories. Never enter myIR credentials or personal evidence into ClaimFinder."
+        }
+      ]
+    },
+    {
+      "code": "SG",
+      "name": "Singapore",
+      "coverageModel": "government_agency_unclaimed_monies_register_plus_separate_ministry_of_law_registers",
+      "sources": [
+        {
+          "id": "sg-government-unclaimed-monies",
+          "name": "Singapore Government — Unclaimed Monies Register",
+          "authority": "Accountant-General's Department, Government of Singapore",
+          "url": "https://www.unclaimedmonies.gov.sg/",
+          "role": "public_sector_unclaimed_money_search",
+          "access": "user_initiated_search_and_agency_claim",
+          "automation": "prohibited_without_written_permission",
+          "coverage": [
+            "government_tax_refunds",
+            "public_sector_unclaimed_monies",
+            "foreign_worker_levy_refunds",
+            "government_fees_and_bonds"
+          ],
+          "notes": "Government register for unclaimed amounts reported by participating ministries, organs of state and statutory boards, including tax refunds and other public-sector payments. It excludes Ministry of Law-administered monies, including certain bankruptcy, insolvency, deceased-estate/CPF and pawnbroker records, which have separate official channels. A listed name does not prove entitlement; documentary proof must be presented to the responsible agency. Website use is free, but its terms prohibit reproducing, republishing or distributing content without prior written permission. ClaimFinder must link out only and must not copy, scrape, index, or reuse register records."
+        }
+      ]
+    },
+    {
+      "code": "FR",
+      "name": "France",
+      "coverageModel": "national_caisse_des_depots_ciclade_search_for_transferred_dormant_assets",
+      "sources": [
+        {
+          "id": "fr-ciclade-unclaimed-assets",
+          "name": "Ciclade — Search for forgotten sums",
+          "authority": "Caisse des Dépôts et Consignations, France",
+          "url": "https://ciclade.caissedesdepots.fr/en",
+          "role": "official_public_search_and_restitution_service",
+          "access": "user_search_then_account_and_documents_for_claim",
+          "automation": "not_approved",
+          "coverage": [
+            "dormant_bank_accounts",
+            "employee_savings",
+            "life_insurance",
+            "term_life_insurance",
+            "capitalisation_bonds"
+          ],
+          "notes": "Official free service for funds transferred to Caisse des Dépôts under the Eckert framework from dormant bank accounts, employee savings and specified unclaimed life/term-life insurance and capitalisation products opened in France and the listed overseas territories. Any nationality may search if they are the holder, policyholder, insured, beneficiary or entitled party. Search requires identifying information such as the holder's name and date of birth, entered only on Ciclade; a possible match is not entitlement and is confirmed only after file review. Caisse des Dépôts holds transferred funds for 20 years; after 30 years of dormancy funds are irreversibly transferred to the State. Some term-life policy transfers began in January 2025. Do not collect identity, date-of-birth, IBAN or supporting documents in ClaimFinder."
+        }
+      ]
+    },
+    {
+      "code": "ZA",
+      "name": "South Africa",
+      "coverageModel": "specific_public_service_pension_fund_unclaimed_benefit_guidance_not_national_registry",
+      "sources": [
+        {
+          "id": "za-gpaa-gepf-unclaimed-benefits",
+          "name": "Government Pensions Administration Agency — GEPF unclaimed resignation benefits",
+          "authority": "Government Pensions Administration Agency (GPAA), Republic of South Africa; administering the Government Employees Pension Fund (GEPF)",
+          "url": "https://www.gpaa.gov.za/unclaimedbenefits.html",
+          "role": "public_service_pension_claim_guidance",
+          "access": "manual_contact_and_documented_claim",
+          "automation": "not_approved",
+          "coverage": [
+            "gepf_unclaimed_resignation_benefits",
+            "eligible_deceased_member_beneficiaries"
+          ],
+          "notes": "Specific guidance for unpaid GEPF resignation benefits where the exit benefit remains unpaid 24 months after the member's last day of service, and for eligible former members/beneficiaries. This is not a national unclaimed-assets register or general pension search. Claims require official forms and sensitive documents such as certified identity copies, banking details and, for beneficiaries, death certificates; all must be submitted directly to GEPF/GPAA, never to ClaimFinder. Users should contact GPAA to establish whether a record exists and confirm current requirements."
         }
       ]
     }
