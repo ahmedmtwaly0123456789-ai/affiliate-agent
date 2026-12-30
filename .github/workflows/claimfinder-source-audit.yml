@@ -22,10 +22,14 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: Check official source URLs without scraping records
-        run: node scripts/audit-claimfinder-sources.mjs
+        run: |
+          test -n "$DATABASE_URL"
+          node scripts/audit-claimfinder-sources.mjs
