@@ -83,3 +83,64 @@ jobs:
           \echo '=== ClaimFinder source count ==='
           SELECT COUNT(*) AS source_count FROM claimfinder.official_sources;
           SQL
+      - name: Back up the legacy public schema for one-day rollback
+        run: |
+          set -euo pipefail
+          pg_dump "$DATABASE_URL" --schema=public --format=custom --no-owner --no-acl --file=/tmp/legacy-public-schema.dump
+      - name: Upload short-lived legacy backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-public-schema-backup
+          path: /tmp/legacy-public-schema.dump
+          retention-days: 1
+          if-no-files-found: error
+      - name: Remove all legacy public application tables
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          BEGIN;
+          DROP TABLE IF EXISTS
+            public.agent_runs,
+            public.ai_provider_cooldowns,
+            public.attempts,
+            public.audit_events,
+            public.chat_messages,
+            public.curriculum_drafts,
+            public.curriculum_maintenance_proposals,
+            public.curriculum_reviews,
+            public.curriculum_source_catalog,
+            public.curriculum_versions,
+            public.factory_outputs,
+            public.guardians,
+            public.lessons,
+            public.mastery,
+            public.pipeline_progress,
+            public.pipeline_runs,
+            public.playing_with_neon,
+            public.published_curricula,
+            public.questions,
+            public.source_pages,
+            public.students,
+            public.study_plans,
+            public.subjects,
+            public.tests,
+            public.units
+          CASCADE;
+          DO $body$
+          DECLARE remaining BIGINT; sources BIGINT;
+          BEGIN
+            SELECT count(*) INTO remaining FROM pg_tables WHERE schemaname='public';
+            IF remaining <> 0 THEN
+              RAISE EXCEPTION 'Legacy cleanup incomplete: % public tables remain', remaining;
+            END IF;
+            SELECT count(*) INTO sources FROM claimfinder.official_sources;
+            IF sources <> 8 THEN
+              RAISE EXCEPTION 'ClaimFinder registry check failed: % rows', sources;
+            END IF;
+          END $body$;
+          COMMIT;
+          SELECT 'legacy public tables remaining' AS check, COUNT(*) AS value
+          FROM pg_tables WHERE schemaname='public';
+          SELECT 'ClaimFinder official sources' AS check, COUNT(*) AS value
+          FROM claimfinder.official_sources;
+          SQL
