@@ -29,7 +29,8 @@
           "coverage": [
             "state_unclaimed_property_programs"
           ],
-          "notes": "Most states participate in MissingMoney; each state maintains its own official program. Check every state in which the user lived or did business."
+          "notes": "Directory and education resource, not a government-held national database. Each state or territory maintains its own official program and free official search. Users should search every state where they lived or did business. NAUPA's directory links users to the relevant government program.",
+          "authority": "National Association of Unclaimed Property Administrators (NAUPA), an association representing state unclaimed-property administrators"
         },
         {
           "id": "us-missingmoney",
@@ -41,7 +42,8 @@
           "coverage": [
             "participating_state_unclaimed_property"
           ],
-          "notes": "Use the portal directly unless documented terms explicitly authorize a technical integration."
+          "notes": "Free multi-jurisdiction search portal covering participating programs only, not every US state or all asset classes. A match is a lead; users must follow the linked official state/provincial process and prove ownership. No automated queries, scraping, or reuse of records are approved.",
+          "authority": "MissingMoney portal sponsored and managed by NAUPA, using participating state and provincial unclaimed-property programs"
         },
         {
           "id": "us-treasury",
@@ -53,19 +55,21 @@
           "coverage": [
             "selected_federal_payments_and_securities"
           ],
-          "notes": "There is no single government-wide federal database; different agencies maintain separate records."
+          "notes": "Official guidance and directory, not a government-wide searchable database. Federal agencies maintain separate records; the page points users to selected programs such as Treasury Hunt, HUD/FHA refunds, credit-union shares and bankruptcy funds. Users must identify the relevant agency and expected payment.",
+          "authority": "U.S. Department of the Treasury — Bureau of the Fiscal Service"
         },
         {
           "id": "us-dol-workers-owed-wages",
           "name": "U.S. Department of Labor — Workers Owed Wages",
-          "url": "https://www.dol.gov/agencies/whd/wow",
+          "url": "https://webapps.dol.gov/WOW",
           "role": "federal_unpaid_wage_search",
           "access": "user_initiated_search_only",
           "automation": "not_approved",
           "coverage": [
             "unpaid_wages"
           ],
-          "notes": "Search federal wage recovery records for workers owed back wages. This does not cover every state wage claim; users may need their state labor agency."
+          "notes": "Search covers back wages collected by the Wage and Hour Division after labor-law violations when workers could not be located. The Division holds funds while searching; after three years it must transfer unclaimed amounts to the U.S. Treasury. It is not a complete search for state wage claims. The user completes the employer/name search and any claim directly with DOL.",
+          "authority": "U.S. Department of Labor — Wage and Hour Division"
         },
         {
           "id": "us-pbgc-missing-benefits",
@@ -77,7 +81,8 @@
           "coverage": [
             "unclaimed_employer_pensions"
           ],
-          "notes": "Searches certain private-sector retirement benefits held by PBGC. A possible match is not confirmation of entitlement. The official form asks for the user's last name and last four SSN digits; users must enter these only on PBGC's own site, never in ClaimFinder."
+          "notes": "Searches retirement benefits held by PBGC for participants/beneficiaries of terminated private-sector plans. A database match is only an initial lead, not proof of entitlement; PBGC requires follow-up verification. The PBGC site asks for last name and last four SSN digits; those must never be entered into ClaimFinder. PBGC says the database is updated quarterly; the page showed 3 November 2026 as its latest update at review.",
+          "authority": "Pension Benefit Guaranty Corporation (PBGC), a U.S. government agency"
         },
         {
           "id": "us-fdic-unclaimed-deposits",
@@ -89,7 +94,8 @@
           "coverage": [
             "failed_bank_deposits"
           ],
-          "notes": "Only relevant to deposits at failed FDIC-insured institutions; not a general bank-account locator."
+          "notes": "Limited to unclaimed funds arising from failed FDIC-insured financial institutions, including insured deposits and certain distributions. It is not a general locator for active bank accounts. Claims and identity/ownership verification are handled directly by FDIC; do not collect claimant details in ClaimFinder.",
+          "authority": "Federal Deposit Insurance Corporation (FDIC)"
         }
       ]
     },
@@ -111,19 +117,21 @@
             "life_insurance",
             "selected_company_money"
           ],
-          "notes": "ASIC maintains the official public register for specified lost bank accounts, life insurance, shares and company money. Search is free; the official page was updated 23 December 2026. Terms restrict register data to searching and claiming; lost super is handled separately by ATO/myGov, and other state-held property uses state government sites."
+          "notes": "Free public search for ASIC-held unclaimed money in specified bank accounts, life insurance, shares/investments and selected company money. Bank accounts generally become unclaimed after seven years without owner-initiated deposits/withdrawals; other categories have distinct rules. ASIC says data is supplied by institutions and may not be complete/current. Search data may only be used to search for and claim a listed amount; do not repurpose it for marketing. Lost super is separate and handled through ATO/myGov; state-held property requires state registers. Moneysmart page showed 23 December 2026 as its last update at review.",
+          "authority": "Australian Securities and Investments Commission (ASIC) register, presented through Moneysmart, an Australian Government financial-capability website"
         },
         {
           "id": "au-ato-super",
           "name": "Australian Taxation Office — Super",
-          "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families",
+          "url": "https://www.ato.gov.au/forms-and-instructions/superannuation-searching-for-lost-superannuation",
           "role": "account_holder_portal",
           "access": "user_login_required",
           "automation": "prohibited_without_explicit_authorization",
           "coverage": [
             "lost_and_unclaimed_superannuation"
           ],
-          "notes": "Direct users to myGov/ATO. ClaimFinder must not request or handle myGov credentials."
+          "notes": "Official guidance for lost and ATO-held superannuation. Users sign in to ATO online services through myGov and inspect Super > Fund details, or use the ATO app/other official channels. Lost super may remain with a fund; unclaimed super has been transferred to the ATO. ClaimFinder must never request, store, or handle myGov credentials, tax file numbers, or account balances.",
+          "authority": "Australian Taxation Office (ATO)"
         }
       ]
     },
@@ -144,7 +152,8 @@
             "eligible_bank_instruments",
             "separate_government_bonds_and_cheques_services"
           ],
-          "notes": "The searchable bank-balance service is not a complete national asset registry. Some asset classes and provincial assets are excluded."
+          "notes": "Federal service for qualifying unclaimed balances transferred by federally regulated banks/trust companies after 10 years of inactivity and inability to contact the owner. Searchable bank balances include specified accounts, deposits and negotiable instruments; the online search excludes balances under CAD 2 and some bonds/products. Other government bonds and Bank of Canada cheques have separate services. Not a national registry for provincial credit unions, shares, insurance, or all property. Claims are free, although proof-of-entitlement costs may arise.",
+          "authority": "Bank of Canada — Unclaimed Properties Office"
         },
         {
           "id": "ca-alberta-unclaimed-property",
@@ -158,7 +167,8 @@
             "unpaid_salary",
             "refunds"
           ],
-          "notes": "Alberta maintains its own searchable registry. Claims and supporting documents are handled directly by the provincial authority."
+          "notes": "Provincial central registry for abandoned tangible/intangible property transferred to Alberta. Covered intangible property can include money, dividends, unpaid salary and refunds; abandonment periods vary by property type (1–15 years). Official search and claim submission are free, but administration/storage/holder costs may apply. Claims generally must be submitted within 10 years after receipt by TRA and require proof of ownership; review may take up to 120 days. Search the Alberta-only registry or the participating multi-jurisdiction MissingMoney portal.",
+          "authority": "Government of Alberta — Tax and Revenue Administration, Treasury Board and Finance"
         },
         {
           "id": "ca-quebec-unclaimed-property",
@@ -172,7 +182,8 @@
             "inactive_financial_assets",
             "unclaimed_successions"
           ],
-          "notes": "Official Revenu Québec register covering property administered by the Minister, including unclaimed successions and inactive financial assets. Register consultation is free. For unclaimed financial assets, the claim deadline depends on value: generally 10 years after remittance for assets worth less than $500, with no deadline for assets worth $500 or more. An heir generally has 10 years from the opening of a succession (or the date they became entitled to inherit) to claim succession property. Administration and liquidation fees may apply; check the authority's current rules. The authority's website may block automated HTTP checks; use the official page directly."
+          "notes": "Official register for property remitted to the Minister, including unclaimed successions, inactive financial assets in Québec institutions and other property administered by the Minister. Register consultation is free. Bank balances held by federally chartered institutions belong to the Bank of Canada program, not this register. Financial assets under CAD 500 generally have a 10-year claim deadline after remittance; assets of CAD 500 or more have no claim deadline. Succession heirs generally have 10 years from opening/entitlement. Provisional administration/liquidation fees apply; fee amounts are indexed and must be checked on the current official page. Revenu Québec may block automated HTTP checks.",
+          "authority": "Revenu Québec — Minister of Revenue"
         }
       ]
     },
@@ -193,7 +204,8 @@
             "building_society_accounts",
             "nsandi_products"
           ],
-          "notes": "The service sends a user-submitted application to selected account providers; it is not a public searchable database or bulk data source. Personal accounts only."
+          "notes": "A single application routes a user's request to selected UK banks, building societies and NS&I. It traces lost UK personal accounts, including some accounts at closed/merged providers; it is not a public searchable database and does not cover business, charity or foreign accounts. Providers perform searches and separately verify identity/legal entitlement. The service is free. Users submit information directly to the service; ClaimFinder must not collect it.",
+          "authority": "My Lost Account, a free UK tracing service operated jointly by UK Finance, the Building Societies Association and National Savings and Investments (NS&I)"
         },
         {
           "id": "gb-mylostaccount-about",
@@ -205,7 +217,8 @@
           "coverage": [
             "lost_personal_accounts"
           ],
-          "notes": "Users must complete the official application and provider identity checks themselves."
+          "notes": "Official scope/process guidance for the My Lost Account tracing service, not a separate asset database. It explains lost-account criteria (often around 15 years' inactivity), when to contact a known provider directly, limits for deceased-estate enquiries, and the need for provider identity/entitlement checks. The online application passes user-provided details securely to selected providers; ClaimFinder must link out only.",
+          "authority": "My Lost Account, operated jointly by UK Finance, the Building Societies Association and NS&I"
         },
         {
           "id": "gb-pension-tracing-service",
@@ -217,7 +230,8 @@
           "coverage": [
             "lost_workplace_and_personal_pensions"
           ],
-          "notes": "Provides contact details for pension schemes and providers; it does not confirm whether a pension exists or disclose its value."
+          "notes": "Official directory that returns contact details for a workplace or personal pension scheme/provider when the user supplies an employer or provider name. It does not confirm that a pension exists or disclose its value. Users must contact the scheme/provider and complete their own checks.",
+          "authority": "UK Government — Department for Work and Pensions, Pension Tracing Service"
         }
       ]
     }
