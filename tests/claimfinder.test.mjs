@@ -106,3 +106,11 @@ test("source audit schema keeps link reachability separate from content verifica
   assert.doesNotMatch(migration, /content_verification_status\s*=\s*'verified'\s*,/);
   assert.doesNotMatch(migration, /content_verification_status\\s*=\\s*EXCLUDED/);
 });
+
+test("link audit persists only reachability events and never verifies content", () => {
+  const audit = fs.readFileSync(new URL("../scripts/audit-claimfinder-sources.mjs", import.meta.url), "utf8");
+  assert.match(audit, /UPDATE claimfinder\\.official_sources/);
+  assert.match(audit, /INSERT INTO claimfinder\\.source_audit_events/);
+  assert.match(audit, /SET link_status=\\$2, link_checked_at=\\$3/);
+  assert.doesNotMatch(audit, /content_verification_status\\s*=\\s*'verified'/);
+});
