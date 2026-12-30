@@ -1,0 +1,35 @@
+name: ClaimFinder Neon schema
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "data/claimfinder/sources.json"
+      - "scripts/migrate-claimfinder-db.mjs"
+      - ".github/workflows/claimfinder-neon.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claimfinder-neon-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Apply additive ClaimFinder schema and source registry
+        run: |
+          test -n "$DATABASE_URL"
+          npm run db:migrate:claimfinder
