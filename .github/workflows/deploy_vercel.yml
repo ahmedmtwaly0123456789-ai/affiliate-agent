@@ -24,19 +24,37 @@ jobs:
         with:
           node-version: "22"
       - run: npm ci
-      - name: Verify ClaimFinder health and source directory
+      - name: Wait for Vercel deployment and verify ClaimFinder
+        shell: bash
         run: |
-          node --input-type=module <<'NODE'
+          for attempt in $(seq 1 12); do
+            echo "ClaimFinder production smoke test attempt ${attempt}/12"
+            if node --input-type=module <<'NODE'
           const base = process.env.SMOKE_URL;
           const health = await fetch(base + "/api/health");
           if (!health.ok) throw new Error("ClaimFinder health endpoint failed");
           const status = await health.json();
           if (status.service !== "claimfinder") throw new Error("Production is not running ClaimFinder");
+          const home = await fetch(base + "/");
+          if (!home.ok) throw new Error("ClaimFinder homepage is unavailable");
+          const html = await home.text();
+          if (!html.includes("ClaimFinder") || html.includes("Smart Tutor") || html.includes("المدرّس الذكي")) {
+            throw new Error("Homepage branding does not match ClaimFinder");
+          }
           const sources = await fetch(base + "/api/claimfinder/sources");
           if (!sources.ok) throw new Error("Source directory endpoint failed");
           const body = await sources.json();
           if (!["US", "AU", "CA", "GB"].every(code => body.catalog.countries.some(country => country.code === code))) {
             throw new Error("One or more target countries are missing");
           }
+          const legacy = await fetch(base + "/api/students");
+          if (legacy.status !== 404) throw new Error("Legacy Smart Tutor API is still exposed");
           console.log("ClaimFinder production smoke checks passed.");
           NODE
+            then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::ClaimFinder production smoke tests failed after 12 attempts."
+          exit 1
