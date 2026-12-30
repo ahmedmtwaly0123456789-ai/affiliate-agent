@@ -11,8 +11,8 @@ if (!databaseUrl) throw new Error("DATABASE_URL is required.");
 
 const catalogSources = catalog.countries.flatMap(country => country.sources.map(source => source.id));
 const reviewIds = review.entries.map(entry => entry.sourceId);
-if (catalogSources.length !== 14 || review.entries.length !== 14) {
-  throw new Error("Expected exactly 14 catalog sources and 14 reviewed entries.");
+if (catalogSources.length === 0 || review.entries.length !== catalogSources.length) {
+  throw new Error("Review entry count must match the current catalog source count.");
 }
 if (new Set(reviewIds).size !== reviewIds.length ||
     catalogSources.some(id => !reviewIds.includes(id)) ||
