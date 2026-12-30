@@ -88,18 +88,6 @@
             "lost_and_unclaimed_superannuation"
           ],
           "notes": "Direct users to myGov/ATO. ClaimFinder must not request or handle myGov credentials."
-        },
-        {
-          "id": "au-state-registries",
-          "name": "Australian state and territory revenue offices",
-          "url": "https://www.australia.gov.au/",
-          "role": "official_directory_pending_verification",
-          "access": "manual_link_out_only",
-          "automation": "not_approved",
-          "coverage": [
-            "selected_state_held_estates_wages_cheques_refunds"
-          ],
-          "notes": "Each jurisdiction needs its own verified official destination before being enabled."
         }
       ]
     },
@@ -121,18 +109,6 @@
             "separate_government_bonds_and_cheques_services"
           ],
           "notes": "The searchable bank-balance service is not a complete national asset registry. Some asset classes and provincial assets are excluded."
-        },
-        {
-          "id": "ca-provincial-registries",
-          "name": "Provincial unclaimed-property registries",
-          "url": "https://unclaimed.org/search/",
-          "role": "directory_to_provincial_programs",
-          "access": "manual_link_out_only",
-          "automation": "not_approved",
-          "coverage": [
-            "selected_provincial_unclaimed_property"
-          ],
-          "notes": "Verify each province's current official registry and permitted access independently."
         }
       ]
     },
