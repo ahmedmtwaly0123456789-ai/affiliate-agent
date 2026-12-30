@@ -24,19 +24,19 @@ footer{padding:16px 20px;color:var(--muted);font-size:.86rem}#status{padding:10p
 <h2>ابحث عن المصادر المناسبة لحالتك</h2>
 <p class="muted">اختر الدولة ونوع المستحق فقط. لا تدخل اسمك أو تاريخ ميلادك أو أي بيانات تعريفية.</p>
 <form id="match-form" class="grid">
-<label>الدولة<select id="match-country" required><option value="US">الولايات المتحدة</option><option value="AU">أستراليا</option><option value="CA">كندا</option><option value="GB">المملكة المتحدة</option></select></label>
-<label>نوع المستحق<select id="match-type" required><option value="bank_accounts">حسابات بنكية وأرصدة</option><option value="investments">أسهم واستثمارات</option><option value="insurance">تأمين على الحياة</option><option value="retirement">معاشات ومدخرات تقاعد</option><option value="government_payments">مدفوعات أو مستحقات حكومية</option><option value="other">أنواع أخرى / استكشاف كل المصادر</option></select></label>
+<label>الدولة<select id="match-country" required><option value="US">الولايات المتحدة</option><option value="AU">أستراليا</option><option value="CA">كندا</option><option value="GB">المملكة المتحدة</option><option value="NZ">نيوزيلندا</option><option value="SG">سنغافورة</option><option value="FR">فرنسا</option><option value="ZA">جنوب أفريقيا</option></select></label>
+<label>نوع المستحق<select id="match-type" required><option value="bank_accounts">حسابات بنكية وأرصدة</option><option value="investments">أسهم واستثمارات</option><option value="insurance">تأمين على الحياة</option><option value="retirement">معاشات ومدخرات تقاعد</option><option value="government_payments">مدفوعات أو مستحقات حكومية</option><option value="employment_income">أجور ومستحقات عمل</option><option value="estate">ميراث وتركات غير مطالب بها</option><option value="other">أنواع أخرى / استكشاف كل المصادر</option></select></label>
 <button type="submit">اعرض المصادر المناسبة</button>
 </form>
 <div id="match-results" aria-live="polite"></div>
 </section>
 
-<div style="display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 10px"><div><h2>الدول المدعومة مبدئياً</h2><p class="muted">مصادر رسمية مختارة. نطاق كل مصدر محدود ومذكور بوضوح.</p></div><span id="status" aria-live="polite">جارٍ تحميل دليل المصادر…</span></div>
+<div style="display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 10px"><div><h2>الدول المدعومة</h2><p class="muted">مصادر رسمية مختارة. نطاق كل مصدر محدود ومذكور بوضوح.</p></div><span id="status" aria-live="polite">جارٍ تحميل دليل المصادر…</span></div>
 <section id="countries" class="grid" aria-live="polite"></section>
 </main>
 <footer>ClaimFinder ليس جهة حكومية أو مكتب مطالبات أو مستشاراً قانونياً. الروابط تنقلك إلى الجهات الرسمية؛ راجع شروطها الحالية قبل تقديم أي بيانات.</footer>
 <script>
-const labels={US:"الولايات المتحدة",AU:"أستراليا",CA:"كندا",GB:"المملكة المتحدة"};
+const labels={US:"الولايات المتحدة",AU:"أستراليا",CA:"كندا",GB:"المملكة المتحدة",NZ:"نيوزيلندا",SG:"سنغافورة",FR:"فرنسا",ZA:"جنوب أفريقيا"};
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 async function load(){const status=document.getElementById("status"),root=document.getElementById("countries");try{
  const response=await fetch("/api/claimfinder/sources",{headers:{accept:"application/json"}});if(!response.ok)throw new Error("source request failed");

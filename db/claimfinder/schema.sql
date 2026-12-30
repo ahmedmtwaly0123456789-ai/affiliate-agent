@@ -4,7 +4,7 @@ CREATE SCHEMA IF NOT EXISTS claimfinder;
 
 CREATE TABLE IF NOT EXISTS claimfinder.official_sources (
   source_id TEXT PRIMARY KEY,
-  country_code CHAR(2) NOT NULL CHECK (country_code IN ('US','AU','CA','GB')),
+  country_code CHAR(2) NOT NULL CHECK (country_code IN ('US','AU','CA','GB','NZ','SG','FR','ZA')),
   name TEXT NOT NULL,
   url TEXT NOT NULL,
   role TEXT NOT NULL,

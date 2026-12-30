@@ -22,12 +22,12 @@ test("health identifies ClaimFinder only",async()=>{
  const r=await call("GET","https://local.test/api/health");
  assert.equal(r.status,200);
  assert.equal(r.body.service,"claimfinder");
- assert.deepEqual(r.body.countries,["US","AU","CA","GB"]);
+ assert.deepEqual(r.body.countries,["US","AU","CA","GB","NZ","SG","FR","ZA"]);
 });
 test("source directory contains the four target countries and official HTTPS links",async()=>{
  const r=await call("GET","https://local.test/api/claimfinder/sources");
  assert.equal(r.status,200);
- assert.deepEqual(r.body.catalog.countries.map(x=>x.code),["US","AU","CA","GB"]);
+ assert.deepEqual(r.body.catalog.countries.map(x=>x.code),["US","AU","CA","GB","NZ","SG","FR","ZA"]);
  assert.ok(["database","bundled"].includes(r.body.source));
  for(const country of r.body.catalog.countries) for(const source of country.sources) {
   assert.match(source.url,/^https:\/\//);
@@ -73,7 +73,7 @@ test("matcher provides country-specific guidance for all supported countries",as
 });
 
 test("asset matching covers documented official sources across all supported countries",async()=>{
- const cases = [["US","bank_accounts","us-fdic-unclaimed-deposits"],["US","retirement","us-pbgc-missing-benefits"],["US","employment_income","us-dol-workers-owed-wages"],["AU","bank_accounts","au-moneysmart-asic"],["AU","investments","au-moneysmart-asic"],["AU","insurance","au-moneysmart-asic"],["AU","retirement","au-ato-super"],["CA","bank_accounts","ca-bank-of-canada"],["CA","bank_accounts","ca-alberta-unclaimed-property"],["CA","bank_accounts","ca-quebec-unclaimed-property"],["CA","government_payments","ca-bank-of-canada"],["GB","bank_accounts","gb-my-lost-account"],["GB","retirement","gb-pension-tracing-service"]];
+ const cases = [["US","bank_accounts","us-fdic-unclaimed-deposits"],["US","retirement","us-pbgc-missing-benefits"],["US","employment_income","us-dol-workers-owed-wages"],["AU","bank_accounts","au-moneysmart-asic"],["AU","investments","au-moneysmart-asic"],["AU","insurance","au-moneysmart-asic"],["AU","retirement","au-ato-super"],["CA","bank_accounts","ca-bank-of-canada"],["CA","bank_accounts","ca-alberta-unclaimed-property"],["CA","bank_accounts","ca-quebec-unclaimed-property"],["CA","government_payments","ca-bank-of-canada"],["GB","bank_accounts","gb-my-lost-account"],["GB","retirement","gb-pension-tracing-service"],["GB","estate","gb-bona-vacantia-estates"],["NZ","bank_accounts","nz-ird-unclaimed-money"],["NZ","employment_income","nz-ird-unclaimed-money"],["SG","government_payments","sg-government-unclaimed-monies"],["FR","bank_accounts","fr-ciclade-unclaimed-assets"],["FR","insurance","fr-ciclade-unclaimed-assets"],["ZA","retirement","za-gpaa-gepf-unclaimed-benefits"]];
  for (const [country, assetType, expectedId] of cases) {
   const r = await call("POST","https://local.test/api/claimfinder/match",{country,assetType});
   assert.equal(r.status,200, country+"/"+assetType);
@@ -124,7 +124,7 @@ test("manual source review has one HTTPS evidence record per catalog source", ()
   const catalog = JSON.parse(fs.readFileSync(new URL("../data/claimfinder/sources.json", import.meta.url), "utf8"));
   const review = JSON.parse(fs.readFileSync(new URL("../data/claimfinder/source-verification.json", import.meta.url), "utf8"));
   const ids = catalog.countries.flatMap(country => country.sources.map(source => source.id));
-  assert.equal(ids.length, 14);
+  assert.equal(ids.length, 19);
   assert.equal(review.entries.length, ids.length);
   assert.deepEqual([...review.entries.map(entry => entry.sourceId)].sort(), [...ids].sort());
   assert.equal(new Set(review.entries.map(entry => entry.sourceId)).size, ids.length);
@@ -142,4 +142,17 @@ test("content review persistence appends content events and does not depend on l
   assert.ok(script.includes("INSERT INTO claimfinder.source_audit_events"));
   assert.ok(script.includes("audit_kind='content'"));
   assert.ok(!script.includes("SET link_status"));
+});
+
+test("new country coverage preserves source-specific privacy and reuse restrictions", async () => {
+ const r=await call("GET","https://local.test/api/claimfinder/sources");
+ const sources=r.body.catalog.countries.flatMap(c=>c.sources);
+ const sg=sources.find(x=>x.id==="sg-government-unclaimed-monies");
+ const fr=sources.find(x=>x.id==="fr-ciclade-unclaimed-assets");
+ const za=sources.find(x=>x.id==="za-gpaa-gepf-unclaimed-benefits");
+ assert.equal(sg.automation,"prohibited_without_written_permission");
+ assert.match(sg.notes,/must not copy, scrape, index, or reuse/i);
+ assert.match(fr.notes,/entered only on Ciclade/i);
+ assert.match(za.notes,/never to ClaimFinder/i);
+ assert.equal(sources.length,19);
 });

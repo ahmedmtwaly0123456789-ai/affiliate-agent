@@ -13,7 +13,7 @@ await sql.query("CREATE SCHEMA IF NOT EXISTS claimfinder");
 await sql.query(`
   CREATE TABLE IF NOT EXISTS claimfinder.official_sources (
     source_id TEXT PRIMARY KEY,
-    country_code CHAR(2) NOT NULL CHECK (country_code IN ('US','AU','CA','GB')),
+    country_code CHAR(2) NOT NULL CHECK (country_code IN ('US','AU','CA','GB','NZ','SG','FR','ZA')),
     name TEXT NOT NULL,
     url TEXT NOT NULL,
     role TEXT NOT NULL,
@@ -24,6 +24,9 @@ await sql.query(`
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )
 `);
+await sql.query("ALTER TABLE claimfinder.official_sources DROP CONSTRAINT IF EXISTS official_sources_country_code_check");
+await sql.query("ALTER TABLE claimfinder.official_sources ADD CONSTRAINT official_sources_country_code_check CHECK (country_code IN ('US','AU','CA','GB','NZ','SG','FR','ZA'))");
+
 await sql.query(`
   CREATE INDEX IF NOT EXISTS official_sources_country_idx
   ON claimfinder.official_sources(country_code)
