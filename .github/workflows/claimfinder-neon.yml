@@ -74,6 +74,12 @@ jobs:
           WHERE contype='f'
             AND connamespace NOT IN ('pg_catalog'::regnamespace,'information_schema'::regnamespace)
           ORDER BY conrelid::regclass::text, confrelid::regclass::text;
+          \echo '=== Column metadata for ambiguous legacy tables ==='
+          SELECT table_name, column_name, data_type
+          FROM information_schema.columns
+          WHERE table_schema='public'
+            AND table_name IN ('agent_runs','ai_provider_cooldowns','audit_events','factory_outputs','playing_with_neon')
+          ORDER BY table_name, ordinal_position;
           \echo '=== ClaimFinder source count ==='
           SELECT COUNT(*) AS source_count FROM claimfinder.official_sources;
           SQL
