@@ -2,13 +2,10 @@ name: ClaimFinder content verification
 
 on:
   workflow_dispatch:
-  push:
+  workflow_run:
+    workflows: ["ClaimFinder Neon schema"]
+    types: [completed]
     branches: [main]
-    paths:
-      - "data/claimfinder/sources.json"
-      - "data/claimfinder/source-verification.json"
-      - "scripts/record-claimfinder-content-review.mjs"
-      - ".github/workflows/claimfinder-content-review.yml"
 
 permissions:
   contents: read
@@ -19,6 +16,7 @@ concurrency:
 
 jobs:
   record-review:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
