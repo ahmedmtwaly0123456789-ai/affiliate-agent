@@ -1,4 +1,4 @@
-name: Verify production deployment
+name: Verify ClaimFinder deployment
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: smart-tutor-production-smoke
+  group: claimfinder-production-smoke
   cancel-in-progress: false
 
 jobs:
@@ -17,28 +17,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
       SMOKE_URL: https://affiliate-agent-eight.vercel.app
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-
-      - name: Install project dependencies
-        run: npm ci
-
-      - name: Wait for Vercel Git integration and test production APIs
-        shell: bash
+      - run: npm ci
+      - name: Verify ClaimFinder health and source directory
         run: |
-          for attempt in $(seq 1 12); do
-            echo "Production API smoke test attempt ${attempt}/12"
-            if npm run smoke:production; then
-              echo "Production curriculum and student API smoke tests passed."
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::Production API smoke tests failed after 12 attempts."
-          exit 1
+          node --input-type=module <<'NODE'
+          const base = process.env.SMOKE_URL;
+          const health = await fetch(base + "/api/health");
+          if (!health.ok) throw new Error("ClaimFinder health endpoint failed");
+          const status = await health.json();
+          if (status.service !== "claimfinder") throw new Error("Production is not running ClaimFinder");
+          const sources = await fetch(base + "/api/claimfinder/sources");
+          if (!sources.ok) throw new Error("Source directory endpoint failed");
+          const body = await sources.json();
+          if (!["US", "AU", "CA", "GB"].every(code => body.catalog.countries.some(country => country.code === code))) {
+            throw new Error("One or more target countries are missing");
+          }
+          console.log("ClaimFinder production smoke checks passed.");
+          NODE
