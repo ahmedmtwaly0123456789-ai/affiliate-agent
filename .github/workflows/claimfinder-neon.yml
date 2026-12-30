@@ -33,3 +33,27 @@ jobs:
         run: |
           test -n "$DATABASE_URL"
           npm run db:migrate:claimfinder
+      - name: Inventory remaining database tables without reading personal records
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          \pset pager off
+          \echo '=== Non-system schemas ==='
+          SELECT schema_name
+          FROM information_schema.schemata
+          WHERE schema_name NOT IN ('pg_catalog','information_schema','pg_toast')
+          ORDER BY schema_name;
+          \echo '=== Tables and approximate row counts ==='
+          SELECT n.nspname AS schema_name,
+                 c.relname AS table_name,
+                 c.reltuples::bigint AS estimated_rows,
+                 pg_size_pretty(pg_total_relation_size(c.oid)) AS total_size
+          FROM pg_class c
+          JOIN pg_namespace n ON n.oid=c.relnamespace
+          WHERE c.relkind IN ('r','p')
+            AND n.nspname NOT IN ('pg_catalog','information_schema','pg_toast')
+          ORDER BY n.nspname,c.relname;
+          \echo '=== ClaimFinder source count ==='
+          SELECT COUNT(*) AS source_count FROM claimfinder.official_sources;
+          SQL
