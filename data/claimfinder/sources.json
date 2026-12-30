@@ -70,14 +70,14 @@
         {
           "id": "us-pbgc-missing-benefits",
           "name": "Pension Benefit Guaranty Corporation — Find unclaimed retirement benefits",
-          "url": "https://www.pbgc.gov/workers-retirees/find-unclaimed-retirement-benefits",
+          "url": "https://www.pbgc.gov/workers-retirees/find-unclaimed-retirement-benefits/search-unclaimed",
           "role": "federal_pension_search",
           "access": "user_initiated_search_only",
           "automation": "not_approved",
           "coverage": [
             "unclaimed_employer_pensions"
           ],
-          "notes": "Covers certain private-sector defined-benefit pensions, not all retirement accounts or 401(k) plans."
+          "notes": "Searches certain private-sector retirement benefits held by PBGC. A possible match is not confirmation of entitlement. The official form asks for the user's last name and last four SSN digits; users must enter these only on PBGC's own site, never in ClaimFinder."
         },
         {
           "id": "us-fdic-unclaimed-deposits",
@@ -111,7 +111,7 @@
             "life_insurance",
             "selected_company_money"
           ],
-          "notes": "The register terms restrict use to searching and claiming records. Do not harvest or reuse records for marketing."
+          "notes": "ASIC maintains the official public register for specified lost bank accounts, life insurance, shares and company money. Search is free; the official page was updated 23 December 2026. Terms restrict register data to searching and claiming; lost super is handled separately by ATO/myGov, and other state-held property uses state government sites."
         },
         {
           "id": "au-ato-super",
@@ -172,7 +172,7 @@
             "inactive_financial_assets",
             "unclaimed_successions"
           ],
-          "notes": "Free register search for property administered by Revenu Québec. Certain claims may involve statutory fees and deadlines; use the authority's current instructions."
+          "notes": "Official Revenu Québec register covering property administered by the Minister, including unclaimed successions and inactive financial assets. Register consultation is free; claim administration fees and statutory deadlines may apply depending on asset value. The authority's website may block automated HTTP checks; use the official page directly."
         }
       ]
     },
