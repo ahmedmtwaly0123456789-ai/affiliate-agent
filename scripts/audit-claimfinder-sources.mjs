@@ -6,11 +6,18 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const catalog = JSON.parse(fs.readFileSync(path.join(root, "data/claimfinder/sources.json"), "utf8"));
 const timeoutMs = Number(process.env.SOURCE_AUDIT_TIMEOUT_MS || 10000);
 const strict = process.argv.includes("--strict");
+const allowedHosts = new Set([
+  "unclaimed.org", "missingmoney.com", "fiscal.treasury.gov", "www.dol.gov",
+  "www.pbgc.gov", "closedbanks.fdic.gov", "moneysmart.gov.au",
+  "www.ato.gov.au", "www.unclaimedproperties.bankofcanada.ca",
+  "www.alberta.ca", "www.revenuquebec.ca", "www.mylostaccount.org.uk", "www.gov.uk"
+]);
 
 function validateUrl(raw) {
   try {
     const url = new URL(raw);
     if (url.protocol !== "https:") return "non_https";
+    if (!allowedHosts.has(url.hostname)) return "host_not_allowlisted";
     if (url.username || url.password) return "embedded_credentials";
     if (url.hostname === "localhost" || url.hostname.endsWith(".local")) return "non_public_host";
     if (url.port && url.port !== "443") return "unexpected_port";
@@ -28,7 +35,7 @@ async function check(source) {
   try {
     let response = await fetch(source.url, {
       method: "HEAD",
-      redirect: "follow",
+      redirect: "manual",
       signal: controller.signal,
       headers: { "user-agent": "ClaimFinder-Source-Audit/1.0" }
     });
