@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { neon } from "@neondatabase/serverless";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -72,6 +73,44 @@ async function check(source) {
   }
 }
 
+
+function toLinkStatus(result) {
+  if (result.status === "invalid") return "invalid";
+  if (result.reason === "timeout") return "timeout";
+  if (result.reason === "network_error") return "network_error";
+  if (result.reason === "unsafe_redirect") return "redirect";
+  if (result.httpStatus >= 300 && result.httpStatus < 400) return "redirect";
+  if (result.httpStatus === 403) return "forbidden";
+  if (result.httpStatus >= 400) return "http_error";
+  if (result.status === "reachable_needs_content_review") return "reachable";
+  return "http_error";
+}
+
+async function persistLinkAudit(results, checkedAt) {
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) return false;
+  const sql = neon(databaseUrl);
+  for (const result of results) {
+    const linkStatus = toLinkStatus(result);
+    const note = [result.reason, result.finalHost ? `final_host=${result.finalHost}` : null]
+      .filter(Boolean).join("; ");
+    await sql.query(
+      `UPDATE claimfinder.official_sources
+       SET link_status=$2, link_checked_at=$3
+       WHERE source_id=$1`,
+      [result.id, linkStatus, checkedAt]
+    );
+    await sql.query(
+      `INSERT INTO claimfinder.source_audit_events
+       (source_id,audit_kind,link_status,http_status,evidence_url,note,checked_at)
+       VALUES ($1,'link',$2,$3,$4,$5,$6)`,
+      [result.id, linkStatus, Number.isInteger(result.httpStatus) ? result.httpStatus : null,
+       result.url, note, checkedAt]
+    );
+  }
+  return true;
+}
+
 const sources = catalog.countries.flatMap(country =>
   country.sources.map(source => ({ ...source, countryCode: country.code }))
 );
@@ -84,5 +123,6 @@ const report = {
   invalid: results.filter(x => x.status === "invalid").length,
   results
 };
+report.persistedToDatabase = await persistLinkAudit(results, report.generatedAt);
 console.log(JSON.stringify(report, null, 2));
 if (report.invalid > 0 || (strict && report.needsReview > 0)) process.exitCode = 1;
