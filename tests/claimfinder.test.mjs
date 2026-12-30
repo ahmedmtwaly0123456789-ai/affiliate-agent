@@ -68,17 +68,8 @@ test("matcher provides country-specific guidance for all supported countries",as
  }
 });
 
-test("asset matching covers documented country-specific categories",async()=>{
- const cases = [
-  ["US","bank_accounts","us-missingmoney"],
-  ["AU","bank_accounts","au-moneysmart-asic"],
-  ["AU","investments","au-moneysmart-asic"],
-  ["AU","insurance","au-moneysmart-asic"],
-  ["AU","retirement","au-ato-super"],
-  ["CA","bank_accounts","ca-bank-of-canada"],
-  ["CA","government_payments","ca-bank-of-canada"],
-  ["GB","bank_accounts","gb-my-lost-account"]
- ];
+test("asset matching covers documented official sources across all supported countries",async()=>{
+ const cases = [["US","bank_accounts","us-fdic-unclaimed-deposits"],["US","retirement","us-pbgc-missing-benefits"],["US","employment_income","us-dol-workers-owed-wages"],["AU","bank_accounts","au-moneysmart-asic"],["AU","investments","au-moneysmart-asic"],["AU","insurance","au-moneysmart-asic"],["AU","retirement","au-ato-super"],["CA","bank_accounts","ca-bank-of-canada"],["CA","bank_accounts","ca-alberta-unclaimed-property"],["CA","bank_accounts","ca-quebec-unclaimed-property"],["CA","government_payments","ca-bank-of-canada"],["GB","bank_accounts","gb-my-lost-account"],["GB","retirement","gb-pension-tracing-service"]];
  for (const [country, assetType, expectedId] of cases) {
   const r = await call("POST","https://local.test/api/claimfinder/match",{country,assetType});
   assert.equal(r.status,200, country+"/"+assetType);
