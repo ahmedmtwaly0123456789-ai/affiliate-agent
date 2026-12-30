@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+      - run: npm ci
       - name: Check official source URLs without scraping records
         run: |
           test -n "$DATABASE_URL"
