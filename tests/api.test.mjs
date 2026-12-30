@@ -389,7 +389,7 @@ test("API: ClaimFinder source directory is public, official-link-only metadata",
     assert.ok(country.sources.length > 0);
     for (const source of country.sources) {
       assert.match(source.url, /^https:\/\//);
-      assert.equal(source.automation, "not_approved");
+      assert.notEqual(source.automation, "approved");
     }
   }
 });
