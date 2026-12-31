@@ -1,0 +1,79 @@
+name: Fetch ASF HyP3 InSAR results
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "HyP3 job ID returned by the submission workflow"
+        required: true
+        type: string
+      target_side_m:
+        description: "Target square side in metres (1–10 m for this project)"
+        required: true
+        default: "10"
+        type: string
+      confirm_download:
+        description: "Download the completed HyP3 product (default OFF)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hyp3-results-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-summarize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install raster analysis requirements
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-research.txt
+          python -m pip install "hyp3_sdk==7.7.8"
+
+      - name: Record download skipped by default
+        if: \${{ !inputs.confirm_download }}
+        env:
+          JOB_ID: \${{ inputs.job_id }}
+        run: |
+          printf '{"status":"not_requested","job_id":"%s","download_performed":false}\n' "$JOB_ID" > hyp3-insar-results.json
+
+      - name: Fetch and summarize completed HyP3 product
+        if: \${{ inputs.confirm_download }}
+        env:
+          EARTHDATA_TOKEN: \${{ secrets.EARTHDATA_TOKEN }}
+          JOB_ID: \${{ inputs.job_id }}
+          TARGET_SIDE_M: \${{ inputs.target_side_m }}
+        run: |
+          if [ -z "$EARTHDATA_TOKEN" ]; then
+            echo "EARTHDATA_TOKEN repository secret is required. No download was performed."
+            exit 1
+          fi
+          python scripts/fetch-hyp3-insar-results.py \
+            --job-id "$JOB_ID" \
+            --target-side-m "$TARGET_SIDE_M" \
+            --output-dir hyp3-results \
+            --output hyp3-insar-results.json \
+            --confirm-download
+
+      - name: Upload HyP3 job report and product files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hyp3-insar-results-\${{ inputs.job_id }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            hyp3-insar-results.json
+            hyp3-results/
