@@ -19,17 +19,17 @@ class UrbanResidentialModulesTests(unittest.TestCase):
     def test_context_classes_keep_ambiguous_pixels_separate(self):
         shape=(2,3)
         bands={
-          "B02":np.array([[.1,.1,.1],[.1,.1,.1]],dtype="float32"),
+          "B02":np.array([[.1,.1,.05],[.1,.1,.1]],dtype="float32"),
           "B03":np.array([[.1,.1,.1],[.1,.1,.1]],dtype="float32"),
-          "B04":np.array([[.1,.1,.1],[.1,.1,.1]],dtype="float32"),
-          "B08":np.array([[.7,.2,.12],[.1,.1,.1]],dtype="float32"),
-          "B11":np.array([[.1,.5,.4],[.1,.1,.1]],dtype="float32")}
+          "B04":np.array([[.1,.1,.3],[.1,.1,.1]],dtype="float32"),
+          "B08":np.array([[.7,.16,.2],[.1,.1,.1]],dtype="float32"),
+          "B11":np.array([[.1,.5,.1],[.1,.1,.1]],dtype="float32")}
         valid=np.ones(shape,dtype=bool)
         classes,indices,masks=context.classify(bands,valid)
         self.assertEqual(classes.shape,shape)
         self.assertEqual(classes[0,0],2) # vegetation
         self.assertEqual(classes[0,1],3) # built-up candidate
-        self.assertEqual(classes[0,2],3) # built-up candidate
+        self.assertEqual(classes[0,2],4) # bare-soil candidate
         self.assertEqual(int(masks["mixed_or_uncertain"].sum()),3)
         self.assertTrue(np.isfinite(indices["NDVI"][0,0]))
 
