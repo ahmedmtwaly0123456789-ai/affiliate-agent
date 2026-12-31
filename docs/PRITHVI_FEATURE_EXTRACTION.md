@@ -20,6 +20,33 @@ Only HLS V2 S30 is accepted because the official IBM/NASA Prithvi-EO-2.0-tiny-TL
 
 Each acquisition must also provide its matching single-band Fmask QA COG. All reflectance and QA rasters must share the exact native 30 m grid, CRS, dimensions and transform. The preparation adapter does not resample. It crops the same 224×224 window around the supplied WGS84 centre for each date and writes a six-band stack plus a matching Fmask raster.
 
+## HLS S30 scene discovery and asset access
+The metadata discovery script queries NASA CMR-STAC collection `HLSS30.v2.0`. It requires a WGS84 bounding box covering the full 6.72 km context patch and a date range long enough to select one eligible acquisition from each of four equal temporal bins on the same HLS tile. This four-bin selection is a workflow heuristic for temporal coverage, not a scientific optimum. The granule bounding box must cover the full context bbox. Eligible scenes are ranked by scene-level cloud-cover metadata, but there is no hard cloud-cover cutoff; the pixel-level Fmask is evaluated later.
+
+```bash
+python scripts/discover-hls-s30.py \
+  --bbox <west,south,east,north> \
+  --start-date 2024-01-01 --end-date 2026-12-31 \
+  --center-lat <latitude> --center-lon <longitude> \
+  --output hls-s30-discovery.json \
+  --manifest-output hls-s30-manifest.json
+```
+
+If four eligible scenes on one tile are found, the emitted manifest can be passed directly to the stack preparer:
+
+```bash
+python scripts/prepare-hls-prithvi-stack.py \
+  --manifest hls-s30-manifest.json \
+  --output-dir prithvi-inputs
+```
+
+The discovery stage only returns asset URLs; it does not download data. A missing asset, incomplete granule metadata, empty time bin or provider error is reported as an explicit non-ready state, not as proof that no HLS imagery exists. NASA CMR metadata search and HLS asset access are separate. LP DAAC protected COG assets require a free NASA Earthdata login. For authenticated remote COG window reads, the preparer accepts an `EARTHDATA_TOKEN` environment variable and passes it to GDAL without printing it. Do not put the token in the manifest, command line, logs or source code. If a token is not configured, use locally downloaded COG files or expect remote preparation to fail explicitly.
+
+Official data access references:
+- NASA CMR-STAC API: https://cmr.earthdata.nasa.gov/stac/
+- NASA HLS V2 data products: https://hls.gsfc.nasa.gov/data-products/
+- NASA Earthdata Login: https://urs.earthdata.nasa.gov/
+
 ## HLS V2 quality masking
 The Fmask decoder masks the following bits:
 - Bit 1: cloud

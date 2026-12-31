@@ -13,6 +13,7 @@ import math
 import os
 import re
 import sys
+import urllib.parse
 from pathlib import Path
 
 import rasterio
@@ -25,8 +26,13 @@ DATE_RE = re.compile(r"\.(\d{7})T\d{6}\.", re.IGNORECASE)
 TILE_RE = re.compile(r"HLS\.S30\.(T\d{2}[A-Z]{3})\.", re.IGNORECASE)
 
 
+def asset_basename(path):
+    parsed = urllib.parse.urlparse(str(path))
+    return os.path.basename(parsed.path if parsed.scheme else str(path))
+
+
 def date_token(path):
-    match = DATE_RE.search(os.path.basename(path))
+    match = DATE_RE.search(asset_basename(path))
     if not match:
         raise ValueError(f"Cannot read HLS acquisition date from {path}")
     return match.group(1)
@@ -42,12 +48,12 @@ def validate_scene(scene):
     if not fmask_path:
         raise ValueError("Every HLS S30 date requires its matching Fmask QA file.")
     for band, path in band_paths.items():
-        name = os.path.basename(path).upper()
+        name = asset_basename(path).upper()
         if not name.startswith("HLS.S30.") or not name.endswith(f".{band}.TIF"):
             raise ValueError(f"{path}: expected an HLS S30 {band} COG; L30 inputs are not accepted.")
         if date_token(path) != date.strftime("%Y%j"):
             raise ValueError(f"{path}: filename acquisition date does not match manifest date.")
-    qa_name = os.path.basename(fmask_path).upper()
+    qa_name = asset_basename(fmask_path).upper()
     if not qa_name.startswith("HLS.S30.") or not qa_name.endswith(".FMASK.TIF"):
         raise ValueError("Fmask path must be the matching HLS S30 Fmask COG.")
     if date_token(fmask_path) != date.strftime("%Y%j"):
@@ -83,7 +89,7 @@ def validate_manifest(manifest):
                     reference = signature
                 elif signature != reference:
                     raise ValueError("All HLS bands and dates must share exactly the same native grid; no resampling is allowed.")
-                match = TILE_RE.search(os.path.basename(band_paths[band]))
+                match = TILE_RE.search(asset_basename(band_paths[band]))
                 if match:
                     if tile is None:
                         tile = match.group(1).upper()
@@ -97,21 +103,41 @@ def validate_manifest(manifest):
     return validated, reference, tile or "TILE"
 
 
-def prepare(manifest_path, latitude, longitude, output_dir):
+def resolve_asset_path(value, manifest_dir):
+    parsed = urllib.parse.urlparse(str(value))
+    if parsed.scheme in ("http", "https"):
+        if parsed.scheme != "https" or parsed.hostname != "data.lpdaac.earthdatacloud.nasa.gov":
+            raise ValueError("Remote HLS assets must use the official HTTPS LP DAAC host.")
+        return str(value)
+    if parsed.scheme:
+        raise ValueError("Unsupported remote asset scheme.")
+    path = Path(value)
+    return str(path.resolve() if path.is_absolute() else (manifest_dir / path).resolve())
+
+
+def _prepare_impl(manifest_path, latitude, longitude, output_dir):
+    manifest_file = Path(manifest_path).resolve()
+    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    center = manifest.get("center_wgs84") or {}
+    if latitude is None:
+        latitude = center.get("latitude")
+    if longitude is None:
+        longitude = center.get("longitude")
+    if latitude is None or longitude is None:
+        raise ValueError("Supply center coordinates or include center_wgs84 in the manifest.")
+    latitude, longitude = float(latitude), float(longitude)
     if not math.isfinite(latitude) or not -90 <= latitude <= 90:
         raise ValueError("Invalid WGS84 latitude.")
     if not math.isfinite(longitude) or not -180 <= longitude <= 180:
         raise ValueError("Invalid WGS84 longitude.")
-    manifest_file = Path(manifest_path).resolve()
-    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
     for scene in manifest.get("scenes", []):
         if isinstance(scene.get("bands"), dict):
             scene["bands"] = {
-                band: str((manifest_file.parent / value).resolve()) if not Path(value).is_absolute() else value
+                band: resolve_asset_path(value, manifest_file.parent)
                 for band, value in scene["bands"].items()
             }
-        if scene.get("fmask") and not Path(scene["fmask"]).is_absolute():
-            scene["fmask"] = str((manifest_file.parent / scene["fmask"]).resolve())
+        if scene.get("fmask"):
+            scene["fmask"] = resolve_asset_path(scene["fmask"], manifest_file.parent)
     validated, signature, tile = validate_manifest(manifest)
     width, height, crs, _, _ = signature
     with rasterio.open(validated[0][1]["B02"]) as ref:
@@ -183,11 +209,25 @@ def prepare(manifest_path, latitude, longitude, output_dir):
     return output_manifest
 
 
+def prepare(manifest_path, latitude=None, longitude=None, output_dir="prithvi-inputs"):
+    token = os.environ.get("EARTHDATA_TOKEN")
+    options = {
+        "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR",
+        "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif",
+        "GDAL_HTTP_MAX_RETRY": "3",
+        "GDAL_HTTP_RETRY_DELAY": "2"
+    }
+    if token:
+        options["GDAL_HTTP_HEADERS"] = f"Authorization: Bearer {token}"
+    with rasterio.Env(**options):
+        return _prepare_impl(manifest_path, latitude, longitude, output_dir)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True, help="JSON manifest containing four HLS S30 dates and their six band paths plus Fmask.")
-    parser.add_argument("--center-lat", type=float, required=True)
-    parser.add_argument("--center-lon", type=float, required=True)
+    parser.add_argument("--center-lat", type=float)
+    parser.add_argument("--center-lon", type=float)
     parser.add_argument("--output-dir", default="prithvi-inputs")
     args = parser.parse_args()
     try:

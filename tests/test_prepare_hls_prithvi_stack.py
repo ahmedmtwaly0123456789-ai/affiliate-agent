@@ -61,6 +61,15 @@ class PrepareHlsPrithviStackTests(unittest.TestCase):
         manifest_path.write_text(json.dumps({"scenes": scenes}), encoding="utf-8")
         return str(manifest_path), lat[0], lon[0]
 
+    def test_resolves_official_lp_daac_urls_and_rejects_untrusted_hosts(self):
+        base = pathlib.Path("/tmp/hls-manifest")
+        url = "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/example.tif"
+        self.assertEqual(module.resolve_asset_path(url, base), url)
+        with self.assertRaises(ValueError):
+            module.resolve_asset_path("https://example.com/fake.tif", base)
+        self.assertEqual(module.resolve_asset_path("scene/B02.tif", base),
+                         str((base / "scene/B02.tif").resolve()))
+
     def test_builds_four_aligned_stacks_and_matching_fmask_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
