@@ -160,7 +160,7 @@ def main():
         result = discover(bbox, start, end, args.max_results, os.environ.get("BIOMASS_MAAP_TOKEN"))
         with open(args.output, "w", encoding="utf-8") as handle:
             json.dump(result, handle, indent=2, ensure_ascii=False)
-            handle.write("\\n")
+            handle.write("\n")
         print(json.dumps({
             "status": result["status"],
             "nisar_count": result["nisar"]["count"],
