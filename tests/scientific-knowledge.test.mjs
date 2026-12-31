@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { searchScientificKnowledge, scientificKnowledgeStats } from "../lib/scientific-knowledge.js";
 
-test("scientific knowledge registry exposes a non-empty, versioned corpus", () => {
+test("scientific knowledge registry exposes an expanded, versioned corpus", () => {
   const stats = scientificKnowledgeStats();
-  assert.ok(stats.total_records >= 37);
-  assert.ok(stats.total_chunks >= 150);
-  assert.ok(stats.schema_version);
+  assert.ok(stats.total_records >= 41);
+  assert.ok(stats.total_chunks >= 180);
+  assert.equal(stats.schema_version, "1.4");
   assert.ok(stats.policy.retrieval_augmented_reference);
   assert.equal(stats.policy.no_automatic_weight_training, true);
 });
@@ -26,6 +26,32 @@ test("retrieval exposes Egypt-specific Farafra evidence and its limits", () => {
   assert.ok(farafra);
   assert.ok(farafra.limitations.some(x => x.includes("20–25 m")));
   assert.equal(farafra.training_use, "retrieval_only_no_direct_supervised_labels");
+});
+
+test("arid satellite sinkhole study is retrievable with its reference-data limitation", () => {
+  const result = searchScientificKnowledge("Mangystau Kazakhstan Sentinel-1 Sentinel-2 arid sinkhole vegetation takyr", {limit:8});
+  const study = result.results.find(r => r.id === "aigner-2025-kazakhstan-arid-sinkholes");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("reference data")));
+  assert.equal(study.operational_satellite_evidence, true);
+  assert.equal(study.training_use, "retrieval_only_no_direct_supervised_labels");
+});
+
+test("Dead Sea deep-learning study retains its mixed drone and satellite provenance", () => {
+  const result = searchScientificKnowledge("Dead Sea Pleiades Neo U-Net satellite sinkhole segmentation drone training", {limit:8});
+  const study = result.results.find(r => r.id === "alrabayah-2024-dead-sea-sinkhole-dl");
+  assert.ok(study);
+  assert.equal(study.operational_satellite_evidence, true);
+  assert.ok(study.platform.includes("UAV"));
+  assert.ok(study.limitations.some(x => x.includes("mixed-platform")));
+});
+
+test("Sentinel-1 wavelet InSAR study is classified as surface deformation, not cavity imaging", () => {
+  const result = searchScientificKnowledge("Seoul Sentinel-1 SBAS InSAR wavelet sinkhole time series", {limit:8});
+  const study = result.results.find(r => r.id === "choi-2025-wt-sbas-sinkholes");
+  assert.ok(study);
+  assert.equal(study.evidence_class, "modelled");
+  assert.ok(study.limitations.some(x => x.includes("not cavity geometry")));
 });
 
 test("ground and airborne studies are explicitly marked as context only", () => {
