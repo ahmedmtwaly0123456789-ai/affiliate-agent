@@ -191,7 +191,7 @@ def analyze(path, bbox, band_map, min_pixels, target_bbox=None):
             result["target_vs_context"] = {
                 name: compare_target_to_context(target_indices[name], context_indices[name])
                 for name in context_indices
-            } if context_count >= min_pixels else {}
+            } if context_count >= min_pixels and target_count >= min_pixels else {}
             result["interpretation_status"] = (
                 "exploratory_surface_comparison_only"
                 if target_count >= min_pixels and context_count >= min_pixels
