@@ -51,6 +51,23 @@ class TemporalEvidenceQualityTests(unittest.TestCase):
         result = module.assess({"period_results": values})
         self.assertEqual(result["indicator_assessments"][0]["valid_periods"], 0)
 
+    def test_exclusions_retain_period_identity_and_reason(self):
+        values = [
+            period("jan-mar", adequate=False),
+            period("apr-jun", optical_z=float("nan"), radar_z=-2.5),
+            period("jul-sep", optical_z=2.5, radar_z=-2.5),
+            period("oct-dec", optical_z=2.5, radar_z=-2.5),
+        ]
+        result = module.assess({"period_results": values})
+        optical = result["indicator_assessments"][0]
+        self.assertEqual(
+            optical["excluded_periods"],
+            [
+                {"period_id": "jan-mar", "period": values[0]["period"], "reason": "insufficient_target_sampling"},
+                {"period_id": "apr-jun", "period": values[1]["period"], "reason": "missing_or_undefined_robust_z"},
+            ],
+        )
+
     def test_threshold_must_be_positive(self):
         with self.assertRaises(ValueError):
             module.assess({"period_results": [period(str(i)) for i in range(4)]}, threshold=0)
