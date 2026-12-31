@@ -297,3 +297,11 @@ test("Fmask 4.0 paper is retrieved as cloud-mask context, not underground eviden
   assert.ok(study);
   assert.ok(study.limitations.some(x => x.includes("not validate underground targets")));
 });
+
+test("Prithvi-EO-2.0 paper retrieves its HLS 30 m and no-cavity-validation limitations", () => {
+  const result = searchScientificKnowledge("Szwarcman Roy Prithvi EO 2.0 4.2 million HLS time series temporal location embeddings", {limit:12});
+  const study = result.results.find(r => r.id === "szwarcman-2026-prithvi-eo-2-foundation-model");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not underground cavity detection")));
+  assert.ok(study.limitations.some(x => x.includes("30 m")));
+});
