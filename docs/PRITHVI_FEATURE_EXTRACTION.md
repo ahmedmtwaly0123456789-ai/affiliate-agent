@@ -1,0 +1,64 @@
+# Prithvi-EO-2.0 contextual feature extraction
+
+## Purpose and limits
+The project uses `ibm-nasa-geospatial/Prithvi-EO-2.0-tiny-TL` only as a pretrained Earth-observation representation extractor. Its output is a contextual embedding, not a cavity classifier, underground detector, depth estimator, or calibrated probability. The model was pretrained on NASA HLS V2 at 30 m and its 224×224 input covers approximately 6.72 km × 6.72 km. A 1–10 m target, including a 100 m² target, is far below that input's spatial support and cannot be resolved by this model.
+
+## Input contract
+Exactly four unique, chronological HLS V2 S30 acquisitions are required. For each date, the manifest must supply six separate reflectance COGs in this order:
+- B02: Blue
+- B03: Green
+- B04: Red
+- B05: Red-edge 1
+- B06: Red-edge 2
+- B07: Red-edge 3
+
+The model configuration's published normalization is:
+- Mean: [1087, 1342, 1433, 2734, 1958, 1363]
+- Standard deviation: [2248, 2179, 2178, 1850, 1242, 1049]
+
+Only HLS V2 S30 is accepted because the official IBM/NASA Prithvi-EO-2.0-tiny-TL inference examples use S30 with B02–B07. These are blue, green, red and three red-edge channels. L30 is rejected rather than silently substituting its different B05–B07 spectral meanings.
+
+Each acquisition must also provide its matching single-band Fmask QA COG. All reflectance and QA rasters must share the exact native 30 m grid, CRS, dimensions and transform. The preparation adapter does not resample. It crops the same 224×224 window around the supplied WGS84 centre for each date and writes a six-band stack plus a matching Fmask raster.
+
+## HLS V2 quality masking
+The Fmask decoder masks the following bits:
+- Bit 1: cloud
+- Bit 2: adjacent to cloud or cloud shadow
+- Bit 3: cloud shadow
+- Bit 4: snow or ice
+- Bit 5: water
+
+Bit 0 is reserved in HLS V2. Bits 6–7 encode qualitative aerosol level (climatology, low, medium, high); these levels are reported, not treated as cloud flags. The HLS V2 cloud/shadow adjacency dilation is part of the upstream QA product. The extractor reports valid-pixel coverage, Fmask-masked fraction and aerosol histogram for every date. It refuses a date if valid coverage is below the configured 95% software input-quality floor. This floor is an engineering guard, not a universal scientific threshold.
+
+Masked input pixels use the 0.0001 nodata placeholder used by the upstream Prithvi inference implementation. They are not converted into synthetic labels or used as evidence.
+
+## Preparation and extraction
+Prepare a JSON manifest with four scenes. Each scene contains `date`, `bands` (a map from the six band names to local COG paths) and `fmask` (the matching QA path).
+
+Run the preparation adapter:
+
+```bash
+python scripts/prepare-hls-prithvi-stack.py \
+  --manifest hls-s30-manifest.json \
+  --center-lat 0.0 --center-lon 0.0 \
+  --output-dir prithvi-inputs
+```
+
+Then pass the generated four stack files and four Fmask files to the extractor:
+
+```bash
+python scripts/extract-prithvi-features.py \
+  --input-manifest prithvi-inputs/prithvi-input-manifest.json \
+  --output-prefix prithvi-context
+```
+
+The extractor saves token and pooled embeddings in NPZ plus a JSON provenance report. The report records source dates, channel order, context footprint, QA coverage, aerosol classes, model identifier and known limitations.
+
+## Research basis
+- Ju et al. (2025), *The Harmonized Landsat and Sentinel-2 version 2.0 surface reflectance dataset*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2025.114723. HLS V2 harmonizes Landsat L30 and Sentinel-2 S30 at 30 m and distributes spectral bands plus Fmask QA as separate products.
+- Qiu et al. (2019), *Fmask 4.0: improved cloud and cloud shadow detection in Landsats 4–8 and Sentinel-2 imagery*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2019.05.024. HLS V2 uses Fmask 4.7; its own product documentation defines the V2 QA bit layout.
+- NASA HLS algorithms and data-products documentation: https://hls.gsfc.nasa.gov/algorithms/ and https://hls.gsfc.nasa.gov/data-products/.
+- Szwarcman et al. (2026), *Prithvi-EO-2.0: A Versatile Multitemporal Foundation Model for Earth Observation Applications*, IEEE Transactions on Geoscience and Remote Sensing, DOI: 10.1109/TGRS.2025.3642610.\n- Prithvi-EO-2.0-tiny-TL model card, config and official S30 inference example: https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-tiny-TL.
+
+## Current status
+The HLS stack adapter, Fmask decoder and QA-gated feature extractor are implemented and covered by software tests. No HLS scene stack has yet been supplied, the pretrained model has not been run in this repository, and no AOI-specific feature results exist. No training or fine-tuning is performed.
