@@ -38,7 +38,7 @@ def main():
         start,end=date.fromisoformat(a.start_date),date.fromisoformat(a.end_date)
         if start>end: raise ValueError("START_DATE must not be after END_DATE.")
         if not (-90<=a.center_lat<=90 and -180<=a.center_lon<=180): raise ValueError("Invalid WGS84 center.")
-        if not (10<=a.side_meters<=100 and 0<=a.buffer_meters<=1000): raise ValueError("Target side must be 10–100 m; buffer 0–1000 m.")
+        if not (1<=a.side_meters<=10 and 0<=a.buffer_meters<=1000): raise ValueError("Target side must be 1–10 m (maximum 100 m²); buffer 0–1000 m.")
         windows=periods(start,end,a.interval_months)
         if len(windows)>a.max_periods: raise ValueError(f"Requested {len(windows)} periods exceeds max-periods={a.max_periods}.")
         plan=[{"start_date":x.isoformat(),"end_date":y.isoformat()} for x,y in windows]
