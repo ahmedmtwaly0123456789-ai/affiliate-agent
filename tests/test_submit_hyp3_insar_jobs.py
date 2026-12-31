@@ -43,6 +43,9 @@ class FakeClient:
     def __init__(self):
         self.calls = []
 
+    def find_jobs(self, **kwargs):
+        return type("Found", (), {"jobs": []})()
+
     def submit_prepared_jobs(self, prepared):
         self.calls.append(prepared)
         return FakeBatch()
@@ -81,6 +84,22 @@ class Hyp3SubmissionTests(unittest.TestCase):
         self.assertTrue(result["context_only_acknowledged"])
         self.assertEqual(result["credits_spent"], "not reported by submission response; verify in HyP3 account")
         self.assertNotIn("token", str(result).lower())
+
+    def test_existing_matching_job_prevents_duplicate_submission(self):
+        class ExistingClient(FakeClient):
+            def find_jobs(self, **kwargs):
+                return type("Found", (), {"jobs": [FakeJob()]})()
+        client = ExistingClient()
+        result = submitter.submit(
+            sample_plan(), "token",
+            confirm_public_submission=True,
+            acknowledge_context_only=True,
+            client_factory=lambda token: client
+        )
+        self.assertEqual(result["status"], "existing_job_already_found")
+        self.assertFalse(result["submission_performed"])
+        self.assertEqual(result["credits_spent"], 0)
+        self.assertEqual(client.calls, [])
 
     def test_refuses_multi_job_batch(self):
         plan = sample_plan()
