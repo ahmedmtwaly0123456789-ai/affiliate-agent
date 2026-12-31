@@ -93,6 +93,7 @@ Rainfall/soil moisture, vegetation phenology, surface roughness, cultivation, la
 - Zhang Yunjun, Fattahi & Amelung (2019). Small baseline InSAR time series analysis: Unwrapping error correction and noise reduction (MintPy). DOI: 10.1016/j.cageo.2019.104331.
 - Li et al. (2019). Time-series InSAR ground deformation monitoring: Atmospheric delay modeling and estimating. DOI: 10.1016/j.earscirev.2019.03.008.
 - Higgins & Wdowinski (2025). InSAR Detection of Slow Ground Deformation: Taking Advantage of Sentinel-1 Time Series Length in Reducing Error Sources. DOI: 10.3390/rs17142420.
+- Hrysiewicz, Wang & Holohan (2023). EZ-InSAR: An easy-to-use open-source toolbox for mapping ground surface deformation using satellite InSAR. DOI: 10.1007/s12145-023-00973-1. This integrates ISCE, StaMPS and MintPy and reports substantial compute requirements in its case studies.
 - Copernicus Data Space STAC documentation: https://documentation.dataspace.copernicus.eu/APIs/STAC.html.
 - Copernicus Sentinel-1 product definition (IW SLC resolution and pixel spacing): https://sentiwiki.copernicus.eu/__attachments/1673968/S1-RS-MDA-52-7440-Sentinel-1-Product-Definition-2025-2.8.pdf.
 
