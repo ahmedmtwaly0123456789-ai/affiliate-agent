@@ -151,7 +151,7 @@ def extract(paths, qa_paths, latitude, longitude, prefix):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     # Use the exact public TerraTorch model identifier documented by IBM/NASA.
     # The repository config pins the four-frame, six-band, time/location setup.
-    model = BACKBONE_REGISTRY.build(MODEL_ID)
+    model = BACKBONE_REGISTRY.build(\n        MODEL_ID, pretrained=True, num_frames=4, coords_encoding=["time", "location"]\n    )
     model.eval().to(device)
     image = torch.from_numpy(array).to(device)
     temporal = torch.tensor(
