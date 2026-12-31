@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.9",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection.",
+  "schema_version": "2.0",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -2734,6 +2734,550 @@
       "citation_required": true,
       "use_in_system": [
         "Supports satellite surface-feature analysis and sensor-aware workflow design only; does not validate deep cavity detection."
+      ]
+    },
+    {
+      "id": "parcak-2009-satellite-remote-sensing-archaeology",
+      "year": 2009,
+      "title": "Satellite Remote Sensing for Archaeology",
+      "authors": [
+        "Sarah H. Parcak"
+      ],
+      "doi": "10.4324/9780203881460",
+      "platform": "spaceborne",
+      "sensor": "Multispectral and panchromatic satellite imagery; multiple satellite generations",
+      "region": "Global case studies including Egypt, Asia and Central America",
+      "target": "Archaeological site discovery, landscape interpretation, preservation and monitoring",
+      "evidence_class": "review",
+      "result": "A practical synthesis of satellite imagery types and archaeological remote-sensing interpretation, covering visual interpretation, digital processing, landscape approaches, case studies and field-survey context.",
+      "limitations": [
+        "Archaeological site discovery is not underground cavity detection",
+        "The book predates current Sentinel-1/2 and modern foundation models",
+        "Its methods require adaptation to the physical target and sensor scale"
+      ],
+      "integration_tags": [
+        "sarah_parcak",
+        "archaeological_remote_sensing",
+        "multispectral",
+        "cropmarks",
+        "soil_marks",
+        "landscape_context",
+        "human_interpretation"
+      ],
+      "full_text_status": "bibliographic_metadata_and_publisher_description",
+      "full_text_url": "https://doi.org/10.4324/9780203881460",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Adopt multi-season surface-mark interpretation, contextual landscape analysis, careful sensor selection and human review; do not transfer archaeological success rates to deep cavity detection."
+      ]
+    },
+    {
+      "id": "lasaponara-masini-2012-satellite-remote-sensing-archaeology-book",
+      "year": 2012,
+      "title": "Satellite Remote Sensing: A New Tool for Archaeology",
+      "authors": [
+        "Rosa Lasaponara",
+        "Nicola Masini"
+      ],
+      "doi": "10.1007/978-90-481-8801-7",
+      "platform": "spaceborne",
+      "sensor": "Multisensor satellite Earth observation",
+      "region": "Multi-region archaeological applications",
+      "target": "Archaeological prospection, monitoring, documentation and cultural heritage",
+      "evidence_class": "review",
+      "result": "Edited volume on advanced satellite data processing, analysis and interpretation, including multitemporal, multiscale and multisensor Earth-observation methods.",
+      "limitations": [
+        "Book covers heterogeneous archaeological targets and sensors",
+        "Satellite prospection does not establish deep cavity detectability",
+        "Some chapters integrate field and traditional archaeological data; those are context only for this satellite-only project"
+      ],
+      "integration_tags": [
+        "lasaponara_masini",
+        "satellite_archaeology",
+        "multitemporal",
+        "multiscale",
+        "multisensor_fusion",
+        "image_processing"
+      ],
+      "full_text_status": "publisher_metadata_and_table_of_contents",
+      "full_text_url": "https://doi.org/10.1007/978-90-481-8801-7",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use as methodological foundation for multitemporal, multiscale and multisensor processing with explicit source provenance."
+      ]
+    },
+    {
+      "id": "lasaponara-masini-2012-visual-to-digital-processing",
+      "year": 2012,
+      "title": "Remote Sensing in Archaeology: From Visual Data Interpretation to Digital Data Manipulation",
+      "authors": [
+        "Rosa Lasaponara",
+        "Nicola Masini"
+      ],
+      "doi": "10.1007/978-90-481-8801-7_1",
+      "platform": "spaceborne",
+      "sensor": "Active and passive satellite Earth-observation datasets",
+      "region": "Methodological chapter",
+      "target": "Archaeological marks and digital image interpretation",
+      "evidence_class": "review",
+      "result": "Explains the transition from visual interpretation to quantitative digital manipulation and argues for application-specific processing methods to extract information from diverse active and passive satellite datasets.",
+      "limitations": [
+        "Methodological chapter rather than validation of a particular cavity detector",
+        "No demonstrated 100 m² target at 20–25 m depth"
+      ],
+      "integration_tags": [
+        "visual_interpretation",
+        "digital_image_processing",
+        "archaeological_marks",
+        "multispectral",
+        "satellite_archaeology"
+      ],
+      "full_text_status": "chapter_abstract_and_bibliographic_metadata",
+      "full_text_url": "https://doi.org/10.1007/978-90-481-8801-7_1",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports paired visual and quantitative review and sensor-specific processing, not a single universal detection index."
+      ]
+    },
+    {
+      "id": "ciccone-2026-sada-anomaly-assistant",
+      "year": 2026,
+      "title": "Bridging the gap between contemporary remote sensing and archaeology: The S.A.D.A. platform for accessible remote-sensing image analysis",
+      "authors": [
+        "Gabriele Ciccone",
+        "Nicodemo Abate",
+        "Alessia Frisetti",
+        "Antonio Minervino Amodio",
+        "Rosa Lasaponara",
+        "Nicola Masini"
+      ],
+      "doi": "10.1016/j.culher.2026.06.026",
+      "platform": "Mixed satellite and UAV evaluation; includes Pléiades-1A satellite imagery",
+      "sensor": "Multispectral UAV, thermal UAV and Pléiades-1A satellite imagery",
+      "region": "Veio, Jesolo and Metaponto, Italy",
+      "target": "Archaeological surface anomalies and cultural heritage prospection",
+      "evidence_class": "measured",
+      "result": "Introduces open-source S.A.D.A., a guided human-in-the-loop workflow combining spectral indices, histogram adjustment, PCA, Standard/RX anomaly detectors, Isolation Forest, LOF, one-class SVM, K-means, DBSCAN and LISA; evaluated on multispectral UAV, thermal UAV and pan-sharpened Pléiades-1A imagery.",
+      "limitations": [
+        "The evaluation mixes UAV and satellite datasets; UAV performance is not satellite capability",
+        "The authors state the platform does not automatically detect archaeological sites and requires expert validation",
+        "Archaeological surface anomalies are not deep underground cavity detections"
+      ],
+      "integration_tags": [
+        "sada",
+        "pca",
+        "rx_anomaly",
+        "isolation_forest",
+        "lof",
+        "one_class_svm",
+        "kmeans",
+        "dbscan",
+        "lisa",
+        "human_in_the_loop",
+        "pléiades",
+        "archaeological_anomaly_detection"
+      ],
+      "full_text_status": "open_access_article_metadata_and_abstract",
+      "full_text_url": "https://doi.org/10.1016/j.culher.2026.06.026",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Adopt its reproducible method-comparison pattern, PCA, anomaly detectors and clustering as candidate satellite-only modules; use Pléiades evaluation as satellite precedent and keep UAV tests context-only."
+      ]
+    },
+    {
+      "id": "racetin-krtalic-2021-hyperspectral-anomaly-review",
+      "year": 2021,
+      "title": "Systematic Review of Anomaly Detection in Hyperspectral Remote Sensing Applications",
+      "authors": [
+        "Ivan Racetin",
+        "Andrija Krtalić"
+      ],
+      "doi": "10.3390/app11114878",
+      "platform": "Mixed-platform hyperspectral remote sensing literature",
+      "sensor": "Hyperspectral imagery; platform varies by cited study",
+      "region": "Multiple study regions",
+      "target": "Spectral anomaly detection methods and background modelling",
+      "evidence_class": "review",
+      "result": "Reviews RX and its variants, nearest-neighbour, kernel, subspace, clustering and representation-based anomaly detection methods for hyperspectral imagery.",
+      "limitations": [
+        "The review is primarily hyperspectral; Sentinel-2 is multispectral and has far fewer bands",
+        "Background heterogeneity, non-Gaussian tails, spatial correlation and false alarms affect transferability",
+        "Algorithm rankings in hyperspectral benchmarks do not establish performance on Sentinel-2 or underground cavities"
+      ],
+      "integration_tags": [
+        "rx",
+        "pca",
+        "anomaly_detection",
+        "background_model",
+        "clustering",
+        "false_alarm",
+        "hyperspectral"
+      ],
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.3390/app11114878",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use as algorithm-selection and limitations reference; do not transfer hyperspectral performance claims to five-band Sentinel-2 or cavity detection."
+      ]
+    },
+    {
+      "id": "biskra-2024-landsat-desertification-anomaly",
+      "year": 2024,
+      "title": "Detecting the signs of desertification with Landsat imagery: A semi-supervised anomaly detection approach",
+      "authors": [],
+      "doi": "10.1016/j.rineng.2024.102037",
+      "platform": "spaceborne",
+      "sensor": "Landsat multispectral imagery",
+      "region": "Biskra, Algeria",
+      "target": "Surface desertification indicators",
+      "evidence_class": "measured",
+      "result": "Compares One-Class SVM, Isolation Forest, Elliptic Envelope and Local Outlier Factor using multitemporal Landsat radiometric features; reports bootstrap confidence intervals and identifies One-Class SVM as strongest in that study.",
+      "limitations": [
+        "The target is desertification, not archaeology or cavities",
+        "The method uses non-desertified reference regions and site-specific training assumptions",
+        "Reported accuracy is not transferable to our AOI or subsurface target"
+      ],
+      "integration_tags": [
+        "landsat",
+        "one_class_svm",
+        "isolation_forest",
+        "lof",
+        "semi_supervised",
+        "desertification",
+        "surface_anomaly"
+      ],
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.1016/j.rineng.2024.102037",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports implementing these algorithms as separate surface-anomaly baselines; does not validate their use for cavity detection."
+      ]
+    },
+    {
+      "id": "goovaerts-2005-hyperspectral-local-cluster-anomaly",
+      "year": 2005,
+      "title": "Geostatistical and local cluster analysis of high resolution hyperspectral imagery for detection of anomalies",
+      "authors": [
+        "Pierre Goovaerts",
+        "Geoffrey M. Jacquez",
+        "Andrew Marcus"
+      ],
+      "doi": "10.1016/j.rse.2004.12.021",
+      "platform": "Platform not established from available bibliographic metadata",
+      "sensor": "High-resolution hyperspectral imagery",
+      "region": "Study region as reported by source",
+      "target": "Local spectral anomalies and spatial clusters",
+      "evidence_class": "measured",
+      "result": "Combines PCA, geostatistical filtering of noise and regional background, and local indicators of spatial autocorrelation to identify spatially clustered spectral anomalies.",
+      "limitations": [
+        "High-resolution hyperspectral data differ substantially from Sentinel-2 multispectral bands",
+        "Local spatial autocorrelation is descriptive and depends on neighborhood and scale choices",
+        "No underground cavity or depth validation"
+      ],
+      "integration_tags": [
+        "pca",
+        "geostatistics",
+        "lisa",
+        "local_spatial_autocorrelation",
+        "hyperspectral",
+        "anomaly_detection"
+      ],
+      "full_text_status": "abstract_and_bibliographic_metadata",
+      "full_text_url": "https://doi.org/10.1016/j.rse.2004.12.021",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Motivates a separate descriptive LISA layer alongside spectral anomalies, with no significance claim unless permutation testing is added."
+      ]
+    },
+    {
+      "id": "leichtle-2017-unsupervised-vhr-change-clustering",
+      "year": 2017,
+      "title": "Unsupervised change detection in VHR remote sensing imagery – an object-based clustering approach in a dynamic urban environment",
+      "authors": [
+        "Tobias Leichtle",
+        "Christian Geiß",
+        "Michael Wurm",
+        "Tobia Lakes",
+        "Hannes Taubenböck"
+      ],
+      "doi": "10.1016/j.jag.2016.08.010",
+      "platform": "spaceborne very-high-resolution imagery",
+      "sensor": "Very-high-resolution multispectral satellite imagery",
+      "region": "Dynamic urban environment",
+      "target": "Object-level surface changes and buildings",
+      "evidence_class": "measured",
+      "result": "Uses object-based difference features, PCA and K-means clustering for unsupervised change detection across very-high-resolution imagery.",
+      "limitations": [
+        "Very-high-resolution spatial detail is not comparable to Sentinel-1/2 sampling",
+        "Urban building changes differ from buried cavities",
+        "Object segmentation and registration quality affect transferability"
+      ],
+      "integration_tags": [
+        "pca",
+        "kmeans",
+        "unsupervised_change_detection",
+        "object_based",
+        "vhr_satellite"
+      ],
+      "full_text_status": "abstract_and_bibliographic_metadata",
+      "full_text_url": "https://doi.org/10.1016/j.jag.2016.08.010",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports a PCA plus clustering design precedent, but not direct parameter or accuracy transfer to coarse-resolution small AOIs."
+      ]
+    },
+    {
+      "id": "landsat-oli-2023-rx-gas-flaring",
+      "year": 2023,
+      "title": "Assessment of RXD Algorithm Capability for Gas Flaring Detection through OLI-SWIR Channels",
+      "authors": [],
+      "doi": "10.3390/su15065333",
+      "platform": "spaceborne",
+      "sensor": "Landsat 8 OLI SWIR",
+      "region": "Pars Special Economic Energy Zone, Iran",
+      "target": "Surface thermal and spectral gas-flaring anomalies",
+      "evidence_class": "measured",
+      "result": "Tests Reed-Xiaoli anomaly detection using Landsat OLI SWIR channels and reports spatially variable results with false positives linked to possible solar-radiation effects.",
+      "limitations": [
+        "Gas flares are bright thermal/spectral targets, unlike subtle archaeological surface proxies",
+        "False positives were observed and further recalibration was recommended",
+        "No cavity or depth validation"
+      ],
+      "integration_tags": [
+        "landsat",
+        "oli",
+        "swir",
+        "rx",
+        "gas_flaring",
+        "false_alarms",
+        "anomaly_detection"
+      ],
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.3390/su15065333",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Adds a satellite multispectral RX precedent and explicit false-positive warning; not a cavity detection precedent."
+      ]
+    },
+    {
+      "id": "li-2022-sbas-insar-time-series-review",
+      "year": 2022,
+      "title": "Review of the SBAS InSAR Time-series algorithms, applications, and challenges",
+      "authors": [
+        "Shaowei Li",
+        "Wenbin Xu"
+      ],
+      "doi": "10.1016/j.geog.2021.09.007",
+      "platform": "Mixed spaceborne InSAR literature",
+      "sensor": "Satellite SAR interferometry",
+      "region": "Multiple geophysical applications",
+      "target": "Slow surface displacement time series",
+      "evidence_class": "review",
+      "result": "Reviews SBAS time-series algorithms, inversion strategies, coherence-point density, deformation accuracy and applications including subsidence, landslides, glaciers, volcanoes and earthquakes.",
+      "limitations": [
+        "A methodological review is not a validation of this project's AOI",
+        "SBAS requires coherent multi-acquisition SLC interferograms and a suitable temporal network",
+        "Displacement is line-of-sight surface motion, not cavity geometry or depth"
+      ],
+      "integration_tags": [
+        "sbas",
+        "insar",
+        "time_series",
+        "surface_deformation",
+        "coherence",
+        "phase_unwrapping",
+        "review"
+      ],
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.1016/j.geog.2021.09.007",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use to define the later SBAS processing design and its quality gates; no displacement result is inferred from GRD products."
+      ],
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "higgins-wdowinski-2025-sentinel1-insar-error-sources",
+      "year": 2025,
+      "title": "InSAR Detection of Slow Ground Deformation: Taking Advantage of Sentinel-1 Time Series Length in Reducing Error Sources",
+      "authors": [
+        "Machel Higgins",
+        "Shimon Wdowinski"
+      ],
+      "doi": "10.3390/rs17142420",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 C-band IW SAR",
+      "region": "Tampa Bay Area and southern Mississippi, USA",
+      "target": "Long-term slow surface deformation",
+      "evidence_class": "measured",
+      "result": "Examines long Sentinel-1 time series and long-temporal/short-perpendicular-baseline interferograms to reduce error impacts and improve sensitivity for coherent persistent scatterers; discusses atmospheric delay and phase-unwrapping errors.",
+      "limitations": [
+        "Performance depends on long-term coherent persistent scatterers and a dense acquisition archive",
+        "Tropospheric delay and phase-unwrapping errors remain important and cannot be universally corrected",
+        "Results concern regional surface deformation, not small isolated cavities or depth"
+      ],
+      "integration_tags": [
+        "sentinel1",
+        "insar",
+        "sbas",
+        "long_time_series",
+        "perpendicular_baseline",
+        "atmospheric_delay",
+        "phase_unwrapping"
+      ],
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.3390/rs17142420",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports a multi-year SLC network and explicit baseline/coherence/atmosphere/unwrap quality reporting; no accuracy is transferred to cavity detection."
+      ]
+    },
+    {
+      "id": "small-baseline-insar-mintpy-2019-time-series",
+      "year": 2019,
+      "title": "Small baseline InSAR time series analysis: Unwrapping error correction and noise reduction",
+      "authors": [
+        "Zhang Yunjun",
+        "Heresh Fattahi",
+        "Falk Amelung"
+      ],
+      "doi": "10.1016/j.cageo.2019.104331",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 and ALOS-1 SAR",
+      "region": "Galápagos volcanoes, Ecuador",
+      "target": "Time-series surface deformation",
+      "evidence_class": "measured",
+      "result": "Presents the MintPy small-baseline InSAR time-series workflow, evaluates unwrapping-error correction, temporal coherence and interferogram network redundancy, and compares deformation estimates with independent GPS measurements.",
+      "limitations": [
+        "Study area and target are volcanic deformation, not buried cavities",
+        "InSAR precision is limited by decorrelation, atmospheric delay and phase-unwrapping errors",
+        "Requires coregistered SLC interferograms and independent validation; it is not an analysis of GRD amplitude"
+      ],
+      "integration_tags": [
+        "mintpy",
+        "sbas",
+        "insar",
+        "phase_unwrapping",
+        "temporal_coherence",
+        "network_redundancy",
+        "sentinel1",
+        "alos"
+      ],
+      "full_text_status": "abstract_and_bibliographic_metadata",
+      "full_text_url": "https://doi.org/10.1016/j.cageo.2019.104331",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use MintPy workflow concepts for later time-series processing and quality control, conditional on genuine SLC phase inputs."
+      ]
+    },
+    {
+      "id": "li-2019-insar-atmospheric-delay-review",
+      "year": 2019,
+      "title": "Time-series InSAR ground deformation monitoring: Atmospheric delay modeling and estimating",
+      "authors": [
+        "Zhiwei Li",
+        "Yunmeng Cao",
+        "Jianchao Wei",
+        "Meng Duan",
+        "Lixin Wu",
+        "Jingxing Hou",
+        "Jianjun Zhu"
+      ],
+      "doi": "10.1016/j.earscirev.2019.03.008",
+      "platform": "Mixed spaceborne InSAR literature",
+      "sensor": "Satellite SAR interferometry",
+      "region": "Multiple regions",
+      "target": "Tropospheric delay in time-series InSAR",
+      "evidence_class": "review",
+      "result": "Reviews spatially heterogeneous atmospheric refractivity and tropospheric-delay modelling in InSAR deformation time series, including impacts on geophysical interpretation.",
+      "limitations": [
+        "Atmospheric correction methods vary in availability, resolution and suitability by region",
+        "Residual atmospheric phase can resemble or obscure deformation",
+        "A corrected surface-displacement field is not direct subsurface imaging"
+      ],
+      "integration_tags": [
+        "insar",
+        "atmospheric_delay",
+        "troposphere",
+        "time_series",
+        "error_model",
+        "review"
+      ],
+      "full_text_status": "abstract_and_bibliographic_metadata",
+      "full_text_url": "https://doi.org/10.1016/j.earscirev.2019.03.008",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Require atmospheric-delay uncertainty and correction provenance in future InSAR reports; do not equate a deformation anomaly with a cavity."
+      ],
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "hrysiewicz-2023-ez-insar-open-source-processing",
+      "year": 2023,
+      "title": "EZ-InSAR: An easy-to-use open-source toolbox for mapping ground surface deformation using satellite interferometric synthetic aperture radar",
+      "authors": [
+        "Alexis Hrysiewicz",
+        "Xiaowen Wang",
+        "Eoghan P. Holohan"
+      ],
+      "doi": "10.1007/s12145-023-00973-1",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 IW SLC",
+      "region": "Campi Flegrei, Italy; Long Valley, USA",
+      "target": "Line-of-sight ground surface deformation",
+      "evidence_class": "measured",
+      "result": "Describes a processing chain integrating ISCE for SLC stack and interferogram generation, StaMPS PSI/SBAS and MintPy SBAS time-series processing; reports GNSS comparisons at two volcanic test areas.",
+      "limitations": [
+        "Demonstrations concern kilometre-scale volcanic deformation areas, not 1–10 m targets or buried cavities",
+        "IW TOPS requires precise ESD-assisted co-registration; DEM, coherence, phase unwrapping and atmospheric/orbit corrections remain essential",
+        "Processing was computationally intensive in the reported tests, requiring a 64-core, 1-TB-RAM server for multi-hour to multi-day runs",
+        "Independent GNSS measurements were used for validation in the paper; this project has no such validation data"
+      ],
+      "integration_tags": [
+        "ez-insar",
+        "isce",
+        "stamps",
+        "mintpy",
+        "psi",
+        "sbas",
+        "tops",
+        "esd",
+        "gnss_validation",
+        "processing_cost"
+      ],
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.1007/s12145-023-00973-1",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use as an implementation and compute-cost reference for a future SLC processing phase; do not treat the paper's performance as validation for small AOIs or cavity detection."
       ]
     }
   ],
