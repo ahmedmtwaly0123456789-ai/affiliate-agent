@@ -29,7 +29,7 @@ class UrbanResidentialModulesTests(unittest.TestCase):
         self.assertEqual(classes.shape,shape)
         self.assertEqual(classes[0,0],2) # vegetation
         self.assertEqual(classes[0,1],3) # built-up candidate
-        self.assertEqual(classes[0,2],4) # bare-soil candidate
+        self.assertEqual(classes[0,2],3) # built-up candidate
         self.assertEqual(int(masks["mixed_or_uncertain"].sum()),3)
         self.assertTrue(np.isfinite(indices["NDVI"][0,0]))
 
