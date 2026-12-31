@@ -73,6 +73,24 @@ class MultisensorEvidenceLedgerTests(unittest.TestCase):
         self.assertEqual(result["effective_resolution_m"], {"x": 20, "y": 20})
         self.assertTrue(result["warnings"])
 
+    def test_prithvi_embedding_preserves_multiple_acquisition_dates(self):
+        item = record(
+            "prithvi-1", "prithvi_embedding", "pretrained_contextual_embedding",
+            temporal_role="multi_temporal_embedding",
+            acquisition_time=None,
+            acquisition_times=["2025-01-01T00:00:00Z", "2025-04-01T00:00:00Z",
+                               "2025-07-01T00:00:00Z", "2025-10-01T00:00:00Z"]
+        )
+        result = MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
+        self.assertEqual(len(result["acquisition_times"]), 4)
+        self.assertEqual(result["temporal_role"], "multi_temporal_embedding")
+
+    def test_dynamic_acquisition_time_requires_timezone(self):
+        item = record("opt-time", "sentinel2_optical", "optical_surface_reflectance",
+                      acquisition_time="2026-06-01T10:00:00")
+        with self.assertRaisesRegex(ValueError, "explicit timezone"):
+            MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
+
     def test_rejects_duplicate_evidence_ids(self):
         item = record("same", "sentinel2_optical", "optical_surface_reflectance")
         with self.assertRaisesRegex(ValueError, "unique"):
