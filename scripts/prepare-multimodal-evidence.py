@@ -43,8 +43,8 @@ def build(report, quality):
                 "source_uri": None
             })
         native = s1meta.get("native_resolution_range_azimuth_m") or {}
-        range_m, azimuth_m = native.get("range_m"), native.get("azimuth_m")
-        radar_resolution = [range_m, azimuth_m] if isinstance(range_m, (int,float)) and isinstance(azimuth_m,(int,float)) else None
+        range_m, azimuth_m = native.get("range"), native.get("azimuth")
+        radar_resolution = [max(range_m), max(azimuth_m)] if isinstance(range_m, list) and isinstance(azimuth_m, list) and range_m and azimuth_m else None
         for indicator in ("VV_dB", "VH_dB", "VH_VV_ratio"):
             metric = radar.get("target_vs_context", {}).get(indicator, {})
             observations.append({
