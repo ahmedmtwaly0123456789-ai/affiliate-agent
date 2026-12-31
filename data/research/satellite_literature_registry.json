@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.9",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection.",
+  "schema_version": "2.0",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -2734,6 +2734,162 @@
       "citation_required": true,
       "use_in_system": [
         "Supports satellite surface-feature analysis and sensor-aware workflow design only; does not validate deep cavity detection."
+      ]
+    },
+    {
+      "id": "parcak-2009-satellite-remote-sensing-archaeology",
+      "year": 2009,
+      "title": "Satellite Remote Sensing for Archaeology",
+      "authors": [
+        "Sarah H. Parcak"
+      ],
+      "doi": "10.4324/9780203881460",
+      "platform": "spaceborne",
+      "sensor": "Multispectral and panchromatic satellite imagery; multiple satellite generations",
+      "region": "Global case studies including Egypt, Asia and Central America",
+      "target": "Archaeological site discovery, landscape interpretation, preservation and monitoring",
+      "evidence_class": "review",
+      "result": "A practical synthesis of satellite imagery types and archaeological remote-sensing interpretation, covering visual interpretation, digital processing, landscape approaches, case studies and field-survey context.",
+      "limitations": [
+        "Archaeological site discovery is not underground cavity detection",
+        "The book predates current Sentinel-1/2 and modern foundation models",
+        "Its methods require adaptation to the physical target and sensor scale"
+      ],
+      "integration_tags": [
+        "sarah_parcak",
+        "archaeological_remote_sensing",
+        "multispectral",
+        "cropmarks",
+        "soil_marks",
+        "landscape_context",
+        "human_interpretation"
+      ],
+      "full_text_status": "bibliographic_metadata_and_publisher_description",
+      "full_text_url": "https://doi.org/10.4324/9780203881460",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Adopt multi-season surface-mark interpretation, contextual landscape analysis, careful sensor selection and human review; do not transfer archaeological success rates to deep cavity detection."
+      ]
+    },
+    {
+      "id": "lasaponara-masini-2012-satellite-remote-sensing-archaeology-book",
+      "year": 2012,
+      "title": "Satellite Remote Sensing: A New Tool for Archaeology",
+      "authors": [
+        "Rosa Lasaponara",
+        "Nicola Masini"
+      ],
+      "doi": "10.1007/978-90-481-8801-7",
+      "platform": "spaceborne",
+      "sensor": "Multisensor satellite Earth observation",
+      "region": "Multi-region archaeological applications",
+      "target": "Archaeological prospection, monitoring, documentation and cultural heritage",
+      "evidence_class": "review",
+      "result": "Edited volume on advanced satellite data processing, analysis and interpretation, including multitemporal, multiscale and multisensor Earth-observation methods.",
+      "limitations": [
+        "Book covers heterogeneous archaeological targets and sensors",
+        "Satellite prospection does not establish deep cavity detectability",
+        "Some chapters integrate field and traditional archaeological data; those are context only for this satellite-only project"
+      ],
+      "integration_tags": [
+        "lasaponara_masini",
+        "satellite_archaeology",
+        "multitemporal",
+        "multiscale",
+        "multisensor_fusion",
+        "image_processing"
+      ],
+      "full_text_status": "publisher_metadata_and_table_of_contents",
+      "full_text_url": "https://doi.org/10.1007/978-90-481-8801-7",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use as methodological foundation for multitemporal, multiscale and multisensor processing with explicit source provenance."
+      ]
+    },
+    {
+      "id": "lasaponara-masini-2012-visual-to-digital-processing",
+      "year": 2012,
+      "title": "Remote Sensing in Archaeology: From Visual Data Interpretation to Digital Data Manipulation",
+      "authors": [
+        "Rosa Lasaponara",
+        "Nicola Masini"
+      ],
+      "doi": "10.1007/978-90-481-8801-7_1",
+      "platform": "spaceborne",
+      "sensor": "Active and passive satellite Earth-observation datasets",
+      "region": "Methodological chapter",
+      "target": "Archaeological marks and digital image interpretation",
+      "evidence_class": "review",
+      "result": "Explains the transition from visual interpretation to quantitative digital manipulation and argues for application-specific processing methods to extract information from diverse active and passive satellite datasets.",
+      "limitations": [
+        "Methodological chapter rather than validation of a particular cavity detector",
+        "No demonstrated 100 m² target at 20–25 m depth"
+      ],
+      "integration_tags": [
+        "visual_interpretation",
+        "digital_image_processing",
+        "archaeological_marks",
+        "multispectral",
+        "satellite_archaeology"
+      ],
+      "full_text_status": "chapter_abstract_and_bibliographic_metadata",
+      "full_text_url": "https://doi.org/10.1007/978-90-481-8801-7_1",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports paired visual and quantitative review and sensor-specific processing, not a single universal detection index."
+      ]
+    },
+    {
+      "id": "ciccone-2026-sada-anomaly-assistant",
+      "year": 2026,
+      "title": "Bridging the gap between contemporary remote sensing and archaeology: The S.A.D.A. platform for accessible remote-sensing image analysis",
+      "authors": [
+        "Gabriele Ciccone",
+        "Nicodemo Abate",
+        "Alessia Frisetti",
+        "Antonio Minervino Amodio",
+        "Rosa Lasaponara",
+        "Nicola Masini"
+      ],
+      "doi": "10.1016/j.culher.2026.06.026",
+      "platform": "Mixed satellite and UAV evaluation; includes Pléiades-1A satellite imagery",
+      "sensor": "Multispectral UAV, thermal UAV and Pléiades-1A satellite imagery",
+      "region": "Veio, Jesolo and Metaponto, Italy",
+      "target": "Archaeological surface anomalies and cultural heritage prospection",
+      "evidence_class": "measured",
+      "result": "Introduces open-source S.A.D.A., a guided human-in-the-loop workflow combining spectral indices, histogram adjustment, PCA, Standard/RX anomaly detectors, Isolation Forest, LOF, one-class SVM, K-means, DBSCAN and LISA; evaluated on multispectral UAV, thermal UAV and pan-sharpened Pléiades-1A imagery.",
+      "limitations": [
+        "The evaluation mixes UAV and satellite datasets; UAV performance is not satellite capability",
+        "The authors state the platform does not automatically detect archaeological sites and requires expert validation",
+        "Archaeological surface anomalies are not deep underground cavity detections"
+      ],
+      "integration_tags": [
+        "sada",
+        "pca",
+        "rx_anomaly",
+        "isolation_forest",
+        "lof",
+        "one_class_svm",
+        "kmeans",
+        "dbscan",
+        "lisa",
+        "human_in_the_loop",
+        "pléiades",
+        "archaeological_anomaly_detection"
+      ],
+      "full_text_status": "open_access_article_metadata_and_abstract",
+      "full_text_url": "https://doi.org/10.1016/j.culher.2026.06.026",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Adopt its reproducible method-comparison pattern, PCA, anomaly detectors and clustering as candidate satellite-only modules; use Pléiades evaluation as satellite precedent and keep UAV tests context-only."
       ]
     }
   ],
