@@ -12,6 +12,7 @@ from datetime import date
 
 TOKEN_URL = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
 PROCESS_URL = "https://sh.dataspace.copernicus.eu/process/v1"
+NATIVE_BAND_RESOLUTION_M = {"B02": 10, "B03": 10, "B04": 10, "B08": 10, "B11": 20, "SCL": 20}
 EVALSCRIPT = """//VERSION=3
 function setup() {
   return {
@@ -159,7 +160,7 @@ def main():
             "acquisition_window": [args.start_date, args.end_date],
             "requested_output_resolution_m": 10,
             "requested_output_spacing_m": 10,
-            "native_resolution_by_band_m": {"B02": 10, "B03": 10, "B04": 10, "B08": 10, "B11": 20, "SCL": 20},
+            "native_resolution_by_band_m": NATIVE_BAND_RESOLUTION_M,
             "resolution_note": "B11 and SCL are native 20 m inputs resampled onto a 10 m output grid. Output spacing is not native resolution.",
             "raster": result,
             "bands": ["B02", "B03", "B04", "B08", "B11", "SCL"],
