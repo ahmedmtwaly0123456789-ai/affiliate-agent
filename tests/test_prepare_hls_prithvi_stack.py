@@ -25,7 +25,9 @@ class PrepareHlsPrithviStackTests(unittest.TestCase):
         y = 2000000 - 112 * 30 - 15
         lon, lat = transform(crs, "EPSG:4326", [x], [y])
         scenes = []
-        for index, day in enumerate((1, 13, 25, 37)):
+        dates = ("2025-01-01", "2025-01-13", "2025-01-25", "2025-02-06")
+        for index, date_text in enumerate(dates):
+            day = __import__("datetime").date.fromisoformat(date_text).timetuple().tm_yday
             token = f"2025{day:03d}"
             scene_dir = root / f"scene-{index}"
             scene_dir.mkdir()
@@ -54,7 +56,7 @@ class PrepareHlsPrithviStackTests(unittest.TestCase):
             }
             with rasterio.open(qa_path, "w", **qa_profile) as dst:
                 dst.write(np.zeros((224, 224), dtype=np.uint8), 1)
-            scenes.append({"date": f"2025-01-{day:02d}", "bands": bands, "fmask": str(qa_path)})
+            scenes.append({"date": date_text, "bands": bands, "fmask": str(qa_path)})
         manifest_path = root / "manifest.json"
         manifest_path.write_text(json.dumps({"scenes": scenes}), encoding="utf-8")
         return str(manifest_path), lat[0], lon[0]
@@ -73,7 +75,8 @@ class PrepareHlsPrithviStackTests(unittest.TestCase):
                     self.assertEqual((qa.width, qa.height, qa.count), (224, 224, 1))
                     self.assertEqual(list(stack.descriptions), BANDS)
                     self.assertEqual(tuple(stack.transform), tuple(qa.transform))
-                    self.assertEqual(tuple(stack.transform)[:6], tuple(stack.transform)[:6])
+                    self.assertEqual(stack.transform.c, 500000)
+                    self.assertEqual(stack.transform.f, 2000000)
             self.assertTrue((root / "out" / "prithvi-input-manifest.json").exists())
 
     def test_rejects_s30_band_files_for_l30_pretraining_channel_order(self):
