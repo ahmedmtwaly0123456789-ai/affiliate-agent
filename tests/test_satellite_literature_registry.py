@@ -17,6 +17,8 @@ class SatelliteLiteratureRegistryTests(unittest.TestCase):
         self.assertTrue(policy["synthetic_data_is_not_ground_truth"])
         self.assertTrue(policy["no_depth_or_cavity_probability_from_surface_proxies"])
         self.assertIn("review", policy["evidence_classes"])
+        self.assertIn("methodological", policy["evidence_classes"])
+        self.assertIn("Software", policy["evidence_class_guidance"]["methodological"])
 
     def test_each_record_has_traceable_identity_and_limits(self):
         self.assertGreaterEqual(len(self.data["records"]), 15)
