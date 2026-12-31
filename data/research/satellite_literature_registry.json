@@ -3113,7 +3113,8 @@
       "citation_required": true,
       "use_in_system": [
         "Use to define the later SBAS processing design and its quality gates; no displacement result is inferred from GRD products."
-      ]
+      ],
+      "operational_satellite_evidence": false
     },
     {
       "id": "higgins-wdowinski-2025-sentinel1-insar-error-sources",
@@ -3233,7 +3234,8 @@
       "citation_required": true,
       "use_in_system": [
         "Require atmospheric-delay uncertainty and correction provenance in future InSAR reports; do not equate a deformation anomaly with a cavity."
-      ]
+      ],
+      "operational_satellite_evidence": false
     }
   ],
   "knowledge_policy": {
