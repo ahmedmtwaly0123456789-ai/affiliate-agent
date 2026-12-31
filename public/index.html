@@ -78,7 +78,9 @@ $("locate").addEventListener("click",()=>{
 });
 $("clear-location").addEventListener("click",()=>{locationFix=null;["lat","lon","accuracy"].forEach(id=>$(id).value="");$("gps-status").textContent="Coordinates cleared. You may request GPS again or enter coordinates manually.";});
 $("save-area").addEventListener("click",async()=>{
-  const latitude=Number($("lat").value),longitude=Number($("lon").value),side_meters=Number($("side").value),buffer_meters=Number($("buffer").value),country_code=$("country").value.trim().toUpperCase();
+  const rawSide=$("side").value.trim(),rawBuffer=$("buffer").value.trim();
+  if(rawSide===""||rawBuffer===""){$("save-status").textContent="Enter both target side and context buffer. Use 0 explicitly if no context buffer is desired.";return;}
+  const latitude=Number($("lat").value),longitude=Number($("lon").value),side_meters=Number(rawSide),buffer_meters=Number(rawBuffer),country_code=$("country").value.trim().toUpperCase();
   if(!Number.isFinite(latitude)||latitude < -90||latitude>90||!Number.isFinite(longitude)||longitude < -180||longitude>180){$("save-status").textContent="Enter valid latitude and longitude or obtain them from your phone.";return;}
   if(!Number.isFinite(side_meters)||side_meters<1||side_meters>10||!Number.isFinite(buffer_meters)||buffer_meters<0||buffer_meters>1000||!/^[A-Z]{2}$/.test(country_code)){$("save-status").textContent="Target side must be 1–10 metres and context buffer 0–1000 metres per side. Check the two-letter country code.";return;}
   $("save-area").disabled=true;$("save-status").textContent="Saving the confirmed study area…";
