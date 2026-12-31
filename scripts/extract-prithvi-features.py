@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract Prithvi-EO-2.0 tiny-TL contextual embeddings from four HLS S30 scenes.
 
-Requires four chronological, aligned, native-30 m HLS V2 L30 six-band stacks
+Requires four chronological, aligned, native-30 m HLS V2 S30 six-band stacks
 (B02,B03,B04,B05,B06,B07) and matching single-band Fmask QA rasters.
 Cloud, cloud-adjacent, shadow, snow/ice and water pixels are masked. The
 result is a contextual representation only, never a cavity or depth result.
@@ -40,7 +40,7 @@ def acquisition_date(path):
 
 def validate_file(path):
     if "HLS.S30." not in os.path.basename(path).upper():
-        raise ValueError(f"Expected an HLS S30 stack (not S30): {path}")
+        raise ValueError(f"Expected an HLS S30 stack (not L30): {path}")
     with rasterio.open(path) as src:
         if src.count != 6:
             raise ValueError(f"{path}: expected six HLS S30 bands, got {src.count}")
@@ -175,7 +175,7 @@ def extract(paths, qa_paths, latitude, longitude, prefix):
         "model": MODEL_ID,
         "model_variant": "prithvi_eo_v2_tiny_tl",
         "device": str(device),
-        "source": "NASA HLS V2 L30",
+        "source": "NASA HLS V2 S30",
         "band_order": BANDS,
         "source_pixel_size_m": 30,
         "patch_pixels": [PATCH, PATCH],
