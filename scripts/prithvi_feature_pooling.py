@@ -1,4 +1,6 @@
 """Pure NumPy pooling for Prithvi/TerraTorch contextual feature tensors."""
+import datetime as dt
+
 import numpy as np
 
 
@@ -27,3 +29,12 @@ def pool_feature_array(array, num_features=192):
     if pooled.shape[0] != num_features or not np.isfinite(pooled).all():
         raise ValueError("Pooled Prithvi embedding has an invalid shape or non-finite values.")
     return pooled
+
+
+def build_temporal_coordinates(dates):
+    """Return the Prithvi training convention [year, 1-based Julian day]."""
+    result = []
+    for value in dates:
+        date = value if isinstance(value, dt.date) else dt.date.fromisoformat(str(value))
+        result.append([int(date.year), int(date.timetuple().tm_yday)])
+    return result
