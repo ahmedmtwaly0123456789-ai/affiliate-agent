@@ -32,6 +32,7 @@ class MultimodalEvidenceTests(unittest.TestCase):
         result = module.build_ledger(payload)
         self.assertEqual(result["evidence_family_count"], 1)
         self.assertEqual(result["evidence_families"]["optical"]["observation_count"], 4)
+        self.assertEqual(result["evidence_families"]["optical"]["observations"][0]["assessability_status"], "assessable_metadata_complete")
 
     def test_sar_backscatter_and_insar_are_separate_families(self):
         result = module.build_ledger({"observations": [
@@ -92,6 +93,14 @@ class MultimodalEvidenceTests(unittest.TestCase):
         self.assertEqual(result["integration_status"], "multi_family_surface_evidence_available")
         self.assertIsNone(result["fusion_policy"]["cavity_probability"])
         self.assertIsNone(result["fusion_policy"]["depth_estimate_m"])
+
+    def test_missing_exact_time_is_retained_as_insufficient_metadata(self):
+        item = observation("optical", "Sentinel-2", "NDVI")
+        item["acquired_at"] = None
+        result = module.build_ledger({"observations": [item]})
+        self.assertEqual(result["evidence_family_count"], 1)
+        self.assertEqual(result["evidence_families"]["optical"]["observations"][0]["assessability_status"], "insufficient_metadata")
+        self.assertIn("exact_acquisition_timestamp_unavailable", result["evidence_families"]["optical"]["observations"][0]["quality_gaps"])
 
     def test_unknown_family_is_rejected(self):
         result = module.build_ledger({"observations": [{"family": "thermal_uav"}]})
