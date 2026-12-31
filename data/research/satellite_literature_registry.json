@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.6",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats.",
+  "schema_version": "1.7",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -1999,6 +1999,258 @@
       "retrieved_full_text_into_repo": false,
       "citation_required": true,
       "license": "Article page states CC BY 4.0 publication policy; confirm article-specific terms before reuse"
+    },
+    {
+      "id": "tyan-2026-cosmoskymed-prefailure-subsidence",
+      "year": 2026,
+      "title": "Retrospective InSAR Analysis of Localized Pre-failure Ground Deformation",
+      "authors": [
+        "Stanislav G. Tyan",
+        "Victor N. Dolgonosov",
+        "Olga V. Starostina",
+        "Vera F. Yartseva",
+        "Abzal B. Zhienbayev"
+      ],
+      "doi": "10.5194/isprs-annals-XII-5-W1-2026-127-2026",
+      "url": "https://doi.org/10.5194/isprs-annals-XII-5-W1-2026-127-2026",
+      "platform": "spaceborne satellite",
+      "sensor": "COSMO-SkyMed high-resolution X-band InSAR",
+      "region": "Zhezkazgan deposit, Central Kazakhstan",
+      "target": "localized mining-induced ground deformation preceding a sinkhole",
+      "evidence_class": "measured",
+      "result": "A retrospective analysis traced progressive localized deformation in the area of a subsequent sinkhole within an undermined deposit. Cumulative vertical displacement reached 21.6 mm by the day before collapse; the final observation interval showed an average vertical displacement rate increasing from 0.286 to 0.850 mm/day. The authors explicitly report that the signal was not operationally used in time because data processing and interpretation were not timely or configured for small localized displacement.",
+      "limitations": [
+        "Mining-induced collapse in one retrospective case; not a karst or isolated natural cavity study",
+        "Retrospective visibility does not establish prospective warning performance or a transferable threshold",
+        "Reported displacement is surface motion, not direct cavity imaging, cavity dimensions or depth",
+        "No evidence establishes detection of a 100 m² cavity at 20–25 m depth",
+        "Operational usefulness depended on acquisition availability, processing latency and an interpretation scheme designed for localized motion"
+      ],
+      "integration_tags": [
+        "cosmo_skymed",
+        "x_band",
+        "insar",
+        "pre_failure",
+        "localized_deformation",
+        "sinkhole",
+        "mining_induced",
+        "negative_operational_evidence",
+        "time_series"
+      ],
+      "abstract_summary": "2026 ISPRS case study retrospectively identifies localized COSMO-SkyMed InSAR deformation before a mining-related sinkhole, while documenting that the signal was not available or interpreted in time for operational warning.",
+      "methodology": [
+        "Retrospective analysis of high-resolution COSMO-SkyMed satellite radar interferometry",
+        "Tracking localized surface displacement and its rate before a documented collapse",
+        "Comparison with the monitoring and processing conditions that existed at the time"
+      ],
+      "key_findings": [
+        "Cumulative vertical displacement reached 21.6 mm by the day before the event",
+        "The final observation interval showed average vertical displacement rate increasing from 0.286 to 0.850 mm/day",
+        "The paper states that the available processing and interpretation system did not enable timely operational use"
+      ],
+      "use_in_system": [
+        "Use as evidence that localized InSAR time-series changes may precede some collapses, but only as a candidate surface-deformation indicator",
+        "Design latency and revisit/processing availability checks into monitoring workflows",
+        "Do not turn retrospective displacement into a universal alert threshold or inferred cavity depth"
+      ],
+      "operational_satellite_evidence": true,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text_available_not_ingested",
+      "full_text_url": "https://isprs-annals.copernicus.org/articles/XII-5-W1-2026/127/2026/",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "CC BY 4.0; verify article terms before reproducing full text"
+    },
+    {
+      "id": "ting-2026-andros-sentinel2-gedi-surface-karst",
+      "year": 2026,
+      "title": "Evaluating seasonal dynamics of land covers and the distribution of karstic dissolution holes using multispectral satellite and GEDI data in North Andros, Bahamas",
+      "authors": [
+        "King King Ting",
+        "Benjamin Misiuk",
+        "Hilary J. Corlett",
+        "Fiona F. Whitaker"
+      ],
+      "doi": "10.1016/j.rsase.2026.101975",
+      "url": "https://doi.org/10.1016/j.rsase.2026.101975",
+      "platform": "spaceborne satellite observations with field observations used for validation",
+      "sensor": "Sentinel-2 MSI multispectral time series and GEDI spaceborne LiDAR canopy metrics",
+      "region": "North Andros Island, Bahamas",
+      "target": "surficial karst dissolution holes and their relationships with land cover, canopy structure and seasonality",
+      "evidence_class": "modelled",
+      "result": "The peer-reviewed study analyzes multi-season Sentinel-2 imagery from 2021–2023 together with GEDI canopy-structure metrics for reconnaissance mapping of surficial karst features. It reports that dissolution holes in inter-dune swales were more detectable during the dry season through SWIR reflectance, while canopy fragmentation and vegetation changes were useful in other land-cover settings. Fire events and seasonal vegetation dynamics altered spectral responses.",
+      "limitations": [
+        "The target is surficial dissolution-hole distribution and land-cover association, not hidden subsurface cavities or depth",
+        "GEDI measures canopy structure; it does not image underground voids",
+        "Ground observations were used for validation and are not operational satellite inputs",
+        "Small dissolution holes are below or near the effective support of Sentinel-2 pixels; the study is reconnaissance and landscape-context mapping, not guaranteed object-level detection",
+        "Seasonal vegetation, fire and wet-season cloud cover change spectral signatures and transferability",
+        "No result demonstrates detection of a 100 m² cavity at 20–25 m depth"
+      ],
+      "integration_tags": [
+        "sentinel2",
+        "gedi",
+        "spaceborne_lidar",
+        "karst",
+        "dissolution_holes",
+        "swir",
+        "seasonality",
+        "vegetation",
+        "surface_features",
+        "reconnaissance"
+      ],
+      "abstract_summary": "Sentinel-2 and GEDI study of surficial karst dissolution-hole patterns in North Andros; dry-season SWIR and canopy/land-cover context improved reconnaissance, but the targets are surface features rather than underground cavities.",
+      "methodology": [
+        "Multi-season Sentinel-2 multispectral imagery from 2021 to 2023",
+        "GEDI LiDAR canopy-structure metrics combined with land-cover analysis",
+        "Classification models evaluated using leave-one-out validation and prior ground observations",
+        "Comparison of dry- and wet-season spectral responses and vegetation disturbance"
+      ],
+      "key_findings": [
+        "Dissolution holes in inter-dune swales were more detectable in dry-season SWIR reflectance",
+        "Vegetation fragmentation and canopy structure were associated with some surficial karst settings",
+        "Fire and seasonal vegetation change affected the spectral signatures"
+      ],
+      "use_in_system": [
+        "Use multi-season Sentinel-2 SWIR and vegetation trajectories as contextual surface indicators only",
+        "Treat GEDI as canopy-structure context, never as a subsurface sensor",
+        "Preserve season and fire-disturbance covariates to avoid false anomalies",
+        "Keep the spatial-support and object-size mismatch explicit for targets below native pixel scale"
+      ],
+      "operational_satellite_evidence": true,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text_available_not_ingested",
+      "full_text_url": "https://www.sciencedirect.com/science/article/pii/S2352938526001084",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "CC BY; verify article-specific terms before reuse"
+    },
+    {
+      "id": "elhage-2026-x-l-band-desert-insar-dem-penetration",
+      "year": 2026,
+      "title": "Three-dimensional Subsurface Mapping in Desert Environments: Radar Wavelength Effects Revealed by X- and L-band Interferometric Synthetic Aperture Radar Digital Elevation Models",
+      "authors": [
+        "Mhamad El Hage",
+        "Laurent Polidori",
+        "Ahmed Gaber",
+        "Laurent Ferro-Famil",
+        "Ludovic Villard"
+      ],
+      "doi": "10.14358/PERS.26-00067R3",
+      "url": "https://doi.org/10.14358/PERS.26-00067R3",
+      "platform": "spaceborne satellite",
+      "sensor": "TanDEM-X X-band and ALOS-1 PALSAR L-band InSAR-derived DEMs",
+      "region": "Sandy desert environments; study-specific desert sites",
+      "target": "relative radar penetration effects and paleohydrographic geomorphology beneath dry sand",
+      "evidence_class": "inferred",
+      "result": "The 2026 study compares X-band TanDEM-X and L-band ALOS-1 PALSAR interferometric DEMs. It reports an average L-band penetration depth of approximately 2.38 ± 1.51 m relative to X-band in sandy regions, with spatial variability linked to surface characteristics, and improved reconstruction of lower-order paleochannels.",
+      "limitations": [
+        "The reported value is relative L-band versus X-band DEM penetration, not a direct measurement of a buried cavity depth",
+        "Results concern sandy desert geomorphology and paleochannels, not isolated small cavities",
+        "Penetration varies spatially with surface characteristics and cannot be assumed in unknown or moist soils",
+        "DEM differences and subsurface interpretation require internal geomorphological validation",
+        "The paper does not demonstrate 20–25 m penetration or detection of a 100 m² cavity",
+        "BIOMASS P-band future potential discussed by the authors is not evidence of achieved deep-cavity detection"
+      ],
+      "integration_tags": [
+        "l_band",
+        "x_band",
+        "alos_palsar",
+        "tandem_x",
+        "insar_dem",
+        "desert_penetration",
+        "paleohydrology",
+        "paleochannels",
+        "relative_penetration"
+      ],
+      "abstract_summary": "A 2026 X/L-band InSAR-DEM comparison reports about 2.38 ± 1.51 m average relative L-band penetration in sandy regions and better paleochannel reconstruction; it is not evidence of deep cavity detection.",
+      "methodology": [
+        "Comparison of X-band TanDEM-X and L-band ALOS-1 PALSAR InSAR-derived DEMs",
+        "Analysis of relative elevation differences in sandy desert regions",
+        "Geomorphological interpretation of paleohydrographic networks and lower-order paleochannels"
+      ],
+      "key_findings": [
+        "Average relative L-band penetration was reported as approximately 2.38 ± 1.51 m in sandy regions",
+        "Penetration showed spatial variability with surface characteristics",
+        "L-band reconstruction improved the visibility of some low-order paleochannels relative to X-band"
+      ],
+      "use_in_system": [
+        "Use as a recent empirical constraint on L-band desert penetration, with the reported uncertainty and relative-measurement meaning preserved",
+        "Do not extrapolate the mean penetration to other soil conditions or to cavity depth",
+        "Use paleochannel mapping as a competing geological explanation for linear anomalies",
+        "Keep P-band mission prospects separate from measured L-band results"
+      ],
+      "operational_satellite_evidence": true,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "publisher_abstract_and_metadata_available_not_ingested",
+      "full_text_url": "https://www.ingentaconnect.com/content/10.14358/PERS.26-00067R3",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "Full-text reuse terms not verified; do not reproduce full text"
+    },
+    {
+      "id": "santos-assuncao-2026-siniyah-sar-tomosar-gpr",
+      "year": 2026,
+      "title": "Reconstructing history: 3D high-resolution GPR analysis based on SAR discoveries in the ancient Siniyah Island of Umm Al-Quwain, United Arab Emirates",
+      "authors": [
+        "Sonia Santos-Assunção",
+        "Diana Francis",
+        "Charfeddine Cherif",
+        "Moamen Ali",
+        "Mohammed Y. Ali"
+      ],
+      "doi": "10.1016/j.jag.2026.105410",
+      "url": "https://doi.org/10.1016/j.jag.2026.105410",
+      "platform": "mixed spaceborne SAR and ground-based GPR validation; context only",
+      "sensor": "HH L-band SAR tomography with Capon beamforming, followed by 500 MHz ground-based GPR",
+      "region": "Siniyah Island, Umm Al-Quwain, United Arab Emirates",
+      "target": "buried archaeological structures and stratified subsurface anomalies",
+      "evidence_class": "measured",
+      "result": "The study used machine-learning-based geospatial screening and L-band SAR tomography to prioritize archaeological areas, then conducted high-resolution ground-based GPR surveys for validation and 3D characterization. The authors report approximately 3 m horizontal tomographic resolution and approximately 2.0 m SAR penetration under the local sandy conditions; GPR provided detailed follow-up imaging.",
+      "limitations": [
+        "The workflow explicitly includes ground-based GPR; it is not a satellite-only operational study",
+        "Reported SAR penetration of approximately 2.0 m is site-specific and is not a general depth guarantee",
+        "Authors warn that SAR tomographic anomalies may represent natural soil or geological formations",
+        "Detailed geometry and validation were supplied by GPR, not satellite data alone",
+        "The target is archaeological structure in shallow dry sandy conditions, not a 20–25 m deep cavity",
+        "No result demonstrates detection of a 100 m² cavity at 20–25 m depth"
+      ],
+      "integration_tags": [
+        "siniyah_island",
+        "umm_al_quwain",
+        "l_band",
+        "sar_tomography",
+        "cap_on_beamforming",
+        "gpr_validation",
+        "archaeology",
+        "dry_sand",
+        "shallow_subsurface",
+        "mixed_platform"
+      ],
+      "abstract_summary": "A 2026 Siniyah Island study uses L-band SAR tomography for regional screening and ground-based GPR for validation; it reports about 2 m SAR penetration in local sand and warns that anomalies may be natural geology.",
+      "methodology": [
+        "Machine-learning geospatial screening to prioritize candidate areas",
+        "HH L-band SAR stack processed with Capon beamforming for tomographic vertical scattering profiles",
+        "Ground-based 500 MHz GPR surveys over three priority areas for detailed validation and 3D reconstruction"
+      ],
+      "key_findings": [
+        "The authors report approximately 3 m horizontal SAR tomographic resolution",
+        "The authors estimate approximately 2.0 m L-band SAR penetration under local site conditions",
+        "Ground-based GPR results aligned with selected SAR/GIS candidate areas and provided detailed geometry"
+      ],
+      "use_in_system": [
+        "Retain only as mixed-platform validation context; never represent GPR-derived geometry as satellite capability",
+        "Use its approximately 2 m local penetration as a shallow, site-specific comparison point, not a transferable constant",
+        "Preserve the authors' warning that SAR anomalies can be natural geological features",
+        "Do not infer deep-cavity depth from TomoSAR scattering profiles without independent evidence"
+      ],
+      "operational_satellite_evidence": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text_available_not_ingested",
+      "full_text_url": "https://www.sciencedirect.com/science/article/pii/S1569843226003262",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "Open access under Creative Commons; verify article-specific license before reuse"
     }
   ],
   "knowledge_policy": {
