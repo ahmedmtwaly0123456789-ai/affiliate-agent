@@ -22,8 +22,8 @@
 <div class="field"><label for="lat">Latitude (WGS84)</label><input id="lat" type="number" step="any" min="-90" max="90" placeholder="e.g. 27.000000"></div>
 <div class="field"><label for="lon">Longitude (WGS84)</label><input id="lon" type="number" step="any" min="-180" max="180" placeholder="e.g. 31.000000"></div>
 <div class="field"><label for="accuracy">Location accuracy (metres)</label><input id="accuracy" type="number" step="any" min="0" placeholder="Filled by device GPS"></div>
-<div class="field"><label for="side">Target square side (metres)</label><input id="side" type="number" min="10" max="5000" value="10"></div>
-<div class="field"><label for="buffer">Context buffer on each side (metres)</label><input id="buffer" type="number" min="10" max="10000" value="100"></div>
+<div class="field"><label for="side">Target square side (metres)</label><input id="side" type="number" min="1" max="10" step="any" value="10"></div>
+<div class="field"><label for="buffer">Context buffer on each side (metres)</label><input id="buffer" type="number" min="0" max="1000" step="any" value="100"></div>
 <div class="field"><label for="country">Country code (ISO-2)</label><input id="country" maxlength="2" value="EG"></div>
 </div>
 <p class="section-note">The target dimensions define the study footprint. The surrounding context is used only for comparison. Location is not uploaded or saved until you press “Save Study Area”.</p>
@@ -80,7 +80,7 @@ $("clear-location").addEventListener("click",()=>{locationFix=null;["lat","lon",
 $("save-area").addEventListener("click",async()=>{
   const latitude=Number($("lat").value),longitude=Number($("lon").value),side_meters=Number($("side").value),buffer_meters=Number($("buffer").value),country_code=$("country").value.trim().toUpperCase();
   if(!Number.isFinite(latitude)||latitude < -90||latitude>90||!Number.isFinite(longitude)||longitude < -180||longitude>180){$("save-status").textContent="Enter valid latitude and longitude or obtain them from your phone.";return;}
-  if(!Number.isFinite(side_meters)||side_meters<10||side_meters>5000||!Number.isFinite(buffer_meters)||buffer_meters<10||buffer_meters>10000||!/^[A-Z]{2}$/.test(country_code)){$("save-status").textContent="Check target size, context buffer and two-letter country code.";return;}
+  if(!Number.isFinite(side_meters)||side_meters<1||side_meters>10||!Number.isFinite(buffer_meters)||buffer_meters<0||buffer_meters>1000||!/^[A-Z]{2}$/.test(country_code)){$("save-status").textContent="Target side must be 1–10 metres and context buffer 0–1000 metres per side. Check the two-letter country code.";return;}
   $("save-area").disabled=true;$("save-status").textContent="Saving the confirmed study area…";
   try{const r=await fetch("/api/satellite/areas",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({latitude,longitude,side_meters,buffer_meters,country_code,location_accuracy_m:locationFix?.accuracy_m??(Number($("accuracy").value)||null),location_timestamp:locationFix?.timestamp??null,location_method:locationFix?"device_geolocation":"manual"})});const data=await r.json();if(!r.ok||!data.ok)throw new Error(data.error||"Save failed");$("save-status").textContent="Study area saved. Area ID: "+data.area.area_id+"\nCenter: "+latitude.toFixed(7)+", "+longitude.toFixed(7)+"\nTarget: "+side_meters+" × "+side_meters+" m\nContext buffer: "+buffer_meters+" m on each side\nYou can find this record in the Study Area Records table below.";await loadOverview();}catch(e){$("save-status").textContent="Unable to save study area: "+e.message;}finally{$("save-area").disabled=false;}
 });
