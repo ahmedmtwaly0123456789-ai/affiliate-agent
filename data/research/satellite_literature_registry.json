@@ -3471,7 +3471,7 @@
         "F. Meyer"
       ],
       "doi": "10.5281/zenodo.4646138",
-      "platform": "cloud-native SAR processing software; not a satellite sensor",
+      "platform": "cloud-native SAR processing software",
       "sensor": "Sentinel-1 SAR processing services",
       "region": "Global Sentinel-1 processing service",
       "target": "On-demand generation of SAR analysis-ready and InSAR products",
@@ -3512,7 +3512,9 @@
         "https://hyp3-docs.asf.alaska.edu/using/",
         "https://hyp3-docs.asf.alaska.edu/guides/insar_product_guide/",
         "https://hyp3-docs.asf.alaska.edu/guides/burst_insar_product_guide/"
-      ]
+      ],
+      "operational_satellite_evidence": false,
+      "use_class": "software_or_processing_infrastructure_context_only"
     }
   ],
   "knowledge_policy": {
