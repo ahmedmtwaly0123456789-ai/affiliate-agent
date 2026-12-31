@@ -49,3 +49,11 @@ Build the chunk file:
 ```bash
 python scripts/build-scientific-knowledge-index.py
 ```
+
+### Current evidence corpus (schema 1.5; pending PR #88)
+- 45 structured literature records and 207 citation-preserving retrieval chunks after the proposed 2026 literature expansion.
+- Bibliography entries 91–94 include 2026 spaceborne InSAR/deep-learning studies and a negative/limiting PSI-InSAR result.
+- Key methodological lesson: recent deep-learning papers segment *surface subsidence patterns* in interferograms; their labels are manually mapped surface-response polygons, not underground cavity geometry or depth.
+- The 2026 TerraSAR-X/Sentinel-1 fringe study concerns an approximately 500 m diameter subsidence feature. Its reported F1 scores must not be transferred to a 100 m² target.
+- Mixed-platform studies retain explicit provenance for LiDAR, UAV, hydrochemical and field inputs; these are not operational satellite inputs in this project.
+- The provider-backed AI route is disabled by default and requires explicit external-processing consent and administrator authorization.
