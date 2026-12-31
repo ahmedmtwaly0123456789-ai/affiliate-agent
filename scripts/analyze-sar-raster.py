@@ -104,7 +104,7 @@ def analyze(path, context_bbox, target_bbox, min_pixels=9):
             "context_sampling_status": "adequate_for_summary" if n_context >= min_pixels else "insufficient_spatial_sampling",
             "target_sampling_status": target_status,
             "context_stats": {key: stats(value) for key, value in context.items()} if n_context >= min_pixels else {},
-            "target_stats": {key: stats(value) for key, value in target.items()} if n_target else {},
+            "target_stats": {key: stats(value) for key, value in target.items()} if n_target >= min_pixels else {},
             "target_vs_context": {key: compare(target[key], context[key]) for key in context} if n_context >= min_pixels and n_target >= min_pixels else {},
             "target_interpretation": (
                 "At least nine valid raster samples permit an internal surface summary only; effective native resolution and geolocation must still be checked."
