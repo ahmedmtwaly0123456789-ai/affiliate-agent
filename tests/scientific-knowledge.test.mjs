@@ -106,7 +106,7 @@ test("2026 karst systematic review preserves scale and platform limitations", ()
   const study = result.results.find(r => r.id === "karim-2026-systematic-karst-remote-sensing-review");
   assert.ok(study);
   assert.equal(study.evidence_class, "review");
-  assert.ok(study.limitations.some(x => x.includes("micro-scale detection")));
+  assert.ok(study.limitations.some(x => /micro-scale.*detection/i.test(x)));
   assert.ok(study.limitations.some(x => x.includes("LiDAR")));
 });
 
@@ -122,4 +122,15 @@ test("Giza VHR chamber claim is explicitly unverified and excluded from training
 test("empty query and result limits are handled safely", () => {
   assert.equal(searchScientificKnowledge("   ").ok, false);
   assert.equal(searchScientificKnowledge("radar", {limit:100}).results.length <= 12, true);
+});
+
+
+test("mixed-platform karst review is context-only, not satellite operational evidence", () => {
+  const included = searchScientificKnowledge("PRISMA systematic review karst remote sensing 56 studies", {limit:12});
+  const review = included.results.find(r => r.id === "karim-2026-systematic-karst-remote-sensing-review");
+  assert.ok(review);
+  assert.equal(review.evidence_class, "review");
+  assert.equal(review.operational_satellite_evidence, false);
+  const satelliteOnly = searchScientificKnowledge("PRISMA systematic review karst remote sensing 56 studies", {limit:12, includeContext:false});
+  assert.ok(!satelliteOnly.results.some(r => r.id === "karim-2026-systematic-karst-remote-sensing-review"));
 });
