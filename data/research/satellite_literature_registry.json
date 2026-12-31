@@ -3371,6 +3371,83 @@
       "use_in_system": [
         "Use as algorithmic context; the actual HLS V2 bit flags are taken from NASA's HLS V2 documentation, not inferred from this paper."
       ]
+    },
+    {
+      "id": "szwarcman-2026-prithvi-eo-2-foundation-model",
+      "year": 2026,
+      "title": "Prithvi-EO-2.0: A Versatile Multitemporal Foundation Model for Earth Observation Applications",
+      "authors": [
+        "Daniela Szwarcman",
+        "Sujit Roy",
+        "Paolo Fraccaro",
+        "Þorsteinn Elí Gíslason",
+        "Benedikt Blumenstiel",
+        "Rinki Ghosal",
+        "Pedro Henrique de Oliveira",
+        "Joao Lucas de Sousa Almeida",
+        "Rocco Sedona",
+        "Yanghui Kang",
+        "Srija Chakraborty",
+        "Sizhe Wang",
+        "Ankur Kumar",
+        "Vishal Gaur",
+        "Mycson Truong",
+        "Denys Godwin",
+        "Sam Khallaghi",
+        "Hyunho Lee",
+        "Chia-Yu Hsu",
+        "Ata Akbari Asanjan",
+        "Besart Mujeci",
+        "Disha Shidham",
+        "Rufai Omowunmi Balogun",
+        "Venkatesh Kolluru",
+        "Trevor Keenan",
+        "Paulo Arevalo",
+        "Wenwen Li",
+        "Hamed Alemohammad",
+        "Pontus Olofsson",
+        "Timothy Mayer",
+        "Christopher Hain",
+        "Robert Kennedy",
+        "Bianca Zadrozny",
+        "David Bell",
+        "Gabriele Cavallaro",
+        "Campbell Watson",
+        "Manil Maskey",
+        "Rahul Ramachandran",
+        "Juan Bernabe Moreno"
+      ],
+      "doi": "10.1109/TGRS.2025.3642610",
+      "platform": "spaceborne",
+      "sensor": "NASA HLS V2 (Landsat and Sentinel-2 harmonized optical time series)",
+      "region": "Global HLS training archive",
+      "target": "General Earth-observation representations and downstream surface mapping tasks",
+      "evidence_class": "measured",
+      "result": "Presents Prithvi-EO-2.0, a multi-temporal geospatial foundation model trained on approximately 4.2 million HLS time-series samples at 30 m with temporal and location embeddings; evaluates downstream Earth-observation tasks and reports improvements over earlier foundation models.",
+      "limitations": [
+        "The model is pretrained for general Earth-observation tasks, not underground cavity detection",
+        "HLS pretraining inputs are 30 m and do not resolve 1–10 m targets",
+        "Reported GEO-Bench and downstream-task performance is not a cavity-detection metric and cannot be transferred to this project",
+        "A contextual embedding is a representation, not a calibrated probability or confirmed geological interpretation"
+      ],
+      "integration_tags": [
+        "prithvi",
+        "foundation_model",
+        "hls",
+        "multitemporal",
+        "temporal_embedding",
+        "location_embedding",
+        "30m",
+        "earth_observation"
+      ],
+      "full_text_status": "abstract_and_bibliographic_metadata",
+      "full_text_url": "https://doi.org/10.1109/TGRS.2025.3642610",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use only as a pretrained contextual feature extractor after matching the published HLS band order, normalization, temporal coordinate convention and quality masks; do not present its features as cavity detections."
+      ]
     }
   ],
   "knowledge_policy": {
