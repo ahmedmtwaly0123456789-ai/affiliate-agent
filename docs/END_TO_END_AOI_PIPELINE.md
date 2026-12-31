@@ -1,0 +1,12 @@
+# End-to-end small AOI optical pipeline
+
+The combined GitHub Actions workflow performs:
+1. OAuth2 authentication to Copernicus Data Space Sentinel Hub using repository secrets `CDSE_CLIENT_ID` and `CDSE_CLIENT_SECRET`.
+2. Sentinel-2 L2A Process API acquisition of five reflectance bands (B02, B03, B04, B08, B11).
+3. Acquisition of a context square around the target (default 100 m buffer on each side) while preserving the exact target square (default 10 × 10 m).
+4. Computation of NDVI, NDWI, NDBI and BSI over the context, plus a target-vs-context surface comparison.
+5. Export of the raster, acquisition metadata and JSON indicators as a GitHub Actions artifact.
+
+A target at 10 m output spacing may contain only one pixel. The pipeline reports this as `insufficient_spatial_sampling`; a single pixel cannot resolve internal target geometry. Context comparison is exploratory surface anomaly screening only. It is not a cavity probability, direct underground observation or depth estimate.
+
+The workflow has not been run on a real AOI. It requires valid Copernicus OAuth client secrets and the actual target coordinates. No location is assumed. Cloud/shadow masking, sensor-specific validation, SAR fusion, and independent reference calibration remain subsequent stages.

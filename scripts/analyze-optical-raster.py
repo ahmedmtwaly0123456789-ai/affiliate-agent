@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compute transparent optical surface indices for a WGS84 AOI.
+"""Compute surface indices and compare a small target AOI with its surrounding context.
 
 This is a surface-indicator baseline, not a cavity detector or depth estimator.
 """
@@ -12,13 +12,6 @@ import numpy as np
 import rasterio
 from rasterio.mask import mask
 from rasterio.warp import transform_geom
-
-INDEX_FORMULAS = {
-    "NDVI": ("B08", "B04"),
-    "NDWI": ("B03", "B08"),
-    "NDBI": ("B11", "B08"),
-    "BSI": ("B11", "B04", "B08", "B02"),
-}
 
 
 def parse_bbox(value):
@@ -47,12 +40,48 @@ def parse_band_map(value):
     return result
 
 
+def polygon_for_bbox(bbox):
+    west, south, east, north = bbox
+    return {
+        "type": "Polygon",
+        "coordinates": [[[west, south], [east, south], [east, north],
+                         [west, north], [west, south]]],
+    }
+
+
+def read_bands(src, bbox, band_map):
+    geom = transform_geom("EPSG:4326", src.crs, polygon_for_bbox(bbox))
+    data, transform = mask(src, [geom], crop=True, filled=False)
+    bands = {}
+    for name, index in band_map.items():
+        layer = data[index - 1].astype(np.float32).filled(np.nan)
+        if src.nodata is not None:
+            layer[data[index - 1].data == src.nodata] = np.nan
+        bands[name] = layer
+    common = np.ones(data.shape[1:], dtype=bool)
+    for name in ("B02", "B03", "B04", "B08", "B11"):
+        common &= np.isfinite(bands[name])
+    return bands, common, transform, data.shape[1] * data.shape[2]
+
+
 def safe_ratio(a, b):
     denominator = a + b
     valid = np.isfinite(a) & np.isfinite(b) & (np.abs(denominator) > 1e-12)
     output = np.full(a.shape, np.nan, dtype=np.float32)
     output[valid] = (a[valid] - b[valid]) / denominator[valid]
     return output
+
+
+def make_indices(bands, common):
+    red, nir = bands["B04"], bands["B08"]
+    green, swir, blue = bands["B03"], bands["B11"], bands["B02"]
+    arrays = {
+        "NDVI": safe_ratio(nir, red),
+        "NDWI": safe_ratio(green, nir),
+        "NDBI": safe_ratio(swir, nir),
+        "BSI": safe_ratio((swir + red), (nir + blue)),
+    }
+    return {name: np.where(common, values, np.nan) for name, values in arrays.items()}
 
 
 def summarize(values):
@@ -68,70 +97,83 @@ def summarize(values):
     }
 
 
-def analyze(path, bbox, band_map, min_pixels):
-    west, south, east, north = bbox
-    polygon = {
-        "type": "Polygon",
-        "coordinates": [[[west, south], [east, south], [east, north],
-                         [west, north], [west, south]]],
+def compare_target_to_context(target_values, context_values):
+    target = target_values[np.isfinite(target_values)]
+    context = context_values[np.isfinite(context_values)]
+    if target.size == 0 or context.size == 0:
+        return {"target_median": None, "context_median": None, "robust_z": None}
+    target_median = float(np.median(target))
+    context_median = float(np.median(context))
+    mad = float(np.median(np.abs(context - context_median)))
+    robust_z = None if mad <= 1e-9 else float((target_median - context_median) / (1.4826 * mad))
+    return {
+        "target_median": target_median,
+        "context_median": context_median,
+        "robust_z": robust_z,
+        "context_mad": mad,
     }
+
+
+def analyze(path, bbox, band_map, min_pixels, target_bbox=None):
     with rasterio.open(path) as src:
         if src.crs is None:
             raise ValueError("Input raster has no CRS.")
         if max(band_map.values()) > src.count:
             raise ValueError("A requested band index exceeds the raster band count.")
-        geom = transform_geom("EPSG:4326", src.crs, polygon)
-        data, transform = mask(src, [geom], crop=True, filled=False)
-        bands = {}
-        for name, index in band_map.items():
-            layer = data[index - 1].astype(np.float32).filled(np.nan)
-            if src.nodata is not None:
-                layer[data[index - 1].data == src.nodata] = np.nan
-            bands[name] = layer
-        common = np.ones(data.shape[1:], dtype=bool)
-        for name in ("B02", "B03", "B04", "B08", "B11"):
-            common &= np.isfinite(bands[name])
-        pixel_count = int(common.sum())
-        pixel_area = abs(transform.a * transform.e - transform.b * transform.d)
+        context_bands, context_common, transform, raster_pixels = read_bands(src, bbox, band_map)
+        context_count = int(context_common.sum())
+        context_indices = make_indices(context_bands, context_common)
         result = {
             "input": path,
             "source_crs": str(src.crs),
-            "aoi_wgs84_bbox": list(bbox),
-            "aoi_area_m2_approx": None,
-            "raster_pixel_count_in_aoi": int(data.shape[1] * data.shape[2]),
-            "valid_common_pixels": pixel_count,
-            "pixel_area_in_source_units_squared": float(pixel_area),
-            "minimum_pixels_required": min_pixels,
-            "spatial_sampling_status": "adequate_for_summary" if pixel_count >= min_pixels else "insufficient_spatial_sampling",
-            "indices": {},
+            "context_bbox_wgs84": list(bbox),
+            "raster_pixel_count_in_context": int(raster_pixels),
+            "valid_context_pixels": context_count,
+            "pixel_area_in_source_units_squared": float(abs(transform.a * transform.e - transform.b * transform.d)),
+            "minimum_context_pixels_required": min_pixels,
+            "context_sampling_status": "adequate_for_summary" if context_count >= min_pixels else "insufficient_spatial_sampling",
+            "context_indices": {name: summarize(values) for name, values in context_indices.items()} if context_count >= min_pixels else {},
             "scientific_limitations": [
                 "Indices describe optical surface reflectance only.",
                 "No underground object or depth is measured.",
                 "No cloud/shadow mask is applied by this baseline.",
-                "A small AOI with too few valid pixels is rejected for interpretation.",
+                "Context comparisons are exploratory surface anomalies, not cavity detections.",
+                "A 10 m target in a 10 m raster may contain only one pixel and cannot reveal internal shape.",
             ],
         }
-        if pixel_count < min_pixels:
-            result["warning"] = "Too few valid pixels for a defensible within-site spatial summary."
-            return result
-        red, nir = bands["B04"], bands["B08"]
-        green, swir, blue = bands["B03"], bands["B11"], bands["B02"]
-        expressions = {
-            "NDVI": safe_ratio(nir, red),
-            "NDWI": safe_ratio(green, nir),
-            "NDBI": safe_ratio(swir, nir),
-            "BSI": safe_ratio((swir + red), (nir + blue)),
-        }
-        for name, values in expressions.items():
-            values = np.where(common, values, np.nan)
-            result["indices"][name] = summarize(values)
+        if target_bbox is not None:
+            target_bands, target_common, _, target_raster_pixels = read_bands(src, target_bbox, band_map)
+            target_count = int(target_common.sum())
+            target_indices = make_indices(target_bands, target_common)
+            result["target_bbox_wgs84"] = list(target_bbox)
+            result["target_raster_pixel_count"] = int(target_raster_pixels)
+            result["valid_target_pixels"] = target_count
+            result["target_sampling_status"] = "adequate_for_within_target_summary" if target_count >= min_pixels else "insufficient_spatial_sampling"
+            result["target_indices"] = {name: summarize(values) for name, values in target_indices.items()} if target_count else {}
+            result["target_vs_context"] = {
+                name: compare_target_to_context(target_indices[name], context_indices[name])
+                for name in context_indices
+            } if context_count >= min_pixels else {}
+            result["interpretation_status"] = (
+                "exploratory_surface_comparison_only"
+                if target_count > 0 and context_count >= min_pixels
+                else "insufficient_data"
+            )
+            if target_count < min_pixels:
+                result["warning"] = "The target contains fewer than the required valid pixels. A single pixel cannot resolve the internal structure of a 100 m² site."
+        else:
+            result["indices"] = result["context_indices"]
+            result["spatial_sampling_status"] = result["context_sampling_status"]
+            if context_count < min_pixels:
+                result["warning"] = "Too few valid pixels for a defensible spatial summary."
         return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", required=True, help="Multiband GeoTIFF with Sentinel-2 reflectance bands.")
-    parser.add_argument("--bbox", required=True, help="west,south,east,north in WGS84.")
+    parser.add_argument("--input", required=True, help="Multiband GeoTIFF.")
+    parser.add_argument("--bbox", required=True, help="Context bbox west,south,east,north in WGS84.")
+    parser.add_argument("--target-bbox", help="Optional target bbox west,south,east,north in WGS84.")
     parser.add_argument("--band-map", default="B02=1,B03=2,B04=3,B08=4,B11=5",
                         help="Comma-separated band=index mapping (1-based).")
     parser.add_argument("--min-pixels", type=int, default=9)
@@ -140,7 +182,10 @@ def main():
     if args.min_pixels < 1:
         parser.error("--min-pixels must be at least 1.")
     try:
-        result = analyze(args.input, parse_bbox(args.bbox), parse_band_map(args.band_map), args.min_pixels)
+        result = analyze(
+            args.input, parse_bbox(args.bbox), parse_band_map(args.band_map), args.min_pixels,
+            parse_bbox(args.target_bbox) if args.target_bbox else None,
+        )
     except Exception as exc:
         print(json.dumps({"ok": False, "error": str(exc)}), file=sys.stderr)
         return 2

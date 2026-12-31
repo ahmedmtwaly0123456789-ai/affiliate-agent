@@ -14,46 +14,48 @@ SCRIPT = os.path.join(os.path.dirname(__file__), "..", "scripts", "analyze-optic
 
 
 class OpticalRasterTests(unittest.TestCase):
-    def create_raster(self, path, width=5, height=5, pixel_size=2):
-        transform = from_origin(31.0, 27.00009, pixel_size / 111320, pixel_size / 111320)
-        data = np.zeros((11, height, width), dtype=np.uint16)
-        data[1] = 1000   # blue
-        data[2] = 1500   # green
-        data[3] = 2000   # red
-        data[7] = 6000   # NIR
-        data[10] = 3000  # SWIR
+    def create_raster(self, path, width=21, height=21, pixel_size=10):
+        transform = from_origin(31.0, 27.001, pixel_size / 111320, pixel_size / 111320)
+        data = np.zeros((5, height, width), dtype=np.float32)
+        data[0] = 0.10  # B02 blue
+        data[1] = 0.15  # B03 green
+        data[2] = 0.20  # B04 red
+        data[3] = 0.60  # B08 NIR
+        data[4] = 0.30  # B11 SWIR
         with rasterio.open(path, "w", driver="GTiff", height=height, width=width,
-                           count=11, dtype=data.dtype, crs="EPSG:4326",
-                           transform=transform, nodata=0) as dst:
+                           count=5, dtype=data.dtype, crs="EPSG:4326",
+                           transform=transform, nodata=-9999) as dst:
             dst.write(data)
 
-    def run_script(self, path, bbox, min_pixels=9):
-        return subprocess.run(
-            [sys.executable, SCRIPT, "--input", path, "--bbox", bbox,
-             "--min-pixels", str(min_pixels), "--band-map", "B02=2,B03=3,B04=4,B08=8,B11=11"],
-            capture_output=True, text=True, check=False
-        )
+    def run_script(self, path, bbox, target_bbox=None, min_pixels=9):
+        command = [sys.executable, SCRIPT, "--input", path, "--bbox", bbox,
+                   "--min-pixels", str(min_pixels)]
+        if target_bbox:
+            command.extend(["--target-bbox", target_bbox])
+        return subprocess.run(command, capture_output=True, text=True, check=False)
 
-    def test_small_area_with_enough_pixels_computes_indices(self):
+    def test_context_indices_are_computed(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "synthetic.tif")
             self.create_raster(path)
-            result = self.run_script(path, "31,27,31.00009,27.00009")
+            result = self.run_script(path, "31,27.000,31.0019,27.001")
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(result.stdout)
-            self.assertEqual(payload["spatial_sampling_status"], "adequate_for_summary")
-            self.assertIn("NDVI", payload["indices"])
-            self.assertGreater(payload["indices"]["NDVI"]["mean"], 0)
+            self.assertEqual(payload["context_sampling_status"], "adequate_for_summary")
+            self.assertIn("NDVI", payload["context_indices"])
+            self.assertGreater(payload["context_indices"]["NDVI"]["mean"], 0)
 
-    def test_too_few_pixels_is_flagged_not_interpreted(self):
+    def test_single_pixel_target_is_reported_but_not_overinterpreted(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "synthetic.tif")
             self.create_raster(path)
-            result = self.run_script(path, "31,27,31.000005,27.000005")
+            result = self.run_script(path, "31,27.000,31.0019,27.001",
+                                     "31.00085,27.00090,31.00095,27.00100")
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(result.stdout)
-            self.assertEqual(payload["spatial_sampling_status"], "insufficient_spatial_sampling")
-            self.assertEqual(payload["indices"], {})
+            self.assertEqual(payload["target_sampling_status"], "insufficient_spatial_sampling")
+            self.assertEqual(payload["interpretation_status"], "exploratory_surface_comparison_only")
+            self.assertEqual(payload["valid_target_pixels"], 1)
 
     def test_invalid_bbox_fails(self):
         with tempfile.TemporaryDirectory() as directory:
