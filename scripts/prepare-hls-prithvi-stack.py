@@ -166,7 +166,7 @@ def prepare(manifest_path, latitude, longitude, output_dir):
             "native_pixel_size_m": 30
         })
     output_manifest = {
-        "status": "hls_l30_prithvi_inputs_prepared",
+        "status": "hls_s30_prithvi_inputs_prepared",
         "source": "NASA HLS V2 S30",
         "center_wgs84": {"latitude": latitude, "longitude": longitude},
         "context_pixels": [PATCH, PATCH],
