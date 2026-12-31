@@ -29,6 +29,11 @@ on:
         description: "End date YYYY-MM-DD"
         required: true
         type: string
+      country_code:
+        description: "Two-letter ISO country code for this study area"
+        required: true
+        default: "EG"
+        type: string
 jobs:
   pipeline:
     runs-on: ubuntu-latest
@@ -73,7 +78,7 @@ jobs:
       - name: Store surface observations in Neon
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          AREA_COUNTRY_CODE: EG
+          AREA_COUNTRY_CODE: ${{ inputs.country_code }}
         run: node scripts/store-aoi-results.mjs
       - uses: actions/upload-artifact@v4
         with:
