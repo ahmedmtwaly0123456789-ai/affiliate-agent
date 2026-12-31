@@ -27,7 +27,7 @@ def _grid_count(length: float, spacing: float, name: str) -> int:
     count = round(ratio)
     if count < 2 or not math.isclose(ratio, count, rel_tol=1e-9, abs_tol=1e-9):
         raise ValueError(f"{name} must be an integer multiple of grid spacing.")
-    return count + 1
+    return count
 
 
 def _harmonic(a: np.ndarray, b: np.ndarray) -> np.ndarray:
