@@ -236,7 +236,7 @@ test("SBAS InSAR review is retrievable as a time-series methodology reference", 
   const result = searchScientificKnowledge("SBAS InSAR time-series algorithms applications coherence deformation", {limit:12});
   const study = result.results.find(r => r.id === "li-2022-sbas-insar-time-series-review");
   assert.ok(study);
-  assert.ok(study.limitations.some(x => x.includes("not a cavity")));
+  assert.ok(study.limitations.some(x => x.includes("not cavity geometry or depth")));
   assert.equal(study.operational_satellite_evidence, false);
 });
 
