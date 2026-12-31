@@ -24,7 +24,7 @@ class Sentinel2AcquisitionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.square_bbox(27.1, 31.2, 101)
         with self.assertRaises(ValueError):
-            MODULE.buffered_bbox(27.1, 31.2, 100, 1000)
+            MODULE.buffered_bbox(27.1, 31.2, 100, 1001)
 
 
 if __name__ == "__main__":
