@@ -15,7 +15,7 @@ SCRIPT = os.path.join(os.path.dirname(__file__), "..", "scripts", "analyze-optic
 
 class OpticalRasterTests(unittest.TestCase):
     def create_raster(self, path, width=5, height=5, pixel_size=2):
-        transform = from_origin(31.0, 27.001, pixel_size / 111320, pixel_size / 111320)
+        transform = from_origin(31.0, 27.00009, pixel_size / 111320, pixel_size / 111320)
         data = np.zeros((11, height, width), dtype=np.uint16)
         data[1] = 1000   # blue
         data[2] = 1500   # green
