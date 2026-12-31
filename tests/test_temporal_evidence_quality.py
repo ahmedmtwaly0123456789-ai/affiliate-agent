@@ -1,0 +1,60 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+PATH = Path(__file__).resolve().parents[1] / "scripts" / "temporal-evidence-quality.py"
+spec = importlib.util.spec_from_file_location("temporal_evidence_quality", PATH)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+
+def period(pid, optical_z=2.5, radar_z=-2.4, adequate=True):
+    status = "adequate_for_within_target_summary" if adequate else "insufficient_spatial_sampling"
+    return {
+        "period_id": pid,
+        "period": {"start": "2024-01-01", "end": "2024-03-31"},
+        "optical": {
+            "target_sampling_status": status,
+            "target_vs_context": {k: {"robust_z": optical_z} for k in module.OPTICAL_KEYS},
+        },
+        "radar": {
+            "target_sampling_status": status,
+            "target_vs_context": {k: {"robust_z": radar_z} for k in module.RADAR_KEYS},
+        },
+    }
+
+
+class TemporalEvidenceQualityTests(unittest.TestCase):
+    def test_recurrent_same_direction_surface_contrast(self):
+        result = module.assess({"period_results": [period(str(i)) for i in range(4)]})
+        self.assertEqual(result["recurring_surface_contrasts_count"], 7)
+        self.assertTrue(all(x["recurrent_surface_contrast"] for x in result["indicator_assessments"]))
+
+    def test_opposing_signs_do_not_count_as_recurrence(self):
+        values = [period("a", 2.5), period("b", -2.5), period("c", 2.5), period("d", -2.5)]
+        result = module.assess({"period_results": values})
+        self.assertFalse(result["indicator_assessments"][0]["recurrent_surface_contrast"])
+
+    def test_insufficient_sampling_is_excluded(self):
+        values = [period("a", adequate=False), period("b", adequate=False),
+                  period("c", adequate=False), period("d", adequate=False)]
+        result = module.assess({"period_results": values})
+        self.assertEqual(result["indicator_assessments"][0]["valid_periods"], 0)
+        self.assertFalse(result["indicator_assessments"][0]["recurrent_surface_contrast"])
+
+    def test_requires_minimum_period_count(self):
+        with self.assertRaises(ValueError):
+            module.assess({"period_results": [period("a"), period("b"), period("c")]})
+
+    def test_nan_is_not_accepted(self):
+        values = [period(str(i), float("nan")) for i in range(4)]
+        result = module.assess({"period_results": values})
+        self.assertEqual(result["indicator_assessments"][0]["valid_periods"], 0)
+
+    def test_threshold_must_be_positive(self):
+        with self.assertRaises(ValueError):
+            module.assess({"period_results": [period(str(i)) for i in range(4)]}, threshold=0)
+
+
+if __name__ == "__main__":
+    unittest.main()
