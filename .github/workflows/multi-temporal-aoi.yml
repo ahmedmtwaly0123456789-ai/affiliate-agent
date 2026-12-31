@@ -92,6 +92,11 @@ jobs:
         run: |
           bbox="$(python -c 'import json; print(",".join(str(x) for x in json.load(open("temporal-report.json"))["aoi"]["context_bbox_wgs84"]))')"
           python scripts/discover-sentinel1-slc-network.py --bbox "$bbox" --start-date "$START_DATE" --end-date "$END_DATE" --target-side-meters "$TARGET_SIDE_METERS" --output sentinel1-slc-network.json
+      - name: Build non-submitting ASF HyP3 InSAR job plan
+        env:
+          TARGET_SIDE_METERS: ${{ inputs.side_meters }}
+        run: |
+          python scripts/plan-hyp3-insar-jobs.py --input sentinel1-slc-network.json --target-side-m "$TARGET_SIDE_METERS" --max-jobs 5 --output hyp3-insar-job-plan.json
       - name: Run unsupervised multispectral surface-anomaly screening
         shell: bash
         run: |
