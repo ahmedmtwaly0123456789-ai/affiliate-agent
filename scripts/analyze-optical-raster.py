@@ -61,14 +61,28 @@ def read_bands(src, bbox, band_map):
     common = np.ones(data.shape[1:], dtype=bool)
     for name in ("B02", "B03", "B04", "B08", "B11"):
         common &= np.isfinite(bands[name])
-    before = int(common.sum())
-    mask_stats = {"applied": False, "valid_pixels_before_mask": before}
-    if "SCL" in bands:
-        keep = np.isin(bands["SCL"], [2, 4, 5, 6, 7])
-        rejected = common & ~keep
-        common &= keep
-        mask_stats = {"applied": True, "source": "Sentinel-2 Scene Classification Layer", "excluded_classes": [0, 1, 3, 8, 9, 10, 11], "retained_classes": [2, 4, 5, 6, 7], "valid_pixels_before_mask": before, "valid_pixels_after_mask": int(common.sum()), "rejected_pixels": int(rejected.sum()), "mask_fraction": float(rejected.sum() / max(1, before))}
+    common, mask_stats = apply_scl_mask(common, bands.get("SCL"))
     return bands, common, transform, data.shape[1] * data.shape[2], mask_stats
+
+
+def apply_scl_mask(common, scl):
+    before = int(common.sum())
+    if scl is None:
+        return common, {"applied": False, "valid_pixels_before_mask": before,
+                        "valid_pixels_after_mask": before, "rejected_pixels": 0}
+    keep = np.isin(scl, [2, 4, 5, 6, 7])
+    rejected = common & ~keep
+    masked = common & keep
+    return masked, {
+        "applied": True,
+        "source": "Sentinel-2 Scene Classification Layer",
+        "excluded_classes": [0, 1, 3, 8, 9, 10, 11],
+        "retained_classes": [2, 4, 5, 6, 7],
+        "valid_pixels_before_mask": before,
+        "valid_pixels_after_mask": int(masked.sum()),
+        "rejected_pixels": int(rejected.sum()),
+        "mask_fraction": float(rejected.sum() / max(1, before))
+    }
 
 
 def safe_ratio(a, b):
@@ -123,6 +137,9 @@ def compare_target_to_context(target_values, context_values):
 
 def analyze(path, bbox, band_map, min_pixels, target_bbox=None):
     with rasterio.open(path) as src:
+        band_map = dict(band_map)
+        if "SCL" not in band_map and src.count >= 6:
+            band_map["SCL"] = 6
         if src.crs is None:
             raise ValueError("Input raster has no CRS.")
         if max(band_map.values()) > src.count:
