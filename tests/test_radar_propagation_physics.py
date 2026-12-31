@@ -44,6 +44,22 @@ class RadarPropagationPhysicsTests(unittest.TestCase):
             self.assertIn(25, [row["depth_m"] for row in scenario["depth_results"]])
         self.assertIn("not_detection_model", result["scientific_status"])
 
+    def test_literature_analogue_frequency_is_not_mislabelled_as_mission_frequency(self):
+        result = MODULE.run_sensitivity("BIOMASS_P")
+        scenario = result["scenario_results"][0]
+        self.assertEqual(scenario["scenario_frequency_hz"], 0.5e9)
+        self.assertEqual(scenario["mission_center_frequency_hz"], 435e6)
+        self.assertNotEqual(scenario["scenario_frequency_hz"], scenario["mission_center_frequency_hz"])
+        self.assertIn("not silently replaced", scenario["frequency_note"])
+        self.assertEqual(scenario["source_doi"], "10.1029/2002JE001957")
+
+    def test_modelled_attenuation_difference_from_published_value_is_reported(self):
+        result = MODULE.run_sensitivity("NISAR_L")
+        for scenario in result["scenario_results"]:
+            self.assertIsNotNone(scenario["model_minus_reported_attenuation_db_m"])
+            self.assertTrue(math.isfinite(scenario["model_minus_reported_attenuation_db_m"]))
+            self.assertIn("not a calibration", scenario["attenuation_comparison_note"])
+
     def test_invalid_frequency_rejected(self):
         with self.assertRaises(ValueError):
             MODULE.attenuation_db_per_m(0, 3.0, 0.01)
