@@ -1567,45 +1567,49 @@
       ],
       "doi": "10.3390/rs18020211",
       "url": "https://doi.org/10.3390/rs18020211",
-      "platform": "spaceborne satellite SAR interferometry with LiDAR masks and Geological Survey of Israel manually mapped reference polygons",
-      "sensor": "Wrapped Sentinel/spaceborne SAR interferograms; InSAR phase",
+      "platform": "spaceborne satellite SAR (TerraSAR-X X-band) with LiDAR auxiliary elevation-phase correction and masking, plus manually mapped Geological Survey of Israel reference polygons",
+      "sensor": "X-band TerraSAR-X interferograms, 3 m × 3 m pixel spacing; wrapped InSAR phase",
       "region": "Dead Sea western shore, Israel",
       "target": "sinkhole-related surface subsidence polygons in wrapped interferograms",
       "evidence_class": "modelled",
-      "result": "A U-Net model segments sinkhole-associated subsidence patterns in wrapped InSAR interferograms. It uses manually mapped Geological Survey of Israel polygons as reference labels and LiDAR-derived masks for spatial restriction. The study evaluates random-patch, interferogram-level and spatial partition schemes, then reconstructs predictions over unseen interferograms.",
+      "result": "A U-Net model segments sinkhole-associated surface-subsidence patterns in wrapped TerraSAR-X X-band InSAR interferograms. The workflow uses LiDAR for elevation-phase correction and spatial masking, with manually mapped Geological Survey of Israel subsidence polygons as reference labels.",
       "limitations": [
-        "The target is surface subsidence expressed in interferometric phase, not a subsurface cavity or cavity depth",
+        "The target is surface subsidence expressed in TerraSAR-X interferometric phase, not a subsurface cavity or cavity depth",
         "Reference labels are manually delineated subsidence polygons from the Geological Survey of Israel monitoring database; they are not direct labels of cavity geometry",
         "The paper identifies false positives from non-sinkhole subsidence, anthropogenic activity, atmospheric signals, coastal soil compaction and water decorrelation",
-        "LiDAR is used for masks/reference context and is not an operational sensor in this satellite-only project",
+        "LiDAR is used for elevation-phase correction and masking; it is auxiliary non-satellite information and is not an operational sensor in this satellite-only project",
         "Dead Sea geology, infrastructure and deformation mechanisms are not automatically transferable to Egypt",
         "Confidence maps and segmentation scores are model outputs, not calibrated probability of a hidden cavity"
       ],
       "integration_tags": [
         "dead_sea",
-        "sentinel_insar",
+        "terrasarx",
+        "x_band",
+        "insar",
         "wrapped_interferogram",
         "unet",
         "surface_subsidence_segmentation",
+        "lidar_auxiliary_correction",
         "false_positive_analysis",
         "spatial_generalization"
       ],
-      "abstract_summary": "Open-access 2026 U-Net study segments sinkhole-related surface subsidence patterns in spaceborne SAR interferograms along the Dead Sea. Uses manually mapped GSI subsidence polygons and LiDAR masks; evaluates patch, interferogram and spatial generalization.",
+      "abstract_summary": "Open-access 2026 U-Net study segments sinkhole-related surface-subsidence patterns in 3 m × 3 m TerraSAR-X X-band interferograms along the Dead Sea. LiDAR supplies elevation-phase correction and masking; manually mapped GSI subsidence polygons provide reference labels.",
       "methodology": [
-        "U-Net segmentation of wrapped InSAR phase interferogram patches",
+        "U-Net segmentation of wrapped TerraSAR-X X-band InSAR phase interferogram patches at 3 m × 3 m pixel spacing",
         "Manual Geological Survey of Israel subsidence polygons used as training/evaluation reference masks",
-        "LiDAR-derived mask restricts the study region; it is not a satellite observation",
+        "LiDAR elevation data are used for elevation-phase correction and spatial masking; LiDAR is not a satellite observation",
         "Multiple partition schemes include random patches with/without overlap, random interferograms and spatial holdout",
         "Full-range inference reconstruction across unseen interferograms with confidence thresholds"
       ],
       "key_findings": [
-        "The model can automate delineation of surface subsidence patterns in wrapped InSAR phase maps",
+        "The model can automate delineation of surface-subsidence patterns in TerraSAR-X wrapped InSAR phase maps",
         "The study explicitly documents false positives from non-sinkhole subsidence, anthropogenic signals, atmospheric effects, soil compaction and water decorrelation",
         "Spatial and temporal partitioning is important for assessing generalization beyond overlapping training patches"
       ],
       "use_in_system": [
-        "High-priority reference for future satellite InSAR phase-pattern segmentation, subject to access to suitable interferogram stacks and labels",
+        "High-priority reference for future TerraSAR-X/InSAR phase-pattern segmentation, subject to access to suitable interferogram stacks and labels",
         "Adopt spatial and acquisition-level holdout tests to prevent leakage from overlapping patches",
+        "Treat LiDAR elevation-phase correction and masks as auxiliary context from the paper, not as an operational satellite input",
         "Implement explicit false-positive classes for atmosphere, water decorrelation, anthropogenic change and coastal compaction",
         "Do not treat GSI surface-subsidence polygons as cavity ground truth or infer depth"
       ],
@@ -1630,13 +1634,15 @@
       "platform": "spaceborne satellite SAR (TerraSAR-X training imagery and Sentinel-1 evaluation imagery)",
       "sensor": "X-band TerraSAR-X spotlight interferograms at 0.23 × 0.94 m and C-band Sentinel-1 interferograms at 20 × 5 m",
       "region": "Wink, Texas, USA",
-      "target": "sinkhole-associated elliptical fringe patterns and large surface subsidence",
+      "target": "sinkhole-related fringe patterns surrounding the Sink-3 sinkhole in wrapped interferograms",
       "evidence_class": "modelled",
-      "result": "The study trains U-Net and CNN-LSTM models on TerraSAR-X interferograms and evaluates on Sentinel-1 interferograms at a site with a roughly 500 m diameter sinkhole-related subsidence area. Reported weighted-average F1 scores are 0.98 for U-Net and 0.92 for CNN-LSTM; performance increased with more temporal epochs.",
+      "result": "The study trains U-Net and CNN-LSTM models on TerraSAR-X interferograms and evaluates them on Sentinel-1 interferograms at Wink, Texas, where a large subsidence area was recorded around Sink-3, a sinkhole approximately 500 m in diameter. The reported maximum weighted-average test F1 scores across 12 interferograms are 0.98 for U-Net and 0.92 for CNN-LSTM; U-Net scores were 0.92, 0.98 and 0.92 on the three illustrated Sentinel-1 acquisitions. The CNN-LSTM score of 0.92 corresponds to the full 12-epoch sequence.",
       "limitations": [
-        "The case study is a very large approximately 500 m diameter surface subsidence feature, not a 100 m² hidden cavity",
-        "The models detect interferometric fringe/deformation patterns, not the underground cavity itself",
+        "The approximately 500 m diameter in the paper describes the sinkhole at the Wink site, not a measured 500 m diameter subsidence footprint; the model target is surrounding sinkhole-related fringe patterns",
+        "The models classify interferometric fringe/deformation patterns, not the underground cavity itself or its depth",
         "Training on TerraSAR-X and testing on Sentinel-1 is a sensor/domain transfer experiment; performance does not guarantee transfer to other geology, incidence geometry or acquisition conditions",
+        "The reported 0.98 and 0.92 weighted-average F1 values are maximum test-set scores across 12 interferograms, not typical scores for every acquisition; U-Net scored 0.92, 0.98 and 0.92 on the three illustrated Sentinel-1 acquisitions",
+        "The paper also reports balanced accuracy of 0.72/0.70 and Matthews correlation coefficients of 0.61/0.51 for U-Net/CNN-LSTM, indicating class-imbalance limitations",
         "The reported F1 scores are site/dataset-specific and do not represent calibrated cavity detection probability",
         "Synthetic scale-space augmentation is not ground truth and must not be used as real cavity labels"
       ],
@@ -1650,7 +1656,7 @@
         "temporal_epochs",
         "sinkhole_fringe"
       ],
-      "abstract_summary": "2026 peer-reviewed study using U-Net and CNN-LSTM to detect sinkhole-related fringe patterns in TerraSAR-X and Sentinel-1 interferograms near Wink, Texas. Reports weighted F1 0.98 and 0.92 respectively for a very large ~500 m diameter subsidence feature.",
+      "abstract_summary": "2026 peer-reviewed study using U-Net and CNN-LSTM on TerraSAR-X training interferograms and Sentinel-1 evaluation interferograms near Sink-3, a roughly 500 m diameter sinkhole at Wink, Texas. The paper reports maximum weighted test F1 scores of 0.98/0.92 across 12 interferograms; these are not uniform per-acquisition scores.",
       "methodology": [
         "Training examples extracted from real TerraSAR-X X-band spotlight interferograms at 0.23 × 0.94 m resolution",
         "Scale-space augmentation using the XBBox extraction method",
@@ -1659,15 +1665,17 @@
         "Study used 13 TerraSAR-X and Sentinel-1 images acquired separately between April 2015 and March 2016"
       ],
       "key_findings": [
-        "U-Net achieved reported weighted-average F1 0.98 and CNN-LSTM 0.92 on the study evaluation",
-        "Detection performance increased with more temporal epochs in the input dataset",
-        "The study provides a valuable cross-sensor methodology but only for a large surface deformation feature"
+        "Maximum weighted-average test F1 across 12 interferograms was 0.98 for U-Net and 0.92 for CNN-LSTM; U-Net scores on the three illustrated Sentinel-1 acquisitions were 0.92, 0.98 and 0.92",
+        "The CNN-LSTM weighted-average F1 of 0.92 was reported for the full 12-epoch sequence",
+        "Balanced accuracy (0.72/0.70) and Matthews correlation coefficient (0.61/0.51) indicate that class imbalance affects interpretation of the high weighted F1 values",
+        "The study provides a cross-sensor methodology for identifying large sinkhole-related surface fringe patterns, not hidden-cavity geometry"
       ],
       "use_in_system": [
         "High-priority algorithmic reference for wrapped-interferogram pattern detection and cross-sensor domain transfer",
-        "Use acquisition-level and geographic holdouts; report sensor-specific performance separately",
-        "Apply observability gate: do not transfer the large-target F1 to tiny targets or small AOIs",
-        "Treat detected fringes as surface deformation candidates and enumerate non-sinkhole explanations"
+        "Use acquisition-level and geographic holdouts; report sensor-specific and per-acquisition performance separately",
+        "Report maximum, median and per-acquisition metrics together with balanced accuracy and Matthews correlation coefficient",
+        "Apply observability gate: do not transfer the large-site F1 results to tiny targets or small AOIs",
+        "Treat detected fringes as surface-deformation candidates and enumerate non-sinkhole explanations"
       ],
       "training_use": "retrieval_only_no_direct_supervised_labels",
       "full_text_status": "open_access_full_text_available_not_ingested",
