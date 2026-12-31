@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset.",
   "policy": {
     "satellite_only_operational_inputs": true,
@@ -34,7 +34,12 @@
         "desert_radar",
         "paleochannel_alternative",
         "hyperarid_context"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1126/science.218.4576.1004",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "elachi-1984-hyperarid",
@@ -55,7 +60,12 @@
         "radar_physics",
         "incidence_angle",
         "polarization"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1109/TGRS.1984.350641",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "farr-1986-desert-attenuation",
@@ -76,7 +86,12 @@
         "attenuation",
         "material_properties",
         "calibration_context"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1109/TGRS.1986.289675",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "schaber-1986-eastern-sahara",
@@ -97,7 +112,12 @@
         "mineralogy",
         "attenuation",
         "desert_radar"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1109/TGRS.1986.289677",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "mccauley-1986-radar-rivers",
@@ -116,7 +136,12 @@
       "integration_tags": [
         "paleochannel_alternative",
         "geomorphology"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1109/TGRS.1986.289678",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "schaber-1997-bir-safsaf",
@@ -136,7 +161,12 @@
         "egypt_case_study",
         "polarimetry",
         "desert_radar"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1016/S0034-4257(96)00143-5",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "gaber-2013-western-desert",
@@ -158,7 +188,12 @@
         "egypt_case_study",
         "polarimetric_features",
         "surface_confounder"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1016/j.jas.2012.12.019",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "gaber-2015-el-gallaba",
@@ -178,7 +213,12 @@
         "egypt_case_study",
         "surface_confounder",
         "polarimetry"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1016/j.rse.2015.01.024",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "paillou-2017-paleohydrography",
@@ -198,7 +238,12 @@
         "review",
         "paleochannel_alternative",
         "sensor_comparison"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/w9030194",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "xiong-2017-desert-dem",
@@ -219,7 +264,12 @@
         "penetration_prior",
         "insar_dem_offset",
         "uncertainty"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/rs9060638",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "stewart-2016-north-sinai",
@@ -239,7 +289,12 @@
         "egypt_case_study",
         "surface_confounder",
         "feature_extraction"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/rs8100825",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "stewart-2018-qasrawet",
@@ -260,7 +315,12 @@
         "negative_control",
         "surface_confounder",
         "egypt_case_study"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/rs10071090",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "zhu-2023-kufra-ml",
@@ -283,7 +343,13 @@
         "random_forest_reference",
         "mineralogy",
         "uncertainty"
-      ]
+      ],
+      "full_text_status": "open_access_version_available",
+      "full_text_url": "https://ira.lib.polyu.edu.hk/handle/10397/111686",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "license": "CC BY-NC-ND"
     },
     {
       "id": "abdelkareem-2020-desert-landforms",
@@ -303,7 +369,12 @@
         "dune_activity_mask",
         "paleochannel_alternative",
         "multisensor"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1016/j.geomorph.2020.107197",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "sinkhole-scanner-2021",
@@ -324,7 +395,12 @@
         "insar_timeseries",
         "surface_deformation",
         "negative_evidence"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/rs13152906",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "talib-2022-florida",
@@ -343,7 +419,12 @@
       "integration_tags": [
         "insar_timeseries",
         "surface_deformation"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1016/j.rse.2021.112793",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "cheria-2023-karst",
@@ -364,7 +445,12 @@
         "insar_timeseries",
         "karst",
         "surface_deformation"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/rs15061486",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "review-2025-subsurface",
@@ -385,7 +471,13 @@
         "review",
         "method_taxonomy",
         "validation_limits"
-      ]
+      ],
+      "full_text_status": "open_access_publisher_page_available",
+      "full_text_url": "https://doi.org/10.1016/j.srs.2024.100187",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "license": "Open access (publisher page)"
     },
     {
       "id": "agapiou-2014-sentinel2",
@@ -406,7 +498,12 @@
         "optical_surface_proxy",
         "phenology",
         "multitemporal"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/rs6032176",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "lasaponara-2007-quickbird",
@@ -426,7 +523,12 @@
       "integration_tags": [
         "optical_surface_proxy",
         "phenology"
-      ]
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1016/j.jas.2006.04.014",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "nisar-mission",
@@ -449,7 +551,12 @@
         "resolution_gate",
         "insar_timeseries"
       ],
-      "url": "https://science.nasa.gov/mission/nisar/mission-overview/"
+      "url": "https://science.nasa.gov/mission/nisar/mission-overview/",
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://science.nasa.gov/mission/nisar/mission-overview/",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true
     },
     {
       "id": "mansour-2024-farafra",
@@ -501,7 +608,12 @@
         "Use surface optical context and polarization metadata as confounder controls",
         "Store GPR only as a study's validation metadata; never as an operational input"
       ],
-      "training_use": "retrieval_only_no_direct_supervised_labels"
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "abstract_and_metadata_accessible",
+      "full_text_url": "https://library.nriag.sci.eg/paper/446",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "Publisher access terms apply"
     },
     {
       "id": "liu-2026-controlled-ls-penetration",
@@ -552,7 +664,12 @@
         "Do not transfer laboratory depths to satellite systems",
         "Use to stress-test material loss scenarios and moisture sensitivity"
       ],
-      "training_use": "physics_context_only_not_satellite_training_labels"
+      "training_use": "physics_context_only_not_satellite_training_labels",
+      "full_text_status": "open_access_publisher_article",
+      "full_text_url": "https://www.mdpi.com/2072-4292/18/15/2566",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "MDPI open access; verify reuse terms per article"
     },
     {
       "id": "chen-2015-sar-archaeology-review",
@@ -597,7 +714,11 @@
         "Require alternative surface explanations",
         "Treat archaeological evidence as proxy methodology, not cavity labels"
       ],
-      "training_use": "retrieval_only_no_direct_supervised_labels"
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1016/j.culher.2015.05.003",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true
     },
     {
       "id": "agapiou-2013-cropmark-window",
@@ -643,7 +764,11 @@
         "Use only where vegetation exists and valid time-series optical data are available",
         "Do not apply crop-mark logic to barren desert AOIs"
       ],
-      "training_use": "retrieval_only_no_direct_supervised_labels"
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1016/j.jas.2012.10.036",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true
     },
     {
       "id": "breznik-2023-karst-water",
@@ -687,7 +812,11 @@
         "Add water persistence and hydrological context where relevant",
         "Use as a competing explanation for SAR/optical anomalies"
       ],
-      "training_use": "retrieval_only_no_direct_supervised_labels"
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/rs15153861",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true
     },
     {
       "id": "guerrero-2021-sinkhole-insar",
@@ -734,7 +863,11 @@
         "Use InSAR time-series deformation only as an indirect surface indicator",
         "Record LiDAR as study-only context and exclude from operational pipeline"
       ],
-      "training_use": "retrieval_only_no_direct_supervised_labels"
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/rs13163261",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true
     },
     {
       "id": "kaimaris-2024-aerial-archaeology-review",
@@ -773,7 +906,11 @@
         "Use only for satellite-relevant proxy concepts after platform filtering",
         "Exclude UAV/airborne-only operational recommendations"
       ],
-      "training_use": "retrieval_only_no_direct_supervised_labels"
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/land13070997",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true
     },
     {
       "id": "calleja-2018-buried-archaeology",
@@ -818,7 +955,11 @@
         "Use satellite optical proxy concepts only, without UAV input",
         "Record external validation method but never treat it as a satellite feature"
       ],
-      "training_use": "retrieval_only_no_direct_supervised_labels"
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1016/j.jag.2018.07.023",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true
     }
   ],
   "knowledge_policy": {
