@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.3",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset.",
+  "schema_version": "1.4",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -1325,6 +1325,233 @@
       "training_use": "physics_context_only_not_satellite_training_labels",
       "full_text_status": "metadata_or_abstract_only",
       "full_text_url": "https://doi.org/10.1109/TGRS.2003.813275",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true
+    },
+    {
+      "id": "aigner-2025-kazakhstan-arid-sinkholes",
+      "year": 2025,
+      "title": "Pattern-Based Sinkhole Detection in Arid Zones Using Open Satellite Imagery: A Case Study Within Kazakhstan in 2023",
+      "authors": [
+        "Simone Aigner",
+        "Sarah Hauser",
+        "Andreas Schmitt"
+      ],
+      "doi": "10.3390/s25030798",
+      "url": "https://doi.org/10.3390/s25030798",
+      "platform": "spaceborne satellite observations with external GPS reference inventory and terrain context",
+      "sensor": "Sentinel-1 and Sentinel-2; digital terrain model context",
+      "region": "Mangystau, Kazakhstan",
+      "target": "surface sinkhole/doline morphology and takyr discrimination",
+      "evidence_class": "measured",
+      "result": "A multi-scale curvature filter bank applied to Sentinel-2 imagery and a Combined Vegetation Doline Index using Sentinel-1 and Sentinel-2 were used to map surface sinkhole patterns and distinguish vegetation/takyr confounders. The authors report 92% accuracy for their study setup.",
+      "limitations": [
+        "Maps surface-expressed dolines, not concealed cavities beneath an apparently intact surface",
+        "Reference inventory and validation coverage are limited; authors note a lack of extensive reference data or comparable methods",
+        "GPS references and digital terrain context contribute to validation/interpretation and must not be misrepresented as satellite measurements",
+        "Kazakhstan karst, land cover and geomorphology may not transfer to Egyptian geology",
+        "Reported accuracy is study-specific and is not a calibrated probability for a new AOI or for 100 m² targets"
+      ],
+      "integration_tags": [
+        "arid_sinkhole_surface_mapping",
+        "sentinel1",
+        "sentinel2",
+        "multiscale_curvature",
+        "vegetation_confounder",
+        "takyr_confounder",
+        "negative_control"
+      ],
+      "abstract_summary": "Open-access Sentinel-based surface sinkhole mapping in arid Mangystau, Kazakhstan, combining multi-scale curvature filtering on Sentinel-2 with a Sentinel-1/Sentinel-2 vegetation-doline index. The paper reports 92% accuracy but notes limited extensive reference data.",
+      "methodology": [
+        "Multi-scale curvature filter bank on Sentinel-2 imagery to highlight doline and takyr illumination patterns",
+        "Combined Vegetation Doline Index derived from Sentinel-1 and Sentinel-2 to reduce confusion with vegetation shadows",
+        "Decision-tree classification and comparison with a GPS-based sinkhole reference inventory",
+        "Spatial analysis of mapped sinkholes, takyrs, vegetation and possible surface discharge"
+      ],
+      "key_findings": [
+        "Satellite optical morphology can map some surface-expressed dolines in arid settings",
+        "Combining radar and optical vegetation information helps distinguish some vegetation-shadow confounders",
+        "The authors report 92% accuracy in their study setup while acknowledging limited reference-data availability"
+      ],
+      "use_in_system": [
+        "Use as a candidate surface-morphology and confounder-screening method only where sinkhole-like surface expression exists",
+        "Require native-resolution observability checks and independent local validation",
+        "Do not infer a concealed cavity or depth from a surface doline classifier",
+        "Keep GPS inventory as validation/reference data, not as an operational satellite sensor"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text_available_not_ingested",
+      "full_text_url": "https://www.mdpi.com/1424-8220/25/3/798",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "alrabayah-2024-dead-sea-sinkhole-dl",
+      "year": 2024,
+      "title": "Deep-Learning-Based Automatic Sinkhole Recognition: Application to the Eastern Dead Sea",
+      "authors": [
+        "Osama Alrabayah",
+        "Danu Caus",
+        "Robert Alban Watson",
+        "Hanna Z. Schulten",
+        "Tobias Weigel",
+        "Lars Rüpke",
+        "Djamil Al-Halbouni"
+      ],
+      "doi": "10.3390/rs16132264",
+      "url": "https://doi.org/10.3390/rs16132264",
+      "platform": "mixed spaceborne satellite imagery and UAV-derived training/annotation data",
+      "sensor": "Pleiades Neo satellite RGB imagery at 0.3 m GSD; drone orthophoto/DSM at 0.1 m GSD for initial training and annotation",
+      "region": "Ghor Al-Haditha, eastern Dead Sea, Jordan",
+      "target": "surface-expressed sinkhole instance segmentation",
+      "evidence_class": "modelled",
+      "result": "A U-Net workflow was trained initially using a 0.1 m drone dataset containing 250 sinkhole instances and then fine-tuned on Pleiades Neo satellite imagery at 0.3 m GSD with 1,038 instances. The satellite phase reports recall 92.06% and F1 91.23%.",
+      "limitations": [
+        "The model detects visible surface sinkhole outlines, not underground cavity interiors or depth",
+        "Training and annotation are mixed-platform: drone-derived data were used in phase I and to guide labels; the satellite phase is not a pure satellite-only end-to-end training dataset",
+        "High-resolution Pleiades Neo is not equivalent to freely available Sentinel-2 resolution and may require commercial access",
+        "The Dead Sea evaporite-karst environment differs from unknown Egyptian lithology and dry desert conditions",
+        "Reported F1/recall are dataset-specific and are not a probability of finding a buried cavity"
+      ],
+      "integration_tags": [
+        "surface_sinkhole_segmentation",
+        "unet",
+        "pleiades_neo",
+        "mixed_platform_training",
+        "domain_adaptation",
+        "high_resolution_optical",
+        "dead_sea_karst"
+      ],
+      "abstract_summary": "U-Net sinkhole instance segmentation at the eastern Dead Sea, initially trained on drone imagery and then fine-tuned on Pleiades Neo satellite RGB imagery. Satellite phase reported 92.06% recall and 91.23% F1 for visible sinkhole mapping.",
+      "methodology": [
+        "U-Net instance-segmentation workflow for visible sinkhole outlines",
+        "Phase I training on 0.1 m drone orthophoto data with 250 sinkhole instances",
+        "Phase II fine-tuning on 0.3 m GSD Pleiades Neo satellite RGB imagery with 1,038 instances",
+        "Layer freezing/unfreezing and transfer learning to adapt features across image resolutions"
+      ],
+      "key_findings": [
+        "A model initialized using very-high-resolution drone imagery can be adapted to high-resolution satellite RGB imagery for mapping visible sinkholes",
+        "The satellite phase reports recall 92.06% and F1 91.23% for the study's mapped surface sinkholes"
+      ],
+      "use_in_system": [
+        "Use only as a high-resolution visible-surface sinkhole segmentation benchmark and transfer-learning reference",
+        "Mark training provenance as mixed UAV/satellite; exclude drone data from this project's operational sensor inputs",
+        "Do not transfer performance metrics to Sentinel-2 or small hidden cavities",
+        "Require geographic and lithologic holdout validation before using a similar model"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text_available_not_ingested",
+      "full_text_url": "https://www.mdpi.com/2072-4292/16/13/2264",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "choi-2025-wt-sbas-sinkholes",
+      "year": 2025,
+      "title": "Monitoring for Sinkholes Using WT-SBAS-InSAR Analysis",
+      "authors": [
+        "Naeryoung Choi",
+        "Lang Fu",
+        "Jong-Sub Lee",
+        "Hyungjoon Seo"
+      ],
+      "doi": "10.12989/scs.2025.56.6.487",
+      "url": "https://doi.org/10.12989/scs.2025.56.6.487",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 SAR SBAS-InSAR time series",
+      "region": "Four sinkhole sites in Seoul, South Korea",
+      "target": "surface displacement time-series patterns associated with known sinkhole events",
+      "evidence_class": "modelled",
+      "result": "The study analyzed Sentinel-1 observations from 2018–2025 at four known sinkhole sites using SBAS-InSAR and wavelet-transform analysis of displacement time series. Localized time-frequency changes were reported near known event periods and were not similarly observed at distant control points.",
+      "limitations": [
+        "Measures surface displacement patterns, not cavity geometry or depth",
+        "Four known sites provide a limited sample for generalization",
+        "Urban Seoul conditions, infrastructure and groundwater context differ from arid Egyptian sites",
+        "Wavelet patterns are not a validated universal precursor or calibrated collapse probability",
+        "InSAR coherence, temporal sampling, atmospheric delay and non-sinkhole deformation can confound interpretation"
+      ],
+      "integration_tags": [
+        "sentinel1",
+        "sbas_insar",
+        "wavelet_transform",
+        "sinkhole_precursor",
+        "surface_deformation",
+        "time_series",
+        "urban_confounders"
+      ],
+      "abstract_summary": "Sentinel-1 SBAS-InSAR time series from 2018–2025 at four Seoul sinkhole sites were analyzed with wavelet transforms. Localized frequency changes appeared near known sinkhole-event periods, suggesting a surface-deformation monitoring approach.",
+      "methodology": [
+        "SBAS-InSAR analysis of Sentinel-1 time series from 2018 to 2025",
+        "Comparison of deformation time series near four known sinkhole sites with more distant control points",
+        "Wavelet transform applied to displacement time series to identify localized frequency changes"
+      ],
+      "key_findings": [
+        "Wavelet/time-frequency changes were reported near the timing of known sinkhole events in the studied sites",
+        "Distant control points did not show similar frequency increases in the reported comparison"
+      ],
+      "use_in_system": [
+        "Use as a research reference for time-frequency analysis of satellite surface-deformation time series",
+        "Require stable coherent scatterers, atmospheric/error screening, controls and event-independent validation",
+        "Treat any signal as surface deformation evidence only; never as direct evidence of a cavity or its depth"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "publisher_abstract_and_metadata_available_full_text_access_not_verified",
+      "full_text_url": "https://pure.seoultech.ac.kr/en/publications/monitoring-for-sinkholes-using-wt-sbas-insar-analysis/",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true
+    },
+    {
+      "id": "nur-2025-missouri-karst-insar",
+      "year": 2025,
+      "title": "Subsidence Characterization of Karst Sinkholes Using Satellite Remote Sensing: A Missouri Case Study",
+      "authors": [
+        "Arip Syaripudin Nur",
+        "Yong Je Kim",
+        "Boo Hyun Nam",
+        "Kyungwon Park",
+        "Jinwoo An"
+      ],
+      "doi": "10.12989/gae.2025.41.1.151",
+      "url": "https://doi.org/10.12989/gae.2025.41.1.151",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 InSAR time series",
+      "region": "Greene County, Missouri, USA",
+      "target": "surface subsidence associated with mapped karst sinkholes and susceptibility patterns",
+      "evidence_class": "inferred",
+      "result": "The study used Sentinel-1 observations from 2018–2020 to investigate deformation patterns related to karst sinkholes and develop a GIS-based susceptibility map.",
+      "limitations": [
+        "Satellite InSAR observes surface displacement rather than underground voids",
+        "Susceptibility mapping is not direct detection of an uncollapsed cavity",
+        "Karst geology and land-use conditions in Missouri are not directly transferable to Egypt",
+        "Need inspect full methods and validation before using reported model performance or features"
+      ],
+      "integration_tags": [
+        "sentinel1",
+        "insar",
+        "karst_sinkhole",
+        "subsidence",
+        "susceptibility_mapping",
+        "regional_transferability"
+      ],
+      "abstract_summary": "A Missouri case study using Sentinel-1 InSAR observations from 2018–2020 to characterize surface subsidence associated with karst sinkholes and develop GIS-based susceptibility mapping.",
+      "methodology": [
+        "Sentinel-1 InSAR analysis covering 2018–2020",
+        "Analysis of ground deformation patterns in relation to known karst sinkholes",
+        "GIS-based sinkhole susceptibility mapping"
+      ],
+      "key_findings": [
+        "Satellite deformation time series can contribute surface-response information for regional karst sinkhole characterization"
+      ],
+      "use_in_system": [
+        "Use as a surface-deformation and regional susceptibility methodology reference only",
+        "Require full-text review before implementing specific algorithms or reported metrics",
+        "Separate deformation measurements from inferred susceptibility and from hidden-cavity claims"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "publisher_abstract_and_metadata_available_full_text_access_not_verified",
+      "full_text_url": "https://www.techno-press.com/papers/7989",
       "retrieved_full_text_into_repo": false,
       "citation_required": true
     }
