@@ -33,7 +33,7 @@ class PrepareHlsPrithviStackTests(unittest.TestCase):
             scene_dir.mkdir()
             bands = {}
             for band_index, band in enumerate(BANDS):
-                prefix = "HLS.L30.T36SAB."
+                prefix = "HLS.S30.T36SAB."
                 if alter == "l30" and index == 0:
                     prefix = "HLS.S30.T36SAB."
                 filename = f"{prefix}{token}T080000.v2.0.{band}.tif"
@@ -66,7 +66,7 @@ class PrepareHlsPrithviStackTests(unittest.TestCase):
             root = pathlib.Path(tmp)
             manifest, lat, lon = self.make_manifest(root)
             output = module.prepare(manifest, lat, lon, root / "out")
-            self.assertEqual(output["status"], "hls_l30_prithvi_inputs_prepared")
+            self.assertEqual(output["status"], "hls_s30_prithvi_inputs_prepared")
             self.assertEqual(len(output["data_files"]), 4)
             self.assertEqual(len(output["qa_files"]), 4)
             for stack_path, qa_path in zip(output["data_files"], output["qa_files"]):
