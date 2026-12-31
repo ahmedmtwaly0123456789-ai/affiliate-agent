@@ -98,7 +98,7 @@ def analyze(path, context_bbox, target_bbox):
             "context_terrain": terrain_summary(context, src, context_bbox, context_transform),
             "target_valid_pixels": target_count,
             "target_sampling_status": target_status,
-            "target_elevation_summary": summarize(target) if target_count else {"valid_pixels": 0},
+            "target_elevation_summary": (summarize(target) if target_count >= MIN_SUMMARY_PIXELS else {"valid_pixels": target_count, "status": "limited_context_only"}),
             "target_interpretation": (
                 "At least nine valid DEM samples permit an internal surface-elevation summary only; no subsurface feature or depth is inferred."
                 if target_count >= MIN_SUMMARY_PIXELS else
