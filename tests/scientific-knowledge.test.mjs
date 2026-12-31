@@ -122,6 +122,16 @@ test("Giza VHR chamber claim is explicitly unverified and excluded from training
   assert.ok(!satelliteOnly.results.some(r => r.id === "trivero-2026-giza-vhr-archaeological-signatures"));
 });
 
+test("urban residential satellite studies are retrievable with surface-only limitations", () => {
+  const result = searchScientificKnowledge("urban residential Sentinel-1 PS-InSAR tunnel subsidence groundwater Giza", {limit:12});
+  assert.equal(result.ok, true);
+  const ids = new Set(result.results.map(r => r.id));
+  assert.ok(ids.has("karunathilake-2024-tokyo-residential-tunnel-insar") ||
+            ids.has("ramirez-2022-dangjin-tunnel-psinsar") ||
+            ids.has("elfadaly-2024-giza-urban-satellite-change"));
+  assert.ok(result.results.some(r => r.limitations?.some(x => /surface|cavity|depth/i.test(x))));
+});
+
 test("empty query and result limits are handled safely", () => {
   assert.equal(searchScientificKnowledge("   ").ok, false);
   assert.equal(searchScientificKnowledge("radar", {limit:100}).results.length <= 12, true);
@@ -134,7 +144,7 @@ test("mixed-platform karst review is context-only, not satellite operational evi
   assert.ok(review);
   assert.equal(review.evidence_class, "review");
   assert.equal(review.operational_satellite_evidence, false);
-  const satelliteOnly = searchScientificKnowledge("PRISMA systematic review karst remote sensing 56 studies", {limit:12, includeContext:false});
+  const satelliteOnly = searchScientificKnowledge("North Andros Bahamas Sentinel-2 GEDI surface karst dissolution holes", {limit:12, includeContext:false});
   assert.ok(!satelliteOnly.results.some(r => r.id === "karim-2026-systematic-karst-remote-sensing-review"));
   assert.ok(satelliteOnly.results.some(r => r.id === "ting-2026-andros-sentinel2-gedi-surface-karst"), "satellite-only retrieval must retain known operational satellite evidence");
 });
@@ -315,4 +325,14 @@ test("HyP3 cloud processing reference preserves authentication, public-job and r
   assert.ok(study.limitations.some(x => x.includes("publicly visible")));
   assert.ok(study.limitations.some(x => x.includes("80 m output resolution")));
   assert.ok(study.use_in_system.some(x => x.includes("explicit opt-in")));
+});
+
+test("urban residential expansion corpus retrieves Tehran collapse and East Cairo deformation evidence", () => {
+  const collapse = searchScientificKnowledge("Tehran urban collapse Sentinel-1 TerraSAR-X SBAS PSI residential", {limit:12});
+  assert.ok(collapse.results.some(r => r.id === "alizadeh-2024-tehran-urban-collapse-insar"));
+  const cairo = searchScientificKnowledge("East Cairo Sentinel-1 PSI GNSS urban subsidence", {limit:12});
+  assert.ok(cairo.results.some(r => r.id === "nabil-2024-east-cairo-urban-psi-gnss"));
+  const geometry = searchScientificKnowledge("urban SAR layover shadow building scattering built-up", {limit:12});
+  assert.ok(geometry.results.some(r => r.id === "gamba-2003-insar-builtup-layover-shadow"));
+  assert.ok(geometry.results.some(r => r.limitations?.some(x => /not.*subsurface|not.*cavity/i.test(x))));
 });

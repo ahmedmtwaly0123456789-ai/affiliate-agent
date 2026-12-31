@@ -42,6 +42,23 @@ class SatelliteLiteratureRegistryTests(unittest.TestCase):
         review = next(r for r in self.data["records"] if r["id"] == "karim-2026-systematic-karst-remote-sensing-review")
         self.assertFalse(review["operational_satellite_evidence"])
 
+    def test_urban_residential_evidence_is_registered_with_explicit_limits(self):
+        ids = {r["id"] for r in self.data["records"]}
+        expected = {
+            "elfadaly-2024-giza-urban-satellite-change",
+            "parcak-2017-egypt-delta-open-satellite-urban-context",
+            "karunathilake-2024-tokyo-residential-tunnel-insar",
+            "ramirez-2022-dangjin-tunnel-psinsar",
+            "rateb-2020-nile-delta-subsidence",
+            "galve-2015-ebro-dinsar-sinkhole-monitoring",
+        }
+        self.assertTrue(expected.issubset(ids))
+        for record in self.data["records"]:
+            if record["id"] in expected:
+                self.assertEqual(record["training_use"], "retrieval_only_no_direct_supervised_labels")
+                self.assertTrue(record["limitations"])
+                self.assertTrue(record.get("doi"))
+
     def test_registry_is_not_a_training_label_set(self):
         self.assertIn("not a labelled cavity dataset", self.data["purpose"])
 
