@@ -122,7 +122,7 @@ def request_image(token, bbox, start_date, end_date, output_path):
     except urllib.error.HTTPError as exc:
         detail = exc.read(1000).decode("utf-8", errors="replace")
         raise RuntimeError(f"Sentinel Hub Process API failed with HTTP {exc.code}: {detail}") from None
-    if not (payload.startswith(b"II*\\x00") or payload.startswith(b"MM\\x00*")):
+    if not (payload.startswith(b"II*\x00") or payload.startswith(b"MM\x00*")):
         raise RuntimeError(f"Expected GeoTIFF but received Content-Type {content_type or 'unknown'}.")
     with open(output_path, "wb") as handle:
         handle.write(payload)
