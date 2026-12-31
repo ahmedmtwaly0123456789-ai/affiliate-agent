@@ -27,6 +27,15 @@ MIN_BACKGROUND_SAMPLES = 30
 MIN_TARGET_PIXELS = 9
 
 
+def validate_bbox(values):
+    if len(values) != 4:
+        raise ValueError("target-bbox must contain west,south,east,north.")
+    west, south, east, north = [float(x) for x in values]
+    if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
+        raise ValueError("target-bbox must be an ordered WGS84 bounding box.")
+    return [west, south, east, north]
+
+
 def robust_scale(samples):
     center = np.median(samples, axis=0)
     mad = np.median(np.abs(samples - center), axis=0) * 1.4826
@@ -148,6 +157,7 @@ def fit_models(samples, z, rows, cols, flat_indices):
 
 
 def run(input_path, target_bbox, output_prefix):
+    target_bbox = validate_bbox(target_bbox)
     with rasterio.open(input_path) as src:
         if src.count < 6:
             raise ValueError("Expected Sentinel-2 bands B02,B03,B04,B08,B11,SCL in that order.")
@@ -250,9 +260,7 @@ def main():
     parser.add_argument("--output-prefix", required=True)
     args = parser.parse_args()
     try:
-        bbox = [float(x) for x in args.target_bbox.split(",")]
-        if len(bbox) != 4 or not all(math.isfinite(x) for x in bbox):
-            raise ValueError("target-bbox must contain four finite WGS84 coordinates.")
+        bbox = validate_bbox(args.target_bbox.split(","))
         result = run(args.input, bbox, args.output_prefix)
         print(json.dumps({"ok": True, "status": result["status"],
                           "target_sampling_status": result["target_sampling_status"],
