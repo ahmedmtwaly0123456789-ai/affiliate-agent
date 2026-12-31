@@ -10,6 +10,21 @@ import rasterio
 from rasterio.mask import mask
 from rasterio.warp import transform_geom
 
+MIN_SUMMARY_PIXELS = 9
+
+
+def classify_target_sampling(valid_pixels):
+    count = int(valid_pixels)
+    if count < 0:
+        raise ValueError("valid target pixel count cannot be negative.")
+    if count == 0:
+        return "not_observable"
+    if count == 1:
+        return "single_native_pixel_context_only"
+    if count < MIN_SUMMARY_PIXELS:
+        return "sparse_native_sampling_context_only"
+    return "adequate_for_internal_summary_only"
+
 
 def parse_bbox(value):
     values = [float(x) for x in value.split(",")]
@@ -63,23 +78,20 @@ def analyze(path, context_bbox, target_bbox, min_pixels=9):
     with rasterio.open(path) as src:
         if src.crs is None:
             raise ValueError("Input raster has no CRS.")
-        cvv, cvh, cvalid, transform, total = read_pair(src, context_bbox)
+        cvv, cvh, cvalid, _, total = read_pair(src, context_bbox)
         tvv, tvh, tvalid, _, ttotal = read_pair(src, target_bbox)
         context = {
-            "VV_linear": cvv[cvalid],
-            "VH_linear": cvh[cvalid],
-            "VV_dB": 10 * np.log10(cvv[cvalid]),
-            "VH_dB": 10 * np.log10(cvh[cvalid]),
-            "VH_VV_ratio": (cvh[cvalid] / cvv[cvalid]),
+            "VV_linear": cvv[cvalid], "VH_linear": cvh[cvalid],
+            "VV_dB": 10 * np.log10(cvv[cvalid]), "VH_dB": 10 * np.log10(cvh[cvalid]),
+            "VH_VV_ratio": cvh[cvalid] / cvv[cvalid],
         }
         target = {
-            "VV_linear": tvv[tvalid],
-            "VH_linear": tvh[tvalid],
-            "VV_dB": 10 * np.log10(tvv[tvalid]),
-            "VH_dB": 10 * np.log10(tvh[tvalid]),
-            "VH_VV_ratio": (tvh[tvalid] / tvv[tvalid]),
+            "VV_linear": tvv[tvalid], "VH_linear": tvh[tvalid],
+            "VV_dB": 10 * np.log10(tvv[tvalid]), "VH_dB": 10 * np.log10(tvh[tvalid]),
+            "VH_VV_ratio": tvh[tvalid] / tvv[tvalid],
         }
         n_context, n_target = int(cvalid.sum()), int(tvalid.sum())
+        target_status = classify_target_sampling(n_target)
         return {
             "sensor": "Sentinel-1 IW GRD",
             "backscatter": "Gamma0 ellipsoid, linear power",
@@ -90,10 +102,16 @@ def analyze(path, context_bbox, target_bbox, min_pixels=9):
             "valid_context_pixels": n_context,
             "valid_target_pixels": n_target,
             "context_sampling_status": "adequate_for_summary" if n_context >= min_pixels else "insufficient_spatial_sampling",
-            "target_sampling_status": "adequate_for_within_target_summary" if n_target >= min_pixels else "insufficient_spatial_sampling",
+            "target_sampling_status": target_status,
             "context_stats": {key: stats(value) for key, value in context.items()} if n_context >= min_pixels else {},
             "target_stats": {key: stats(value) for key, value in target.items()} if n_target else {},
-            "target_vs_context": {key: compare(target[key], context[key]) for key in context} if n_context >= min_pixels else {},
+            "target_vs_context": {key: compare(target[key], context[key]) for key in context} if n_context >= min_pixels and n_target else {},
+            "target_interpretation": (
+                "At least nine valid raster samples permit an internal surface summary only; effective native resolution and geolocation must still be checked."
+                if n_target >= MIN_SUMMARY_PIXELS else
+                (f"Only {n_target} valid target sample(s) are retained as limited context evidence; no reliable within-target statistic or detection claim is made."
+                 if n_target else "No valid raster sample intersects the target.")
+            ),
             "interpretation": "Exploratory surface backscatter differences only; not a cavity detection or depth measurement.",
             "native_resolution_warning": "A 10 m output grid is resampling, not native Sentinel-1 resolution. A 100 m² target may be sub-pixel.",
         }
