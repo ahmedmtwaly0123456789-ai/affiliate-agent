@@ -87,5 +87,12 @@ The extractor saves token and pooled embeddings in NPZ plus a JSON provenance re
 - NASA HLS algorithms and data-products documentation: https://hls.gsfc.nasa.gov/algorithms/ and https://hls.gsfc.nasa.gov/data-products/.
 - Szwarcman et al. (2026), *Prithvi-EO-2.0: A Versatile Multitemporal Foundation Model for Earth Observation Applications*, IEEE Transactions on Geoscience and Remote Sensing, DOI: 10.1109/TGRS.2025.3642610.\n- Prithvi-EO-2.0-tiny-TL model card, config and official S30 inference example: https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-tiny-TL.
 
+## Manual GitHub Actions workflow
+The repository includes a manual `Prithvi HLS Context` workflow. It accepts a WGS84 centre and date range, computes the 6.72 km search envelope, discovers HLS S30 scenes and stores the discovery report/manifest as an artifact. By default, `run_model=false`, so it performs metadata discovery only.
+
+To prepare remote HLS COGs and run Prithvi, the repository must first have a free NASA Earthdata bearer token stored as the Actions secret `EARTHDATA_TOKEN`. Then select `run_model=true`. The workflow installs CPU PyTorch and TerraTorch, reads only the 224×224 COG windows with Fmask QA, runs the pretrained model and uploads the feature/report artifacts. The token is passed as an environment secret and is never printed or written into output files.
+
+The workflow is manual only. It does not run on every push, does not use the phone's GPS automatically, does not deploy the website, and does not train or fine-tune the model. No real-site run has been triggered because no AOI centre has been selected.
+
 ## Current status
 The HLS stack adapter, Fmask decoder and QA-gated feature extractor are implemented and covered by software tests. No HLS scene stack has yet been supplied, the pretrained model has not been run in this repository, and no AOI-specific feature results exist. No training or fine-tuning is performed.
