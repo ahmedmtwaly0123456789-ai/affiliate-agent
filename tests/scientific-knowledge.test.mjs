@@ -198,7 +198,7 @@ test("SADA 2026 anomaly methods retain UAV versus satellite provenance and valid
 });
 
 test("RX anomaly review is retrievable with hyperspectral-to-multispectral transfer limits", () => {
-  const result = searchScientificKnowledge("Rac etin Krtalic RX anomaly PCA hyperspectral background false alarms", {limit:12});
+  const result = searchScientificKnowledge("Racetin Krtalic RX anomaly PCA hyperspectral background false alarms", {limit:12});
   const study = result.results.find(r => r.id === "racetin-krtalic-2021-hyperspectral-anomaly-review");
   assert.ok(study);
   assert.ok(study.limitations.some(x => x.includes("Sentinel-2 is multispectral")));
