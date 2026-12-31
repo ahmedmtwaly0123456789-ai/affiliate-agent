@@ -16,7 +16,7 @@ class ScientificKnowledgeIndexTests(unittest.TestCase):
             output = Path(tmp) / "chunks.jsonl"
             result = MODULE.build(output_path=output)
             rows = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
-            self.assertEqual(result["records"], 29)
+            self.assertGreaterEqual(result["records"], 37)
             self.assertGreaterEqual(result["chunks"], 90)
             self.assertTrue(all(row["citation_required"] for row in rows))
             self.assertTrue(all(row["citation_url"] for row in rows))
