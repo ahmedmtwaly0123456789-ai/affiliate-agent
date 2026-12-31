@@ -67,6 +67,29 @@ class SpatialPenetrationPriorTests(unittest.TestCase):
         self.assertEqual(result["status"], "locally_parameterized_material_screen_only")
         self.assertIn("not a satellite echo", result["interpretation"])
 
+    def test_interior_permittivity_minimum_is_included_in_loss_envelope(self):
+        row = self.base_row()
+        row.update({
+            "epsilon_real_min": "2",
+            "epsilon_real_max": "6",
+            "loss_tangent_min": "0.004",
+            "loss_tangent_max": "0.008",
+            "conductivity_s_m_min": "0.001",
+            "conductivity_s_m_max": "0.002",
+            "frequency_hz": "1257500000",
+            "path_depth_m": "25",
+        })
+        result = MODULE.evaluate_cell(row)
+        reported_min = result["material_path_loss"]["one_way_attenuation_db_m_range"][0]
+        interior = MODULE.attenuation_db_m(1257500000, 3.57, 0.004, 0.001)
+        self.assertLessEqual(reported_min, interior + 1e-9)
+
+    def test_numeric_envelope_requires_nonblank_provenance(self):
+        row = self.base_row()
+        row["property_source"] = ""
+        with self.assertRaises(ValueError):
+            MODULE.evaluate_cell(row)
+
     def test_non_finite_context_rejected(self):
         row = self.base_row()
         row["ndvi"] = str(math.inf)
