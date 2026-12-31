@@ -158,11 +158,14 @@ def main():
             "context_buffer_meters": args.buffer_meters,
             "acquisition_window": [args.start_date, args.end_date],
             "requested_output_resolution_m": 10,
+            "requested_output_spacing_m": 10,
+            "native_resolution_by_band_m": {"B02": 10, "B03": 10, "B04": 10, "B08": 10, "B11": 20, "SCL": 20},
+            "resolution_note": "B11 and SCL are native 20 m inputs resampled onto a 10 m output grid. Output spacing is not native resolution.",
             "raster": result,
             "bands": ["B02", "B03", "B04", "B08", "B11", "SCL"],
             "band_map": {"B02": 1, "B03": 2, "B04": 3, "B08": 4, "B11": 5, "SCL": 6},
             "band_units": "DN",
-            "cloud_shadow_mask": {"source": "Sentinel-2 Scene Classification Layer", "excluded_classes": [0, 1, 3, 8, 9, 10, 11], "retained_classes": [2, 4, 5, 6, 7]},
+            "cloud_shadow_mask": {"source": "Sentinel-2 Scene Classification Layer", "excluded_classes": [0, 1, 3, 7, 8, 9, 10, 11], "retained_classes": [2, 4, 5, 6]},
             "note": "The context window provides neighbourhood context; it does not improve the native spatial resolution or reveal subsurface depth.",
         }
         with open(args.output + ".json", "w", encoding="utf-8") as handle:
