@@ -231,13 +231,17 @@ def inspect_products(downloaded_files, target_side_m, target_bbox=None, context_
 
 
 def fetch(job_id, token, confirm_download=False, target_side_m=10.0, output_dir="hyp3-results",
-          client_factory=None):
+          client_factory=None, target_bbox=None, context_bbox=None):
     if confirm_download is not True:
         raise ValueError("Explicit download confirmation is required.")
     if not isinstance(token, str) or not token.strip():
         raise ValueError("EARTHDATA_TOKEN is required.")
     if not isinstance(job_id, str) or not job_id.strip() or len(job_id) > 128:
         raise ValueError("A valid HyP3 job ID is required.")
+    if target_bbox is not None:
+        target_bbox = parse_bbox(target_bbox) if isinstance(target_bbox, str) else target_bbox
+    if context_bbox is not None:
+        context_bbox = parse_bbox(context_bbox) if isinstance(context_bbox, str) else context_bbox
     if target_side_m is not None:
         target_side_m = float(target_side_m)
         if not math.isfinite(target_side_m) or target_side_m <= 0:
@@ -307,14 +311,17 @@ def fetch(job_id, token, confirm_download=False, target_side_m=10.0, output_dir=
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--job-id", required=True)
-    parser.add_argument("--target-side-m", type=float, default=10.0)\n    parser.add_argument("--target-bbox", help="Optional target bbox west,south,east,north in WGS84.")\n    parser.add_argument("--context-bbox", help="Optional surrounding context bbox west,south,east,north in WGS84.")
+    parser.add_argument("--target-side-m", type=float, default=10.0)
+    parser.add_argument("--target-bbox", help="Optional target bbox west,south,east,north in WGS84.")
+    parser.add_argument("--context-bbox", help="Optional surrounding context bbox west,south,east,north in WGS84.")
     parser.add_argument("--output-dir", default="hyp3-results")
     parser.add_argument("--output", default="hyp3-insar-results.json")
     parser.add_argument("--confirm-download", action="store_true")
     args = parser.parse_args()
     token = os.environ.get("EARTHDATA_TOKEN")
     try:
-        result = fetch(args.job_id, token, args.confirm_download, args.target_side_m, args.output_dir,\n                       target_bbox=args.target_bbox, context_bbox=args.context_bbox)
+        result = fetch(args.job_id, token, args.confirm_download, args.target_side_m, args.output_dir,
+                       target_bbox=args.target_bbox, context_bbox=args.context_bbox)
         with open(args.output, "w", encoding="utf-8") as handle:
             json.dump(result, handle, ensure_ascii=False, indent=2, allow_nan=False)
             handle.write("\n")
