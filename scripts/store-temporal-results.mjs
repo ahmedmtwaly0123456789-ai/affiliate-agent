@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { makeAreaIdentity, bboxPolygon } from "../lib/aoi-identity.js";
 
 const report=JSON.parse(fs.readFileSync("temporal-report.json","utf8"));
+const quality=JSON.parse(fs.readFileSync("temporal-evidence-quality.json","utf8"));
 if(!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
 if(!report.aoi?.target_bbox_wgs84||!Array.isArray(report.period_results)||!report.period_results.length) throw new Error("Temporal report is incomplete.");
 const country=(process.env.AREA_COUNTRY_CODE||"EG").toUpperCase();
@@ -49,7 +50,7 @@ for(const period of report.period_results){
 const first=report.temporal_design.periods[0],last=report.temporal_design.periods[report.temporal_design.periods.length-1];
 await sql.query(
  "INSERT INTO satellite_research.observations (area_id,indicator_type,value,method_version,observation_key) VALUES ($1,'temporal_change_summary',$2::jsonb,$3,$4) ON CONFLICT(observation_key) DO UPDATE SET value=EXCLUDED.value,method_version=EXCLUDED.method_version,observed_at=NOW()",
- [areaId,JSON.stringify({temporal_design:report.temporal_design,between_period_changes:report.between_period_changes,quality_and_interpretation:report.quality_and_interpretation}),report.method_version,identity+":temporal-summary:"+first.start+":"+last.end]
+ [areaId,JSON.stringify({temporal_design:report.temporal_design,between_period_changes:report.between_period_changes,quality_and_interpretation:report.quality_and_interpretation,temporal_evidence_quality:quality}),report.method_version,identity+":temporal-summary:"+first.start+":"+last.end]
 );
 observationCount++;
 
