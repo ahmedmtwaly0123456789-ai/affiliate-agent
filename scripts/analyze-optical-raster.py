@@ -170,7 +170,7 @@ def analyze(path, bbox, band_map, min_pixels, target_bbox=None):
             "pixel_area_in_source_units_squared": float(abs(transform.a * transform.e - transform.b * transform.d)),
             "minimum_context_pixels_required": min_pixels,
             "context_sampling_status": "adequate_for_summary" if context_count >= min_pixels else "insufficient_spatial_sampling",
-            "context_indices": {name: summarize(values) for name, values in context_indices.items()} if context_count >= min_pixels and target_count >= min_pixels else {},
+            "context_indices": {name: summarize(values) for name, values in context_indices.items()} if context_count >= min_pixels else {},
             "scientific_limitations": [
                 "Indices describe optical surface reflectance only.",
                 "No underground object or depth is measured.",
