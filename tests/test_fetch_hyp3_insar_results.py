@@ -117,6 +117,36 @@ class Hyp3ResultsTests(unittest.TestCase):
             self.assertIn("do not image underground cavities", summary["interpretation"])
             self.assertNotIn("secret-token", str(result))
 
+    def test_target_and_context_aoi_are_reprojected_and_small_target_stats_suppressed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive = make_product_zip(temp)
+            extracted = module.safe_extract(archive, pathlib.Path(temp) / "extract")
+            tif = next(path for path in extracted if path.endswith(".tif"))
+            # WGS84 geometry covering the UTM raster; the transform is exercised by the analyzer.
+            bbox = [32.99, 0.0, 33.01, 0.02]
+            result = module.summarize_raster(
+                tif, target_bbox=bbox, context_bbox=bbox,
+                effective_resolution_m=80, target_side_m=10
+            )
+            self.assertEqual(result["target_aoi"]["raster_pixel_count"], 4)
+            self.assertEqual(result["target_aoi"]["valid_pixel_count"], 4)
+            self.assertEqual(result["target_aoi"]["observability"], "not_observable_at_target_scale")
+            self.assertIsNone(result["target_aoi"]["statistics"])
+            self.assertEqual(result["context_aoi"]["valid_pixel_count"], 4)
+
+    def test_target_aoi_outside_raster_is_not_observable(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive = make_product_zip(temp)
+            extracted = module.safe_extract(archive, pathlib.Path(temp) / "extract")
+            tif = next(path for path in extracted if path.endswith(".tif"))
+            result = module.summarize_raster(
+                tif, target_bbox=[34.0, 0.0, 34.01, 0.01],
+                effective_resolution_m=80, target_side_m=10
+            )
+            self.assertEqual(result["target_aoi"]["raster_pixel_count"], 0)
+            self.assertEqual(result["target_aoi"]["valid_pixel_count"], 0)
+            self.assertIsNone(result["target_aoi"]["statistics"])
+
     def test_archive_path_traversal_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             archive = pathlib.Path(temp) / "unsafe.zip"
