@@ -1,5 +1,12 @@
+import importlib.util
+from pathlib import Path
 import unittest
-from scripts.validate_aoi_workflow_inputs import validate_aoi_inputs
+
+MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "validate-aoi-workflow-inputs.py"
+SPEC = importlib.util.spec_from_file_location("validate_aoi_workflow_inputs", MODULE_PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+validate_aoi_inputs = MODULE.validate_aoi_inputs
 
 
 class AoiWorkflowInputValidationTests(unittest.TestCase):
