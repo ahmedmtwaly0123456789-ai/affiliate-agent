@@ -6,7 +6,7 @@ test("scientific knowledge registry exposes an expanded, versioned corpus", () =
   const stats = scientificKnowledgeStats();
   assert.ok(stats.total_records >= 48);
   assert.ok(stats.total_chunks >= 220);
-  assert.equal(stats.schema_version, "1.9");
+  assert.equal(stats.schema_version, "2.0");
   assert.ok(stats.policy.retrieval_augmented_reference);
   assert.equal(stats.policy.no_automatic_weight_training, true);
 });
@@ -172,4 +172,100 @@ test("Siniyah SAR plus GPR study remains context-only", () => {
   assert.ok(study);
   assert.equal(study.operational_satellite_evidence, false);
   assert.equal(study.use_class, "physics_or_validation_context_only");
+});
+
+test("Sarah Parcak methodology is retrievable with its archaeological transfer limits", () => {
+  const result = searchScientificKnowledge("Sarah Parcak satellite remote sensing archaeology cropmarks multispectral", {limit:12});
+  const study = result.results.find(r => r.id === "parcak-2009-satellite-remote-sensing-archaeology");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not underground cavity detection")));
+  assert.equal(study.training_use, "retrieval_only_no_direct_supervised_labels");
+});
+
+test("Lasaponara and Masini multisensor archaeology methods are retrievable", () => {
+  const result = searchScientificKnowledge("Lasaponara Masini multitemporal multiscale multisensor satellite archaeology digital processing", {limit:12});
+  assert.ok(result.results.some(r => r.id === "lasaponara-masini-2012-satellite-remote-sensing-archaeology-book"));
+  assert.ok(result.results.some(r => r.id === "lasaponara-masini-2012-visual-to-digital-processing"));
+});
+
+test("SADA 2026 anomaly methods retain UAV versus satellite provenance and validation limits", () => {
+  const result = searchScientificKnowledge("SADA 2026 PCA RX Isolation Forest LOF one-class SVM K-means DBSCAN LISA Pléiades", {limit:12});
+  const study = result.results.find(r => r.id === "ciccone-2026-sada-anomaly-assistant");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("mixes UAV and satellite")));
+  assert.ok(study.limitations.some(x => x.includes("does not automatically detect")));
+  assert.ok(study.use_in_system.some(x => x.includes("Pléiades evaluation as satellite precedent")));
+});
+
+test("RX anomaly review is retrievable with hyperspectral-to-multispectral transfer limits", () => {
+  const result = searchScientificKnowledge("Racetin Krtalic RX anomaly PCA hyperspectral background false alarms", {limit:12});
+  const study = result.results.find(r => r.id === "racetin-krtalic-2021-hyperspectral-anomaly-review");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("Sentinel-2 is multispectral")));
+});
+
+test("Landsat surface anomaly study retrieves OCSVM, Isolation Forest and LOF precedent", () => {
+  const result = searchScientificKnowledge("Biskra Landsat desertification One-Class SVM Isolation Forest LOF", {limit:12});
+  const study = result.results.find(r => r.id === "biskra-2024-landsat-desertification-anomaly");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not archaeology or cavities")));
+});
+
+test("PCA and LISA methodological paper is retrievable without cavity claims", () => {
+  const result = searchScientificKnowledge("Goovaerts PCA geostatistics local indicator spatial autocorrelation hyperspectral", {limit:12});
+  const study = result.results.find(r => r.id === "goovaerts-2005-hyperspectral-local-cluster-anomaly");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("No underground cavity")));
+});
+
+test("PCA K-means change-detection precedent preserves very-high-resolution transfer limits", () => {
+  const result = searchScientificKnowledge("Leichtle PCA K-means unsupervised very high resolution satellite change detection", {limit:12});
+  const study = result.results.find(r => r.id === "leichtle-2017-unsupervised-vhr-change-clustering");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not comparable to Sentinel-1/2")));
+});
+
+test("Landsat RX gas-flaring precedent is retained with false-positive caveat", () => {
+  const result = searchScientificKnowledge("Landsat OLI SWIR Reed-Xiaoli RX gas flaring false positives", {limit:12});
+  const study = result.results.find(r => r.id === "landsat-oli-2023-rx-gas-flaring");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("False positives")));
+});
+
+test("SBAS InSAR review is retrievable as a time-series methodology reference", () => {
+  const result = searchScientificKnowledge("SBAS InSAR time-series algorithms applications coherence deformation", {limit:12});
+  const study = result.results.find(r => r.id === "li-2022-sbas-insar-time-series-review");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not a cavity")));
+  assert.equal(study.operational_satellite_evidence, false);
+});
+
+test("MintPy paper is retrievable with phase-unwrapping and network-redundancy limits", () => {
+  const result = searchScientificKnowledge("Zhang Yunjun Fattahi Amelung MintPy SBAS phase unwrapping GPS", {limit:12});
+  const study = result.results.find(r => r.id === "small-baseline-insar-mintpy-2019-time-series");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not buried cavities")));
+});
+
+test("Sentinel-1 long time-series study preserves atmospheric and unwrapping error caveats", () => {
+  const result = searchScientificKnowledge("Higgins Wdowinski Sentinel-1 long time series atmospheric phase unwrapping", {limit:12});
+  const study = result.results.find(r => r.id === "higgins-wdowinski-2025-sentinel1-insar-error-sources");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("Tropospheric delay")));
+});
+
+test("InSAR atmospheric delay review is retrievable with its error-model role", () => {
+  const result = searchScientificKnowledge("Li 2019 time series InSAR atmospheric tropospheric delay modeling", {limit:12});
+  const study = result.results.find(r => r.id === "li-2019-insar-atmospheric-delay-review");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("Residual atmospheric phase")));
+  assert.equal(study.operational_satellite_evidence, false);
+});
+
+test("EZ-InSAR paper is retrievable with processing-chain and compute-cost limitations", () => {
+  const result = searchScientificKnowledge("Hrysiewicz Wang Holohan EZ-InSAR ISCE StaMPS MintPy PSI SBAS", {limit:12});
+  const study = result.results.find(r => r.id === "hrysiewicz-2023-ez-insar-open-source-processing");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("64-core, 1-TB-RAM")));
+  assert.ok(study.limitations.some(x => x.includes("not 1–10 m targets")));
 });
