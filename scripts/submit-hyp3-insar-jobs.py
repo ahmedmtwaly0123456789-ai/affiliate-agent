@@ -34,6 +34,24 @@ def submit(plan, token, confirm_public_submission=False,
         from hyp3_sdk import HyP3
         client_factory = lambda token: HyP3(token=token)
     client = client_factory(token)
+    existing = client.find_jobs(name=prepared["name"], job_type="INSAR_GAMMA")
+    existing_jobs = getattr(existing, "jobs", [])
+    if existing_jobs:
+        return {
+            "method_version": "hyp3-insar-submit-v1",
+            "status": "existing_job_already_found",
+            "provider": "ASF HyP3 Basic",
+            "submission_performed": False,
+            "authentication_performed": True,
+            "submitted_job_count": 0,
+            "existing_jobs": [{
+                "job_id": getattr(job, "job_id", None),
+                "status_code": getattr(job, "status_code", None),
+                "name": getattr(job, "name", prepared["name"])
+            } for job in existing_jobs],
+            "credits_spent": 0,
+            "scientific_scope": "No new job was submitted; existing job status only."
+        }
     batch = client.submit_prepared_jobs(prepared)
     submitted = []
     for job in getattr(batch, "jobs", []):
