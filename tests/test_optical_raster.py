@@ -54,7 +54,8 @@ class OpticalRasterTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(result.stdout)
             self.assertEqual(payload["target_sampling_status"], "single_native_pixel_context_only")
-            self.assertEqual(payload["interpretation_status"], "exploratory_surface_comparison_only")
+            self.assertEqual(payload["interpretation_status"], "limited_context_only")
+            self.assertEqual(payload["target_vs_context"], {})
             self.assertEqual(payload["valid_target_pixels"], 1)
             self.assertIn("Only 1 valid native raster sample", payload["target_interpretation"])
 
