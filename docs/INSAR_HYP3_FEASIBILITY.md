@@ -53,7 +53,9 @@ These service limits can change. Check the live official documentation before an
 - Explicitly reports target-scale observability and the product's pixel spacing/effective resolution.
 - Always outputs \`submission_performed=false\`, \`authentication_performed=false\`, and \`credits_spent=0\`.
 
-This planner intentionally does not submit jobs. A later submission step must be a separate user-triggered action with explicit approval, Earthdata authentication, credit checks and acknowledgement of public job visibility.
+The planner itself never submits jobs. A separate step is now available in the manual GitHub Actions workflow, but it is disabled by default and can submit at most one pair. It requires all of the following: `submit_hyp3_jobs=true`, `acknowledge_public_jobs=true`, `acknowledge_context_only=true`, and a repository secret named `EARTHDATA_TOKEN`. The script also independently checks for explicit confirmation and refuses to submit a multi-job plan. It records returned job IDs only; it does not wait for completion or download products.
+
+NASA Earthdata bearer tokens are valid for 60 days. They must be stored only as a GitHub Actions secret, never in workflow inputs, manifests, logs or source code. HyP3 job metadata is publicly visible and can reveal the Sentinel-1 scenes and study-area coverage. Do not submit a sensitive AOI. The current workflow does not check the remaining account credit balance before submission; HyP3 rejects jobs if the account lacks credits, and the account should be checked before enabling submission.
 
 ## Integration boundary
 
