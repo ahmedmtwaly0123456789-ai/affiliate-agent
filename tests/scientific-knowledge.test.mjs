@@ -4,9 +4,9 @@ import { searchScientificKnowledge, scientificKnowledgeStats } from "../lib/scie
 
 test("scientific knowledge registry exposes an expanded, versioned corpus", () => {
   const stats = scientificKnowledgeStats();
-  assert.ok(stats.total_records >= 41);
-  assert.ok(stats.total_chunks >= 180);
-  assert.equal(stats.schema_version, "1.4");
+  assert.ok(stats.total_records >= 45);
+  assert.ok(stats.total_chunks >= 200);
+  assert.equal(stats.schema_version, "1.5");
   assert.ok(stats.policy.retrieval_augmented_reference);
   assert.equal(stats.policy.no_automatic_weight_training, true);
 });
@@ -52,6 +52,30 @@ test("Sentinel-1 wavelet InSAR study is classified as surface deformation, not c
   assert.ok(study);
   assert.equal(study.evidence_class, "modelled");
   assert.ok(study.limitations.some(x => x.includes("not cavity geometry")));
+});
+
+test("2026 Dead Sea InSAR U-Net study is retrieved as surface-subsidence segmentation", () => {
+  const result = searchScientificKnowledge("Dead Sea Sentinel InSAR wrapped interferogram U-Net subsidence segmentation", {limit:8});
+  const study = result.results.find(r => r.id === "dekel-2026-dead-sea-insar-unet");
+  assert.ok(study);
+  assert.equal(study.evidence_class, "modelled");
+  assert.ok(study.limitations.some(x => x.includes("not a subsurface cavity")));
+  assert.ok(study.limitations.some(x => x.includes("false positives")));
+});
+
+test("2026 cross-sensor fringe study retains large-target and transfer limitations", () => {
+  const result = searchScientificKnowledge("TerraSAR-X Sentinel-1 interferogram U-Net CNN-LSTM sinkhole fringe", {limit:8});
+  const study = result.results.find(r => r.id === "chang-2026-sar-fringe-deep-learning");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("500 m")));
+  assert.ok(study.limitations.some(x => x.includes("calibrated probability")));
+});
+
+test("2026 Guimaras study is retained as a satellite InSAR negative result", () => {
+  const result = searchScientificKnowledge("Guimaras Philippines Sentinel-1 PSI InSAR karst sinkhole detection limitations", {limit:8});
+  const study = result.results.find(r => r.id === "aporto-2026-guimaras-insar");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("limitations in sinkhole detection")));
 });
 
 test("ground and airborne studies are explicitly marked as context only", () => {
