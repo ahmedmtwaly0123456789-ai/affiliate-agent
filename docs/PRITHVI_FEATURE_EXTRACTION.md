@@ -96,3 +96,7 @@ The workflow is manual only. It does not run on every push, does not use the pho
 
 ## Current status
 The HLS stack adapter, Fmask decoder and QA-gated feature extractor are implemented and covered by software tests. No HLS scene stack has yet been supplied, the pretrained model has not been run in this repository, and no AOI-specific feature results exist. No training or fine-tuning is performed.
+
+
+## Pretrained-model smoke test
+A separate manual workflow, `.github/workflows/prithvi-model-smoke.yml`, downloads the public pretrained tiny-TL checkpoint and runs a CPU forward pass on a synthetic four-date tensor. It validates model construction, metadata inputs, output shape and finite embeddings without requiring an AOI, Earthdata token, or real imagery. It is manual because it downloads approximately 129 MB of model weights. The smoke test has not yet been executed; the model remains unverified on actual HLS observations.
