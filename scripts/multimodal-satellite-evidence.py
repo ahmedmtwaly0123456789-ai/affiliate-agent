@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Build a traceable, conservative multimodal satellite surface-evidence ledger."""
+import argparse, importlib.util, json, math, sys
+from collections import defaultdict
+from datetime import datetime
+
+FAMILIES=("optical","sar_backscatter","insar_deformation")
+
+def finite(x):
+    return isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x)
+
+def valid_time(x):
+    if not isinstance(x,str): return False
+    try: return datetime.fromisoformat(x.replace("Z","+00:00")).tzinfo is not None
+    except ValueError: return False
+
+def valid_resolution(x):
+    if finite(x): return x>0
+    if isinstance(x,(list,tuple)) and len(x)==2: return all(finite(v) and v>0 for v in x)
+    if isinstance(x,dict): return all(finite(x.get(k)) and x[k]>0 for k in ("axis_1_m","axis_2_m"))
+    return False
+
+def assess_item(item):
+    required=("sensor","indicator","target_side_m")
+    missing=[k for k in required if item.get(k) is None]
+    if missing: return False,"missing_core_fields:"+",".join(missing)
+    if not isinstance(item["sensor"],str) or not item["sensor"].strip(): return False,"invalid_sensor"
+    if not isinstance(item["indicator"],str) or not item["indicator"].strip(): return False,"invalid_indicator"
+    if not finite(item["target_side_m"]) or item["target_side_m"]<=0: return False,"invalid_target_side_m"
+    if not valid_resolution(item.get("effective_resolution_m")): gaps.append("missing_or_invalid_native_effective_resolution")
+    gaps=[]
+    if not valid_time(item.get("acquired_at")): gaps.append("exact_acquisition_timestamp_unavailable")
+    for k in ("registration_error_m","registration_tolerance_m"):
+        if not finite(item.get(k)) or item[k]<0: gaps.append("missing_or_invalid_"+k)
+    for k in ("processing_consistent","radiometric_consistent"):
+        if item.get(k) is not True: gaps.append(k+"_not_verified")
+    if item.get("quality_status")!="adequate": gaps.append("data_quality_not_adequate")
+    if item.get("uncertainty_bounded") is not True: gaps.append("uncertainty_not_bounded")
+    return True,gaps
+
+def temporal_summary(t):
+    if not isinstance(t,dict): return {"status":"not_provided","recurring_indicators":[]}
+    return {"status":t.get("status","unknown"),"period_count":t.get("period_count"),
+      "assessable_indicator_count":t.get("assessable_indicator_count"),
+      "not_observable_indicator_count":t.get("not_observable_indicator_count"),
+      "recurring_indicators":t.get("recurring_surface_contrasts",[]),
+      "interpretation":"Temporal recurrence is repeated surface evidence, not an independent sensor or cavity label."}
+
+def deep_summary(m):
+    if m is None: return {"status":"not_provided"}
+    if not isinstance(m,dict): return {"status":"rejected","reason":"model_metadata_must_be_object"}
+    if m.get("model_role")!="feature_extractor" or m.get("output_type") not in ("embedding","feature_map"):
+        return {"status":"rejected","reason":"Only documented feature-extractor embeddings/feature maps are accepted; unvalidated predictions are not fusion evidence."}
+    required=("model_id","checkpoint_id","input_sensor","pretraining_domain")
+    missing=[k for k in required if not m.get(k)]
+    if missing: return {"status":"insufficient_metadata","missing_fields":missing}
+    return {"status":"representation_only","model_id":m["model_id"],"checkpoint_id":m["checkpoint_id"],
+      "input_sensor":m["input_sensor"],"pretraining_domain":m["pretraining_domain"],
+      "validation_domain":m.get("validation_domain"),"validation_status":m.get("validation_status","not_independently_validated_for_project_target"),
+      "interpretation":"Contextual representation only; not cavity detection or depth estimation."}
+
+def build_ledger(payload):
+    if not isinstance(payload,dict): raise ValueError("Input must be a JSON object.")
+    observations=payload.get("observations",[])
+    if not isinstance(observations,list): raise ValueError("observations must be an array.")
+    groups=defaultdict(list); rejected=[]
+    for i,item in enumerate(observations):
+        if not isinstance(item,dict): rejected.append({"index":i,"reason":"observation_not_object"}); continue
+        family=item.get("family")
+        if family not in FAMILIES: rejected.append({"index":i,"reason":"unsupported_or_missing_family"}); continue
+        ok,gaps=assess_item(item)
+        if not ok: rejected.append({"index":i,"family":family,"reason":gaps}); continue
+        groups[family].append({
+          "sensor":item["sensor"],"indicator":item["indicator"],"acquired_at":item.get("acquired_at"),
+          "target_side_m":item["target_side_m"],"effective_resolution_m":item["effective_resolution_m"],
+          "pixel_spacing_m":item.get("pixel_spacing_m"),"quality_status":item.get("quality_status","unknown"),
+          "uncertainty_bounded":item.get("uncertainty_bounded") is True,"comparison_key":item.get("comparison_key"),
+          "normalized_signal":item.get("normalized_signal"),"source_product":item.get("source_product"),
+          "source_uri":item.get("source_uri"),"registration_error_m":item.get("registration_error_m"),
+          "registration_tolerance_m":item.get("registration_tolerance_m"),"processing_consistent":item.get("processing_consistent"),
+          "radiometric_consistent":item.get("radiometric_consistent"),"quality_gaps":gaps,
+          "assessability_status":"assessable_metadata_complete" if not gaps else "insufficient_metadata"
+        })
+    summary={}
+    for family in FAMILIES:
+        items=groups[family]
+        complete=sum(x["assessability_status"]=="assessable_metadata_complete" for x in items)
+        summary[family]={"status":("evidence_available" if items and complete==len(items) else "evidence_available_with_quality_gaps") if items else "not_available",
+          "observation_count":len(items),"assessable_observation_count":complete,
+          "indicators":sorted({x["indicator"] for x in items}),"sensors":sorted({x["sensor"] for x in items}),
+          "observations":items,"independence_rule":"Indicators within one sensor family are correlated/contextual and count as one family, not independent votes."}
+    comparisons=[]; keyed=defaultdict(list)
+    for items in groups.values():
+        for item in items:
+            if item["comparison_key"] and finite(item["normalized_signal"]) and not item["quality_gaps"]:
+                keyed[item["comparison_key"]].append(item)
+    engine_path=__file__.replace("multimodal-satellite-evidence.py","cross-sensor-comparability.py")
+    try:
+        spec=importlib.util.spec_from_file_location("cross_sensor_comparability",engine_path)
+        engine=importlib.util.module_from_spec(spec); spec.loader.exec_module(engine)
+        for key,items in keyed.items():
+            for i in range(len(items)):
+                for j in range(i+1,len(items)):
+                    if items[i]["sensor"]!=items[j]["sensor"]:
+                        comparisons.append(engine.assess_pair(items[i],items[j],payload.get("temporal_window_hours",72)))
+    except Exception as exc:
+        comparisons.append({"status":"comparison_engine_unavailable","reason":str(exc)})
+    available=[k for k,v in summary.items() if v["observation_count"]]
+    return {"method_version":"multimodal-satellite-evidence-ledger-v1","aoi":payload.get("aoi"),
+      "scope":"Satellite-only surface and surface-deformation evidence; no underground imaging or depth estimation.",
+      "integration_status":"multi_family_surface_evidence_available" if len(available)>=2 else "single_family_surface_evidence" if available else "insufficient_satellite_evidence",
+      "evidence_family_count":len(available),"evidence_families":summary,"temporal_assessment":temporal_summary(payload.get("temporal_assessment")),
+      "deep_learning":deep_summary(payload.get("deep_learning")),"cross_sensor_comparisons":comparisons,"rejected_observations":rejected,
+      "fusion_policy":{"numeric_fusion_score":None,"cavity_probability":None,"depth_estimate_m":None,"rules":[
+        "Do not count NDVI, NDWI, NDBI and BSI as independent votes.",
+        "Keep SAR backscatter and InSAR displacement separate; they are different observables.",
+        "Temporal repeats are not independent sensors.",
+        "Foundation-model embeddings are representations only without a separately validated target-specific model.",
+        "Only compare observations with a shared physically justified comparison_key after all comparability gates pass.",
+        "Missing metadata remains explicit; do not impute it."]},
+      "scientific_guardrails":["Surface anomalies are not proof of an underground cavity.",
+        "Satellite-only observations do not directly measure cavity depth at 20-25 m.",
+        "A 1-10 m target is sub-pixel or inadequately sampled by current Sentinel-1/2 products.",
+        "Resampling and extra indices do not create new spatial information.",
+        "Synthetic tests are not ground truth or detection-performance evidence."],
+      "required_validation":"Use independently labelled positive and negative sites with geographic and temporal holdouts before performance claims."}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument("--input",required=True); p.add_argument("--output",default="-"); a=p.parse_args()
+    try:
+        with open(a.input,encoding="utf-8") as f: result=build_ledger(json.load(f))
+        out=json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)
+        if a.output=="-": print(out)
+        else:
+            with open(a.output,"w",encoding="utf-8") as f: f.write(out+"\n")
+        return 0
+    except Exception as e:
+        print(json.dumps({"ok":False,"error":str(e)},ensure_ascii=False),file=sys.stderr); return 2
+if __name__=="__main__": raise SystemExit(main())
