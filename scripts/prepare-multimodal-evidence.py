@@ -23,7 +23,6 @@ def build(report, quality):
         s1meta = period.get("sentinel1_metadata", {})
         side = report.get("aoi", {}).get("target_side_meters")
         window = s2meta.get("acquisition_window") or period.get("period", {})
-        acquired_at = s2meta.get("acquired_at") or s1meta.get("acquired_at")
         # Exact scene timestamps are intentionally not inferred from date windows.
         for indicator, bands in (("NDVI", ["B08", "B04"]), ("NDWI", ["B03", "B08"]),
                                  ("NDBI", ["B11", "B08"]), ("BSI", ["B11", "B04", "B08", "B02"])):
@@ -32,7 +31,7 @@ def build(report, quality):
             metric = optical.get("target_vs_context", {}).get(indicator, {})
             observations.append({
                 "family": "optical", "sensor": "Sentinel-2 MSI L2A", "indicator": indicator,
-                "acquired_at": acquired_at, "acquisition_window": window,
+                "acquired_at": s2meta.get("acquired_at"), "acquisition_window": window,
                 "target_side_m": side, "effective_resolution_m": resolution,
                 "pixel_spacing_m": s2meta.get("approximate_output_pixel_spacing_m"),
                 "quality_status": "adequate" if optical.get("target_sampling_status") == "adequate_for_within_target_summary" else "insufficient",
@@ -49,7 +48,7 @@ def build(report, quality):
             metric = radar.get("target_vs_context", {}).get(indicator, {})
             observations.append({
                 "family": "sar_backscatter", "sensor": "Sentinel-1 IW GRD", "indicator": indicator,
-                "acquired_at": acquired_at, "acquisition_window": s1meta.get("acquisition_window") or window,
+                "acquired_at": s1meta.get("acquired_at"), "acquisition_window": s1meta.get("acquisition_window") or period.get("period", {}),
                 "target_side_m": side, "effective_resolution_m": radar_resolution,
                 "pixel_spacing_m": s1meta.get("requested_output_spacing_m"),
                 "quality_status": "adequate" if radar.get("target_sampling_status") == "adequate_for_within_target_summary" else "insufficient",
