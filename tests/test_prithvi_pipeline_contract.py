@@ -18,6 +18,12 @@ class PrithviPipelineContractTests(unittest.TestCase):
         self.assertEqual(models[0]["status"], "feature_extractor_and_hls_qa_adapter_implemented_not_run")
         self.assertIn("scripts/extract-prithvi-features.py", models[0]["inference_script"])
 
+    def test_smoke_test_requires_explicit_model_download_and_pretrained_weights(self):
+        smoke = (ROOT / "scripts" / "smoke-test-prithvi-model.py").read_text(encoding="utf-8")
+        self.assertIn("pretrained=True", smoke)
+        self.assertIn("--confirm-model-download", smoke)
+        self.assertIn("synthetic", smoke.lower())
+
     def test_pipeline_requires_hls_not_sentinel2_and_native_context(self):
         source = SCRIPT.read_text(encoding="utf-8")
         self.assertIn('BANDS = ["B02", "B03", "B04", "B05", "B06", "B07"]', source)
@@ -29,6 +35,7 @@ class PrithviPipelineContractTests(unittest.TestCase):
         self.assertIn("not a cavity probability", source)
         self.assertIn("pretrained=True", source)
         self.assertIn('coords_encoding=["time", "location"]', source)
+        self.assertIn("zero-based day-of-year", (ROOT / "scripts" / "prithvi_feature_pooling.py").read_text(encoding="utf-8"))
 
 if __name__ == "__main__":
     unittest.main()
