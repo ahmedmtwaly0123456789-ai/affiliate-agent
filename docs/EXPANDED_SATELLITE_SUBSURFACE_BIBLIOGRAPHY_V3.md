@@ -61,3 +61,35 @@ Scope: satellite-only operational evidence for indirect indicators of buried str
 - Require a negative-evidence/alternative-explanation gate: surface sediment boundaries, palaeochannels, wet layers, anthropogenic remains, topography and deformation each have competing explanations.
 - The operational system remains satellite-only. GPR, ERT, gravity, field instruments and UAV are not operational inputs.
 - The literature does not establish orbital detection of a <=100 m² cavity at 20–25 m depth. This remains an unproven research hypothesis; the system must be able to say “not observable with available satellite data”.
+
+
+## F. Additional satellite desert geomorphology and SAR studies
+
+35. **Abdelkareem et al. (2020), Geomorphology 362, 107197.** “Use of optical and radar remote sensing satellites for identifying and monitoring active/inactive landforms in the driest desert in Saudi Arabia.” DOI: https://doi.org/10.1016/j.geomorph.2020.107197. Combines Sentinel-1 coherence-change detection, Sentinel-2/high-resolution optical imagery, ALOS/PALSAR L-band and SRTM. It found L-band imagery useful for buried paleohydrological systems, while Sentinel-1 coherence distinguished active/inactive surface landforms. Important for separating buried geomorphology from changing surface dunes.
+36. **Monika, Govil & Thakur (2022), Advances in Space Research 70(12), 3870–3877.** “Contribution of L band SAR data for identification of buried/paleochannels in Jaisalmer region of Rajasthan, India.” DOI: https://doi.org/10.1016/j.asr.2022.03.036. ALOS L-band analysis of buried/paleochannel signatures in an arid setting. Useful comparative desert analogue; not cavity validation.
+37. **Multi-frequency SAR polarimetry and GPR for paleochannel identification in the Thar Desert, India (2025).** Uses ALOS-2 L-band and Sentinel-1 C-band satellite datasets. Cross-polarized L-band responses enhanced probable buried channels relative to C-band in the reported study. Field/GPR checks are study validation only; the result concerns shallow palaeochannels, not small deep voids.
+38. **Paillou et al. (2009), Kufrah River** and **Abdelkareem et al. (2020)** together provide a useful basis for a geomorphology branch that tracks ancient drainage and dune dynamics, but palaeochannel likelihood must be retained as an alternative explanation rather than treated as a cavity indicator.
+39. **Salvini et al. (2015), Siwa region, Egypt.** COSMO-SkyMed SAR interferometry/radargrammetry supported DEM generation and palaeodrainage interpretation around Siwa and Al-Jaghbub. It can inform terrain/landform context and DEM provenance.
+
+## G. Optical and multispectral proxies — contextual evidence only
+
+40. **Agapiou et al. (2014), Remote Sensing 6(3), 2176–2194.** “Evaluating the Potentials of Sentinel-2 for Archaeological Perspective.” DOI: https://doi.org/10.3390/rs6032176. Evaluates Sentinel-2 spectral support for crop-mark studies using a spectral library. It supports testing multispectral indices as surface-expression proxies, not direct subsurface sensing.
+41. **Agapiou et al. (2013), Remote Sensing 5(12), 6560.** “Orthogonal Equations of Multi-Spectral Satellite Imagery for the Identification of Un-Excavated Archaeological Sites.” DOI: https://doi.org/10.3390/rs5126560. Explores transformations of multispectral data to enhance crop marks, vegetation and soil components across several satellite sensors. Transfer to arid bare-ground geology requires independent validation.
+42. **Lasaponara & Masini (2007), Journal of Archaeological Science 34(2), 214–221.** “Detection of archaeological crop marks by using satellite QuickBird multispectral imagery.” DOI: https://doi.org/10.1016/j.jas.2006.04.014. Shows that vegetation phenology and spectral response can reveal buried archaeological features under vegetation. It is not a direct cavity-detection result.
+43. **Calleja et al. (2018), International Journal of Applied Earth Observation and Geoinformation.** “Detection of buried archaeological remains with the combined use of satellite multispectral data and UAV data.” DOI: https://doi.org/10.1016/j.jag.2018.07.023. Combines WorldView-2 with UAV and in-situ validation. The satellite component can inform optical proxy design, but UAV is not an operational input in this project.
+44. **Multitemporal Sentinel-2 landscape archaeology study (2020), Remote Sensing 12(8), 1309.** Uses multitemporal optical bands and indices to map crop-/soil-/weed-marks. Its key implication is that seasonal persistence and phenology matter; single-date NDVI anomalies are weak evidence.
+45. **Physically Based Predictive Modelling of Archaeological Proxies Using Cropmarks (2025).** Reviews why cropmark visibility depends on crop type/growth stage, soil composition/moisture, climate, depth/material of buried remains and sensor properties. Emphasizes limited geographic transferability. Treat this as a proxy-method reference, not a validated cavity model.
+
+## H. Thermal infrared and scale constraints
+
+46. **Detecting shallow subsurface anomalies with airborne and spaceborne remote sensing: A review (2025).** Its thermal-infrared discussion emphasizes that satellite thermal spatial resolution limits detection to sufficiently large subsurface features or widespread underground activity. Thermal anomalies must therefore be treated as coarse surface heat-retention proxies and must never be upsampled and presented as fine-scale evidence for a 100 m² target.
+47. **Van der Meer et al. (2014), geothermal remote-sensing review.** The review of thermal infrared approaches for geothermal exploration discusses surface manifestations such as alteration mineralogy, heat flux, geobotanical anomalies and deformation. This is a useful conceptual reference for indirect surface thermal proxies, but geothermal systems are not analogues for small isolated cavities.
+48. **ASTER day/night thermal studies** can support regional lithology, emissivity and thermal-inertia context when acquisition quality and native pixel support are respected. They cannot resolve a small cavity footprint merely by resampling the thermal raster.
+
+## New design safeguards derived from these studies
+
+- Add multitemporal optical features only as surface-expression evidence, with season/phenology and bare-soil masking metadata.
+- Add a dune/activity mask from Sentinel-1 coherence change and optical time series so moving sand is not mistaken for a stable subsurface anomaly.
+- Keep paleochannel probability, sediment class, dune dynamics, crop/soil marks, and sinkhole-related deformation as separate competing hypotheses.
+- Thermal products must carry native thermal footprint and must fail the observability gate for targets much smaller than that footprint.
+- Do not use any UAV, GPR, ERT, gravity or field sensor in the operational pipeline; references to them describe how published studies validated their own interpretations.
