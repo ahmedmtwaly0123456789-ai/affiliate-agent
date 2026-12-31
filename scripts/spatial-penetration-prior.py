@@ -102,17 +102,35 @@ def evaluate_cell(row):
     if freq <= 0 or depth <= 0:
         raise ValueError("frequency_hz and path_depth_m must be positive")
 
-    # Evaluate all interval corners. This is a conservative parameter envelope,
-    # not a probabilistic confidence interval or a full layered-medium solution.
+    # Provenance is mandatory whenever a numeric material envelope is requested.
+    raw_status = (row.get("property_status") or "").strip()
+    raw_source = (row.get("property_source") or "").strip()
+    if not raw_status or not raw_source:
+        raise ValueError(f"{cell_id}: numeric dielectric bounds require property_status and property_source")
+
+    # For fixed loss tangent and conductivity, attenuation as a function of
+    # epsilon_real can have an interior minimum. Corner-only sampling misses it.
+    # The stationary point follows from d(alpha^2)/d(epsilon_real)=0:
+    # er* = c*(1-tan^2)/(tan*(1+tan^2)), c=sigma/(2*pi*f*epsilon0).
+    # The maximum over this one-dimensional interval is at an endpoint.
+    er_min = values["epsilon_real_min"]
+    er_max = values["epsilon_real_max"]
     attenuations = []
-    for er in (values["epsilon_real_min"], values["epsilon_real_max"]):
-        for tand in (values["loss_tangent_min"], values["loss_tangent_max"]):
-            for sigma in (values["conductivity_s_m_min"], values["conductivity_s_m_max"]):
-                attenuations.append(attenuation_db_m(freq, er, tand, sigma))
+    for tand in (values["loss_tangent_min"], values["loss_tangent_max"]):
+        for sigma in (values["conductivity_s_m_min"], values["conductivity_s_m_max"]):
+            candidates = [er_min, er_max]
+            c_term = sigma / (2.0 * math.pi * freq * EPSILON_0_F_M)
+            if 0.0 < tand < 1.0 and c_term > 0.0:
+                stationary = c_term * (1.0 - tand * tand) / (tand * (1.0 + tand * tand))
+                if er_min < stationary < er_max:
+                    candidates.append(stationary)
+            attenuations.extend(
+                attenuation_db_m(freq, er, tand, sigma) for er in candidates
+            )
     low = min(attenuations)
     high = max(attenuations)
-    status = result["dielectric_parameter_provenance"]["property_status"]
-    source = result["dielectric_parameter_provenance"]["property_source"]
+    status = raw_status
+    source = raw_source
     result["material_path_loss"] = {
         "frequency_hz": freq,
         "assumed_homogeneous_path_depth_m": depth,
