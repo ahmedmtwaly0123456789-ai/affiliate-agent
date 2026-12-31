@@ -41,6 +41,16 @@ on:
         required: true
         default: "EG"
         type: string
+      submit_hyp3_jobs:
+        description: "SUBMIT one public ASF HyP3 InSAR job and spend credits (default OFF)"
+        required: true
+        default: false
+        type: boolean
+      acknowledge_public_context_only:
+        description: "I acknowledge public scene visibility and that 1–10 m targets are below HyP3 resolution"
+        required: true
+        default: false
+        type: boolean
 jobs:
   temporal-analysis:
     runs-on: ubuntu-latest
@@ -96,7 +106,27 @@ jobs:
         env:
           TARGET_SIDE_METERS: ${{ inputs.side_meters }}
         run: |
-          python scripts/plan-hyp3-insar-jobs.py --input sentinel1-slc-network.json --target-side-m "$TARGET_SIDE_METERS" --max-jobs 5 --output hyp3-insar-job-plan.json
+          python scripts/plan-hyp3-insar-jobs.py --input sentinel1-slc-network.json --target-side-m "$TARGET_SIDE_METERS" --max-jobs 1 --output hyp3-insar-job-plan.json
+      - name: Record HyP3 submission skipped by default
+        if: ${{ !inputs.submit_hyp3_jobs }}
+        run: |
+          printf '{"status":"not_requested","submission_performed":false,"credits_spent":0}\n' > hyp3-insar-submission.json
+      - name: Submit one HyP3 InSAR job after explicit acknowledgements
+        if: ${{ inputs.submit_hyp3_jobs }}
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+          ACK_PUBLIC_CONTEXT: ${{ inputs.acknowledge_public_context_only }}
+        run: |
+          if [ -z "$EARTHDATA_TOKEN" ]; then
+            echo "EARTHDATA_TOKEN repository secret is required. No job was submitted."
+            exit 1
+          fi
+          if [ "$ACK_PUBLIC_CONTEXT" != "true" ]; then
+            echo "Public job visibility and the target-scale resolution limit must be acknowledged. No job was submitted."
+            exit 1
+          fi
+          python -m pip install "hyp3_sdk==7.7.8"
+          python scripts/submit-hyp3-insar-jobs.py --plan hyp3-insar-job-plan.json --confirm-public-submission --acknowledge-context-only --output hyp3-insar-submission.json
       - name: Run unsupervised multispectral surface-anomaly screening
         shell: bash
         run: |
@@ -124,6 +154,7 @@ jobs:
             multimodal-evidence-ledger.json
             sentinel1-slc-network.json
             hyp3-insar-job-plan.json
+            hyp3-insar-submission.json
             p*-anomaly-*.tif
             p*-anomaly-summary.json
             p*-sentinel*.tif
