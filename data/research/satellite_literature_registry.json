@@ -1,0 +1,454 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset.",
+  "policy": {
+    "satellite_only_operational_inputs": true,
+    "airborne_ground_laboratory_studies_are_context_only": true,
+    "synthetic_data_is_not_ground_truth": true,
+    "no_depth_or_cavity_probability_from_surface_proxies": true,
+    "evidence_classes": [
+      "measured",
+      "modelled",
+      "inferred"
+    ],
+    "transferability_must_be_reviewed": true
+  },
+  "records": [
+    {
+      "id": "mccauley-1982-sir-a",
+      "year": 1982,
+      "title": "Subsurface valleys and geoarcheology of the eastern Sahara revealed by shuttle radar",
+      "doi": "10.1126/science.218.4576.1004",
+      "platform": "spaceborne",
+      "sensor": "SIR-A L-band",
+      "region": "Eastern Sahara, Egypt/Sudan",
+      "target": "buried palaeodrainage and geological structures",
+      "evidence_class": "measured",
+      "result": "Buried valleys and structures were delineated beneath extremely dry sand cover.",
+      "limitations": [
+        "Large geomorphic targets; not small isolated cavities",
+        "Penetration depends on exceptionally dry, low-loss cover",
+        "No demonstrated 20–25 m cavity detection"
+      ],
+      "integration_tags": [
+        "desert_radar",
+        "paleochannel_alternative",
+        "hyperarid_context"
+      ]
+    },
+    {
+      "id": "elachi-1984-hyperarid",
+      "year": 1984,
+      "title": "Spaceborne Radar Subsurface Imaging in Hyperarid Regions",
+      "doi": "10.1109/TGRS.1984.350641",
+      "platform": "spaceborne",
+      "sensor": "SIR-A L-band",
+      "region": "Egypt/Sudan hyperarid desert",
+      "target": "sand/bedrock interface",
+      "evidence_class": "modelled",
+      "result": "Explains penetration and interface return through refraction and low-loss sand.",
+      "limitations": [
+        "Simplified backscatter model",
+        "Not a cavity geometry or deep-target validation"
+      ],
+      "integration_tags": [
+        "radar_physics",
+        "incidence_angle",
+        "polarization"
+      ]
+    },
+    {
+      "id": "farr-1986-desert-attenuation",
+      "year": 1986,
+      "title": "Microwave Penetration and Attenuation in Desert Soil: A Field Experiment with the Shuttle Imaging Radar",
+      "doi": "10.1109/TGRS.1986.289675",
+      "platform": "spaceborne plus field experiment",
+      "sensor": "SIR radar and desert soil experiment",
+      "region": "Desert soil",
+      "target": "material attenuation and penetration",
+      "evidence_class": "measured",
+      "result": "Field experiment on microwave penetration and attenuation in desert soil.",
+      "limitations": [
+        "Conditions are site-specific",
+        "Not proof of deep cavity detection"
+      ],
+      "integration_tags": [
+        "attenuation",
+        "material_properties",
+        "calibration_context"
+      ]
+    },
+    {
+      "id": "schaber-1986-eastern-sahara",
+      "year": 1986,
+      "title": "Shuttle Imaging Radar: Physical Controls on Signal Penetration and Subsurface Scattering in the Eastern Sahara",
+      "doi": "10.1109/TGRS.1986.289677",
+      "platform": "spaceborne",
+      "sensor": "SIR-A/B",
+      "region": "Eastern Sahara",
+      "target": "subsurface scattering controls",
+      "evidence_class": "measured",
+      "result": "Analyzes physical controls on radar penetration and subsurface scattering.",
+      "limitations": [
+        "Regional desert conditions",
+        "Not a small-cavity detection validation"
+      ],
+      "integration_tags": [
+        "mineralogy",
+        "attenuation",
+        "desert_radar"
+      ]
+    },
+    {
+      "id": "mccauley-1986-radar-rivers",
+      "year": 1986,
+      "title": "Paleodrainages of the Eastern Sahara—The Radar Rivers Revisited",
+      "doi": "10.1109/TGRS.1986.289678",
+      "platform": "spaceborne",
+      "sensor": "SIR-A/B and optical context",
+      "region": "Eastern Sahara",
+      "target": "buried paleodrainages",
+      "evidence_class": "inferred",
+      "result": "Interprets buried drainage morphology from radar patterns and geological context.",
+      "limitations": [
+        "Regional landforms, not isolated voids"
+      ],
+      "integration_tags": [
+        "paleochannel_alternative",
+        "geomorphology"
+      ]
+    },
+    {
+      "id": "schaber-1997-bir-safsaf",
+      "year": 1997,
+      "title": "The use of multifrequency and polarimetric SIR-C/X-SAR data in geologic studies of Bir Safsaf, Egypt",
+      "doi": "10.1016/S0034-4257(96)00143-5",
+      "platform": "spaceborne",
+      "sensor": "SIR-C/X-SAR",
+      "region": "Bir Safsaf, Egypt",
+      "target": "geological structures and buried paleodrainage",
+      "evidence_class": "measured",
+      "result": "Multifrequency and polarimetric radar observations in hyperarid Egyptian Sahara.",
+      "limitations": [
+        "Do not generalize broad structures to 100 m² cavities"
+      ],
+      "integration_tags": [
+        "egypt_case_study",
+        "polarimetry",
+        "desert_radar"
+      ]
+    },
+    {
+      "id": "gaber-2013-western-desert",
+      "year": 2013,
+      "title": "Near-surface imaging of a buried foundation in the Western Desert, Egypt, using space-borne and ground penetrating radar",
+      "doi": "10.1016/j.jas.2012.12.019",
+      "platform": "spaceborne plus independent validation",
+      "sensor": "ALOS/PALSAR L-band full polarimetry",
+      "region": "Western Desert, Egypt",
+      "target": "buried man-made foundation",
+      "evidence_class": "measured",
+      "result": "Reported a geometric feature around 500 m² with an internal feature around 53 m² under dry sand; optical imagery and independent field/GPR checks were used.",
+      "limitations": [
+        "Near-surface case; not 25 m depth",
+        "SAR alone could not decide surface versus subsurface origin",
+        "GPR/field are validation in paper only, excluded from this project's operational inputs"
+      ],
+      "integration_tags": [
+        "egypt_case_study",
+        "polarimetric_features",
+        "surface_confounder"
+      ]
+    },
+    {
+      "id": "gaber-2015-el-gallaba",
+      "year": 2015,
+      "title": "Using full-polarimetric SAR data to characterize the surface sediments in desert areas: A case study in El-Gallaba Plain, Egypt",
+      "doi": "10.1016/j.rse.2015.01.024",
+      "platform": "spaceborne",
+      "sensor": "Radarsat-2 full polarimetry and optical",
+      "region": "El-Gallaba Plain, Egypt",
+      "target": "surface sediment classes and grain size",
+      "evidence_class": "measured",
+      "result": "Polarimetric signatures characterize surface sediment properties.",
+      "limitations": [
+        "Surface sediment response is a confounder, not cavity evidence"
+      ],
+      "integration_tags": [
+        "egypt_case_study",
+        "surface_confounder",
+        "polarimetry"
+      ]
+    },
+    {
+      "id": "paillou-2017-paleohydrography",
+      "year": 2017,
+      "title": "Mapping Palaeohydrography in Deserts: Contribution from Space-Borne Imaging Radar",
+      "doi": "10.3390/w9030194",
+      "platform": "spaceborne review with airborne comparisons",
+      "sensor": "ALOS/PALSAR L-band; comparative P-band airborne",
+      "region": "Sahara, Gobi and other deserts",
+      "target": "large buried palaeohydrological systems",
+      "evidence_class": "inferred",
+      "result": "Reviews spaceborne radar mapping of ancient drainage systems and compares frequency capabilities.",
+      "limitations": [
+        "Large landforms; airborne P-band is not satellite capability"
+      ],
+      "integration_tags": [
+        "review",
+        "paleochannel_alternative",
+        "sensor_comparison"
+      ]
+    },
+    {
+      "id": "xiong-2017-desert-dem",
+      "year": 2017,
+      "title": "The Application of ALOS/PALSAR InSAR to Measure Subsurface Penetration Depths in Deserts",
+      "doi": "10.3390/rs9060638",
+      "platform": "spaceborne",
+      "sensor": "ALOS/PALSAR L-band InSAR and SRTM C-band",
+      "region": "Eastern Sahara",
+      "target": "regional radar penetration proxy",
+      "evidence_class": "inferred",
+      "result": "L-band InSAR DEM appeared about 1–2 m lower than C-band SRTM over sandy areas, interpreted as penetration.",
+      "limitations": [
+        "Regional elevation offset, not direct buried-target depth",
+        "DEM systematics and sensor differences matter"
+      ],
+      "integration_tags": [
+        "penetration_prior",
+        "insar_dem_offset",
+        "uncertainty"
+      ]
+    },
+    {
+      "id": "stewart-2016-north-sinai",
+      "year": 2016,
+      "title": "Feature Extraction in the North Sinai Desert Using Spaceborne Synthetic Aperture Radar: Potential Archaeological Applications",
+      "doi": "10.3390/rs8100825",
+      "platform": "spaceborne",
+      "sensor": "PALSAR-1 and PALSAR-2",
+      "region": "North Sinai, Egypt",
+      "target": "anthropogenic surface features",
+      "evidence_class": "inferred",
+      "result": "Extracts candidate anthropogenic features from L-band SAR.",
+      "limitations": [
+        "Archaeological surface feature extraction is not cavity confirmation"
+      ],
+      "integration_tags": [
+        "egypt_case_study",
+        "surface_confounder",
+        "feature_extraction"
+      ]
+    },
+    {
+      "id": "stewart-2018-qasrawet",
+      "year": 2018,
+      "title": "Satellite Remote Sensing Analysis of the Qasrawet Archaeological Site in North Sinai",
+      "doi": "10.3390/rs10071090",
+      "platform": "spaceborne",
+      "sensor": "TerraSAR-X and Pleiades optical",
+      "region": "North Sinai, Egypt",
+      "target": "archaeological surface/subsurface interpretation",
+      "evidence_class": "inferred",
+      "result": "Compares SAR amplitude/coherence patterns with optical surface evidence; highlights limitations of subsurface interpretation.",
+      "limitations": [
+        "Surface residues can explain apparent anomalies",
+        "Subsurface mapping capability limited in this setting"
+      ],
+      "integration_tags": [
+        "negative_control",
+        "surface_confounder",
+        "egypt_case_study"
+      ]
+    },
+    {
+      "id": "zhu-2023-kufra-ml",
+      "year": 2023,
+      "title": "ML based approach for inverting penetration depth of SAR signals over large desert areas",
+      "doi": "10.1016/j.rse.2023.113643",
+      "platform": "spaceborne",
+      "sensor": "ALOS-1 PALSAR L-band, InSAR, PolSAR, Landsat 5 TM, DEM",
+      "region": "Kufra Basin, Libya",
+      "target": "regional spatial penetration depth",
+      "evidence_class": "modelled",
+      "result": "Random Forest estimated regional penetration depth; reported R² 0.71 and RMSE 0.28 m for the study setup; paleochannels, sandy plains, rocks and man-made surfaces had differing averages.",
+      "limitations": [
+        "Model-derived regional penetration, not direct per-pixel ground truth",
+        "Not a cavity detector",
+        "Geographic transfer requires independent calibration"
+      ],
+      "integration_tags": [
+        "spatial_penetration_prior",
+        "random_forest_reference",
+        "mineralogy",
+        "uncertainty"
+      ]
+    },
+    {
+      "id": "abdelkareem-2020-desert-landforms",
+      "year": 2020,
+      "title": "Use of optical and radar remote sensing satellites for identifying and monitoring active/inactive landforms in the driest desert in Saudi Arabia",
+      "doi": "10.1016/j.geomorph.2020.107197",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1, Sentinel-2, ALOS/PALSAR, SRTM",
+      "region": "Saudi Arabian desert",
+      "target": "paleohydrology and active/inactive landforms",
+      "evidence_class": "inferred",
+      "result": "Combines radar, optical and terrain observations to distinguish buried paleohydrology and surface landform activity.",
+      "limitations": [
+        "Landform mapping is not deep cavity imaging"
+      ],
+      "integration_tags": [
+        "dune_activity_mask",
+        "paleochannel_alternative",
+        "multisensor"
+      ]
+    },
+    {
+      "id": "sinkhole-scanner-2021",
+      "year": 2021,
+      "title": "Sinkhole Scanner: A New Method to Detect Sinkhole-Related Spatio-Temporal Patterns in InSAR Deformation Time Series",
+      "doi": "10.3390/rs13152906",
+      "platform": "spaceborne",
+      "sensor": "InSAR deformation time series",
+      "region": "Sinkhole-prone areas",
+      "target": "surface deformation precursors",
+      "evidence_class": "modelled",
+      "result": "Detects spatiotemporal patterns in deformation time series associated with sinkhole activity.",
+      "limitations": [
+        "Surface deformation is not a direct image of a cavity",
+        "Coherence and decorrelation can limit observations"
+      ],
+      "integration_tags": [
+        "insar_timeseries",
+        "surface_deformation",
+        "negative_evidence"
+      ]
+    },
+    {
+      "id": "talib-2022-florida",
+      "year": 2022,
+      "title": "Detection of sinkhole activity in West-Central Florida using InSAR time series observations",
+      "doi": "10.1016/j.rse.2021.112793",
+      "platform": "spaceborne",
+      "sensor": "TerraSAR-X InSAR time series",
+      "region": "West-Central Florida, USA",
+      "target": "sinkhole-related surface activity",
+      "evidence_class": "inferred",
+      "result": "Uses time-series radar observations to identify deformation trends associated with sinkhole activity.",
+      "limitations": [
+        "Detects surface response, not cavity interior or depth"
+      ],
+      "integration_tags": [
+        "insar_timeseries",
+        "surface_deformation"
+      ]
+    },
+    {
+      "id": "cheria-2023-karst",
+      "year": 2023,
+      "title": "Ground Surface Deformation Analysis Integrating InSAR and GPS Data in the Karstic Terrain of Cheria Basin, Algeria",
+      "doi": "10.3390/rs15061486",
+      "platform": "spaceborne plus validation",
+      "sensor": "Sentinel-1 PS-InSAR",
+      "region": "Cheria Basin, Algeria",
+      "target": "karst-related surface deformation",
+      "evidence_class": "measured",
+      "result": "Maps uplift/subsidence patterns using Sentinel-1 time series from 2016–2022.",
+      "limitations": [
+        "GPS is validation in the paper only",
+        "Surface deformation is not direct cavity detection"
+      ],
+      "integration_tags": [
+        "insar_timeseries",
+        "karst",
+        "surface_deformation"
+      ]
+    },
+    {
+      "id": "review-2025-subsurface",
+      "year": 2025,
+      "title": "Detecting shallow subsurface anomalies with airborne and spaceborne remote sensing: A review",
+      "doi": "10.1016/j.srs.2024.100187",
+      "platform": "review",
+      "sensor": "Multiple airborne and spaceborne modalities",
+      "region": "Global literature",
+      "target": "method taxonomy and verification practices",
+      "evidence_class": "modelled",
+      "result": "Reviews more than 70 airborne and spaceborne techniques and groups anomaly types and verification practices.",
+      "limitations": [
+        "Airborne and spaceborne capabilities must be separated",
+        "Review coverage does not establish 25 m cavity capability"
+      ],
+      "integration_tags": [
+        "review",
+        "method_taxonomy",
+        "validation_limits"
+      ]
+    },
+    {
+      "id": "agapiou-2014-sentinel2",
+      "year": 2014,
+      "title": "Evaluating the Potentials of Sentinel-2 for Archaeological Perspective",
+      "doi": "10.3390/rs6032176",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-2 multispectral (spectral library resampling)",
+      "region": "Mediterranean archaeological contexts",
+      "target": "crop/vegetation surface marks",
+      "evidence_class": "modelled",
+      "result": "Evaluates spectral support for crop-mark analysis using spectral libraries.",
+      "limitations": [
+        "Surface proxy, dependent on vegetation and season",
+        "Not transferable directly to bare desert voids"
+      ],
+      "integration_tags": [
+        "optical_surface_proxy",
+        "phenology",
+        "multitemporal"
+      ]
+    },
+    {
+      "id": "lasaponara-2007-quickbird",
+      "year": 2007,
+      "title": "Detection of archaeological crop marks by using satellite QuickBird multispectral imagery",
+      "doi": "10.1016/j.jas.2006.04.014",
+      "platform": "spaceborne",
+      "sensor": "QuickBird multispectral",
+      "region": "Southern Italy",
+      "target": "archaeological crop marks",
+      "evidence_class": "inferred",
+      "result": "Shows satellite multispectral detection of crop marks with different vegetation phenological states.",
+      "limitations": [
+        "Vegetation-mediated surface evidence only",
+        "Not an underground image"
+      ],
+      "integration_tags": [
+        "optical_surface_proxy",
+        "phenology"
+      ]
+    },
+    {
+      "id": "nisar-mission",
+      "year": 2025,
+      "title": "NASA-ISRO NISAR Mission Overview and Data User Guide",
+      "doi": null,
+      "platform": "spaceborne mission documentation",
+      "sensor": "NISAR L-band globally; S-band selected regions",
+      "region": "Global L-band coverage",
+      "target": "surface change, backscatter, polarization and deformation products",
+      "evidence_class": "measured",
+      "result": "12-day repeat cycle; L-band spatial resolution varies by mode; GSLC, GCOV and GUNW products have distinct purposes.",
+      "limitations": [
+        "Acquisition mode and polarization availability vary",
+        "Soil-moisture products are far coarser than a 100 m² target",
+        "Mission specifications do not imply deep cavity detection"
+      ],
+      "integration_tags": [
+        "nisar_product_metadata",
+        "resolution_gate",
+        "insar_timeseries"
+      ]
+    }
+  ]
+}
