@@ -43,10 +43,16 @@ def assess(report, min_periods=4, min_recurrent_periods=3, threshold=2.0):
     for sensor, keys in (("optical", OPTICAL_KEYS), ("radar", RADAR_KEYS)):
         for key in keys:
             observations, rejected = [], Counter()
+            excluded_periods = []
             for period in periods:
                 value, reason = metric_value(period, sensor, key)
                 if reason:
                     rejected[reason] += 1
+                    excluded_periods.append({
+                        "period_id": period.get("period_id"),
+                        "period": period.get("period"),
+                        "reason": reason,
+                    })
                 else:
                     observations.append({
                         "period_id": period.get("period_id"),
@@ -72,6 +78,7 @@ def assess(report, min_periods=4, min_recurrent_periods=3, threshold=2.0):
                 "recurrence_direction": direction,
                 "period_observations": observations,
                 "excluded_period_reasons": dict(rejected),
+                "excluded_periods": excluded_periods,
                 "interpretation": "Descriptive recurrence of a target-versus-context surface contrast only; not a cavity indicator validated for subsurface detection."
             })
 
