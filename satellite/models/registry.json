@@ -3,34 +3,47 @@
     "no_self_labeling": true,
     "require_verified_reference_samples": true,
     "geographic_holdout_required": true,
-    "license_review_required": true
+    "license_review_required": true,
+    "no_depth_claim_without_depth_verified_references": true
   },
   "models": [
     {
-      "id": "prithvi-eo",
-      "repository": "https://huggingface.co/ibm-nasa-geospatial",
-      "modalities": ["multispectral", "temporal"],
-      "intended_use": "Earth observation feature extraction and transfer learning",
+      "id": "prithvi-eo-2.0-100m-tl",
+      "repository": "https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-100M-TL",
+      "checkpoint": "ibm-nasa-geospatial/Prithvi-EO-2.0-100M-TL",
+      "license": "Apache-2.0",
+      "modalities": ["multispectral", "temporal", "location"],
+      "pretraining_data": "NASA HLS V2; 30 m granularity; six optical bands",
+      "input_requirements": "HLS-compatible six-band sequence; Sentinel-2 harmonization and resampling required",
+      "intended_use": "Feature extraction and transfer learning for surface Earth-observation tasks",
+      "fit_for_100m2": "low_without_submetre_inputs; pretrained pixel scale is coarser than the target",
       "status": "candidate",
-      "checkpoint": null,
-      "license_review": "pending"
+      "license_review": "license_identified; task_and_weights_review_pending"
     },
     {
-      "id": "croma",
+      "id": "croma-base",
       "repository": "https://github.com/antofuller/CROMA",
-      "modalities": ["optical", "sar"],
-      "intended_use": "Multimodal optical and radar representation learning",
+      "checkpoint": "https://huggingface.co/antofuller/CROMA/resolve/main/CROMA_base.pt",
+      "license": "pending_manual_review",
+      "modalities": ["sentinel-1-sar", "sentinel-2-optical", "joint"],
+      "pretraining_data": "Sentinel-1 and Sentinel-2",
+      "input_requirements": "Two SAR channels plus twelve optical channels; default input size 120x120 pixels",
+      "intended_use": "Joint optical-radar representation extraction",
+      "fit_for_100m2": "contextual_features_only; target must be embedded in a much larger image patch",
       "status": "candidate",
-      "checkpoint": null,
       "license_review": "pending"
     },
     {
       "id": "satmae",
       "repository": "https://github.com/sustainlab-group/SatMAE",
-      "modalities": ["multispectral"],
+      "checkpoint": "https://github.com/sustainlab-group/SatMAE",
+      "license": "pending_manual_review",
+      "modalities": ["multispectral", "temporal"],
+      "pretraining_data": "fMoW and Sentinel-2 variants, depending on checkpoint",
+      "input_requirements": "Checkpoint-specific multispectral channels and preprocessing; large temporal models are compute intensive",
       "intended_use": "Self-supervised satellite image representations",
+      "fit_for_100m2": "contextual_features_only; no subsurface labels or cavity-specific training",
       "status": "candidate",
-      "checkpoint": null,
       "license_review": "pending"
     }
   ]
