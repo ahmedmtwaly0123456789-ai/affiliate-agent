@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       bbox:
-        description: "WGS84 west,south,east,north; each side <= 0.02 degrees"
+        description: "WGS84 west,south,east,north; each side <= 0.005 degrees"
         required: true
         type: string
       start_date:

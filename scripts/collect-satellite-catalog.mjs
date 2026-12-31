@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 
 const STAC_URL = "https://stac.dataspace.copernicus.eu/v1/search";
-const MAX_SPAN_DEGREES = 0.02;
+const MAX_SPAN_DEGREES = 0.005;
 const MAX_ITEMS_PER_COLLECTION = 100;
 const COLLECTIONS = new Set(["sentinel-1-grd", "sentinel-2-l2a"]);
 
@@ -15,7 +15,7 @@ export function parseBbox(value) {
     throw new Error("STAC_BBOX coordinates are invalid WGS84 bounds.");
   }
   if (east - west > MAX_SPAN_DEGREES || north - south > MAX_SPAN_DEGREES) {
-    throw new Error(`Study area is too large. Each bbox side must be <= ${MAX_SPAN_DEGREES} degrees (about 2.2 km at the equator).`);
+    throw new Error(`Study area is too large. Each bbox side must be <= ${MAX_SPAN_DEGREES} degrees (about 550 m at the equator).`);
   }
   return bbox;
 }

@@ -4,7 +4,7 @@ The first executable stage searches Copernicus STAC metadata for Sentinel-1 GRD 
 
 ## AOI limits
 
-Provide WGS84 bounds as `west,south,east,north`. Each side is limited to 0.02 degrees (roughly 2.2 km at the equator; east-west distance is smaller at higher latitudes). Smaller boxes are accepted. This is a guardrail against accidentally querying large regions, not a claim about image resolution.
+Provide WGS84 bounds as `west,south,east,north`. Each side is limited to 0.005 degrees (roughly 550 m at the equator; east-west distance is smaller at higher latitudes). Smaller boxes are accepted. This is a guardrail against accidentally querying large regions, not a claim about image resolution.
 
 ## Run
 
