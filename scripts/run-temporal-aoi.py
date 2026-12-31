@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build quarterly multi-temporal Sentinel-1/2 surface-indicator comparisons."""
-import argparse, calendar, json, os, subprocess, sys
+import argparse, calendar, json, math, os, subprocess, sys
 from datetime import date, datetime, timezone
 
 def add_months(value, months):
@@ -22,6 +22,9 @@ def read_json(path):
     with open(path,encoding="utf-8") as f: return json.load(f)
 def bbox_arg(v): return ",".join(str(x) for x in v)
 def delta(a,b): return None if a is None or b is None else float(a)-float(b)
+def make_bbox(lat,lon,side):
+ half=side/2;dy=half/111320;dx=half/(111320*math.cos(math.radians(lat)))
+ return [lon-dx,lat-dy,lon+dx,lat+dy]
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -42,6 +45,12 @@ def main():
         if a.plan_only:
             print(json.dumps({"ok":True,"period_count":len(plan),"interval_months":a.interval_months,"periods":plan},indent=2)); return 0
         env=os.environ.copy(); env["SIDE_METERS"]=str(a.side_meters); env["BUFFER_METERS"]=str(a.buffer_meters)
+        target_bbox=make_bbox(a.center_lat,a.center_lon,a.side_meters)
+        context_bbox=make_bbox(a.center_lat,a.center_lon,a.side_meters+2*a.buffer_meters)
+        run([sys.executable,"scripts/fetch-cop-dem-aoi.py","--center-lat",str(a.center_lat),"--center-lon",str(a.center_lon),"--side-meters",str(a.side_meters),"--buffer-meters",str(a.buffer_meters),"--output","copernicus-dem-glo90.tif"],env)
+        run([sys.executable,"scripts/analyze-dem-raster.py","--input","copernicus-dem-glo90.tif","--context-bbox",bbox_arg(context_bbox),"--target-bbox",bbox_arg(target_bbox),"--output","dem-terrain.json"],env)
+        run([sys.executable,"scripts/discover-landsat-aoi.py","--bbox",bbox_arg(context_bbox),"--start-date",a.start_date,"--end-date",a.end_date,"--output","landsat-catalog.json"],env)
+        ancillary={"dem_metadata":read_json("copernicus-dem-glo90.tif.json"),"terrain":read_json("dem-terrain.json"),"landsat_catalog":read_json("landsat-catalog.json")}
         results=[]
         for i,(ps,pe) in enumerate(windows,1):
             tag=f"p{i:02d}-{ps.isoformat()}-{pe.isoformat()}"
@@ -71,12 +80,12 @@ def main():
         report={"report_type":"multi_temporal_surface_indicator_screening","method_version":"quarterly-s1-s2-change-screen-v1","created_at_utc":datetime.now(timezone.utc).isoformat(),
           "aoi":{"center_latitude":a.center_lat,"center_longitude":a.center_lon,"target_side_meters":a.side_meters,"context_buffer_meters":a.buffer_meters,"target_bbox_wgs84":results[0]["sentinel2_metadata"]["target_bbox_wgs84"],"context_bbox_wgs84":results[0]["sentinel2_metadata"]["context_bbox_wgs84"]},
           "temporal_design":{"interval_months":a.interval_months,"period_count":len(results),"periods":plan,"compositing":"One least-cloud Sentinel-2 composite and one Sentinel-1 period product per interval; not a per-scene time series."},
-          "period_results":results,"between_period_changes":changes,
+          "period_results":results,"between_period_changes":changes,"ancillary_sources":ancillary,
           "quality_and_interpretation":{"status":"exploratory_surface_change_screening","limitations":[
             "Surface reflectance and radar backscatter changes only; no direct subsurface observation.",
             "Rainfall, soil moisture, vegetation seasonality, cultivation, construction, sensor geometry and processing can cause changes unrelated to cavities.",
             "Output spacing is not native sensor resolution; a very small target may be sub-pixel.",
-            "Cloud and shadow masking is not yet implemented in this baseline.",
+            "Cloud and shadow masking is not yet implemented in this baseline.",\n            "Copernicus DEM GLO-90 has approximately 90 m native resolution and is regional context only.",\n            "Landsat discovery currently stores catalogue metadata only; Landsat pixels are not processed.",
             "No cavity probability or depth estimate is produced."],
             "validation_required":"Compare known positive and negative reference sites; use geographic holdout testing and independent field/geophysical evidence."}}
         with open(a.output,"w",encoding="utf-8") as f: json.dump(report,f,indent=2,ensure_ascii=False)
