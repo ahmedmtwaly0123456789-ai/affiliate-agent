@@ -237,6 +237,7 @@ test("SBAS InSAR review is retrievable as a time-series methodology reference", 
   const study = result.results.find(r => r.id === "li-2022-sbas-insar-time-series-review");
   assert.ok(study);
   assert.ok(study.limitations.some(x => x.includes("not a cavity")));
+  assert.equal(study.operational_satellite_evidence, false);
 });
 
 test("MintPy paper is retrievable with phase-unwrapping and network-redundancy limits", () => {
@@ -258,4 +259,5 @@ test("InSAR atmospheric delay review is retrievable with its error-model role", 
   const study = result.results.find(r => r.id === "li-2019-insar-atmospheric-delay-review");
   assert.ok(study);
   assert.ok(study.limitations.some(x => x.includes("Residual atmospheric phase")));
+  assert.equal(study.operational_satellite_evidence, false);
 });
