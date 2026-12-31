@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors.",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors. Added a dedicated 2027 urban/residential evidence review covering Giza, the Egyptian Delta, Buto, residential tunnel PS-InSAR, and karst DInSAR; all surface-deformation and archaeological proxy evidence is explicitly not a deep-cavity label.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -3520,6 +3520,393 @@
       ],
       "operational_satellite_evidence": false,
       "use_class": "software_or_processing_infrastructure_context_only"
+    },
+    {
+      "id": "elfadaly-2024-giza-urban-satellite-change",
+      "year": 2024,
+      "title": "Multi-Sensor Satellite Images for Detecting the Effects of Land-Use Changes on the Archaeological Area of Giza Necropolis, Egypt",
+      "authors": [
+        "Abdelaziz Elfadaly",
+        "Naglaa Zanaty",
+        "Wael Mostafa",
+        "Ehab Hendawy",
+        "Rosa Lasaponara"
+      ],
+      "doi": "10.3390/land13040471",
+      "platform": "spaceborne",
+      "sensor": "CORONA KH-4A; Landsat-5 TM; Sentinel-2A; Sentinel-1 SLC; SRTM",
+      "region": "Giza Necropolis, Egypt",
+      "target": "Urban expansion, land-use change and surface subsidence around archaeological heritage",
+      "evidence_class": "measured",
+      "result": "Historical optical and radar satellite imagery mapped substantial urban expansion around Giza from 1965 to 2019; Sentinel-1 SLC interferometric analysis reported localized surface subsidence and discussed groundwater/land-use context.",
+      "limitations": [
+        "The study maps urban change and surface deformation, not buried cavity geometry or depth",
+        "The reported subsidence is a surface displacement estimate and is not a unique cavity signature",
+        "Study footprint and spatial support do not demonstrate reliable 100 m² target detection",
+        "Causal interpretation includes groundwater and urban land-use effects"
+      ],
+      "integration_tags": [
+        "urban",
+        "giza",
+        "historical_imagery",
+        "sentinel1",
+        "sentinel2",
+        "landsat",
+        "insar",
+        "urban_expansion",
+        "subsidence"
+      ],
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/land13040471",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use as a design reference for urban land-cover chronology and deformation context; do not use its subsidence result as a cavity label."
+      ]
+    },
+    {
+      "id": "parcak-2017-egypt-delta-open-satellite-urban-context",
+      "year": 2017,
+      "title": "Using Open Access Satellite Data Alongside Ground Based Remote Sensing: An Assessment, with Case Studies from Egypt’s Delta",
+      "authors": [
+        "Sarah Parcak",
+        "Gregory Mumford",
+        "Chase Childs"
+      ],
+      "doi": "10.3390/geosciences7040094",
+      "platform": "spaceborne plus ground-based validation context",
+      "sensor": "Historical CORONA and open satellite imagery; ground methods discussed separately",
+      "region": "Egyptian Nile Delta, including Tell Tebilla",
+      "target": "Archaeological landscape features and urban disturbance chronology",
+      "evidence_class": "measured",
+      "result": "Historical CORONA imagery and contrast/brightness enhancement helped reveal a rectangular enclosure feature at Tell Tebilla; older imagery retained evidence before later disturbance by modern construction.",
+      "limitations": [
+        "The paper also discusses magnetometry, resistivity and GPR, which are not satellite-only operational inputs for this project",
+        "Archaeological enclosure detection is not proof of a deep natural cavity",
+        "Modern urban layers complicate deeper subsurface interpretation"
+      ],
+      "integration_tags": [
+        "urban",
+        "egypt",
+        "parcak",
+        "corona",
+        "historical_imagery",
+        "urban_disturbance",
+        "archaeology"
+      ],
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/geosciences7040094",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use historical satellite imagery to reconstruct pre-construction surface context and identify disturbance chronology; keep all ground-based methods as validation-only literature."
+      ]
+    },
+    {
+      "id": "abouarab-2025-buto-multisensor-urban-archaeology",
+      "year": 2025,
+      "title": "Identification of Architectural Roman Remains in the Complex Archaeological Site of Buto ‘Tell El Fara'in’, Northern Egypt, Using Geophysical and Remote Sensing Data",
+      "authors": [
+        "M. Abouarab",
+        "A. Ibrahim",
+        "A. Eldosouky",
+        "I. Aboalkassim",
+        "A. Younes",
+        "G. El-Qady",
+        "A. Abbas",
+        "I. El-hemaly",
+        "A. Awad",
+        "P. Wilson",
+        "A. Elfadaly",
+        "R. Lasaponara"
+      ],
+      "doi": "10.1002/arp.1971",
+      "platform": "spaceborne plus ground-based geophysics and excavation",
+      "sensor": "Google Earth; Landsat 8 thermal; OrbView-3; vertical magnetic gradient and ERT for validation",
+      "region": "Buto (Tell El Fara'in), Nile Delta, Egypt",
+      "target": "Buried Roman-period architectural remains in a complex settlement",
+      "evidence_class": "measured",
+      "result": "Integrated satellite, thermal, magnetic and resistivity evidence with excavation recovered buried architectural remains; the authors report that salinity, weak physical contrasts and overlapping features made interpretation difficult.",
+      "limitations": [
+        "The result depends on ground geophysics and excavation and is not satellite-only validation",
+        "Thermal land-surface temperature is a surface response, not direct depth sensing",
+        "Architectural remains are not natural voids or buried metal objects",
+        "No 20–25 m depth or 100 m² target capability is demonstrated"
+      ],
+      "integration_tags": [
+        "urban",
+        "egypt",
+        "buto",
+        "thermal",
+        "landsat",
+        "archaeology",
+        "mixed_platform_validation"
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1002/arp.1971",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use as a cautionary case on thermal/salinity ambiguity and complex overlapping urban/archaeological targets; exclude ERT and magnetics from operational inputs."
+      ]
+    },
+    {
+      "id": "ben-romdhane-2023-saruq-satellite-sar-ml",
+      "year": 2023,
+      "title": "Detecting and Predicting Archaeological Sites Using Remote Sensing and Machine Learning—Application to the Saruq Al-Hadid Site, Dubai, UAE",
+      "authors": [
+        "Haïfa Ben-Romdhane",
+        "Diana Francis",
+        "Charfeddine Cherif",
+        "Kosmas Pavlopoulos",
+        "Hosni Ghedira",
+        "Steven Griffiths"
+      ],
+      "doi": "10.3390/geosciences13060179",
+      "platform": "spaceborne",
+      "sensor": "ALOS-2/PALSAR-2 full-polarimetric L-band SLC; WorldView-3 multispectral; DEM",
+      "region": "Saruq Al-Hadid, UAE",
+      "target": "Archaeological features and buried artefacts in dry exposed desert",
+      "evidence_class": "measured",
+      "result": "Combined L-band SAR, very-high-resolution optical imagery, PCA, spectral ratios, SAR statistics, clustering and geospatial ML to identify candidate archaeological zones; interpretation used prior archaeological work and field geological/geomorphological checks.",
+      "limitations": [
+        "Authors frame potential shallow detection below about 2 m under dry bare-soil conditions; this is not a guarantee",
+        "The site is arid and exposed, not a dense residential area",
+        "Candidate interpretation relies on non-satellite field/context validation",
+        "No 20–25 m depth or small urban cavity performance is demonstrated"
+      ],
+      "integration_tags": [
+        "sar",
+        "lband",
+        "full_polarimetry",
+        "worldview3",
+        "pca",
+        "clustering",
+        "machine_learning",
+        "desert_only",
+        "urban_transfer_limited"
+      ],
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/geosciences13060179",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Reuse candidate feature-engineering ideas only after urban-specific transfer tests; enforce the paper's dry/bare/shallow context boundary."
+      ]
+    },
+    {
+      "id": "bachagha-2022-gafsa-high-resolution-xband-sar",
+      "year": 2022,
+      "title": "On the Discovery of a Roman Fortified Site in Gafsa, Southern Tunisia, Based on High-Resolution X-Band Satellite Radar Data",
+      "authors": [
+        "Nabil Bachagha",
+        "Wenbin Xu",
+        "Xingjun Luo",
+        "Nicola Masini",
+        "Mondher Brahmi",
+        "Xinyuan Wang",
+        "Fatma Souei",
+        "Rosa Lasaponara"
+      ],
+      "doi": "10.3390/rs14092128",
+      "platform": "spaceborne",
+      "sensor": "TerraSAR-X and COSMO-SkyMed X-band spotlight SAR; ASTER DEM; optical context",
+      "region": "Gafsa, southern Tunisia",
+      "target": "Archaeological fortification and concealed settlement features",
+      "evidence_class": "measured",
+      "result": "Non-local SAR speckle reduction enhanced subtle high-resolution radar features and helped identify archaeological fortification features; GPS-based field survey and ground-truth data confirmed the interpretation.",
+      "limitations": [
+        "Field confirmation was part of the reported discovery",
+        "High-resolution X-band results in rugged/arid archaeological settings do not transfer automatically to dense residential areas",
+        "Speckle filtering cannot by itself resolve layover, shadow, double-bounce ambiguity or prove subsurface origin",
+        "No 20–25 m cavity depth or metal-object detection is demonstrated"
+      ],
+      "integration_tags": [
+        "sar",
+        "xband",
+        "terrasarx",
+        "cosmo_skymed",
+        "nl_sar",
+        "speckle_filtering",
+        "very_high_resolution",
+        "urban_transfer_limited"
+      ],
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs14092128",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Evaluate NL-SAR as an optional speckle-aware preprocessing baseline for licensed VHR SAR; keep the output as a surface anomaly only."
+      ]
+    },
+    {
+      "id": "karunathilake-2024-tokyo-residential-tunnel-insar",
+      "year": 2024,
+      "title": "Tunnel-induced land subsidence assessment in a densely populated residential area using Sentinel-1 PS-InSAR",
+      "authors": [
+        "Amila Karunathilake",
+        "Makoto Ohashi",
+        "Shinichi Kaneta",
+        "Tatsuro Chiba"
+      ],
+      "doi": "10.1007/s44288-024-00086-2",
+      "platform": "spaceborne plus levelling validation",
+      "sensor": "Sentinel-1 ascending and descending repeat-pass SAR; PS-InSAR and interferometric stacking",
+      "region": "Greater Tokyo Area, Japan",
+      "target": "Tunnel-construction-induced residential surface deformation",
+      "evidence_class": "measured",
+      "result": "Time-series PS-InSAR using ascending and descending Sentinel-1 observations monitored deformation along a tunnel excavation path; coherent scatterers in residential built-up areas enabled analysis, and results were compared with levelling and construction timing.",
+      "limitations": [
+        "Measures surface displacement, not tunnel/void geometry or depth",
+        "Independent levelling and construction records were used for validation and causal attribution",
+        "LOS geometry and scatterer selection constrain the estimates",
+        "Tunnel construction is not equivalent to a natural cavity"
+      ],
+      "integration_tags": [
+        "urban",
+        "residential",
+        "sentinel1",
+        "ps_insar",
+        "ascending_descending",
+        "tunnel",
+        "surface_deformation"
+      ],
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.1007/s44288-024-00086-2",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use as primary design reference for residential PS-InSAR time-series, ascending/descending geometry and explicit validation separation."
+      ]
+    },
+    {
+      "id": "ramirez-2022-dangjin-tunnel-psinsar",
+      "year": 2022,
+      "title": "Monitoring of construction-induced urban ground deformations using Sentinel-1 PS-InSAR: The case study of tunneling in Dangjin, Korea",
+      "authors": [
+        "Ryan A. Ramirez",
+        "Gi-Jun Lee",
+        "Shin-Kyu Choi",
+        "Tae-Hyuk Kwon",
+        "Young-Chul Kim",
+        "Hee-Hwan Ryu",
+        "Sangyoung Kim",
+        "Byungeol Bae",
+        "Chiho Hyun"
+      ],
+      "doi": "10.1016/j.jag.2022.102721",
+      "platform": "spaceborne plus levelling validation",
+      "sensor": "Sentinel-1B PS-InSAR",
+      "region": "Dangjin, South Korea",
+      "target": "Tunnel and shaft construction related surface subsidence",
+      "evidence_class": "measured",
+      "result": "PS-InSAR time series mapped a localized subsidence trough associated with tunnel construction; the study reports LOS velocity above 40 mm/year and cumulative displacement around 200 mm, with dewatering and consolidation of compressible soils as key causes.",
+      "limitations": [
+        "Surface displacement is not direct detection of the underground tunnel or cavity",
+        "Levelling and construction records supported validation and causal interpretation",
+        "Groundwater drawdown and soil consolidation are competing explanations for deformation"
+      ],
+      "integration_tags": [
+        "urban",
+        "sentinel1",
+        "ps_insar",
+        "tunnelling",
+        "dewatering",
+        "consolidation",
+        "surface_deformation"
+      ],
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.1016/j.jag.2022.102721",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use as an urban confounder and time-series monitoring reference; do not train a void classifier from its deformation polygons."
+      ]
+    },
+    {
+      "id": "rateb-2020-nile-delta-subsidence",
+      "year": 2020,
+      "title": "Inferencing the land subsidence in the Nile Delta using Sentinel-1 satellites and GPS between 2015 and 2019",
+      "authors": [
+        "A. Rateb",
+        "A. Z. Abotalib"
+      ],
+      "doi": "10.1016/j.scitotenv.2020.138868",
+      "platform": "spaceborne plus GPS validation",
+      "sensor": "Sentinel-1 SAR; coherence SBAS-InSAR",
+      "region": "Nile Delta, Egypt",
+      "target": "Regional land subsidence and its natural/anthropogenic drivers",
+      "evidence_class": "measured",
+      "result": "Analysed 144 Sentinel-1 images and approximately 2,900 interferograms between 2015 and 2019; identified urban loading, natural compaction and groundwater abstraction as major subsidence mechanisms.",
+      "limitations": [
+        "Regional subsidence mapping is not a 100 m² cavity detector",
+        "GPS was used for validation",
+        "Subsidence has multiple natural and anthropogenic causes and is not uniquely diagnostic of a void"
+      ],
+      "integration_tags": [
+        "egypt",
+        "nile_delta",
+        "urban",
+        "sentinel1",
+        "sbas_insar",
+        "groundwater",
+        "urban_loading",
+        "compaction"
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1016/j.scitotenv.2020.138868",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use to define Nile Delta urban subsidence confounders and region-specific interpretation rules."
+      ]
+    },
+    {
+      "id": "galve-2015-ebro-dinsar-sinkhole-monitoring",
+      "year": 2015,
+      "title": "Assessing sinkhole activity in the Ebro Valley mantled evaporite karst using advanced DInSAR",
+      "authors": [
+        "Jorge Pedro Galve",
+        "Carmen Castañeda",
+        "Francisco Gutiérrez",
+        "Gerardo Herrera"
+      ],
+      "doi": "10.1016/j.geomorph.2014.07.035",
+      "platform": "spaceborne",
+      "sensor": "Differential InSAR displacement maps",
+      "region": "Ebro Valley, Spain",
+      "target": "Surface deformation associated with active evaporite-karst sinkholes",
+      "evidence_class": "measured",
+      "result": "Compared three DInSAR displacement maps with a comprehensive sinkhole inventory; detected some previously un-inventoried sinkholes and revised activity status for some known features.",
+      "limitations": [
+        "DInSAR maps overlooked 70 percent of previously inventoried active sinkholes in the study",
+        "Measures surface deformation, not subsurface cavity geometry or depth",
+        "Transfer depends on geology, deformation rate, coherence and observation interval"
+      ],
+      "integration_tags": [
+        "karst",
+        "sinkhole",
+        "dinsar",
+        "surface_deformation",
+        "false_negative",
+        "urban_transfer_context"
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1016/j.geomorph.2014.07.035",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use as a negative-evidence reference: lack of InSAR deformation cannot rule out a void or sinkhole."
+      ]
     }
   ],
   "knowledge_policy": {
