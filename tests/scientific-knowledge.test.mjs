@@ -261,3 +261,11 @@ test("InSAR atmospheric delay review is retrievable with its error-model role", 
   assert.ok(study.limitations.some(x => x.includes("Residual atmospheric phase")));
   assert.equal(study.operational_satellite_evidence, false);
 });
+
+test("EZ-InSAR paper is retrievable with processing-chain and compute-cost limitations", () => {
+  const result = searchScientificKnowledge("Hrysiewicz Wang Holohan EZ-InSAR ISCE StaMPS MintPy PSI SBAS", {limit:12});
+  const study = result.results.find(r => r.id === "hrysiewicz-2023-ez-insar-open-source-processing");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("64-core, 1-TB-RAM")));
+  assert.ok(study.limitations.some(x => x.includes("not 1–10 m targets")));
+});
