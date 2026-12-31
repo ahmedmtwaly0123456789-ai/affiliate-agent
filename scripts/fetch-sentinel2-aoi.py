@@ -81,8 +81,23 @@ def get_token(client_id, client_secret):
     return token
 
 
-def request_image(token, bbox, start_date, end_date, output_path):
-    width = max(1, math.ceil((float(os.environ.get("SIDE_METERS", "10")) + 2 * float(os.environ.get("BUFFER_METERS", "100"))) / 10))
+def output_grid_dimensions(side_meters, buffer_meters, nominal_spacing_m=10):
+    side = float(side_meters)
+    buffer = float(buffer_meters)
+    spacing_target = float(nominal_spacing_m)
+    if not math.isfinite(side) or not 1 <= side <= 100:
+        raise ValueError("SIDE_METERS must be between 1 and 100.")
+    if not math.isfinite(buffer) or not 0 <= buffer <= 1000:
+        raise ValueError("BUFFER_METERS must be between 0 and 1000.")
+    if not math.isfinite(spacing_target) or spacing_target <= 0:
+        raise ValueError("Nominal output spacing must be positive and finite.")
+    context_side = side + 2 * buffer
+    width = max(1, math.ceil(context_side / spacing_target))
+    return width, context_side / width
+
+
+def request_image(token, bbox, start_date, end_date, output_path, side_meters, buffer_meters):
+    width, approximate_pixel_spacing_m = output_grid_dimensions(side_meters, buffer_meters)
     height = width
     body = {
         "input": {
@@ -127,7 +142,7 @@ def request_image(token, bbox, start_date, end_date, output_path):
         raise RuntimeError(f"Expected GeoTIFF but received Content-Type {content_type or 'unknown'}.")
     with open(output_path, "wb") as handle:
         handle.write(payload)
-    return {"width": width, "height": height, "bytes": len(payload), "content_type": content_type}
+    return {"width": width, "height": height, "approximate_pixel_spacing_m": approximate_pixel_spacing_m, "bytes": len(payload), "content_type": content_type}
 
 
 def main():
@@ -150,7 +165,7 @@ def main():
         if not client_id or not client_secret:
             raise ValueError("CDSE_CLIENT_ID and CDSE_CLIENT_SECRET GitHub secrets are required for image processing.")
         token = get_token(client_id, client_secret)
-        result = request_image(token, context_bbox, args.start_date, args.end_date, args.output)
+        result = request_image(token, context_bbox, args.start_date, args.end_date, args.output, args.side_meters, args.buffer_meters)
         metadata = {
             "sensor": "Sentinel-2 L2A",
             "target_bbox_wgs84": target_bbox,
@@ -158,10 +173,10 @@ def main():
             "target_side_meters": args.side_meters,
             "context_buffer_meters": args.buffer_meters,
             "acquisition_window": [args.start_date, args.end_date],
-            "requested_output_resolution_m": 10,
-            "requested_output_spacing_m": 10,
+            "nominal_output_spacing_target_m": 10,
+            "approximate_output_pixel_spacing_m": result["approximate_pixel_spacing_m"],
             "native_resolution_by_band_m": NATIVE_BAND_RESOLUTION_M,
-            "resolution_note": "B11 and SCL are native 20 m inputs resampled onto a 10 m output grid. Output spacing is not native resolution.",
+            "resolution_note": "10 m is the nominal output-spacing target. The requested pixel spacing is estimated from the actual CLI target and buffer dimensions and may differ because the raster dimensions are integer-valued. B11 and SCL are native 20 m inputs resampled onto this output grid; resampling does not improve native resolution.",
             "raster": result,
             "bands": ["B02", "B03", "B04", "B08", "B11", "SCL"],
             "band_map": {"B02": 1, "B03": 2, "B04": 3, "B08": 4, "B11": 5, "SCL": 6},
