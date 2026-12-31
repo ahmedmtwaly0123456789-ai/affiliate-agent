@@ -62,7 +62,7 @@ NASA Earthdata bearer tokens are valid for 60 days. They must be stored only as 
 Current operational radar workflow:
 - Sentinel-1 IW GRD VV/VH backscatter and temporal recurrence.
 - Sentinel-1 IW SLC catalogue discovery and candidate-pair metadata.
-- HyP3 job planning only; no interferograms or LOS displacement products yet.
+- HyP3 job planning is operational; optional one-pair submission is implemented behind explicit workflow acknowledgements but has not been triggered. No interferograms or LOS displacement products have been acquired.
 
 Not yet operational:
 - HyP3 job submission and result retrieval.
