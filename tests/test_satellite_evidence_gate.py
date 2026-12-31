@@ -66,11 +66,12 @@ class SatelliteEvidenceGateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.evaluate(self.payload([obs]))
 
-    def test_pixel_spacing_cannot_claim_super_resolution(self):
+    def test_oversampled_pixel_spacing_is_recorded_but_gate_uses_native_resolution(self):
         obs = self.observation(resolution=10.0)
         obs["pixel_spacing_m"] = 0.1
-        with self.assertRaises(ValueError):
-            MODULE.evaluate(self.payload([obs]))
+        result = MODULE.evaluate(self.payload([obs]))
+        self.assertEqual(result["observations"][0]["pixel_spacing_m"], 0.1)
+        self.assertEqual(result["observations"][0]["target_scale_screen"], "fails_heuristic_scale_screen")
 
     def test_no_observations_is_explicitly_not_observable(self):
         result = MODULE.evaluate(self.payload())
