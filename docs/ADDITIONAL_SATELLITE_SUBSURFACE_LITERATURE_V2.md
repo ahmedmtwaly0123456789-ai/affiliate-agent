@@ -64,6 +64,22 @@ The study demonstrates time-series InSAR monitoring of precursory subsidence ass
 
 Supports anomaly-pattern analysis of time-series deformation, while noting dependence on coherent scatterer density, temporal/spatial decorrelation and atmospheric heterogeneity. It should be used as a surface-deformation branch, not as evidence that InSAR sees the void itself.
 
+
+### 3.1 Xiong, Muller & Li (2017), eastern Sahara L-band InSAR penetration
+"The Application of ALOS/PALSAR InSAR to Measure Subsurface Penetration Depths in Deserts", Remote Sensing 9(6), 638. DOI: https://doi.org/10.3390/rs9060638.
+
+The study compared ALOS/PALSAR L-band InSAR-derived elevations with SRTM C-band and ICESat references. It reported an approximately 1–2 m lower L-band DEM over sandy-covered areas, interpreted as evidence of L-band penetration. The paper also emphasizes very dry, fine-grained, homogeneous covers and notes sample-derived L-band skin depths around 1.5–2 m. This is a valuable spaceborne constraint, but the DEM elevation offset is not a direct depth measurement of an isolated buried target and must not be re-labelled as cavity depth.
+
+### 3.2 ML inversion of L-band penetration depth, Kufra Basin
+"ML based approach for inverting penetration depth of SAR signals over large desert areas", Remote Sensing of Environment (2023), DOI: https://www.sciencedirect.com/science/article/pii/S0034425723001943.
+
+The study combines InSAR, polarimetric SAR, Landsat optical data, terrain properties and a scattering-model-derived set of local penetration-depth estimates. A Random Forest model then maps penetration-depth patterns over the Kufra Basin (~60,000 km²). Reported mean estimates were approximately 2.84 m over paleochannels, 1.97 m over sandy plains, and 1.21 m over rocks/man-made features. The authors identify backscatter, dielectric constant, surface roughness and mineral composition as important variables; hematite can increase dielectric dissipation and shorten penetration. These are regional model estimates, not direct measurements at every pixel, and not cavity detections. This is the strongest methodological precedent for a spatially varying, uncertainty-aware penetration prior in our system.
+
+### 3.3 Stewart et al. (2018), Qasrawet, North Sinai — an important negative result
+"Satellite Remote Sensing Analysis of the Qasrawet Archaeological Site in North Sinai", Remote Sensing 10(7), 1090. DOI: https://doi.org/10.3390/rs10071090.
+
+The study processed TerraSAR-X amplitude and consecutive coherence time series and compared them with Pleiades optical imagery and archaeological survey evidence. At Qasrawet, similarity between SAR and optical features suggested that structures were surface residues; the authors concluded that TerraSAR-X subsurface mapping capability in that setting was limited. This negative result is important: the system must explicitly reject a subsurface interpretation when optical/SAR evidence is better explained by surface remains. It also supports combining amplitude, coherence and optical context rather than trusting a single SAR anomaly.
+
 ## 4. Implications for this project
 
 1. Keep two separate inference branches:
@@ -74,8 +90,8 @@ Supports anomaly-pattern analysis of time-series deformation, while noting depen
 4. Preserve complex polarimetric observables only for actual full-polarimetric acquisitions; do not synthesize missing HH/VV phase or P-band polarimetry.
 5. Use competing explanations: buried channel, lithologic boundary, shallow wet layer, surface roughness, anthropogenic structure, subsidence, and true cavity are distinct hypotheses.
 6. A surface anomaly is not a confirmed cavity. A modelled attenuation at 25 m is not evidence that a satellite echo can return from 25 m.
-7. The system must be allowed to report "not observable with available satellite data" when target size, depth, medium loss, product resolution or sensor sensitivity make the problem underdetermined.
+7. The system must be allowed to report "not observable with available satellite data" when target size, depth, medium loss, product resolution or sensor sensitivity make the problem underdetermined.\n8. Add a spatial penetration-prior layer inspired by the Kufra ML inversion study. It must be trained only on literature/field-calibrated or independently estimated labels, carry per-pixel uncertainty and geographic transfer warnings, and never be called ground truth.\n9. Add a negative-evidence/alternative-explanation gate inspired by Qasrawet: when anomalies align with visible surface structures or land-cover boundaries, reduce subsurface confidence and retain the surface explanation.\n10. Treat L-band InSAR-versus-C-band/ICESat elevation offsets as a regional penetration indicator with systematic uncertainties, not a direct buried-object depth label.
 
 ## 5. Project status and next validation needs
 
-The layered screening script added with this review computes per-layer attenuation and ideal normal-incidence interface transmission/reflection. It is an intentionally limited, incoherent stack model. It does not yet solve coherent multiple reflections or finite-cavity scattering. The next research step is to validate material parameter ranges and compare the simplified model with a trusted full-wave electromagnetic solver on synthetic geometries. Such simulations are synthetic physics experiments, not ground truth and not operational ground sensors.
+The layered screening script added with this review computes per-layer attenuation and ideal normal-incidence interface transmission/reflection. It is an intentionally limited, incoherent stack model. It does not yet solve coherent multiple reflections or finite-cavity scattering. The next research step is to validate material parameter ranges and compare the simplified model with a trusted full-wave electromagnetic solver on synthetic geometries. Such simulations are synthetic physics experiments, not ground truth and not operational ground sensors.\n\nThe literature does not establish spaceborne detection of a 100 m²-or-smaller cavity at 20–25 m depth. The most relevant reported desert L-band penetration estimates are generally on the order of metres, vary with material and surface conditions, and are not equivalent to a target's detectable depth. The 25 m requirement remains a research hypothesis to test, not a promised capability.
