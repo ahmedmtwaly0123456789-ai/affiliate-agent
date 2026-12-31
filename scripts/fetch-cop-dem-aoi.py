@@ -29,7 +29,7 @@ def main():
   try:
    with urllib.request.urlopen(req,timeout=120) as r: payload=r.read();ctype=r.headers.get("Content-Type","")
   except urllib.error.HTTPError as e: raise RuntimeError("DEM Process API failed: HTTP "+str(e.code)+": "+e.read(1000).decode(errors="replace")) from None
-  if not(payload.startswith(b"II*\\x00") or payload.startswith(b"MM\\x00*")): raise RuntimeError("DEM request did not return a GeoTIFF.")
+  if not(payload.startswith(b"II*\x00") or payload.startswith(b"MM\x00*")): raise RuntimeError("DEM request did not return a GeoTIFF.")
   with open(a.output,"wb") as f:f.write(payload)
   meta={"sensor":"Copernicus DEM GLO-90","dem_instance":"COPERNICUS_90","native_resolution_m":90,"requested_grid_spacing_approx_m":(a.side_meters+2*a.buffer_meters)/width,"context_bbox_wgs84":context,"raster":{"width":width,"height":width,"bytes":len(payload),"content_type":ctype},"limitations":["90 m terrain model is regional context only; it cannot resolve 10 x 10 m cavities.","Output grid spacing does not improve source resolution.","DEM is surface elevation, not subsurface imaging."]}
   with open(a.output+".json","w") as f:json.dump(meta,f,indent=2)

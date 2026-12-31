@@ -85,7 +85,9 @@ def main():
             "Surface reflectance and radar backscatter changes only; no direct subsurface observation.",
             "Rainfall, soil moisture, vegetation seasonality, cultivation, construction, sensor geometry and processing can cause changes unrelated to cavities.",
             "Output spacing is not native sensor resolution; a very small target may be sub-pixel.",
-            "Cloud and shadow masking is not yet implemented in this baseline.",\n            "Copernicus DEM GLO-90 has approximately 90 m native resolution and is regional context only.",\n            "Landsat discovery currently stores catalogue metadata only; Landsat pixels are not processed.",
+            "Cloud and shadow masking is not yet implemented in this baseline.",
+            "Copernicus DEM GLO-90 has approximately 90 m native resolution and is regional context only.",
+            "Landsat discovery currently stores catalogue metadata only; Landsat pixels are not processed.",
             "No cavity probability or depth estimate is produced."],
             "validation_required":"Compare known positive and negative reference sites; use geographic holdout testing and independent field/geophysical evidence."}}
         with open(a.output,"w",encoding="utf-8") as f: json.dump(report,f,indent=2,ensure_ascii=False)
