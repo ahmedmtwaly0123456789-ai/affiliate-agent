@@ -28,9 +28,11 @@ def chunks_for(record):
         "target": record.get("target"),
         "evidence_class": record.get("evidence_class"),
         "full_text_status": record.get("full_text_status", "metadata_or_abstract_only"),
-        "operational_satellite_evidence": any(
-            key in str(record.get("platform", "")).lower()
-            for key in ("spaceborne", "satellite")
+        "operational_satellite_evidence": record.get("operational_satellite_evidence") is True or (
+            record.get("operational_satellite_evidence") is not False and any(
+                key in str(record.get("platform", "")).lower()
+                for key in ("spaceborne", "satellite")
+            )
         ),
         "training_use": record.get("training_use", "retrieval_only_no_direct_supervised_labels"),
         "citation_required": True,
