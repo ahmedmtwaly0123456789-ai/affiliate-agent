@@ -95,7 +95,8 @@ def assess(report, min_periods=4, min_recurrent_periods=3, threshold=2.0):
     recurring = [x for x in assessments if x["recurrent_surface_contrast"]]
     return {
         "method_version": "temporal-recurrence-quality-screen-v1",
-        "status": "descriptive_multi_temporal_surface_screen",
+        "status": "descriptive_multi_temporal_surface_screen" if any(x["assessment_status"] == "assessable" for x in assessments) else "not_observable",
+        "status_reason": None if any(x["assessment_status"] == "assessable" for x in assessments) else "No indicator has enough valid periods for recurrence assessment; this is not evidence of absence or presence of a subsurface feature.",
         "period_count": len(periods),
         "minimum_periods_required": min_periods,
         "minimum_recurrent_periods": min_recurrent_periods,
@@ -142,6 +143,7 @@ def main():
             handle.write("\n")
         print(json.dumps({"ok": True, "period_count": result["period_count"],
                           "recurring_surface_contrasts_count": result["recurring_surface_contrasts_count"],
+                          "assessable_indicator_count": result["assessable_indicator_count"],
                           "output": args.output, "status": result["status"]}))
         return 0
     except Exception as exc:
