@@ -70,9 +70,10 @@ def main():
     try:
         with open(args.plan, encoding="utf-8") as handle:
             plan_payload = json.load(handle)
+        token = os.environ.get("EARTHDATA_TOKEN")
         result = submit(
             plan_payload,
-            os.environ.get("EARTHDATA_TOKEN"),
+            token,
             confirm_public_submission=args.confirm_public_submission,
             acknowledge_context_only=args.acknowledge_context_only
         )
@@ -86,7 +87,11 @@ def main():
         }, ensure_ascii=False))
         return 0
     except Exception as exc:
-        print(json.dumps({"status": "not_submitted", "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        message = str(exc)
+        secret = os.environ.get("EARTHDATA_TOKEN")
+        if secret:
+            message = message.replace(secret, "[REDACTED]")
+        print(json.dumps({"status": "not_submitted", "error": message}, ensure_ascii=False), file=sys.stderr)
         return 2
 
 
