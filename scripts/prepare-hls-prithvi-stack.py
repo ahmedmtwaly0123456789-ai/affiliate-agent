@@ -53,7 +53,7 @@ def validate_scene(scene):
             raise ValueError(f"{path}: expected an HLS S30 {band} COG; L30 inputs are not accepted.")
         if date_token(path) != date.strftime("%Y%j"):
             raise ValueError(f"{path}: filename acquisition date does not match manifest date.")
-    qa_name = os.path.basename(fmask_path).upper()
+    qa_name = asset_basename(fmask_path).upper()
     if not qa_name.startswith("HLS.S30.") or not qa_name.endswith(".FMASK.TIF"):
         raise ValueError("Fmask path must be the matching HLS S30 Fmask COG.")
     if date_token(fmask_path) != date.strftime("%Y%j"):
