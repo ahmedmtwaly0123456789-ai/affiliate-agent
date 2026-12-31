@@ -21,7 +21,7 @@ from rasterio.windows import Window
 from terratorch.registry import BACKBONE_REGISTRY
 
 from hls_quality_mask import aerosol_histogram, decode_fmask
-from prithvi_feature_pooling import pool_feature_array
+from prithvi_feature_pooling import build_temporal_coordinates, pool_feature_array
 
 BANDS = ["B02", "B03", "B04", "B05", "B06", "B07"]
 MEAN = np.array([1087., 1342., 1433., 2734., 1958., 1363.], dtype=np.float32)
@@ -155,7 +155,7 @@ def extract(paths, qa_paths, latitude, longitude, prefix):
     model.eval().to(device)
     image = torch.from_numpy(array).to(device)
     temporal = torch.tensor(
-        [[[date.year, date.timetuple().tm_yday - 1] for date in dates]],
+        [build_temporal_coordinates(dates)],
         dtype=torch.float32,
         device=device
     )
