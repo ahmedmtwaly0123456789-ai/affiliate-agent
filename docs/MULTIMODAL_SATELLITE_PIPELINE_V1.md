@@ -76,3 +76,6 @@ The bibliography/RAG registry contains further studies and limitations. Metadata
 ## Tests
 Run: `python -m unittest discover -s tests -p 'test_*.py' -v`
 Synthetic fixtures validate software contracts only. They are not training data, labelled ground truth, or detection-performance evidence.
+
+
+Implementation integration record: The workflow adapter and evidence-ledger generation are wired into `.github/workflows/multi-temporal-aoi.yml`; generated input and ledger JSON are uploaded as workflow artifacts. The adapter does not invent exact acquisition timestamps or registration uncertainty when upstream products do not provide them.
