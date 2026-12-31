@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: hyp3-results-\${{ github.ref }}
+  group: hyp3-results-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -43,18 +43,18 @@ jobs:
           python -m pip install "hyp3_sdk==7.7.8"
 
       - name: Record download skipped by default
-        if: \${{ !inputs.confirm_download }}
+        if: ${{ !inputs.confirm_download }}
         env:
-          JOB_ID: \${{ inputs.job_id }}
+          JOB_ID: ${{ inputs.job_id }}
         run: |
           printf '{"status":"not_requested","job_id":"%s","download_performed":false}\n' "$JOB_ID" > hyp3-insar-results.json
 
       - name: Fetch and summarize completed HyP3 product
-        if: \${{ inputs.confirm_download }}
+        if: ${{ inputs.confirm_download }}
         env:
-          EARTHDATA_TOKEN: \${{ secrets.EARTHDATA_TOKEN }}
-          JOB_ID: \${{ inputs.job_id }}
-          TARGET_SIDE_M: \${{ inputs.target_side_m }}
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+          JOB_ID: ${{ inputs.job_id }}
+          TARGET_SIDE_M: ${{ inputs.target_side_m }}
         run: |
           if [ -z "$EARTHDATA_TOKEN" ]; then
             echo "EARTHDATA_TOKEN repository secret is required. No download was performed."
@@ -71,7 +71,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hyp3-insar-results-\${{ inputs.job_id }}
+          name: hyp3-insar-results-${{ inputs.job_id }}
           retention-days: 30
           if-no-files-found: warn
           path: |
