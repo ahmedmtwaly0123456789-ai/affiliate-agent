@@ -8,9 +8,17 @@ on:
         required: true
         type: string
       target_side_m:
-        description: "Target square side in metres (1–10 m for this project)"
+        description: "Target square side in metres"
         required: true
         default: "10"
+        type: string
+      target_bbox:
+        description: "Optional target bbox west,south,east,north in WGS84"
+        required: false
+        type: string
+      context_bbox:
+        description: "Optional surrounding context bbox west,south,east,north in WGS84"
+        required: false
         type: string
       confirm_download:
         description: "Download the completed HyP3 product (default OFF)"
@@ -55,17 +63,17 @@ jobs:
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
           JOB_ID: ${{ inputs.job_id }}
           TARGET_SIDE_M: ${{ inputs.target_side_m }}
+          TARGET_BBOX: ${{ inputs.target_bbox }}
+          CONTEXT_BBOX: ${{ inputs.context_bbox }}
         run: |
           if [ -z "$EARTHDATA_TOKEN" ]; then
             echo "EARTHDATA_TOKEN repository secret is required. No download was performed."
             exit 1
           fi
-          python scripts/fetch-hyp3-insar-results.py \
-            --job-id "$JOB_ID" \
-            --target-side-m "$TARGET_SIDE_M" \
-            --output-dir hyp3-results \
-            --output hyp3-insar-results.json \
-            --confirm-download
+          ARGS=(--job-id "$JOB_ID" --target-side-m "$TARGET_SIDE_M" --output-dir hyp3-results --output hyp3-insar-results.json --confirm-download)
+          if [ -n "$TARGET_BBOX" ]; then ARGS+=(--target-bbox "$TARGET_BBOX"); fi
+          if [ -n "$CONTEXT_BBOX" ]; then ARGS+=(--context-bbox "$CONTEXT_BBOX"); fi
+          python scripts/fetch-hyp3-insar-results.py "${ARGS[@]}"
 
       - name: Upload HyP3 job report and product files
         if: always()

@@ -11,6 +11,8 @@ import zipfile
 
 import numpy as np
 import rasterio
+from rasterio.mask import mask
+from rasterio.warp import transform_geom
 
 
 def safe_extract(zip_path, destination):
@@ -55,7 +57,54 @@ def parse_effective_resolution(text_files):
     return None
 
 
-def summarize_raster(path):
+def parse_bbox(value):
+    values = [float(part) for part in value.split(",")]
+    if len(values) != 4:
+        raise ValueError("bbox must be west,south,east,north in WGS84.")
+    west, south, east, north = values
+    if not all(math.isfinite(v) for v in values):
+        raise ValueError("bbox coordinates must be finite.")
+    if west >= east or south >= north or west < -180 or east > 180 or south < -90 or north > 90:
+        raise ValueError("Invalid WGS84 bbox coordinates.")
+    return values
+
+
+def bbox_geometry(bbox):
+    west, south, east, north = bbox
+    return {"type": "Polygon", "coordinates": [[[west, south], [east, south],
+            [east, north], [west, north], [west, south]]]}
+
+
+def summarize_values(values):
+    values = np.asarray(values, dtype=np.float64)
+    values = values[np.isfinite(values)]
+    if not values.size:
+        return {"valid_pixel_count": 0, "minimum": None, "maximum": None, "mean": None}
+    return {
+        "valid_pixel_count": int(values.size),
+        "minimum": float(values.min()),
+        "maximum": float(values.max()),
+        "mean": float(values.mean()),
+    }
+
+
+def read_aoi_values(ds, bbox):
+    if ds.crs is None:
+        raise ValueError("HyP3 raster has no CRS; AOI statistics cannot be transformed.")
+    geom = transform_geom("EPSG:4326", ds.crs, bbox_geometry(bbox))
+    try:
+        data, _ = mask(ds, [geom], crop=True, filled=False, indexes=1)
+    except ValueError as exc:
+        if "do not overlap" in str(exc).lower() or "outside" in str(exc).lower():
+            return np.array([], dtype=np.float64), 0
+        raise
+    values = np.asarray(data.compressed(), dtype=np.float64)
+    values = values[np.isfinite(values)]
+    return values, int(data.size)
+
+
+def summarize_raster(path, target_bbox=None, context_bbox=None,
+                     effective_resolution_m=None, target_side_m=None):
     with rasterio.open(path) as ds:
         valid_count = 0
         total_count = 0
@@ -85,7 +134,7 @@ def summarize_raster(path):
         )
         pixel_x = abs(float(transform.a)) if projected_metre_grid else None
         pixel_y = abs(float(transform.e)) if projected_metre_grid else None
-        return {
+        result = {
             "file": Path(path).name,
             "width": ds.width,
             "height": ds.height,
@@ -107,9 +156,45 @@ def summarize_raster(path):
                 if is_coherence else None
             )
         }
+        if context_bbox is not None:
+            context_values, context_total = read_aoi_values(ds, context_bbox)
+            result["context_aoi"] = {
+                "bbox_wgs84": context_bbox,
+                "raster_pixel_count": context_total,
+                **summarize_values(context_values),
+            }
+        if target_bbox is not None:
+            target_values, target_total = read_aoi_values(ds, target_bbox)
+            result["target_aoi"] = {
+                "bbox_wgs84": target_bbox,
+                "raster_pixel_count": target_total,
+                "valid_pixel_count": int(target_values.size),
+                "observability": (
+                    "not_assessable_missing_effective_resolution"
+                    if effective_resolution_m is None else
+                    "not_observable_at_target_scale"
+                    if target_side_m is not None and target_side_m < effective_resolution_m else
+                    "limited_context_only"
+                    if target_values.size < 9 else
+                    "adequate_for_internal_summary_only"
+                ),
+            }
+            target_status = result["target_aoi"]["observability"]
+            if target_status == "adequate_for_internal_summary_only":
+                result["target_aoi"]["statistics"] = summarize_values(target_values)
+            else:
+                result["target_aoi"]["statistics"] = None
+                result["target_aoi"]["statistics_suppressed_reason"] = (
+                    "Target footprint is smaller than the product effective resolution."
+                    if target_status == "not_observable_at_target_scale" else
+                    "Effective resolution metadata is missing."
+                    if target_status == "not_assessable_missing_effective_resolution" else
+                    "Fewer than nine valid target pixels; retain counts as limited context only."
+                )
+        return result
 
 
-def inspect_products(downloaded_files, target_side_m):
+def inspect_products(downloaded_files, target_side_m, target_bbox=None, context_bbox=None):
     extracted = []
     for file_path in downloaded_files:
         suffix = Path(file_path).suffix.lower()
@@ -123,7 +208,7 @@ def inspect_products(downloaded_files, target_side_m):
     rasters = []
     for file_path in extracted:
         if file_path.lower().endswith((".tif", ".tiff")):
-            rasters.append(summarize_raster(file_path))
+            rasters.append(summarize_raster(file_path, target_bbox, context_bbox, effective_resolution, target_side_m))
     if target_side_m is None:
         observability = "target_scale_not_assessed"
     elif effective_resolution is None:
@@ -135,6 +220,8 @@ def inspect_products(downloaded_files, target_side_m):
     return {
         "effective_resolution_m": effective_resolution,
         "target_side_m": target_side_m,
+        "target_bbox_wgs84": target_bbox,
+        "context_bbox_wgs84": context_bbox,
         "target_observability": observability,
         "raster_count": len(rasters),
         "rasters": rasters,
@@ -144,13 +231,17 @@ def inspect_products(downloaded_files, target_side_m):
 
 
 def fetch(job_id, token, confirm_download=False, target_side_m=10.0, output_dir="hyp3-results",
-          client_factory=None):
+          client_factory=None, target_bbox=None, context_bbox=None):
     if confirm_download is not True:
         raise ValueError("Explicit download confirmation is required.")
     if not isinstance(token, str) or not token.strip():
         raise ValueError("EARTHDATA_TOKEN is required.")
     if not isinstance(job_id, str) or not job_id.strip() or len(job_id) > 128:
         raise ValueError("A valid HyP3 job ID is required.")
+    if target_bbox is not None:
+        target_bbox = parse_bbox(target_bbox) if isinstance(target_bbox, str) else target_bbox
+    if context_bbox is not None:
+        context_bbox = parse_bbox(context_bbox) if isinstance(context_bbox, str) else context_bbox
     if target_side_m is not None:
         target_side_m = float(target_side_m)
         if not math.isfinite(target_side_m) or target_side_m <= 0:
@@ -198,7 +289,7 @@ def fetch(job_id, token, confirm_download=False, target_side_m=10.0, output_dir=
             raise ValueError("Unsafe or missing product filename in HyP3 response.")
     downloaded = job.download_files(location=output_dir, create=True)
     downloaded_paths = [str(Path(p)) for p in downloaded]
-    summary = inspect_products(downloaded_paths, target_side_m)
+    summary = inspect_products(downloaded_paths, target_side_m, target_bbox, context_bbox)
     return {
         "method_version": "hyp3-insar-results-v1",
         "status": "downloaded_and_summarized",
@@ -221,13 +312,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--job-id", required=True)
     parser.add_argument("--target-side-m", type=float, default=10.0)
+    parser.add_argument("--target-bbox", help="Optional target bbox west,south,east,north in WGS84.")
+    parser.add_argument("--context-bbox", help="Optional surrounding context bbox west,south,east,north in WGS84.")
     parser.add_argument("--output-dir", default="hyp3-results")
     parser.add_argument("--output", default="hyp3-insar-results.json")
     parser.add_argument("--confirm-download", action="store_true")
     args = parser.parse_args()
     token = os.environ.get("EARTHDATA_TOKEN")
     try:
-        result = fetch(args.job_id, token, args.confirm_download, args.target_side_m, args.output_dir)
+        result = fetch(args.job_id, token, args.confirm_download, args.target_side_m, args.output_dir,
+                       target_bbox=args.target_bbox, context_bbox=args.context_bbox)
         with open(args.output, "w", encoding="utf-8") as handle:
             json.dump(result, handle, ensure_ascii=False, indent=2, allow_nan=False)
             handle.write("\n")
