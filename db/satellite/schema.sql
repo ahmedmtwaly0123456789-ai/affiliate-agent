@@ -104,3 +104,37 @@ CREATE INDEX IF NOT EXISTS reference_samples_split_status_idx ON satellite_resea
 ALTER TABLE satellite_research.observations ADD COLUMN IF NOT EXISTS observation_key TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS study_areas_name_unique_idx ON satellite_research.study_areas(name);
 CREATE UNIQUE INDEX IF NOT EXISTS observations_observation_key_unique_idx ON satellite_research.observations(observation_key);
+
+-- Depth estimates remain disabled until independent depth-verified references exist.
+ALTER TABLE satellite_research.reference_samples
+  ADD COLUMN IF NOT EXISTS depth_m NUMERIC CHECK (depth_m IS NULL OR depth_m >= 0);
+ALTER TABLE satellite_research.reference_samples
+  ADD COLUMN IF NOT EXISTS depth_uncertainty_m NUMERIC CHECK (depth_uncertainty_m IS NULL OR depth_uncertainty_m >= 0);
+ALTER TABLE satellite_research.reference_samples
+  ADD COLUMN IF NOT EXISTS depth_measurement_method TEXT;
+ALTER TABLE satellite_research.reference_samples
+  ADD COLUMN IF NOT EXISTS depth_source TEXT;
+ALTER TABLE satellite_research.reference_samples
+  ADD COLUMN IF NOT EXISTS depth_verified BOOLEAN NOT NULL DEFAULT FALSE
+  CHECK (NOT depth_verified OR (depth_m IS NOT NULL AND depth_measurement_method IS NOT NULL AND depth_source IS NOT NULL));
+
+ALTER TABLE satellite_research.candidate_sites
+  ADD COLUMN IF NOT EXISTS depth_estimate_m NUMERIC CHECK (depth_estimate_m IS NULL OR depth_estimate_m >= 0);
+ALTER TABLE satellite_research.candidate_sites
+  ADD COLUMN IF NOT EXISTS depth_uncertainty_m NUMERIC CHECK (depth_uncertainty_m IS NULL OR depth_uncertainty_m >= 0);
+ALTER TABLE satellite_research.candidate_sites
+  ADD COLUMN IF NOT EXISTS depth_validation_status TEXT NOT NULL DEFAULT 'not_estimable'
+  CHECK (depth_validation_status IN ('not_estimable','calibrated','validated'));
+
+ALTER TABLE satellite_research.evaluations
+  ADD COLUMN IF NOT EXISTS depth_mae_m NUMERIC CHECK (depth_mae_m IS NULL OR depth_mae_m >= 0);
+ALTER TABLE satellite_research.evaluations
+  ADD COLUMN IF NOT EXISTS depth_rmse_m NUMERIC CHECK (depth_rmse_m IS NULL OR depth_rmse_m >= 0);
+ALTER TABLE satellite_research.evaluations
+  ADD COLUMN IF NOT EXISTS depth_bias_m NUMERIC;
+ALTER TABLE satellite_research.evaluations
+  ADD COLUMN IF NOT EXISTS depth_test_count INTEGER NOT NULL DEFAULT 0 CHECK (depth_test_count >= 0);
+
+CREATE INDEX IF NOT EXISTS reference_samples_verified_depth_idx
+  ON satellite_research.reference_samples(depth_verified, depth_m)
+  WHERE depth_verified = TRUE;
