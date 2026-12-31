@@ -84,6 +84,14 @@ jobs:
         run: |
           python scripts/prepare-multimodal-evidence.py --report temporal-report.json --quality temporal-evidence-quality.json --output multimodal-evidence-input.json
           python scripts/multimodal-satellite-evidence.py --input multimodal-evidence-input.json --output multimodal-evidence-ledger.json
+      - name: Discover Sentinel-1 SLC InSAR pair candidates
+        env:
+          START_DATE: ${{ inputs.start_date }}
+          END_DATE: ${{ inputs.end_date }}
+          TARGET_SIDE_METERS: ${{ inputs.side_meters }}
+        run: |
+          bbox="$(python -c 'import json; print(",".join(str(x) for x in json.load(open("temporal-report.json"))["aoi"]["context_bbox_wgs84"]))')"
+          python scripts/discover-sentinel1-slc-network.py --bbox "$bbox" --start-date "$START_DATE" --end-date "$END_DATE" --target-side-meters "$TARGET_SIDE_METERS" --output sentinel1-slc-network.json
       - name: Run unsupervised multispectral surface-anomaly screening
         shell: bash
         run: |
@@ -109,6 +117,7 @@ jobs:
             temporal-evidence-quality.json
             multimodal-evidence-input.json
             multimodal-evidence-ledger.json
+            sentinel1-slc-network.json
             p*-anomaly-*.tif
             p*-anomaly-summary.json
             p*-sentinel*.tif
