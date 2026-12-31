@@ -41,7 +41,7 @@ def safe_extract(zip_path, destination):
 
 
 def parse_effective_resolution(text_files):
-    pattern = re.compile(r"Resolution of output\s*\(m\)\s+([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
+    pattern = re.compile(r"Resolution of output\s*\(m\)\s*[:=]?\s*([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
     for path in text_files:
         try:
             text = Path(path).read_text(encoding="utf-8", errors="replace")
@@ -79,7 +79,12 @@ def summarize_raster(path):
             if is_coherence:
                 below_coherence_threshold += int(np.count_nonzero(values < 0.1))
         transform = ds.transform
-        pixel_x, pixel_y = abs(float(transform.a)), abs(float(transform.e))
+        projected_metre_grid = bool(
+            ds.crs and ds.crs.is_projected and
+            str(ds.crs.linear_units).lower() in ("metre", "meter", "metres", "meters")
+        )
+        pixel_x = abs(float(transform.a)) if projected_metre_grid else None
+        pixel_y = abs(float(transform.e)) if projected_metre_grid else None
         return {
             "file": Path(path).name,
             "width": ds.width,
