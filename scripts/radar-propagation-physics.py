@@ -135,11 +135,26 @@ def run_sensitivity(band: str, depths_m: Iterable[float] = (1, 5, 10, 15, 20, 25
         preset = LITERATURE_PRESETS[name]
         rows = [simulate_depth(preset["frequency_hz"], d, preset["epsilon_real"],
                                preset["loss_tangent"]) for d in depths_m]
+        modelled_attenuation = rows[0]["one_way_power_attenuation_db_m"] if rows else None
+        scenario_frequency = preset["frequency_hz"]
+        mission_frequency = BANDS[band]["frequency_hz"]
         scenarios.append({
             "scenario_id": name,
             "source": preset["source"],
+            "source_doi": "10.1029/2002JE001957",
+            "scenario_frequency_hz": scenario_frequency,
+            "mission_center_frequency_hz": mission_frequency,
+            "frequency_difference_from_mission_percent": (
+                100.0 * (scenario_frequency - mission_frequency) / mission_frequency
+            ),
+            "frequency_note": "This is the published literature-analogue frequency. It is not silently replaced with the mission centre frequency; the material parameters are not validated at other frequencies.",
             "reported_literature_attenuation_db_m": preset["reported_attenuation_db_m"],
-            "modelled_attenuation_db_m": rows[0]["one_way_power_attenuation_db_m"] if rows else None,
+            "modelled_attenuation_db_m": modelled_attenuation,
+            "model_minus_reported_attenuation_db_m": (
+                modelled_attenuation - preset["reported_attenuation_db_m"]
+                if modelled_attenuation is not None else None
+            ),
+            "attenuation_comparison_note": "The difference is a transparent model-versus-published-value check, not a calibration or proof that the analogue represents local Egyptian soil.",
             "depth_results": rows
         })
     return {
