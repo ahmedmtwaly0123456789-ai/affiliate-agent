@@ -23,7 +23,7 @@ python scripts/radar-propagation-physics.py --band NISAR_L
 python scripts/radar-propagation-physics.py --band BIOMASS_P --depths-m 1,5,10,15,20,25
 ```
 
-Output is JSON with separate scenarios, literature source notes, one-way attenuation, two-way path loss, ideal planar interface reflectivity and explicit omissions.
+Output is JSON with separate scenarios, literature source notes, one-way attenuation, two-way path loss, ideal planar interface reflectivity and explicit omissions. Each scenario also reports its literature frequency beside the mission centre frequency, the percentage difference, and the model-minus-published attenuation difference. These comparisons expose frequency mismatch and equation/parameter differences; they are not a calibration and do not make a literature analogue representative of local soil.
 
 ## Critical limitations
 The current model omits finite cavity dimensions and shape, 3-D scattering, orientation, roughness, layered and laterally varying geology, incidence angle, polarization effects, antenna gain, range spreading, waveform, calibration, system noise, speckle, clutter, geolocation and SAR focusing. It cannot determine whether a signal reaches a satellite above its noise/clutter floor. The ideal planar interface is deliberately favourable and can substantially overstate the return from a small irregular cavity.
