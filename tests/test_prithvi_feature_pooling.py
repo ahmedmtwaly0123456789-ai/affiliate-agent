@@ -10,9 +10,11 @@ spec.loader.exec_module(module)
 
 
 class PrithviFeaturePoolingTests(unittest.TestCase):
-    def test_temporal_coordinates_use_one_based_julian_day(self):
+    def test_temporal_coordinates_use_zero_based_day_of_year(self):
         result = module.build_temporal_coordinates(["2025-01-01", "2025-12-31"])
-        self.assertEqual(result, [[2025, 1], [2025, 365]])
+        self.assertEqual(result, [[2025, 0], [2025, 364]])
+        leap = module.build_temporal_coordinates(["2024-12-31"])
+        self.assertEqual(leap, [[2024, 365]])
 
     def test_pool_batch_tokens_embedding(self):
         x = np.ones((1, 197, 192), dtype=np.float32)
