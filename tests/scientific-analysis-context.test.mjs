@@ -13,7 +13,7 @@ function invoke(body) {
     .then(() => ({ status: res.statusCode, body: JSON.parse(res.body) }));
 }
 
-test("analysis context retrieves cited scientific references and explicit limitations", () => {
+test("analysis context retrieves cited study findings and explicit limitations", () => {
   const result = buildScientificAnalysisContext({
     question: "Can L-band satellite radar identify a small buried cavity in desert terrain?",
     study_context: "Egypt, target area 100 square metres, desired depth 25 metres",
@@ -25,6 +25,8 @@ test("analysis context retrieves cited scientific references and explicit limita
   assert.ok(result.analysis_instructions.includes("Do not estimate or claim cavity depth"));
   assert.ok(result.analysis_instructions.includes("not observable with available satellite data"));
   assert.ok(result.references.every(item => item.id && item.title && item.limitations));
+  assert.ok(result.evidence_context.includes("scientific_content="));
+  assert.ok(result.references.some(item => item.abstract_summary || item.result));
 });
 
 test("ground and laboratory references remain context-only in analysis context", () => {
@@ -32,7 +34,38 @@ test("ground and laboratory references remain context-only in analysis context",
     question: "controlled laboratory SAR penetration in clay and sand"
   });
   const lab = result.references.find(item => item.id === "liu-2026-controlled-ls-penetration");
-  if (lab) assert.equal(lab.operational_satellite_evidence, false);
+  assert.ok(lab, "the laboratory study must remain available as physics context");
+  assert.equal(lab.operational_satellite_evidence, false);
+});
+
+test("aerial-only reviews are not counted as operational satellite evidence", () => {
+  const result = buildScientificAnalysisContext({
+    question: "aerial remote sensing archaeology review"
+  });
+  const aerialReview = result.references.find(item => item.id === "kaimaris-2024-aerial-archaeology-review");
+  assert.ok(aerialReview, "the aerial review must remain available as context");
+  assert.equal(aerialReview.operational_satellite_evidence, false);
+  assert.equal(aerialReview.use_class, "physics_or_validation_context_only");
+});
+
+test("explicit spaceborne contributions remain distinguishable in mixed-platform studies", () => {
+  const result = buildScientificAnalysisContext({
+    question: "WorldView satellite multispectral UAV buried archaeology"
+  });
+  const mixedStudy = result.references.find(item => item.id === "calleja-2018-buried-archaeology");
+  assert.ok(mixedStudy, "the mixed-platform study must remain retrievable");
+  assert.equal(mixedStudy.operational_satellite_evidence, true);
+  assert.match(mixedStudy.platform, /spaceborne/i);
+  assert.match(mixedStudy.limitations.join(" "), /UAV/i);
+});
+
+test("unsearchable retrieval queries are rejected while searchable empty results remain valid", () => {
+  assert.throws(() => buildScientificAnalysisContext({ question: "???" }), /searchable scientific term/);
+  const empty = buildScientificAnalysisContext({ question: "zzzzzzzzzz" });
+  assert.equal(empty.ok, true);
+  assert.equal(empty.references.length, 0);
+  assert.ok(empty.retrieval.registry_version);
+  assert.ok(empty.retrieval.total_records > 0);
 });
 
 test("analysis context validates required fields and bounded input", () => {
@@ -53,4 +86,6 @@ test("analysis context API returns a prompt package without claiming an AI run",
 test("analysis context API rejects invalid payloads", async () => {
   const response = await invoke({ question: "" });
   assert.equal(response.status, 400);
+  const unsearchable = await invoke({ question: "???" });
+  assert.equal(unsearchable.status, 400);
 });
