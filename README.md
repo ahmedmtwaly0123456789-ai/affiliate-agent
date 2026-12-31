@@ -57,3 +57,14 @@ python scripts/build-scientific-knowledge-index.py
 - The 2026 TerraSAR-X/Sentinel-1 fringe study reports a large subsidence area around a roughly 500 m diameter sinkhole (the diameter describes the sinkhole, not the subsidence footprint). Its 0.98/0.92 values are maximum weighted F1 scores across 12 interferograms; class-imbalance metrics are lower, and none of these scores transfer to a 100 m² target.
 - Mixed-platform studies retain explicit provenance for LiDAR, UAV, hydrochemical and field inputs; these are not operational satellite inputs in this project.
 - The Giza chamber interpretation is retained as an unverified hypothesis only; it is not a confirmed find or a training label. The provider-backed AI route is disabled by default and requires explicit external-processing consent and administrator authorization.
+
+## Small-target sampling policy (10 m × 10 m)
+
+The multispectral screening code distinguishes *having a native sample* from having enough samples for a multi-pixel statistical summary. A 10 m Sentinel-2 pixel may intersect a 10 m × 10 m target only once (or not at all, depending on grid alignment and geolocation). The pipeline therefore reports:
+- `not_observable`: zero valid native pixels intersect the target.
+- `single_native_pixel_context_only`: one valid native pixel; retained and reported, but not treated as a reliable target statistic.
+- `sparse_native_sampling_context_only`: 2–8 valid pixels; retained as limited context evidence, not a target-detection result.
+- `adequate_for_internal_summary_only`: at least 9 valid pixels; permits only an internal surface-statistics summary, not underground observability.
+
+The nine-pixel floor is a conservative software gate for a multi-pixel summary. It is **not** a universal remote-sensing law, a minimum for recording observations, or evidence that a 100 m² target is resolved. Native ground sampling, effective resolution, geolocation error, resampling history, and sensor point-spread characteristics must still be considered. Sentinel-1 GRD and HLS/Prithvi contextual embeddings do not become 10 m target-resolving data through resampling or cropping. No depth estimate or cavity probability is produced by this change.
+
