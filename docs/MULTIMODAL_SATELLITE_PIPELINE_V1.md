@@ -67,7 +67,7 @@ These are explicit next engineering stages, not silently assumed capabilities. T
 
 
 ## Sentinel-1 SLC InSAR discovery (new metadata-only stage)
-The temporal workflow now queries the Copernicus Data Space STAC collection `sentinel-1-slc` and records IW SLC scene metadata. It proposes candidate pairs only when exact acquisition times, relative orbit, orbit direction and VV polarization are compatible. Missing relative orbit metadata is never inferred from absolute orbit numbers.
+The temporal workflow now queries the Copernicus Data Space STAC collection `sentinel-1-slc` and records IW SLC scene metadata. It proposes candidate pairs only when exact acquisition times, relative orbit, orbit direction and VV polarization are compatible, with an initial 6–48 day temporal-baseline filter. This is a catalogue-screening heuristic, not a universal InSAR baseline criterion. Missing relative orbit metadata is never inferred from absolute orbit numbers.
 
 The output is a discovery report, not an InSAR result. Each pair retains a null perpendicular baseline and explicit false values for precise-orbit verification, co-registration, coherence assessment and interferogram generation. The next processor must verify SAFE product mode/swath/bursts, precise orbits, perpendicular baselines, TOPS/ESD co-registration, coherence, DEM phase removal, filtering, phase unwrapping, atmospheric/orbital corrections, network redundancy and reference stability.
 
