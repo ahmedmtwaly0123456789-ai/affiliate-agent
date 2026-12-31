@@ -1,0 +1,4 @@
+# Optional dependencies for Prithvi feature extraction only.
+# Install in a dedicated Python 3.11/3.12 environment; not required for Sentinel analysis.
+-r requirements-research.txt
+terratorch>=1.1
