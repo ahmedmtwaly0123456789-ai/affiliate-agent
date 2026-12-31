@@ -13,7 +13,7 @@ on:
       band_map:
         description: "1-based band mapping for B02,B03,B04,B08,B11"
         required: true
-        default: "B02=2,B03=3,B04=4,B08=8,B11=11"
+        default: "B02=1,B03=2,B04=3,B08=4,B11=5"
         type: string
 jobs:
   analyze:

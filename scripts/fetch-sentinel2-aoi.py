@@ -44,7 +44,18 @@ def square_bbox(latitude, longitude, side_m):
 def buffered_bbox(latitude, longitude, side_m, buffer_m):
     if not math.isfinite(buffer_m) or buffer_m < 0 or buffer_m > 1000:
         raise ValueError("BUFFER_METERS must be between 0 and 1000.")
-    return square_bbox(latitude, longitude, side_m + 2 * buffer_m)
+    lat, lon = float(latitude), float(longitude)
+    total_side = float(side_m) + 2 * buffer_m
+    if not math.isfinite(lat) or not -90 <= lat <= 90 or abs(lat) >= 89.9:
+        raise ValueError("CENTER_LAT is invalid for a buffered AOI.")
+    if not math.isfinite(lon) or not -180 <= lon <= 180:
+        raise ValueError("CENTER_LON must be between -180 and 180.")
+    if not math.isfinite(total_side) or total_side > 2100:
+        raise ValueError("Buffered AOI cannot exceed 2100 metres per side.")
+    half = total_side / 2
+    dy = half / 111320
+    dx = half / (111320 * math.cos(math.radians(lat)))
+    return [lon - dx, lat - dy, lon + dx, lat + dy]
 
 
 def get_token(client_id, client_secret):
