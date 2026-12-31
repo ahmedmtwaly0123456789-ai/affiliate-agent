@@ -123,6 +123,7 @@ jobs:
             multimodal-evidence-input.json
             multimodal-evidence-ledger.json
             sentinel1-slc-network.json
+            hyp3-insar-job-plan.json
             p*-anomaly-*.tif
             p*-anomaly-summary.json
             p*-sentinel*.tif
