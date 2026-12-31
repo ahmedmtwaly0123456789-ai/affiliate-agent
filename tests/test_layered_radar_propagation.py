@@ -1,11 +1,15 @@
 import importlib.util
+import json
+import math
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location(
-    "layered_radar", ROOT / "scripts" / "layered-radar-propagation.py"
-)
+SCRIPT = ROOT / "scripts" / "layered-radar-propagation.py"
+SPEC = importlib.util.spec_from_file_location("layered_radar", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
@@ -57,6 +61,43 @@ class LayeredRadarTests(unittest.TestCase):
     def test_output_never_claims_detection(self):
         result = MODULE.simulate_stack(1.2575e9, self.layers, 10)
         self.assertIn("not_satellite_echo", result["scientific_status"])
+
+    def test_extreme_frequency_rejected_as_value_error(self):
+        with self.assertRaises(ValueError):
+            MODULE.simulate_stack(1e308, [{"thickness_m": 1, "epsilon_real": 4,
+                "loss_tangent": 0.01}], 1)
+
+    def test_tiny_frequency_rejected_as_value_error(self):
+        with self.assertRaises(ValueError):
+            MODULE.simulate_stack(5e-324, [{"thickness_m": 1, "epsilon_real": 4,
+                "loss_tangent": 0.01}], 1)
+
+    def test_unrepresentable_integer_rejected_as_value_error(self):
+        with self.assertRaises(ValueError):
+            MODULE.simulate_stack(10**400, [{"thickness_m": 1, "epsilon_real": 4,
+                "loss_tangent": 0.01}], 1)
+
+    def test_many_layers_keep_finite_log_domain_return(self):
+        # Alternate impedance contrasts to create a very small, but non-zero,
+        # transmission product without multiplying it into underflow.
+        layers = [{"thickness_m": 0.001, "epsilon_real": 1.0 if i % 2 == 0 else 1e6,
+                   "loss_tangent": 0.0} for i in range(800)]
+        result = MODULE.simulate_stack(1e6, layers, 0.8,
+                                       target_epsilon_real=4.0)
+        self.assertIsNotNone(result["idealized_relative_interface_return_db"])
+        self.assertTrue(math.isfinite(result["idealized_relative_interface_return_db"]))
+
+    def test_cli_rejects_non_finite_derived_json(self):
+        config = {"frequency_hz": 1e308, "target_depth_m": 1,
+                  "layers": [{"thickness_m": 1, "epsilon_real": 4,
+                              "loss_tangent": 0.01}]}
+        with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8") as handle:
+            json.dump(config, handle)
+            handle.flush()
+            proc = subprocess.run([sys.executable, str(SCRIPT), "--input", handle.name],
+                                  capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn('"status": "invalid_input"', proc.stderr)
 
 if __name__ == "__main__":
     unittest.main()
