@@ -36,6 +36,7 @@ class SarRasterTests(unittest.TestCase):
             self.assertEqual(payload["target_sampling_status"], "single_native_pixel_context_only")
             self.assertIn("Only 1 valid target sample", payload["target_interpretation"])
             self.assertIn("VV_dB", payload["context_stats"])
+            self.assertEqual(payload["target_vs_context"], {})
 
 
 if __name__ == "__main__":
