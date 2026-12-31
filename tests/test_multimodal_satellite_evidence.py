@@ -47,7 +47,7 @@ class MultimodalEvidenceTests(unittest.TestCase):
         item["effective_resolution_m"] = None
         result = module.build_ledger({"observations": [item]})
         self.assertEqual(result["evidence_family_count"], 0)
-        self.assertEqual(result["rejected_observations"][0]["reason"], "missing_native_effective_resolution")
+        self.assertEqual(result["rejected_observations"][0]["reason"], "missing_core_fields:effective_resolution_m")
 
     def test_pixel_spacing_does_not_replace_effective_resolution(self):
         item = observation("optical", "Sentinel-2", "NDVI")
@@ -83,7 +83,8 @@ class MultimodalEvidenceTests(unittest.TestCase):
         item = observation("sar_backscatter", "Sentinel-1", "VV_dB")
         item["acquired_at"] = "2025-01-01T10:00:00"
         result = module.build_ledger({"observations": [item]})
-        self.assertEqual(result["evidence_family_count"], 0)
+        self.assertEqual(result["evidence_family_count"], 1)
+        self.assertEqual(result["evidence_families"]["sar_backscatter"]["observations"][0]["assessability_status"], "insufficient_metadata")
 
     def test_two_families_enable_surface_evidence_status_without_cavity_claim(self):
         result = module.build_ledger({"observations": [
