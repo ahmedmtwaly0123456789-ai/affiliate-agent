@@ -42,7 +42,7 @@ A confounder layer is not proof that the confounder caused the observation. It r
 ## Permitted result states
 
 - `comparable`: all comparability gates passed; this permits a descriptive comparison only.
-- `not_comparable`: one or more alignment, registration, processing or support requirements failed.
+- `not_comparable`: one or more alignment, registration or processing requirements failed. Spatial-support failures take precedence and must be labelled `not_observable`, not `not_comparable`.
 - `insufficient_evidence`: data exist but quality/uncertainty is inadequate.
 - `not_observable`: the target is below the sensor's defensible spatial support or sampling requirement.
 - `concordant_surface_only`: comparable surface indicators show a similar pattern; this is not independent subsurface confirmation.
