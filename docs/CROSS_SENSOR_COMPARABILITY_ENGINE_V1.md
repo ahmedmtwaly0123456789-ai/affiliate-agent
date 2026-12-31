@@ -24,7 +24,7 @@ A 10 m target against Sentinel-2 10 m native bands has about one resolution elem
 - Ye et al. (2021), DOI 10.3390/rs13050928: Sentinel-1/Sentinel-2 co-registration methodology.
 - Cigna et al. (2024), DOI 10.1080/10095020.2023.2223603: satellite SAR archaeological prospection and heritage monitoring.
 - Zhang et al. (2026), DOI 10.3390/rs18010073: optical-SAR fusion methods and modality complementarity.
-- Gupta (2026), DOI 10.1002/arp.70053: multitemporal Landsat, Sentinel-1, Sentinel-2 and TanDEM-X with AI for ancient levees/irrigation mapping in central Iraq; not deep cavity detection.
+- Buławka et al. (2026), DOI 10.1002/arp.70053: multitemporal Landsat, Sentinel-1, Sentinel-2 and TanDEM-X with AI for ancient levees/irrigation mapping in central Iraq; not deep cavity detection.
 
 These studies support registration, sensor quality and multisource workflow design. None demonstrates satellite-only detection of a <=100 m2 cavity at 20-25 m depth.
 
