@@ -80,7 +80,11 @@ jobs:
           python scripts/run-temporal-aoi.py --center-lat "$CENTER_LAT" --center-lon "$CENTER_LON" --side-meters "$SIDE_METERS" --buffer-meters "$BUFFER_METERS" --start-date "$START_DATE" --end-date "$END_DATE" --interval-months "$INTERVAL_MONTHS" --max-periods 12 --output temporal-report.json
       - name: Assess temporal recurrence and sampling quality
         run: python scripts/temporal-evidence-quality.py --input temporal-report.json --output temporal-evidence-quality.json
-      - name: Build multimodal satellite evidence ledger\n        run: |\n          python scripts/prepare-multimodal-evidence.py --report temporal-report.json --quality temporal-evidence-quality.json --output multimodal-evidence-input.json\n          python scripts/multimodal-satellite-evidence.py --input multimodal-evidence-input.json --output multimodal-evidence-ledger.json\n      - name: Persist temporal observations
+      - name: Build multimodal satellite evidence ledger
+        run: |
+          python scripts/prepare-multimodal-evidence.py --report temporal-report.json --quality temporal-evidence-quality.json --output multimodal-evidence-input.json
+          python scripts/multimodal-satellite-evidence.py --input multimodal-evidence-input.json --output multimodal-evidence-ledger.json
+      - name: Persist temporal observations
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           AREA_COUNTRY_CODE: ${{ inputs.country_code }}
