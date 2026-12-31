@@ -1,0 +1,30 @@
+import ast
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "extract-prithvi-features.py"
+REGISTRY = ROOT / "satellite" / "models" / "registry.json"
+
+class PrithviPipelineContractTests(unittest.TestCase):
+    def test_extractor_is_valid_python_without_optional_ml_imports(self):
+        ast.parse(SCRIPT.read_text(encoding="utf-8"))
+
+    def test_registry_has_one_prithvi_entry_and_explicit_context_only_status(self):
+        registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+        models = [m for m in registry["models"] if m["id"] == "prithvi-eo-2.0-tiny-tl"]
+        self.assertEqual(len(models), 1)
+        self.assertEqual(models[0]["status"], "feature_extractor_implemented_not_run")
+        self.assertIn("scripts/extract-prithvi-features.py", models[0]["inference_script"])
+
+    def test_pipeline_requires_hls_not_sentinel2_and_native_context(self):
+        source = SCRIPT.read_text(encoding="utf-8")
+        self.assertIn('BANDS=["B02","B03","B04","B05","B06","B07"]', source)
+        self.assertIn("PATCH=224", source)
+        self.assertIn("Exactly four HLS frames", source)
+        self.assertIn("native 30 m", source.lower())
+        self.assertIn("not a cavity probability", source)
+
+if __name__ == "__main__":
+    unittest.main()

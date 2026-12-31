@@ -18,12 +18,13 @@
         "location"
       ],
       "pretraining_data": "NASA HLS V2; 30 m granularity; six optical bands",
-      "input_requirements": "Six HLS-compatible optical bands in Blue, Green, Red, Narrow NIR, SWIR1, SWIR2 order; 30 m source scale; temporal and location embeddings.",
+      "input_requirements": "Four chronological HLS V2 frames; six bands B02,B03,B04,B05,B06,B07; native 30 m; checkpoint-compatible scaled reflectance; aligned 224x224 context; time and location metadata.",
       "intended_use": "Feature extraction and transfer learning for surface Earth-observation tasks",
       "fit_for_100m2": "contextual_features_only; cannot resolve the target footprint",
-      "status": "candidate",
-      "license_review": "license_identified; task_and_weights_review_pending",
-      "notes": "Tiny variant selected for lower compute footprint; contextual model, not a cavity detector."
+      "status": "feature_extractor_implemented_not_run",
+      "license_review": "Apache-2.0 model card; runtime dependencies and task suitability remain under review",
+      "notes": "Contextual embeddings only. 224x224 at 30 m covers about 6.72 km square; unsuitable for resolving a 100 m2 target.",
+      "inference_script": "scripts/extract-prithvi-features.py"
     },
     {
       "id": "croma-base",
@@ -57,23 +58,6 @@
       "fit_for_100m2": "contextual_features_only; no subsurface labels or cavity-specific training",
       "status": "candidate",
       "license_review": "pending"
-    },
-    {
-      "id": "croma-base",
-      "repository": "https://github.com/antofuller/CROMA",
-      "checkpoint": "https://huggingface.co/antofuller/CROMA/resolve/main/CROMA_base.pt",
-      "license": "MIT repository; checkpoint terms require separate verification",
-      "modalities": [
-        "sentinel-1-sar",
-        "sentinel-2-optical",
-        "joint"
-      ],
-      "pretraining_data": "Sentinel-1 and Sentinel-2",
-      "input_requirements": "Two SAR channels plus twelve optical channels; default 120 x 120 pixel patch",
-      "intended_use": "Joint optical-radar representation extraction",
-      "fit_for_100m2": "contextual_features_only; patch much larger than target",
-      "status": "candidate",
-      "license_review": "repository MIT identified; checkpoint terms pending"
     }
   ]
 }
