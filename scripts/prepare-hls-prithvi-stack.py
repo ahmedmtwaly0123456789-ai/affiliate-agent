@@ -206,7 +206,14 @@ def _prepare_impl(manifest_path, latitude, longitude, output_dir):
 
 def prepare(manifest_path, latitude=None, longitude=None, output_dir="prithvi-inputs"):
     token = os.environ.get("EARTHDATA_TOKEN")
-    options = {"GDAL_HTTP_HEADERS": f"Authorization: Bearer {token}"} if token else {}
+    options = {
+        "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR",
+        "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif",
+        "GDAL_HTTP_MAX_RETRY": "3",
+        "GDAL_HTTP_RETRY_DELAY": "2"
+    }
+    if token:
+        options["GDAL_HTTP_HEADERS"] = f"Authorization: Bearer {token}"
     with rasterio.Env(**options):
         return _prepare_impl(manifest_path, latitude, longitude, output_dir)
 
