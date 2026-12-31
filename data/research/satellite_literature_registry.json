@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.8",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection.",
+  "schema_version": "1.9",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -2486,6 +2486,255 @@
       "retrieved_full_text_into_repo": false,
       "citation_required": true,
       "license": "CC BY; full text not ingested into repository"
+    },
+    {
+      "id": "sommervold-2023-sar-optical-registration",
+      "year": 2023,
+      "title": "A Survey on SAR and Optical Satellite Image Registration",
+      "authors": [
+        "Oscar Sommervold",
+        "Michele Gazzea",
+        "Reza Arghandeh"
+      ],
+      "doi": "10.3390/rs15030850",
+      "platform": "spaceborne",
+      "sensor": "SAR and optical satellite imagery",
+      "region": "Study region as reported by source",
+      "target": "cross-sensor image registration",
+      "evidence_class": "review",
+      "result": "Reviews feature detection, matching, transformation and alignment challenges between SAR and optical imagery.",
+      "limitations": [
+        "Registration is difficult due to modality-specific geometry and radiometry",
+        "Not a cavity-detection study"
+      ],
+      "integration_tags": [
+        "sar_optical_registration",
+        "co_registration",
+        "multi_sensor_quality"
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/rs15030850",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports satellite surface-feature analysis and sensor-aware workflow design only; does not validate deep cavity detection."
+      ]
+    },
+    {
+      "id": "ye-2021-sentinel1-sentinel2-coregistration",
+      "year": 2021,
+      "title": "Improving Co-Registration for Sentinel-1 SAR and Sentinel-2 Optical Images",
+      "authors": [
+        "Yuanxin Ye",
+        "Chao Yang",
+        "Bai Zhu",
+        "Liang Zhou",
+        "Youquan He",
+        "Huarong Jia"
+      ],
+      "doi": "10.3390/rs13050928",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 SAR and Sentinel-2 optical",
+      "region": "Study region as reported by source",
+      "target": "cross-sensor co-registration",
+      "evidence_class": "measured",
+      "result": "Presents a method to improve spatial alignment between Sentinel-1 and Sentinel-2 imagery.",
+      "limitations": [
+        "Method-specific; no universal tolerance for every product or terrain",
+        "No subsurface target validation"
+      ],
+      "integration_tags": [
+        "sentinel1_sentinel2",
+        "co_registration",
+        "image_registration"
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/rs13050928",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports satellite surface-feature analysis and sensor-aware workflow design only; does not validate deep cavity detection."
+      ]
+    },
+    {
+      "id": "cigna-2024-satellite-sar-archaeology",
+      "year": 2024,
+      "title": "Exploiting satellite SAR for archaeological prospection and heritage site protection",
+      "authors": [
+        "Francesca Cigna",
+        "Timo Balz",
+        "Deodato Tapete",
+        "Gino Caspari",
+        "Bihong Fu",
+        "Michele Abballe",
+        "Haonan Jiang"
+      ],
+      "doi": "10.1080/10095020.2023.2223603",
+      "platform": "spaceborne",
+      "sensor": "Satellite SAR with optical context",
+      "region": "Study region as reported by source",
+      "target": "archaeological prospection and heritage monitoring",
+      "evidence_class": "review",
+      "result": "Reviews satellite SAR opportunities using new sensors, imaging modes, large datasets and automated analysis.",
+      "limitations": [
+        "Archaeological surface/landscape evidence is not deep-cavity detection",
+        "Transferability depends on sensor and site conditions"
+      ],
+      "integration_tags": [
+        "satellite_archaeology",
+        "sar",
+        "heritage_monitoring",
+        "automated_analysis"
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1080/10095020.2023.2223603",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports satellite surface-feature analysis and sensor-aware workflow design only; does not validate deep cavity detection."
+      ]
+    },
+    {
+      "id": "zhang-2026-optical-sar-fusion-review",
+      "year": 2026,
+      "title": "Optical and SAR Image Fusion: A Review of Theories, Methods, and Applications",
+      "authors": [
+        "Ruyi Zhang",
+        "Yi Yang",
+        "Zhuoxuan Li",
+        "Peixuan Li",
+        "Haipeng Wang"
+      ],
+      "doi": "10.3390/rs18010073",
+      "platform": "spaceborne",
+      "sensor": "Optical and SAR satellite imagery",
+      "region": "Study region as reported by source",
+      "target": "optical-SAR data fusion",
+      "evidence_class": "review",
+      "result": "Reviews optical-SAR complementarity, fusion methods, open data and code resources, and development trends.",
+      "limitations": [
+        "Fusion does not make distinct physical observables interchangeable",
+        "Not a cavity detection validation"
+      ],
+      "integration_tags": [
+        "optical_sar_fusion",
+        "multi_sensor_quality",
+        "sensor_complementarity"
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/rs18010073",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports satellite surface-feature analysis and sensor-aware workflow design only; does not validate deep cavity detection."
+      ]
+    },
+    {
+      "id": "gupta-2026-multitemporal-ai-ancient-levees",
+      "year": 2026,
+      "title": "Leveraging Big Multitemporal Multisource Satellite Data and Artificial Intelligence for the Detection of Complex and Invisible Features: The Case of Extensive Irrigation Mapping",
+      "authors": [
+        "Ekta Gupta"
+      ],
+      "doi": "10.1002/arp.70053",
+      "platform": "spaceborne",
+      "sensor": "Landsat 5, Sentinel-1, Sentinel-2, TanDEM-X",
+      "region": "Central Iraq, Mesopotamia",
+      "target": "ancient levees and irrigation features",
+      "evidence_class": "inferred",
+      "result": "Uses multitemporal multisource satellite data and instance segmentation to map ancient levees and irrigation features in central Iraq.",
+      "limitations": [
+        "Levee/canal mapping is not isolated cavity detection",
+        "Does not establish depth or cavity size"
+      ],
+      "integration_tags": [
+        "multitemporal_satellite",
+        "multisensor_ai",
+        "archaeological_landscape",
+        "mesopotamia"
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1002/arp.70053",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports satellite surface-feature analysis and sensor-aware workflow design only; does not validate deep cavity detection."
+      ]
+    },
+    {
+      "id": "chiricallo-2026-deep-learning-sar-tells",
+      "year": 2026,
+      "title": "Deep Learning Enables the Automatic Mapping of Tell Sites on Satellite Synthetic Aperture Radar Products",
+      "authors": [
+        "Elena Chiricallo",
+        "Giulio Poggi",
+        "Sara Ferro",
+        "Sebastiano Vascon",
+        "Arianna Traviglia"
+      ],
+      "doi": "10.3390/rs18132255",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 SAR and Copernicus DEM",
+      "region": "Study region as reported by source",
+      "target": "archaeological settlement mounds",
+      "evidence_class": "inferred",
+      "result": "Uses YOLOv8-Seg on Sentinel-1 SAR and DEM to segment settlement mounds in Iraq with a transfer test in Iran.",
+      "limitations": [
+        "Detects surface settlement mounds, not underground cavities",
+        "Metrics cannot transfer to deep small targets",
+        "Regional fine-tuning was needed"
+      ],
+      "integration_tags": [
+        "deep_learning",
+        "sentinel1",
+        "archaeological_mapping",
+        "transfer_learning"
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.3390/rs18132255",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports satellite surface-feature analysis and sensor-aware workflow design only; does not validate deep cavity detection."
+      ]
+    },
+    {
+      "id": "kucukdemirci-2025-satellite-sinkhole-densenet",
+      "year": 2025,
+      "title": "AI-based spatiotemporal analysis of sinkhole-related surface depressions in Karapınar, Türkiye using satellite imagery",
+      "authors": [
+        "Melda Küçükdemirci"
+      ],
+      "doi": "10.1088/2051-672X/ae1c55",
+      "platform": "spaceborne",
+      "sensor": "Planet satellite imagery",
+      "region": "Study region as reported by source",
+      "target": "surface sinkhole-related depressions",
+      "evidence_class": "inferred",
+      "result": "Fine-tunes DenseNet201 on multiyear Planet imagery for surface sinkhole-feature recognition; reports 88% training/validation accuracy and six additional candidate patches.",
+      "limitations": [
+        "Targets visible surface depressions, not hidden cavities before surface expression",
+        "Training/validation accuracy is not independent field-wide sensitivity"
+      ],
+      "integration_tags": [
+        "sinkhole_surface",
+        "deep_learning",
+        "multitemporal_satellite"
+      ],
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1088/2051-672X/ae1c55",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports satellite surface-feature analysis and sensor-aware workflow design only; does not validate deep cavity detection."
+      ]
     }
   ],
   "knowledge_policy": {
