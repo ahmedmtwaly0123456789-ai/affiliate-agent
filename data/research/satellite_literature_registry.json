@@ -3563,6 +3563,11 @@
       "citation_required": true,
       "use_in_system": [
         "Use as a design reference for urban land-cover chronology and deformation context; do not use its subsidence result as a cavity label."
+      ],
+      "abstract_summary": "Historical optical and radar satellite imagery mapped substantial urban expansion around Giza from 1965 to 2019; Sentinel-1 SLC interferometric analysis reported localized surface subsidence and discussed groundwater/land-use context.",
+      "methodology": [],
+      "key_findings": [
+        "Historical optical and radar satellite imagery mapped substantial urban expansion around Giza from 1965 to 2019; Sentinel-1 SLC interferometric analysis reported localized surface subsidence and discussed groundwater/land-use context."
       ]
     },
     {
@@ -3602,6 +3607,11 @@
       "citation_required": true,
       "use_in_system": [
         "Use historical satellite imagery to reconstruct pre-construction surface context and identify disturbance chronology; keep all ground-based methods as validation-only literature."
+      ],
+      "abstract_summary": "Historical CORONA imagery and contrast/brightness enhancement helped reveal a rectangular enclosure feature at Tell Tebilla; older imagery retained evidence before later disturbance by modern construction.",
+      "methodology": [],
+      "key_findings": [
+        "Historical CORONA imagery and contrast/brightness enhancement helped reveal a rectangular enclosure feature at Tell Tebilla; older imagery retained evidence before later disturbance by modern construction."
       ]
     },
     {
@@ -3651,6 +3661,11 @@
       "citation_required": true,
       "use_in_system": [
         "Use as a cautionary case on thermal/salinity ambiguity and complex overlapping urban/archaeological targets; exclude ERT and magnetics from operational inputs."
+      ],
+      "abstract_summary": "Integrated satellite, thermal, magnetic and resistivity evidence with excavation recovered buried architectural remains; the authors report that salinity, weak physical contrasts and overlapping features made interpretation difficult.",
+      "methodology": [],
+      "key_findings": [
+        "Integrated satellite, thermal, magnetic and resistivity evidence with excavation recovered buried architectural remains; the authors report that salinity, weak physical contrasts and overlapping features made interpretation difficult."
       ]
     },
     {
@@ -3696,6 +3711,11 @@
       "citation_required": true,
       "use_in_system": [
         "Reuse candidate feature-engineering ideas only after urban-specific transfer tests; enforce the paper's dry/bare/shallow context boundary."
+      ],
+      "abstract_summary": "Combined L-band SAR, very-high-resolution optical imagery, PCA, spectral ratios, SAR statistics, clustering and geospatial ML to identify candidate archaeological zones; interpretation used prior archaeological work and field geological/geomorphological checks.",
+      "methodology": [],
+      "key_findings": [
+        "Combined L-band SAR, very-high-resolution optical imagery, PCA, spectral ratios, SAR statistics, clustering and geospatial ML to identify candidate archaeological zones; interpretation used prior archaeological work and field geological/geomorphological checks."
       ]
     },
     {
@@ -3742,6 +3762,11 @@
       "citation_required": true,
       "use_in_system": [
         "Evaluate NL-SAR as an optional speckle-aware preprocessing baseline for licensed VHR SAR; keep the output as a surface anomaly only."
+      ],
+      "abstract_summary": "Non-local SAR speckle reduction enhanced subtle high-resolution radar features and helped identify archaeological fortification features; GPS-based field survey and ground-truth data confirmed the interpretation.",
+      "methodology": [],
+      "key_findings": [
+        "Non-local SAR speckle reduction enhanced subtle high-resolution radar features and helped identify archaeological fortification features; GPS-based field survey and ground-truth data confirmed the interpretation."
       ]
     },
     {
@@ -3783,6 +3808,11 @@
       "citation_required": true,
       "use_in_system": [
         "Use as primary design reference for residential PS-InSAR time-series, ascending/descending geometry and explicit validation separation."
+      ],
+      "abstract_summary": "Time-series PS-InSAR using ascending and descending Sentinel-1 observations monitored deformation along a tunnel excavation path; coherent scatterers in residential built-up areas enabled analysis, and results were compared with levelling and construction timing.",
+      "methodology": [],
+      "key_findings": [
+        "Time-series PS-InSAR using ascending and descending Sentinel-1 observations monitored deformation along a tunnel excavation path; coherent scatterers in residential built-up areas enabled analysis, and results were compared with levelling and construction timing."
       ]
     },
     {
@@ -3828,6 +3858,11 @@
       "citation_required": true,
       "use_in_system": [
         "Use as an urban confounder and time-series monitoring reference; do not train a void classifier from its deformation polygons."
+      ],
+      "abstract_summary": "PS-InSAR time series mapped a localized subsidence trough associated with tunnel construction; the study reports LOS velocity above 40 mm/year and cumulative displacement around 200 mm, with dewatering and consolidation of compressible soils as key causes.",
+      "methodology": [],
+      "key_findings": [
+        "PS-InSAR time series mapped a localized subsidence trough associated with tunnel construction; the study reports LOS velocity above 40 mm/year and cumulative displacement around 200 mm, with dewatering and consolidation of compressible soils as key causes."
       ]
     },
     {
@@ -3867,6 +3902,11 @@
       "citation_required": true,
       "use_in_system": [
         "Use to define Nile Delta urban subsidence confounders and region-specific interpretation rules."
+      ],
+      "abstract_summary": "Analysed 144 Sentinel-1 images and approximately 2,900 interferograms between 2015 and 2019; identified urban loading, natural compaction and groundwater abstraction as major subsidence mechanisms.",
+      "methodology": [],
+      "key_findings": [
+        "Analysed 144 Sentinel-1 images and approximately 2,900 interferograms between 2015 and 2019; identified urban loading, natural compaction and groundwater abstraction as major subsidence mechanisms."
       ]
     },
     {
@@ -3906,6 +3946,11 @@
       "citation_required": true,
       "use_in_system": [
         "Use as a negative-evidence reference: lack of InSAR deformation cannot rule out a void or sinkhole."
+      ],
+      "abstract_summary": "Compared three DInSAR displacement maps with a comprehensive sinkhole inventory; detected some previously un-inventoried sinkholes and revised activity status for some known features.",
+      "methodology": [],
+      "key_findings": [
+        "Compared three DInSAR displacement maps with a comprehensive sinkhole inventory; detected some previously un-inventoried sinkholes and revised activity status for some known features."
       ]
     }
   ],
