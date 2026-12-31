@@ -54,20 +54,25 @@ test("Sentinel-1 wavelet InSAR study is classified as surface deformation, not c
   assert.ok(study.limitations.some(x => x.includes("not cavity geometry")));
 });
 
-test("2026 Dead Sea InSAR U-Net study is retrieved as surface-subsidence segmentation", () => {
-  const result = searchScientificKnowledge("Dead Sea Sentinel InSAR wrapped interferogram U-Net subsidence segmentation", {limit:8});
+test("2026 Dead Sea U-Net study preserves TerraSAR-X sensor and LiDAR auxiliary roles", () => {
+  const result = searchScientificKnowledge("Dead Sea TerraSAR-X X-band LiDAR elevation phase correction U-Net subsidence segmentation", {limit:8});
   const study = result.results.find(r => r.id === "dekel-2026-dead-sea-insar-unet");
   assert.ok(study);
   assert.equal(study.evidence_class, "modelled");
   assert.ok(study.limitations.some(x => x.includes("not a subsurface cavity")));
   assert.ok(study.limitations.some(x => x.includes("false positives")));
+  assert.ok(study.sensor.includes("TerraSAR-X"));
+  assert.ok(study.methodology.some(x => x.includes("elevation-phase correction")));
+  assert.ok(!study.integration_tags.includes("sentinel_insar"));
 });
 
-test("2026 cross-sensor fringe study retains large-target and transfer limitations", () => {
+test("2026 cross-sensor fringe study retains metric and target provenance", () => {
   const result = searchScientificKnowledge("TerraSAR-X Sentinel-1 interferogram U-Net CNN-LSTM sinkhole fringe", {limit:8});
   const study = result.results.find(r => r.id === "chang-2026-sar-fringe-deep-learning");
   assert.ok(study);
-  assert.ok(study.limitations.some(x => x.includes("500 m")));
+  assert.ok(study.limitations.some(x => x.includes("500 m diameter in the paper describes the sinkhole")));
+  assert.ok(study.limitations.some(x => x.includes("maximum test-set scores across 12 interferograms")));
+  assert.ok(study.key_findings.some(x => x.includes("0.92, 0.98 and 0.92")));
   assert.ok(study.limitations.some(x => x.includes("calibrated cavity detection probability")));
 });
 
