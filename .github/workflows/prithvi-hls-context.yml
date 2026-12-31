@@ -1,0 +1,124 @@
+name: Prithvi HLS Context
+
+on:
+  workflow_dispatch:
+    inputs:
+      center_lat:
+        description: WGS84 latitude of the context centre
+        required: true
+        type: string
+      center_lon:
+        description: WGS84 longitude of the context centre
+        required: true
+        type: string
+      start_date:
+        description: First HLS acquisition date (YYYY-MM-DD)
+        required: true
+        default: "2024-01-01"
+        type: string
+      end_date:
+        description: Last HLS acquisition date (YYYY-MM-DD)
+        required: true
+        default: "2026-12-31"
+        type: string
+      run_model:
+        description: Read HLS COG windows and run Prithvi (requires EARTHDATA_TOKEN secret)
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prithvi-hls-context-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  discover-and-optionally-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install research pipeline requirements
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-research.txt
+
+      - name: Compute 6.72 km context search bbox
+        run: |
+          python scripts/compute-hls-context-bbox.py \
+            --center-lat "\${{ inputs.center_lat }}" \
+            --center-lon "\${{ inputs.center_lon }}" \
+            --output hls-context-bbox.json
+          bbox="$(python -c 'import json; print(",".join(str(x) for x in json.load(open("hls-context-bbox.json"))["bbox_wgs84"]))')"
+          echo "HLS_CONTEXT_BBOX=$bbox" >> "$GITHUB_ENV"
+
+      - name: Discover HLS S30 scenes
+        run: |
+          python scripts/discover-hls-s30.py \
+            --bbox "$HLS_CONTEXT_BBOX" \
+            --start-date "\${{ inputs.start_date }}" \
+            --end-date "\${{ inputs.end_date }}" \
+            --center-lat "\${{ inputs.center_lat }}" \
+            --center-lon "\${{ inputs.center_lon }}" \
+            --output hls-s30-discovery.json \
+            --manifest-output hls-s30-manifest.json
+
+      - name: Require manifest and Earthdata token for model execution
+        if: \${{ inputs.run_model }}
+        env:
+          EARTHDATA_TOKEN: \${{ secrets.EARTHDATA_TOKEN }}
+        run: |
+          if [ ! -s hls-s30-manifest.json ]; then
+            echo "No four-date HLS S30 manifest was produced; refusing to run Prithvi."
+            exit 1
+          fi
+          if [ -z "$EARTHDATA_TOKEN" ]; then
+            echo "The EARTHDATA_TOKEN repository secret is required to read LP DAAC protected COG assets."
+            exit 1
+          fi
+
+      - name: Install CPU PyTorch and TerraTorch
+        if: \${{ inputs.run_model }}
+        run: |
+          python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "terratorch==1.2.17"
+
+      - name: Prepare HLS S30 context stacks with Fmask QA
+        if: \${{ inputs.run_model }}
+        env:
+          EARTHDATA_TOKEN: \${{ secrets.EARTHDATA_TOKEN }}
+        run: |
+          python scripts/prepare-hls-prithvi-stack.py \
+            --manifest hls-s30-manifest.json \
+            --output-dir prithvi-inputs
+
+      - name: Extract Prithvi contextual features
+        if: \${{ inputs.run_model }}
+        run: |
+          python scripts/extract-prithvi-features.py \
+            --input-manifest prithvi-inputs/prithvi-input-manifest.json \
+            --output-prefix prithvi-context
+
+      - name: Upload discovery and feature artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prithvi-hls-context-\${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            hls-context-bbox.json
+            hls-s30-discovery.json
+            hls-s30-manifest.json
+            prithvi-inputs/
+            prithvi-context.npz
+            prithvi-context.json
