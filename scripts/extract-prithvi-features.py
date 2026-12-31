@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract Prithvi-EO-2.0 tiny-TL contextual embeddings from four HLS L30 scenes.
+"""Extract Prithvi-EO-2.0 tiny-TL contextual embeddings from four HLS S30 scenes.
 
 Requires four chronological, aligned, native-30 m HLS V2 L30 six-band stacks
 (B02,B03,B04,B05,B06,B07) and matching single-band Fmask QA rasters.
@@ -39,11 +39,11 @@ def acquisition_date(path):
 
 
 def validate_file(path):
-    if "HLS.L30." not in os.path.basename(path).upper():
-        raise ValueError(f"Expected an HLS L30 stack (not S30): {path}")
+    if "HLS.S30." not in os.path.basename(path).upper():
+        raise ValueError(f"Expected an HLS S30 stack (not S30): {path}")
     with rasterio.open(path) as src:
         if src.count != 6:
-            raise ValueError(f"{path}: expected six HLS L30 bands, got {src.count}")
+            raise ValueError(f"{path}: expected six HLS S30 bands, got {src.count}")
         if src.crs is None:
             raise ValueError(f"{path}: missing CRS")
         if not (math.isclose(abs(src.res[0]), 30, abs_tol=1) and math.isclose(abs(src.res[1]), 30, abs_tol=1)):
@@ -59,8 +59,8 @@ def validate_file(path):
 
 
 def validate_qa_file(path, reference):
-    if "HLS.L30." not in os.path.basename(path).upper() or not os.path.basename(path).upper().endswith(".FMASK.TIF"):
-        raise ValueError(f"Expected a matching HLS L30 Fmask QA raster: {path}")
+    if "HLS.S30." not in os.path.basename(path).upper() or not os.path.basename(path).upper().endswith(".FMASK.TIF"):
+        raise ValueError(f"Expected a matching HLS S30 Fmask QA raster: {path}")
     with rasterio.open(path) as src:
         if src.count != 1:
             raise ValueError(f"{path}: Fmask must be a single-band raster")
@@ -81,7 +81,7 @@ def validate_qa_file(path, reference):
 
 def validate_stack(paths, qa_paths):
     if len(paths) != 4 or len(qa_paths) != 4:
-        raise ValueError("Exactly four HLS L30 reflectance stacks and four matching Fmask files are required.")
+        raise ValueError("Exactly four HLS S30 reflectance stacks and four matching Fmask files are required.")
     dates = [acquisition_date(path) for path in paths]
     qa_dates = [acquisition_date(path) for path in qa_paths]
     if dates != sorted(dates) or len(set(dates)) != 4:
@@ -221,7 +221,7 @@ def main():
     try:
         manifest = json.loads(open(args.input_manifest, encoding="utf-8").read())
         if manifest.get("status") != "hls_l30_prithvi_inputs_prepared":
-            raise ValueError("Input manifest is not a validated HLS L30 preparation output.")
+            raise ValueError("Input manifest is not a validated HLS S30 preparation output.")
         data_files = manifest.get("data_files", [])
         qa_files = manifest.get("qa_files", [])
         center = manifest.get("center_wgs84") or {}
