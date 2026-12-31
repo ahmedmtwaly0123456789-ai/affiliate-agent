@@ -305,3 +305,14 @@ test("Prithvi-EO-2.0 paper retrieves its HLS 30 m and no-cavity-validation limit
   assert.ok(study.limitations.some(x => x.includes("not underground cavity detection")));
   assert.ok(study.limitations.some(x => x.includes("30 m")));
 });
+
+
+test("HyP3 cloud processing reference preserves authentication, public-job and resolution limits", () => {
+  const result = searchScientificKnowledge("HyP3 ASF cloud SAR processing Sentinel-1 SLC Earthdata public job visibility free monthly credits", {limit:12});
+  const study = result.results.find(r => r.id === "hogenson-2020-hyp3-cloud-native-sar-processing");
+  assert.ok(study);
+  assert.equal(study.operational_satellite_evidence, false);
+  assert.ok(study.limitations.some(x => x.includes("publicly visible")));
+  assert.ok(study.limitations.some(x => x.includes("80 m effective resolution")));
+  assert.ok(study.use_in_system.some(x => x.includes("explicit approval")));
+});
