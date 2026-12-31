@@ -134,3 +134,38 @@ test("mixed-platform karst review is context-only, not satellite operational evi
   const satelliteOnly = searchScientificKnowledge("PRISMA systematic review karst remote sensing 56 studies", {limit:12, includeContext:false});
   assert.ok(!satelliteOnly.results.some(r => r.id === "karim-2026-systematic-karst-remote-sensing-review"));
 });
+
+
+test("2026 COSMO-SkyMed pre-failure study is satellite surface-deformation evidence, not cavity depth", () => {
+  const result = searchScientificKnowledge("COSMO-SkyMed X-band InSAR localized pre-failure deformation sinkhole Kazakhstan", {limit:12});
+  const study = result.results.find(r => r.id === "tyan-2026-cosmoskymed-prefailure-subsidence");
+  assert.ok(study);
+  assert.equal(study.operational_satellite_evidence, true);
+  assert.ok(study.limitations.some(x => x.includes("not direct cavity imaging")));
+  assert.ok(study.key_findings.some(x => x.includes("21.6 mm")));
+});
+
+test("2026 Sentinel-2 and GEDI karst paper is restricted to surficial reconnaissance", () => {
+  const result = searchScientificKnowledge("North Andros Bahamas Sentinel-2 GEDI karst dissolution holes SWIR", {limit:12});
+  const study = result.results.find(r => r.id === "ting-2026-andros-sentinel2-gedi-surface-karst");
+  assert.ok(study);
+  assert.equal(study.operational_satellite_evidence, true);
+  assert.ok(study.limitations.some(x => x.includes("surficial")));
+  assert.ok(study.limitations.some(x => x.includes("GEDI measures canopy")));
+});
+
+test("2026 L-band desert penetration result is not misrepresented as cavity depth", () => {
+  const result = searchScientificKnowledge("El Hage 2026 TanDEM-X ALOS PALSAR L-band penetration 2.38", {limit:12});
+  const study = result.results.find(r => r.id === "elhage-2026-x-l-band-desert-insar-dem-penetration");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not a direct measurement of a buried cavity depth")));
+  assert.ok(study.key_findings.some(x => x.includes("2.38")));
+});
+
+test("Siniyah SAR plus GPR study remains context-only", () => {
+  const result = searchScientificKnowledge("Siniyah Island L-band SAR tomography GPR 2.0 m", {limit:12});
+  const study = result.results.find(r => r.id === "santos-assuncao-2026-siniyah-sar-tomosar-gpr");
+  assert.ok(study);
+  assert.equal(study.operational_satellite_evidence, false);
+  assert.equal(study.use_class, "physics_or_validation_context_only");
+});
