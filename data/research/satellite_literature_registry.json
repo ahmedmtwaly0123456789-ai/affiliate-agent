@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset.",
   "policy": {
     "satellite_only_operational_inputs": true,
@@ -450,6 +450,391 @@
         "insar_timeseries"
       ],
       "url": "https://science.nasa.gov/mission/nisar/mission-overview/"
+    },
+    {
+      "id": "mansour-2024-farafra",
+      "year": 2024,
+      "title": "Validation of ALOS/PALSAR Subsurface Penetration Depth in Farafra Oasis as an Arid Region Based on Field Ground-Penetrating Radar Measurements",
+      "authors": [
+        "Khamis Mansour",
+        "Mohamed Abdel Zaher",
+        "Mohamed Al Deep",
+        "Noha Medhat",
+        "Shereen Ebrahim",
+        "Abbas Mohamed"
+      ],
+      "doi": "10.1007/s11220-024-00472-7",
+      "url": "https://doi.org/10.1007/s11220-024-00472-7",
+      "platform": "spaceborne plus independent field validation",
+      "sensor": "ALOS-1 PALSAR L-band full polarimetry; Landsat-7 ETM+ optical",
+      "region": "Farafra Oasis, Western Desert, Egypt",
+      "target": "buried geological structures beneath friable sand sheets",
+      "evidence_class": "measured",
+      "result": "The study reports comparison of L-band SAR interpretation with three 200 MHz GPR profiles in areas selected from high-backscatter patterns; it reports geological structures beneath sand sheets and correlation between SAR and GPR interpretations.",
+      "limitations": [
+        "GPR is validation in the paper only and is not an operational sensor in this project",
+        "The abstract reports several metres, not a 20–25 m target",
+        "Does not validate small isolated cavities or 100 m² voids",
+        "Transfer is conditional on Farafra geology, dry friable sand and acquisition conditions"
+      ],
+      "integration_tags": [
+        "egypt_case_study",
+        "farafra",
+        "polarimetry",
+        "surface_confounder",
+        "independent_validation"
+      ],
+      "abstract_summary": "A Farafra case study of ALOS-1 PALSAR L-band and Landsat-7 ETM+ interpretation, compared against three 200 MHz GPR profiles. The authors report correlation in delineating geological structures beneath sand sheets.",
+      "methodology": [
+        "ALOS-1 full-polarimetric HH/HV/VH/VV interpretation",
+        "Refined Lee filtering for speckle reduction",
+        "Optical Landsat-7 comparison to help distinguish surface and subsurface scattering",
+        "Three GPR profiles used by the authors for independent validation"
+      ],
+      "key_findings": [
+        "Dry friable sand sheets over limestone were considered favourable for L-band penetration",
+        "High-backscatter areas were selected for GPR comparison",
+        "SAR and GPR interpretations showed reported statistical correlation"
+      ],
+      "use_in_system": [
+        "Build a Farafra-specific case-study profile, not a global rule",
+        "Use surface optical context and polarization metadata as confounder controls",
+        "Store GPR only as a study's validation metadata; never as an operational input"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels"
+    },
+    {
+      "id": "liu-2026-controlled-ls-penetration",
+      "year": 2026,
+      "title": "Penetration Depth Investigation of L-Band and S-Band SAR Signals into Soils and Hard Ground Surfaces",
+      "authors": [
+        "Guanxin Liu",
+        "Wei Peng",
+        "Xiaoli Ding",
+        "Haiqiang Fu",
+        "Jun Zhu",
+        "Rong Zhao",
+        "Yang Liu",
+        "Songbo Wu"
+      ],
+      "doi": "10.3390/rs18152566",
+      "url": "https://doi.org/10.3390/rs18152566",
+      "platform": "ground-based laboratory experiment",
+      "sensor": "Ground-based L-band and S-band SAR with buried reflectors",
+      "region": "Controlled anechoic-chamber soil and hard-surface samples",
+      "target": "near-surface radar penetration in dry sand and clay",
+      "evidence_class": "measured",
+      "result": "Controlled chamber experiments report penetration ranges dependent on material and moisture, including substantially lower penetration in clay than dry sand.",
+      "limitations": [
+        "Ground-based controlled experiment, not a satellite observation",
+        "Reported depths are under one metre for tested samples and conditions",
+        "Cannot establish orbital sensitivity or deep cavity detection"
+      ],
+      "integration_tags": [
+        "radar_physics",
+        "dielectric_loss",
+        "moisture_sensitivity",
+        "laboratory_context"
+      ],
+      "abstract_summary": "A controlled ground-based SAR experiment measuring L- and S-band penetration into soil and hard ground samples using buried reflectors.",
+      "methodology": [
+        "Anechoic-chamber measurements",
+        "Ground-based SAR",
+        "Buried reflector targets",
+        "Comparisons across sand/clay moisture and hard-surface conditions"
+      ],
+      "key_findings": [
+        "Penetration is strongly dependent on soil type and moisture",
+        "Clay conditions reduce penetration relative to dry sand in the reported tests"
+      ],
+      "use_in_system": [
+        "Use as a bounded material-physics comparison only",
+        "Do not transfer laboratory depths to satellite systems",
+        "Use to stress-test material loss scenarios and moisture sensitivity"
+      ],
+      "training_use": "physics_context_only_not_satellite_training_labels"
+    },
+    {
+      "id": "chen-2015-sar-archaeology-review",
+      "year": 2015,
+      "title": "An overview of satellite synthetic aperture radar remote sensing in archaeology: From site detection to monitoring",
+      "authors": [
+        "F. Chen",
+        "et al."
+      ],
+      "doi": "10.1016/j.culher.2015.05.003",
+      "url": "https://doi.org/10.1016/j.culher.2015.05.003",
+      "platform": "spaceborne review",
+      "sensor": "Satellite SAR, including multitemporal amplitude approaches",
+      "region": "Global archaeological case studies",
+      "target": "surface and near-surface archaeological indicators",
+      "evidence_class": "modelled",
+      "result": "Reviews satellite SAR applications in archaeology and discusses damp marks, crop marks, soil moisture, vegetation and multitemporal acquisition windows.",
+      "limitations": [
+        "Archaeological proxies are not equivalent to geological cavities",
+        "Many effects are indirect and depend on soil, climate, vegetation and season",
+        "Review does not demonstrate 25 m cavity detection"
+      ],
+      "integration_tags": [
+        "review",
+        "sar_multitemporal",
+        "surface_confounder",
+        "moisture_proxy"
+      ],
+      "abstract_summary": "A review of satellite SAR applications from archaeological site detection to monitoring, emphasizing interacting mechanisms and multitemporal observations.",
+      "methodology": [
+        "Synthesis of satellite SAR case studies",
+        "Review of amplitude and temporal processing",
+        "Discussion of damp marks and crop marks"
+      ],
+      "key_findings": [
+        "Multitemporal SAR can be useful across vegetation growth cycles",
+        "Moisture changes may create indirect surface expressions of buried archaeological features",
+        "Acquisition timing and environmental conditions influence proxy visibility"
+      ],
+      "use_in_system": [
+        "Add seasonal and moisture context to interpretation",
+        "Require alternative surface explanations",
+        "Treat archaeological evidence as proxy methodology, not cavity labels"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels"
+    },
+    {
+      "id": "agapiou-2013-cropmark-window",
+      "year": 2013,
+      "title": "Optimum temporal and spectral window for monitoring crop marks over archaeological remains in the Mediterranean region",
+      "authors": [
+        "Athos Agapiou",
+        "Diofantos G. Hadjimitsis",
+        "Apostolos Sarris",
+        "Andreas Georgopoulos",
+        "Dimitrios D. Alexakis"
+      ],
+      "doi": "10.1016/j.jas.2012.10.036",
+      "url": "https://doi.org/10.1016/j.jas.2012.10.036",
+      "platform": "spaceborne optical remote sensing",
+      "sensor": "Multispectral satellite imagery",
+      "region": "Mediterranean archaeological sites",
+      "target": "vegetation crop marks associated with buried archaeological remains",
+      "evidence_class": "inferred",
+      "result": "Examines temporal and spectral conditions that enhance crop-mark visibility over buried archaeological features.",
+      "limitations": [
+        "Vegetation-mediated surface proxy only",
+        "Transfer to bare desert surfaces is poor without local evidence",
+        "No direct measurement of cavity geometry or depth"
+      ],
+      "integration_tags": [
+        "optical_surface_proxy",
+        "phenology",
+        "multitemporal",
+        "review_context"
+      ],
+      "abstract_summary": "Study of how crop-mark visibility varies with acquisition timing and spectral bands in Mediterranean archaeological settings.",
+      "methodology": [
+        "Multispectral imagery analysis",
+        "Comparison of temporal acquisition windows",
+        "Assessment of crop-mark spectral behaviour"
+      ],
+      "key_findings": [
+        "Crop-mark visibility changes with phenological stage",
+        "Optimal acquisition window and spectral response are context-dependent"
+      ],
+      "use_in_system": [
+        "Use only where vegetation exists and valid time-series optical data are available",
+        "Do not apply crop-mark logic to barren desert AOIs"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels"
+    },
+    {
+      "id": "breznik-2023-karst-water",
+      "year": 2023,
+      "title": "Water Dynamics Analysis in Karst Flood Areas Using Sentinel-1 Time Series",
+      "authors": [
+        "Jana Breznik",
+        "Krištof Oštir",
+        "Matjaž Ivačič",
+        "Gašper Rak"
+      ],
+      "doi": "10.3390/rs15153861",
+      "url": "https://doi.org/10.3390/rs15153861",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 SAR time series",
+      "region": "Karst flood areas",
+      "target": "surface water dynamics in karst terrain",
+      "evidence_class": "measured",
+      "result": "Assesses water bodies automatically detected from Sentinel-1 imagery for karst flood research.",
+      "limitations": [
+        "Surface water dynamics do not directly image underground cavities",
+        "Transfer depends on hydrology, land cover and climate",
+        "Not a depth-estimation study"
+      ],
+      "integration_tags": [
+        "sentinel1_timeseries",
+        "karst_hydrology",
+        "surface_proxy",
+        "water_dynamics"
+      ],
+      "abstract_summary": "Uses Sentinel-1 time series to assess automatically detected water bodies and surface water dynamics in karst flood areas.",
+      "methodology": [
+        "Sentinel-1 time-series processing",
+        "Automated water-body detection",
+        "Karst flood/water dynamics analysis"
+      ],
+      "key_findings": [
+        "SAR time series can monitor surface water dynamics in karst environments"
+      ],
+      "use_in_system": [
+        "Add water persistence and hydrological context where relevant",
+        "Use as a competing explanation for SAR/optical anomalies"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels"
+    },
+    {
+      "id": "guerrero-2021-sinkhole-insar",
+      "year": 2021,
+      "title": "The Detection of Active Sinkholes by Airborne Differential LiDAR DEMs and InSAR Cloud Computing Tools",
+      "authors": [
+        "Jesús Guerrero",
+        "Jorge Sevil",
+        "Gloria Desir",
+        "Francisco Gutiérrez",
+        "Ángel García Arnay",
+        "Jorge Pedro Galve",
+        "Cristina Reyes-Carmona"
+      ],
+      "doi": "10.3390/rs13163261",
+      "url": "https://doi.org/10.3390/rs13163261",
+      "platform": "spaceborne InSAR plus airborne LiDAR",
+      "sensor": "InSAR cloud processing and airborne differential LiDAR DEM",
+      "region": "Karst terrain",
+      "target": "active sinkhole-related surface deformation and topography",
+      "evidence_class": "measured",
+      "result": "Combines InSAR cloud tools and differential LiDAR DEMs to identify active sinkhole surface expressions.",
+      "limitations": [
+        "LiDAR is airborne and excluded from project operational inputs",
+        "InSAR detects surface deformation, not cavity interiors",
+        "Site-specific karst and deformation conditions"
+      ],
+      "integration_tags": [
+        "insar_sinkhole",
+        "surface_deformation",
+        "airborne_context_only",
+        "negative_evidence"
+      ],
+      "abstract_summary": "Study combining InSAR and airborne differential LiDAR DEMs for active sinkhole detection in karst terrain.",
+      "methodology": [
+        "InSAR cloud processing",
+        "Differential LiDAR DEM comparison",
+        "Sinkhole surface expression analysis"
+      ],
+      "key_findings": [
+        "Surface deformation and topographic change can support active sinkhole screening"
+      ],
+      "use_in_system": [
+        "Use InSAR time-series deformation only as an indirect surface indicator",
+        "Record LiDAR as study-only context and exclude from operational pipeline"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels"
+    },
+    {
+      "id": "kaimaris-2024-aerial-archaeology-review",
+      "year": 2024,
+      "title": "Aerial Remote Sensing Archaeology—A Short Review and Applications",
+      "authors": [
+        "Dimitris Kaimaris"
+      ],
+      "doi": "10.3390/land13070997",
+      "url": "https://doi.org/10.3390/land13070997",
+      "platform": "review of aerial and remote sensing archaeology",
+      "sensor": "Aerial imagery and remote sensing modalities",
+      "region": "Global archaeological examples",
+      "target": "surface marks over buried archaeological remains",
+      "evidence_class": "modelled",
+      "result": "Reviews image marks and remote-sensing approaches for archaeological prospection.",
+      "limitations": [
+        "Includes aerial platforms outside the project's satellite-only operating scope",
+        "Archaeological surface proxies are not deep cavity evidence"
+      ],
+      "integration_tags": [
+        "review",
+        "surface_proxy",
+        "platform_scope_filter"
+      ],
+      "abstract_summary": "A short review of aerial and remote sensing archaeology and the ways buried remains can produce visible marks.",
+      "methodology": [
+        "Review of imagery-based archaeological prospection",
+        "Categorization by image and sensor platform"
+      ],
+      "key_findings": [
+        "Buried archaeological remains may produce surface marks detectable in remote imagery",
+        "Platform and sensor distinctions matter"
+      ],
+      "use_in_system": [
+        "Use only for satellite-relevant proxy concepts after platform filtering",
+        "Exclude UAV/airborne-only operational recommendations"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels"
+    },
+    {
+      "id": "calleja-2018-buried-archaeology",
+      "year": 2018,
+      "title": "Detection of buried archaeological remains with the combined use of satellite multispectral data and UAV data",
+      "authors": [
+        "Javier F. Calleja",
+        "Otilia Requejo Pagés",
+        "Nelson Díaz-Álvarez",
+        "et al."
+      ],
+      "doi": "10.1016/j.jag.2018.07.023",
+      "url": "https://doi.org/10.1016/j.jag.2018.07.023",
+      "platform": "spaceborne plus UAV",
+      "sensor": "WorldView-2 multispectral plus UAV RGB/NIR/DSM",
+      "region": "Llanera, Spain",
+      "target": "buried archaeological remains expressed as crop and elevation marks",
+      "evidence_class": "measured",
+      "result": "The study reports an Archaeological Binary Map based on combined satellite multispectral and UAV data, with seven crop marks and in-situ GPR validation.",
+      "limitations": [
+        "UAV and GPR are not operational inputs in this project",
+        "Archaeological targets are not natural cavities",
+        "Surface proxies are context-dependent"
+      ],
+      "integration_tags": [
+        "optical_surface_proxy",
+        "uav_context_only",
+        "validation_context",
+        "cropmarks"
+      ],
+      "abstract_summary": "Combines WorldView-2 satellite multispectral imagery with UAV imagery and GPR validation to map archaeological crop/elevation marks.",
+      "methodology": [
+        "WorldView-2 multispectral imagery",
+        "UAV RGB/NIR and high-resolution surface model",
+        "Archaeological Binary Map",
+        "In-situ GPR validation"
+      ],
+      "key_findings": [
+        "Combined vegetation and microrelief marks can support buried archaeology mapping"
+      ],
+      "use_in_system": [
+        "Use satellite optical proxy concepts only, without UAV input",
+        "Record external validation method but never treat it as a satellite feature"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels"
     }
-  ]
+  ],
+  "knowledge_policy": {
+    "retrieval_augmented_reference": true,
+    "records_are_not_all_full_text": true,
+    "only_verified_or_discoverable_metadata": true,
+    "no_automatic_weight_training": true,
+    "no_synthetic_or_model_generated_ground_truth": true,
+    "require_citation_for_every_retrieved_claim": true,
+    "satellite_only_operational_filter": true,
+    "exclude_platforms": [
+      "ground-based",
+      "airborne",
+      "UAV",
+      "laboratory"
+    ],
+    "require_transferability_and_limitations": true
+  }
 }
