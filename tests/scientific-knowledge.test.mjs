@@ -68,7 +68,7 @@ test("2026 cross-sensor fringe study retains large-target and transfer limitatio
   const study = result.results.find(r => r.id === "chang-2026-sar-fringe-deep-learning");
   assert.ok(study);
   assert.ok(study.limitations.some(x => x.includes("500 m")));
-  assert.ok(study.limitations.some(x => x.includes("calibrated probability")));
+  assert.ok(study.limitations.some(x => x.includes("calibrated cavity detection probability")));
 });
 
 test("2026 Guimaras study is retained as a satellite InSAR negative result", () => {
