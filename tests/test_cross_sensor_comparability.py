@@ -19,6 +19,17 @@ class Tests(unittest.TestCase):
   self.assertEqual(m.assess_pair(a,b,48,3)["status"],"insufficient_evidence")
  def test_discordance_retained(self):
   self.assertEqual(m.assess_pair(obs("a","2025-01-01T10:00:00Z",2,1),obs("b","2025-01-02T10:00:00Z",2,-1),48,3)["status"],"discordant_surface_only")
+ def test_spatial_verdict_is_order_independent_when_one_resolution_is_missing(self):
+  unknown=obs("unknown","2025-01-01T10:00:00Z",2); unknown["effective_resolution_m"]=None
+  too_coarse=obs("coarse","2025-01-02T10:00:00Z",20)
+  self.assertEqual(m.assess_pair(unknown,too_coarse,48)["status"],"not_observable")
+  self.assertEqual(m.assess_pair(too_coarse,unknown,48)["status"],"not_observable")
+ def test_zero_hour_window_allows_exact_simultaneous_acquisitions(self):
+  a=obs("a","2025-01-01T10:00:00Z",2); b=obs("b","2025-01-01T10:00:00Z",2)
+  self.assertEqual(m.assess_pair(a,b,0,3)["status"],"concordant_surface_only")
+ def test_missing_registration_is_not_comparable(self):
+  a=obs("a","2025-01-01T10:00:00Z",2); b=obs("b","2025-01-02T10:00:00Z",2); b["registration_error_m"]=None
+  self.assertEqual(m.assess_pair(a,b,48,3)["status"],"not_comparable")
  def test_naive_timestamp_rejected(self):
   self.assertEqual(m.assess_pair(obs("a","2025-01-01T10:00:00",2),obs("b","2025-01-02T10:00:00Z",2),48,3)["status"],"not_comparable")
 if __name__=="__main__": unittest.main()
