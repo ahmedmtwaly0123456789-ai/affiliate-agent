@@ -44,7 +44,7 @@ def validate_scene(scene):
     for band, path in band_paths.items():
         name = os.path.basename(path).upper()
         if not name.startswith("HLS.S30.") or not name.endswith(f".{band}.TIF"):
-            raise ValueError(f"{path}: expected an HLS S30 {band} COG; S30 inputs are not accepted.")
+            raise ValueError(f"{path}: expected an HLS S30 {band} COG; L30 inputs are not accepted.")
         if date_token(path) != date.strftime("%Y%j"):
             raise ValueError(f"{path}: filename acquisition date does not match manifest date.")
     qa_name = os.path.basename(fmask_path).upper()
