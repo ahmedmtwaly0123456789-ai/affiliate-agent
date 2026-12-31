@@ -35,7 +35,7 @@ class PrepareHlsPrithviStackTests(unittest.TestCase):
             for band_index, band in enumerate(BANDS):
                 prefix = "HLS.S30.T36SAB."
                 if alter == "l30" and index == 0:
-                    prefix = "HLS.S30.T36SAB."
+                    prefix = "HLS.L30.T36SAB."
                 filename = f"{prefix}{token}T080000.v2.0.{band}.tif"
                 file_path = scene_dir / filename
                 profile = {
