@@ -2891,6 +2891,191 @@
       "use_in_system": [
         "Adopt its reproducible method-comparison pattern, PCA, anomaly detectors and clustering as candidate satellite-only modules; use Pléiades evaluation as satellite precedent and keep UAV tests context-only."
       ]
+    },
+    {
+      "id": "racetin-krtalic-2021-hyperspectral-anomaly-review",
+      "year": 2021,
+      "title": "Systematic Review of Anomaly Detection in Hyperspectral Remote Sensing Applications",
+      "authors": [
+        "Ivan Racetin",
+        "Andrija Krtalić"
+      ],
+      "doi": "10.3390/app11114878",
+      "platform": "Mixed-platform hyperspectral remote sensing literature",
+      "sensor": "Hyperspectral imagery; platform varies by cited study",
+      "region": "Multiple study regions",
+      "target": "Spectral anomaly detection methods and background modelling",
+      "evidence_class": "review",
+      "result": "Reviews RX and its variants, nearest-neighbour, kernel, subspace, clustering and representation-based anomaly detection methods for hyperspectral imagery.",
+      "limitations": [
+        "The review is primarily hyperspectral; Sentinel-2 is multispectral and has far fewer bands",
+        "Background heterogeneity, non-Gaussian tails, spatial correlation and false alarms affect transferability",
+        "Algorithm rankings in hyperspectral benchmarks do not establish performance on Sentinel-2 or underground cavities"
+      ],
+      "integration_tags": [
+        "rx",
+        "pca",
+        "anomaly_detection",
+        "background_model",
+        "clustering",
+        "false_alarm",
+        "hyperspectral"
+      ],
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.3390/app11114878",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use as algorithm-selection and limitations reference; do not transfer hyperspectral performance claims to five-band Sentinel-2 or cavity detection."
+      ]
+    },
+    {
+      "id": "biskra-2024-landsat-desertification-anomaly",
+      "year": 2024,
+      "title": "Detecting the signs of desertification with Landsat imagery: A semi-supervised anomaly detection approach",
+      "authors": [],
+      "doi": "10.1016/j.rineng.2024.102037",
+      "platform": "spaceborne",
+      "sensor": "Landsat multispectral imagery",
+      "region": "Biskra, Algeria",
+      "target": "Surface desertification indicators",
+      "evidence_class": "measured",
+      "result": "Compares One-Class SVM, Isolation Forest, Elliptic Envelope and Local Outlier Factor using multitemporal Landsat radiometric features; reports bootstrap confidence intervals and identifies One-Class SVM as strongest in that study.",
+      "limitations": [
+        "The target is desertification, not archaeology or cavities",
+        "The method uses non-desertified reference regions and site-specific training assumptions",
+        "Reported accuracy is not transferable to our AOI or subsurface target"
+      ],
+      "integration_tags": [
+        "landsat",
+        "one_class_svm",
+        "isolation_forest",
+        "lof",
+        "semi_supervised",
+        "desertification",
+        "surface_anomaly"
+      ],
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.1016/j.rineng.2024.102037",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports implementing these algorithms as separate surface-anomaly baselines; does not validate their use for cavity detection."
+      ]
+    },
+    {
+      "id": "goovaerts-2005-hyperspectral-local-cluster-anomaly",
+      "year": 2005,
+      "title": "Geostatistical and local cluster analysis of high resolution hyperspectral imagery for detection of anomalies",
+      "authors": [
+        "Pierre Goovaerts",
+        "Geoffrey M. Jacquez",
+        "Andrew Marcus"
+      ],
+      "doi": "10.1016/j.rse.2004.12.021",
+      "platform": "Platform not established from available bibliographic metadata",
+      "sensor": "High-resolution hyperspectral imagery",
+      "region": "Study region as reported by source",
+      "target": "Local spectral anomalies and spatial clusters",
+      "evidence_class": "measured",
+      "result": "Combines PCA, geostatistical filtering of noise and regional background, and local indicators of spatial autocorrelation to identify spatially clustered spectral anomalies.",
+      "limitations": [
+        "High-resolution hyperspectral data differ substantially from Sentinel-2 multispectral bands",
+        "Local spatial autocorrelation is descriptive and depends on neighborhood and scale choices",
+        "No underground cavity or depth validation"
+      ],
+      "integration_tags": [
+        "pca",
+        "geostatistics",
+        "lisa",
+        "local_spatial_autocorrelation",
+        "hyperspectral",
+        "anomaly_detection"
+      ],
+      "full_text_status": "abstract_and_bibliographic_metadata",
+      "full_text_url": "https://doi.org/10.1016/j.rse.2004.12.021",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Motivates a separate descriptive LISA layer alongside spectral anomalies, with no significance claim unless permutation testing is added."
+      ]
+    },
+    {
+      "id": "leichtle-2017-unsupervised-vhr-change-clustering",
+      "year": 2017,
+      "title": "Unsupervised change detection in VHR remote sensing imagery – an object-based clustering approach in a dynamic urban environment",
+      "authors": [
+        "Tobias Leichtle",
+        "Christian Geiß",
+        "Michael Wurm",
+        "Tobia Lakes",
+        "Hannes Taubenböck"
+      ],
+      "doi": "10.1016/j.jag.2016.08.010",
+      "platform": "spaceborne very-high-resolution imagery",
+      "sensor": "Very-high-resolution multispectral satellite imagery",
+      "region": "Dynamic urban environment",
+      "target": "Object-level surface changes and buildings",
+      "evidence_class": "measured",
+      "result": "Uses object-based difference features, PCA and K-means clustering for unsupervised change detection across very-high-resolution imagery.",
+      "limitations": [
+        "Very-high-resolution spatial detail is not comparable to Sentinel-1/2 sampling",
+        "Urban building changes differ from buried cavities",
+        "Object segmentation and registration quality affect transferability"
+      ],
+      "integration_tags": [
+        "pca",
+        "kmeans",
+        "unsupervised_change_detection",
+        "object_based",
+        "vhr_satellite"
+      ],
+      "full_text_status": "abstract_and_bibliographic_metadata",
+      "full_text_url": "https://doi.org/10.1016/j.jag.2016.08.010",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports a PCA plus clustering design precedent, but not direct parameter or accuracy transfer to coarse-resolution small AOIs."
+      ]
+    },
+    {
+      "id": "landsat-oli-2023-rx-gas-flaring",
+      "year": 2023,
+      "title": "Assessment of RXD Algorithm Capability for Gas Flaring Detection through OLI-SWIR Channels",
+      "authors": [],
+      "doi": "10.3390/su15065333",
+      "platform": "spaceborne",
+      "sensor": "Landsat 8 OLI SWIR",
+      "region": "Pars Special Economic Energy Zone, Iran",
+      "target": "Surface thermal and spectral gas-flaring anomalies",
+      "evidence_class": "measured",
+      "result": "Tests Reed-Xiaoli anomaly detection using Landsat OLI SWIR channels and reports spatially variable results with false positives linked to possible solar-radiation effects.",
+      "limitations": [
+        "Gas flares are bright thermal/spectral targets, unlike subtle archaeological surface proxies",
+        "False positives were observed and further recalibration was recommended",
+        "No cavity or depth validation"
+      ],
+      "integration_tags": [
+        "landsat",
+        "oli",
+        "swir",
+        "rx",
+        "gas_flaring",
+        "false_alarms",
+        "anomaly_detection"
+      ],
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.3390/su15065333",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Adds a satellite multispectral RX precedent and explicit false-positive warning; not a cavity detection precedent."
+      ]
     }
   ],
   "knowledge_policy": {
