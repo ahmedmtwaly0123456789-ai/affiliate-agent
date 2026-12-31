@@ -61,7 +61,14 @@ def read_bands(src, bbox, band_map):
     common = np.ones(data.shape[1:], dtype=bool)
     for name in ("B02", "B03", "B04", "B08", "B11"):
         common &= np.isfinite(bands[name])
-    return bands, common, transform, data.shape[1] * data.shape[2]
+    before = int(common.sum())
+    mask_stats = {"applied": False, "valid_pixels_before_mask": before}
+    if "SCL" in bands:
+        keep = np.isin(bands["SCL"], [2, 4, 5, 6, 7])
+        rejected = common & ~keep
+        common &= keep
+        mask_stats = {"applied": True, "source": "Sentinel-2 Scene Classification Layer", "excluded_classes": [0, 1, 3, 8, 9, 10, 11], "retained_classes": [2, 4, 5, 6, 7], "valid_pixels_before_mask": before, "valid_pixels_after_mask": int(common.sum()), "rejected_pixels": int(rejected.sum()), "mask_fraction": float(rejected.sum() / max(1, before))}
+    return bands, common, transform, data.shape[1] * data.shape[2], mask_stats
 
 
 def safe_ratio(a, b):
@@ -120,7 +127,7 @@ def analyze(path, bbox, band_map, min_pixels, target_bbox=None):
             raise ValueError("Input raster has no CRS.")
         if max(band_map.values()) > src.count:
             raise ValueError("A requested band index exceeds the raster band count.")
-        context_bands, context_common, transform, raster_pixels = read_bands(src, bbox, band_map)
+        context_bands, context_common, transform, raster_pixels, context_mask_stats = read_bands(src, bbox, band_map)
         context_count = int(context_common.sum())
         context_indices = make_indices(context_bands, context_common)
         result = {
@@ -129,6 +136,7 @@ def analyze(path, bbox, band_map, min_pixels, target_bbox=None):
             "context_bbox_wgs84": list(bbox),
             "raster_pixel_count_in_context": int(raster_pixels),
             "valid_context_pixels": context_count,
+            "cloud_shadow_mask": context_mask_stats,
             "pixel_area_in_source_units_squared": float(abs(transform.a * transform.e - transform.b * transform.d)),
             "minimum_context_pixels_required": min_pixels,
             "context_sampling_status": "adequate_for_summary" if context_count >= min_pixels else "insufficient_spatial_sampling",
@@ -136,13 +144,13 @@ def analyze(path, bbox, band_map, min_pixels, target_bbox=None):
             "scientific_limitations": [
                 "Indices describe optical surface reflectance only.",
                 "No underground object or depth is measured.",
-                "No cloud/shadow mask is applied by this baseline.",
+                "SCL cloud/shadow masking is applied when the input includes the SCL band; legacy five-band rasters are explicitly unmasked.",
                 "Context comparisons are exploratory surface anomalies, not cavity detections.",
                 "A 10 m target in a 10 m raster may contain only one pixel and cannot reveal internal shape.",
             ],
         }
         if target_bbox is not None:
-            target_bands, target_common, _, target_raster_pixels = read_bands(src, target_bbox, band_map)
+            target_bands, target_common, _, target_raster_pixels, target_mask_stats = read_bands(src, target_bbox, band_map)
             target_count = int(target_common.sum())
             target_indices = make_indices(target_bands, target_common)
             result["target_bbox_wgs84"] = list(target_bbox)
