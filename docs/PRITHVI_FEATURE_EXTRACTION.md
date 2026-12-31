@@ -58,7 +58,7 @@ The extractor saves token and pooled embeddings in NPZ plus a JSON provenance re
 - Ju et al. (2025), *The Harmonized Landsat and Sentinel-2 version 2.0 surface reflectance dataset*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2025.114723. HLS V2 harmonizes Landsat L30 and Sentinel-2 S30 at 30 m and distributes spectral bands plus Fmask QA as separate products.
 - Qiu et al. (2019), *Fmask 4.0: improved cloud and cloud shadow detection in Landsats 4–8 and Sentinel-2 imagery*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2019.05.024. HLS V2 uses Fmask 4.7; its own product documentation defines the V2 QA bit layout.
 - NASA HLS algorithms and data-products documentation: https://hls.gsfc.nasa.gov/algorithms/ and https://hls.gsfc.nasa.gov/data-products/.
-- Prithvi-EO-2.0-tiny-TL model card and config: https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-tiny-TL.
+- Szwarcman et al. (2026), *Prithvi-EO-2.0: A Versatile Multitemporal Foundation Model for Earth Observation Applications*, IEEE Transactions on Geoscience and Remote Sensing, DOI: 10.1109/TGRS.2025.3642610.\n- Prithvi-EO-2.0-tiny-TL model card, config and official S30 inference example: https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-tiny-TL.
 
 ## Current status
 The HLS stack adapter, Fmask decoder and QA-gated feature extractor are implemented and covered by software tests. No HLS scene stack has yet been supplied, the pretrained model has not been run in this repository, and no AOI-specific feature results exist. No training or fine-tuning is performed.
