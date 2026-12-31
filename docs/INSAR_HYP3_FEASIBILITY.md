@@ -57,6 +57,18 @@ The planner itself never submits jobs. A separate step is now available in the m
 
 NASA Earthdata bearer tokens are valid for 60 days. They must be stored only as a GitHub Actions secret, never in workflow inputs, manifests, logs or source code. HyP3 job metadata is publicly visible and can reveal the Sentinel-1 scenes and study-area coverage. Do not submit a sensitive AOI. The current workflow does not check the remaining account credit balance before submission; HyP3 rejects jobs if the account lacks credits, and the account should be checked before enabling submission.
 
+## Product retrieval and quality summary (new)
+A separate manual `Fetch ASF HyP3 InSAR results` workflow accepts a HyP3 job ID. It is download-disabled by default and requires `confirm_download=true` plus the `EARTHDATA_TOKEN` GitHub Actions secret. The script:
+- checks job status and expiration before downloading;
+- refuses unsafe filenames and ZIP path traversal;
+- extracts product archives safely;
+- reads raster metadata only on projected metre-based grids;
+- summarizes valid-pixel coverage, value ranges and means;
+- for coherence rasters, reports the fraction below 0.1, which is the documented HyP3 default coherence mask threshold used for phase unwrapping. This is descriptive only, not a project-calibrated quality score;
+- reads the effective output resolution from the HyP3 parameter metadata and marks the 1–10 m target as `not_observable_at_target_scale` when appropriate.
+
+The workflow does not estimate cavity probability or depth, and does not interpret surface deformation as proof of a cavity. It summarizes the complete downloaded raster products; target-footprint-specific sampling and multi-pair time-series inversion are not yet implemented. Products must be retrieved before their provider retention window expires.
+
 ## Integration boundary
 
 Current operational radar workflow:
