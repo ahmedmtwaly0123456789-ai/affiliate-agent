@@ -121,7 +121,11 @@ def prepare(manifest_path, latitude, longitude, output_dir):
         qa_out_path = out_dir / f"HLS.L30.{tile}.{token}.v2.0.Fmask.tif"
         with rasterio.open(band_paths["B02"]) as reference_band:
             profile = reference_band.profile.copy()
-            profile.update(driver="GTiff", count=6, compress="deflate", tiled=False)
+            profile.update(driver="GTiff", width=PATCH, height=PATCH,
+                           transform=reference_band.window_transform(window),
+                           count=6, compress="deflate", tiled=False)
+            profile.pop("blockxsize", None)
+            profile.pop("blockysize", None)
             stack = []
             for band in BANDS:
                 with rasterio.open(band_paths[band]) as src:
@@ -132,7 +136,11 @@ def prepare(manifest_path, latitude, longitude, output_dir):
                     dst.set_band_description(index, band)
         with rasterio.open(fmask_path) as qa_src:
             qa_profile = qa_src.profile.copy()
-            qa_profile.update(driver="GTiff", count=1, compress="deflate", tiled=False)
+            qa_profile.update(driver="GTiff", width=PATCH, height=PATCH,
+                              transform=qa_src.window_transform(window),
+                              count=1, compress="deflate", tiled=False)
+            qa_profile.pop("blockxsize", None)
+            qa_profile.pop("blockysize", None)
             qa_window = qa_src.read(1, window=window)
             with rasterio.open(qa_out_path, "w", **qa_profile) as qa_dst:
                 qa_dst.write(qa_window, 1)
