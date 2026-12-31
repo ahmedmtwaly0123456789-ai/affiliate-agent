@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.4",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence.",
+  "schema_version": "1.5",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -1554,6 +1554,254 @@
       "full_text_url": "https://www.techno-press.com/papers/7989",
       "retrieved_full_text_into_repo": false,
       "citation_required": true
+    },
+    {
+      "id": "dekel-2026-dead-sea-insar-unet",
+      "year": 2026,
+      "title": "Deep Learning Applied to Spaceborne SAR Interferometry for Detecting Sinkhole-Induced Land Subsidence Along the Dead Sea",
+      "authors": [
+        "Gali Dekel",
+        "Ran Novitsky Nof",
+        "Ron Sarafian",
+        "Yinon Rudich"
+      ],
+      "doi": "10.3390/rs18020211",
+      "url": "https://doi.org/10.3390/rs18020211",
+      "platform": "spaceborne satellite SAR interferometry with LiDAR masks and Geological Survey of Israel manually mapped reference polygons",
+      "sensor": "Wrapped Sentinel/spaceborne SAR interferograms; InSAR phase",
+      "region": "Dead Sea western shore, Israel",
+      "target": "sinkhole-related surface subsidence polygons in wrapped interferograms",
+      "evidence_class": "modelled",
+      "result": "A U-Net model segments sinkhole-associated subsidence patterns in wrapped InSAR interferograms. It uses manually mapped Geological Survey of Israel polygons as reference labels and LiDAR-derived masks for spatial restriction. The study evaluates random-patch, interferogram-level and spatial partition schemes, then reconstructs predictions over unseen interferograms.",
+      "limitations": [
+        "The target is surface subsidence expressed in interferometric phase, not a subsurface cavity or cavity depth",
+        "Reference labels are manually delineated subsidence polygons from the Geological Survey of Israel monitoring database; they are not direct labels of cavity geometry",
+        "The paper identifies false positives from non-sinkhole subsidence, anthropogenic activity, atmospheric signals, coastal soil compaction and water decorrelation",
+        "LiDAR is used for masks/reference context and is not an operational sensor in this satellite-only project",
+        "Dead Sea geology, infrastructure and deformation mechanisms are not automatically transferable to Egypt",
+        "Confidence maps and segmentation scores are model outputs, not calibrated probability of a hidden cavity"
+      ],
+      "integration_tags": [
+        "dead_sea",
+        "sentinel_insar",
+        "wrapped_interferogram",
+        "unet",
+        "surface_subsidence_segmentation",
+        "false_positive_analysis",
+        "spatial_generalization"
+      ],
+      "abstract_summary": "Open-access 2026 U-Net study segments sinkhole-related surface subsidence patterns in spaceborne SAR interferograms along the Dead Sea. Uses manually mapped GSI subsidence polygons and LiDAR masks; evaluates patch, interferogram and spatial generalization.",
+      "methodology": [
+        "U-Net segmentation of wrapped InSAR phase interferogram patches",
+        "Manual Geological Survey of Israel subsidence polygons used as training/evaluation reference masks",
+        "LiDAR-derived mask restricts the study region; it is not a satellite observation",
+        "Multiple partition schemes include random patches with/without overlap, random interferograms and spatial holdout",
+        "Full-range inference reconstruction across unseen interferograms with confidence thresholds"
+      ],
+      "key_findings": [
+        "The model can automate delineation of surface subsidence patterns in wrapped InSAR phase maps",
+        "The study explicitly documents false positives from non-sinkhole subsidence, anthropogenic signals, atmospheric effects, soil compaction and water decorrelation",
+        "Spatial and temporal partitioning is important for assessing generalization beyond overlapping training patches"
+      ],
+      "use_in_system": [
+        "High-priority reference for future satellite InSAR phase-pattern segmentation, subject to access to suitable interferogram stacks and labels",
+        "Adopt spatial and acquisition-level holdout tests to prevent leakage from overlapping patches",
+        "Implement explicit false-positive classes for atmosphere, water decorrelation, anthropogenic change and coastal compaction",
+        "Do not treat GSI surface-subsidence polygons as cavity ground truth or infer depth"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text_available_not_ingested",
+      "full_text_url": "https://www.mdpi.com/2072-4292/18/2/211",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "chang-2026-sar-fringe-deep-learning",
+      "year": 2026,
+      "title": "Detecting Sinkhole-Related Fringe Patterns in SAR Interferograms with Deep Learning",
+      "authors": [
+        "Ling Chang",
+        "Anurag Kulshrestha",
+        "Alfred Stein"
+      ],
+      "doi": "10.1080/01431161.2026.2749617",
+      "url": "https://doi.org/10.1080/01431161.2026.2749617",
+      "platform": "spaceborne satellite SAR (TerraSAR-X training imagery and Sentinel-1 evaluation imagery)",
+      "sensor": "X-band TerraSAR-X spotlight interferograms at 0.23 × 0.94 m and C-band Sentinel-1 interferograms at 20 × 5 m",
+      "region": "Wink, Texas, USA",
+      "target": "sinkhole-associated elliptical fringe patterns and large surface subsidence",
+      "evidence_class": "modelled",
+      "result": "The study trains U-Net and CNN-LSTM models on TerraSAR-X interferograms and evaluates on Sentinel-1 interferograms at a site with a roughly 500 m diameter sinkhole-related subsidence area. Reported weighted-average F1 scores are 0.98 for U-Net and 0.92 for CNN-LSTM; performance increased with more temporal epochs.",
+      "limitations": [
+        "The case study is a very large approximately 500 m diameter surface subsidence feature, not a 100 m² hidden cavity",
+        "The models detect interferometric fringe/deformation patterns, not the underground cavity itself",
+        "Training on TerraSAR-X and testing on Sentinel-1 is a sensor/domain transfer experiment; performance does not guarantee transfer to other geology, incidence geometry or acquisition conditions",
+        "The reported F1 scores are site/dataset-specific and do not represent calibrated cavity detection probability",
+        "Synthetic scale-space augmentation is not ground truth and must not be used as real cavity labels"
+      ],
+      "integration_tags": [
+        "wrapped_interferogram",
+        "unet",
+        "cnn_lstm",
+        "terrasarx",
+        "sentinel1",
+        "sensor_domain_transfer",
+        "temporal_epochs",
+        "sinkhole_fringe"
+      ],
+      "abstract_summary": "2026 peer-reviewed study using U-Net and CNN-LSTM to detect sinkhole-related fringe patterns in TerraSAR-X and Sentinel-1 interferograms near Wink, Texas. Reports weighted F1 0.98 and 0.92 respectively for a very large ~500 m diameter subsidence feature.",
+      "methodology": [
+        "Training examples extracted from real TerraSAR-X X-band spotlight interferograms at 0.23 × 0.94 m resolution",
+        "Scale-space augmentation using the XBBox extraction method",
+        "U-Net spatial modelling and CNN-LSTM spatiotemporal modelling",
+        "Evaluation on real Sentinel-1 C-band interferograms at 20 × 5 m resolution",
+        "Study used 13 TerraSAR-X and Sentinel-1 images acquired separately between April 2015 and March 2016"
+      ],
+      "key_findings": [
+        "U-Net achieved reported weighted-average F1 0.98 and CNN-LSTM 0.92 on the study evaluation",
+        "Detection performance increased with more temporal epochs in the input dataset",
+        "The study provides a valuable cross-sensor methodology but only for a large surface deformation feature"
+      ],
+      "use_in_system": [
+        "High-priority algorithmic reference for wrapped-interferogram pattern detection and cross-sensor domain transfer",
+        "Use acquisition-level and geographic holdouts; report sensor-specific performance separately",
+        "Apply observability gate: do not transfer the large-target F1 to tiny targets or small AOIs",
+        "Treat detected fringes as surface deformation candidates and enumerate non-sinkhole explanations"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text_available_not_ingested",
+      "full_text_url": "https://www.tandfonline.com/doi/full/10.1080/01431161.2026.2749617",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "CC BY"
+    },
+    {
+      "id": "aporto-2026-guimaras-insar",
+      "year": 2026,
+      "title": "Sinkhole Monitoring and Early Warning Detection in the Karst Landscapes of Guimaras Island, Philippines Using Interferometric Synthetic Aperture Radar (InSAR) Satellite Data",
+      "authors": [
+        "Laurelly Joyce A. Aporto",
+        "Luis Carlo S. Mabaquiao",
+        "Leonardo Miguel Garcia",
+        "Pia Franchesca R. Maralit",
+        "Mario G. Ugalino Jr.",
+        "Kim Elijah M. Aguilan",
+        "Jarence David D. Casisirano",
+        "Albert Francis P. Florin",
+        "Karlo Mark C. Tablang",
+        "Fatima Joy O. Pamittan",
+        "Dominic C. Fargas Jr.",
+        "Czar Jakiri S. Sarmiento"
+      ],
+      "doi": "10.5194/isprs-annals-X-5-W4-2025-43-2026",
+      "url": "https://doi.org/10.5194/isprs-annals-X-5-W4-2025-43-2026",
+      "platform": "spaceborne satellite",
+      "sensor": "Sentinel-1 InSAR and Persistent Scatterer Interferometry",
+      "region": "Guimaras Island, Philippines",
+      "target": "localized surface subsidence in karst terrain and potential sinkhole-related deformation",
+      "evidence_class": "inferred",
+      "result": "The study explores PSI-InSAR for monitoring ground displacement in karst areas of Guimaras Island. It reports limitations in sinkhole detection capability while finding the method effective for detecting localized subsidence in built-up areas.",
+      "limitations": [
+        "The authors explicitly report limitations in sinkhole detection capability",
+        "Surface displacement is not direct imaging of a cavity or measurement of depth",
+        "Built-up areas provide better persistent scatterers than vegetated or natural terrain",
+        "Karst and land-cover conditions differ from Egypt",
+        "Conference-annals study; do not overstate evidence beyond the reported abstract and paper"
+      ],
+      "integration_tags": [
+        "guimaras",
+        "sentinel1",
+        "psinsar",
+        "karst_subsidence",
+        "negative_result",
+        "built_up_scatterers",
+        "limitations"
+      ],
+      "abstract_summary": "2026 ISPRS Annals study explores Sentinel satellite PSI-InSAR for sinkhole monitoring in Guimaras Island. It reports limited sinkhole detection capability but effective detection of localized subsidence in built-up areas.",
+      "methodology": [
+        "Persistent Scatterer Interferometry applied to satellite SAR data",
+        "Monitoring of localized ground displacement in karst municipalities of Guimaras Island",
+        "Assessment of potential early signs of karst-related subsidence"
+      ],
+      "key_findings": [
+        "PSI-InSAR identified localized subsidence signals in built-up areas",
+        "The study reports limitations in sinkhole detection capability, an important negative/limiting result"
+      ],
+      "use_in_system": [
+        "Use as a negative-result reference demonstrating that satellite InSAR can detect subsidence without reliably identifying sinkholes",
+        "Make land-cover-dependent scatterer availability an explicit observability criterion",
+        "Do not equate localized subsidence with a confirmed sinkhole or cavity"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text_available_not_ingested",
+      "full_text_url": "https://isprs-annals.copernicus.org/articles/X-5-W4-2025/43/2026/",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "tomas-2026-monovar-evaporite-subsidence",
+      "year": 2026,
+      "title": "Detecting and Assessing Salt Dissolution-Induced Subsidence in an Urban Area Using Open-Access Remote-Sensed Data (Monóvar, SE Spain)",
+      "authors": [
+        "Roberto Tomás",
+        "José Luis Pastor",
+        "Francisco Gutiérrez",
+        "María Inés Navarro-Hernández",
+        "Adrián Riquelme",
+        "Miguel Cano",
+        "Xiaojie Liu"
+      ],
+      "doi": "10.1016/j.enggeo.2026.109103",
+      "url": "https://doi.org/10.1016/j.enggeo.2026.109103",
+      "platform": "mixed spaceborne satellite InSAR plus airborne/terrestrial LiDAR, geological, hydrochemical and field evidence",
+      "sensor": "European Ground Motion Service InSAR; Spanish National Geographic Institute LiDAR/DEM difference",
+      "region": "Monóvar, southeast Spain",
+      "target": "large active evaporite-dissolution subsidence bowl and incipient sinkhole",
+      "evidence_class": "measured",
+      "result": "EGMS InSAR identified a 42 ha active subsidence bowl with maximum reported vertical displacement rate −64.6 mm/year and east-west rate −23.8 mm/year over 2019–2024. LiDAR DEM differences and geological, hydrochemical and field observations provided independent corroboration.",
+      "limitations": [
+        "This is a multimodal study; LiDAR, geology, hydrochemistry and field observations are not satellite-only operational inputs",
+        "The mapped deformation bowl spans 42 ha, vastly larger than the project's 100 m² target scale",
+        "InSAR measures surface deformation, not cavity depth or internal geometry",
+        "Evaporite dissolution and urban setting are site-specific and require geological transfer checks",
+        "Groundwater pumping, soil consolidation, anthropogenic fills and construction can produce similar deformation"
+      ],
+      "integration_tags": [
+        "egms",
+        "insar",
+        "evaporite_karst",
+        "salt_dissolution",
+        "subsidence_bowl",
+        "multimodal_validation",
+        "large_scale_target",
+        "confounders"
+      ],
+      "abstract_summary": "Open-access 2026 Monóvar case study integrates EGMS InSAR with LiDAR DEM differences, geological/hydrochemical evidence and field observations to characterize a 42 ha evaporite-dissolution subsidence bowl. Satellite InSAR reports maximum vertical rate −64.6 mm/year over 2019–2024.",
+      "methodology": [
+        "European Ground Motion Service InSAR time-series analysis",
+        "LiDAR-derived DEM differencing between 2009 and 2023",
+        "Comparison of InSAR deformation with LiDAR-derived velocity maps",
+        "Geological, hydrochemical and field evidence used for causal interpretation and corroboration"
+      ],
+      "key_findings": [
+        "Open-access satellite InSAR can reveal large-scale active subsidence patterns",
+        "Independent LiDAR and field/geological evidence was necessary to strengthen the interpretation as an incipient sinkhole",
+        "The study explicitly identifies multiple possible non-sinkhole causes of subsidence in general"
+      ],
+      "use_in_system": [
+        "Use EGMS/InSAR methodology as a satellite surface-deformation reference where the service coverage applies",
+        "Keep LiDAR and field corroboration explicitly outside the satellite-only operational pipeline",
+        "Use the paper to strengthen competing-explanation checks and multi-evidence confidence grading",
+        "Do not transfer large-area urban subsidence performance to small isolated buried targets"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text_available_not_ingested",
+      "full_text_url": "https://www.sciencedirect.com/science/article/pii/S0013795226005624",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "Creative Commons; verify exact license version before reuse"
     }
   ],
   "knowledge_policy": {
