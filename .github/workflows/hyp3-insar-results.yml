@@ -47,7 +47,7 @@ jobs:
         env:
           JOB_ID: ${{ inputs.job_id }}
         run: |
-          printf '{"status":"not_requested","job_id":"%s","download_performed":false}\n' "$JOB_ID" > hyp3-insar-results.json
+          python -c 'import json,os; json.dump({"status":"not_requested","job_id":os.environ["JOB_ID"],"download_performed":False}, open("hyp3-insar-results.json","w",encoding="utf-8"))'
 
       - name: Fetch and summarize completed HyP3 product
         if: ${{ inputs.confirm_download }}
@@ -71,7 +71,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hyp3-insar-results-${{ inputs.job_id }}
+          name: hyp3-insar-results
           retention-days: 30
           if-no-files-found: warn
           path: |
