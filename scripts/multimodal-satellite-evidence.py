@@ -27,8 +27,8 @@ def assess_item(item):
     if not isinstance(item["sensor"],str) or not item["sensor"].strip(): return False,"invalid_sensor"
     if not isinstance(item["indicator"],str) or not item["indicator"].strip(): return False,"invalid_indicator"
     if not finite(item["target_side_m"]) or item["target_side_m"]<=0: return False,"invalid_target_side_m"
-    if not valid_resolution(item.get("effective_resolution_m")): gaps.append("missing_or_invalid_native_effective_resolution")
     gaps=[]
+    if not valid_resolution(item.get("effective_resolution_m")): gaps.append("missing_or_invalid_native_effective_resolution")
     if not valid_time(item.get("acquired_at")): gaps.append("exact_acquisition_timestamp_unavailable")
     for k in ("registration_error_m","registration_tolerance_m"):
         if not finite(item.get(k)) or item[k]<0: gaps.append("missing_or_invalid_"+k)
