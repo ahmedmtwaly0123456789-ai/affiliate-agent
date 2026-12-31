@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.7",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study.",
+  "schema_version": "1.8",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -2252,6 +2252,240 @@
       "retrieved_full_text_into_repo": false,
       "citation_required": true,
       "license": "Open access under Creative Commons; verify article-specific license before reuse"
+    },
+    {
+      "id": "rahmati-2026-sentinel1-soil-moisture-review",
+      "year": 2026,
+      "title": "Soil moisture retrieval from Sentinel-1: Lessons learned after more than a decade in orbit",
+      "authors": [
+        "Mehdi Rahmati",
+        "Anna Balenzano",
+        "Michel Bechtold",
+        "Luca Brocca",
+        "Anke Fluhrer",
+        "Thomas Jagdhuber",
+        "Kleanthis Karamvasis",
+        "David Mengen",
+        "Rolf H. Reichle",
+        "Seung-bum Kim",
+        "Ruhollah Taghizadeh-Mehrjardi",
+        "Jeffrey Walker",
+        "Liujun Zhu",
+        "Carsten Montzka"
+      ],
+      "doi": "10.1016/j.rse.2025.115146",
+      "url": "https://doi.org/10.1016/j.rse.2025.115146",
+      "platform": "spaceborne review; satellite observations with validation literature",
+      "sensor": "Sentinel-1 C-band SAR; Sentinel-2 and SMAP discussed as complementary sources",
+      "region": "Global review",
+      "target": "Near-surface soil-moisture retrieval, not buried cavities",
+      "evidence_class": "review",
+      "result": "Reviews more than a decade of Sentinel-1 soil-moisture retrieval research and identifies vegetation, surface roughness, scattering-model limitations, spatial and temporal constraints, and uncertainty as major challenges.",
+      "abstract_summary": "A comprehensive review of Sentinel-1 near-surface soil-moisture retrieval. It documents important surface-scattering confounders and validation needs; it does not establish deep subsurface imaging or cavity detection.",
+      "methodology": [
+        "Reviews C-band SAR backscatter and interferometric observables used for near-surface soil-moisture retrieval",
+        "Compares physical, semi-empirical, and AI-based retrieval approaches and their validation limitations"
+      ],
+      "key_findings": [
+        "Vegetation and surface roughness influence Sentinel-1 backscatter and retrieval accuracy",
+        "Spatial and temporal constraints and data-quality uncertainty remain important",
+        "AI methods depend on large datasets and are vulnerable to data quality and interpretability limitations"
+      ],
+      "limitations": [
+        "The target variable is near-surface soil moisture, not deep subsurface structure",
+        "No demonstration of a 20–25 m deep cavity or a 100 m² cavity",
+        "Soil-moisture sensitivity must not be misinterpreted as penetration to cavity depth",
+        "Review evidence is methodological context, not a labelled cavity dataset"
+      ],
+      "use_in_system": [
+        "Treat VV/VH and related indicators as surface-scattering evidence only",
+        "Track vegetation, roughness, moisture and acquisition conditions as confounders",
+        "Do not interpret a moisture proxy as deep radar penetration or cavity evidence",
+        "Require independent validation and report uncertainty or not_observable"
+      ],
+      "integration_tags": [
+        "sentinel1",
+        "soil_moisture",
+        "surface_scattering",
+        "vegetation_confounder",
+        "roughness_confounder",
+        "uncertainty",
+        "review",
+        "not_cavity_evidence"
+      ],
+      "operational_satellite_evidence": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1016/j.rse.2025.115146",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true
+    },
+    {
+      "id": "wu-madson-2024-insar-error-sources-review",
+      "year": 2024,
+      "title": "Error Sources of Interferometric Synthetic Aperture Radar Satellites",
+      "authors": [
+        "Yen-Yi Wu",
+        "Austin Madson"
+      ],
+      "doi": "10.3390/rs16020354",
+      "url": "https://doi.org/10.3390/rs16020354",
+      "platform": "spaceborne InSAR review",
+      "sensor": "Sentinel-1 C-band; ERS-1 and TerraSAR-X; NISAR L/S-band scenarios",
+      "region": "General methodology review",
+      "target": "InSAR topography and surface-deformation error sources",
+      "evidence_class": "review",
+      "result": "Organizes InSAR errors into intrinsic height errors and location-induced errors, including systematic and random errors and radar-geometry distortions.",
+      "abstract_summary": "A peer-reviewed review of InSAR error budgets. It supports explicit screening for geometry, propagation and processing errors in surface-deformation products, not cavity detection.",
+      "methodology": [
+        "Reviews systematic and random phase/height errors and their effects on InSAR products",
+        "Discusses location-induced projection errors including foreshortening, layover and shadow"
+      ],
+      "key_findings": [
+        "InSAR error sources can introduce unwanted phase fringes and phase noise",
+        "Radar geometry causes foreshortening, layover and shadow",
+        "Error behavior depends on wavelength and acquisition geometry"
+      ],
+      "limitations": [
+        "Addresses surface topography and deformation products, not subsurface cavity detection",
+        "Error correction cannot establish the causal source of a surface anomaly",
+        "No evidence for 20–25 m deep or 100 m² cavity detection"
+      ],
+      "use_in_system": [
+        "Maintain a per-scene geometry and processing-quality ledger",
+        "Do not interpret InSAR deformation without considering atmosphere, decorrelation, phase and geometry errors",
+        "Treat deformation as surface motion only and preserve alternative causal explanations"
+      ],
+      "integration_tags": [
+        "insar",
+        "error_budget",
+        "phase_noise",
+        "atmospheric_delay",
+        "decorrelation",
+        "layover",
+        "foreshortening",
+        "radar_geometry",
+        "review"
+      ],
+      "operational_satellite_evidence": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text_available_not_ingested",
+      "full_text_url": "https://www.mdpi.com/2072-4292/16/2/354",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "Open access; metadata and abstract reviewed, full text not ingested"
+    },
+    {
+      "id": "samadzadegan-2025-multisensor-fusion-review",
+      "year": 2025,
+      "title": "A critical review on multi-sensor and multi-platform remote sensing data fusion approaches: current status and prospects",
+      "authors": [
+        "Farhad Samadzadegan",
+        "Ahmad Toosi",
+        "Farzaneh Dadrass Javan"
+      ],
+      "doi": "10.1080/01431161.2024.2429784",
+      "url": "https://doi.org/10.1080/01431161.2024.2429784",
+      "platform": "multi-platform remote sensing review; satellite component discussed",
+      "sensor": "Optical, multispectral, SAR, thermal and other remote-sensing modalities",
+      "region": "Global review",
+      "target": "Multi-sensor remote-sensing data fusion methodology",
+      "evidence_class": "review",
+      "result": "Reviews more than 950 papers and identifies feature-level fusion as common; recommends acquisition-time compatibility, spatial co-registration, orthorectification, consistent spatial support and radiometric consistency.",
+      "abstract_summary": "A broad peer-reviewed review of multi-sensor fusion. It supplies preconditions for comparing satellite evidence but does not validate a fused cavity score.",
+      "methodology": [
+        "Analyzes more than 950 multi-sensor and multi-platform remote-sensing papers",
+        "Compares pixel-, feature- and decision-level fusion and discusses cross-modal registration and consistency"
+      ],
+      "key_findings": [
+        "Feature-level fusion is commonly used in multi-sensor remote sensing",
+        "Fusion requires compatible acquisition times, spatial co-registration, orthorectification, consistent spatial resolution or information content, and radiometric consistency",
+        "Different sensor modalities have distinct geometric and radiometric properties that can create artifacts"
+      ],
+      "limitations": [
+        "The review covers many applications and modalities beyond this satellite-only project",
+        "Fusion performance in land-cover or other applications does not transfer automatically to subsurface cavity inference",
+        "No evidence for a 100 m² cavity at 20–25 m depth"
+      ],
+      "use_in_system": [
+        "Gate any optical-SAR comparison on acquisition time, co-registration, effective spatial support and radiometric consistency",
+        "If comparability checks fail, return not_comparable rather than agreement",
+        "Do not treat two correlated indicators as independent evidence or fuse them into an uncalibrated probability"
+      ],
+      "integration_tags": [
+        "multisensor_fusion",
+        "feature_level_fusion",
+        "coregistration",
+        "orthorectification",
+        "temporal_alignment",
+        "radiometric_consistency",
+        "review"
+      ],
+      "operational_satellite_evidence": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "full_text_url": "https://doi.org/10.1080/01431161.2024.2429784",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true
+    },
+    {
+      "id": "shi-2025-sar-optical-vegetation-moisture-confounder",
+      "year": 2025,
+      "title": "Coupling SAR and optical remote sensing data for soil moisture retrieval over dense vegetation covered areas",
+      "authors": [
+        "Jiahao Shi",
+        "Huan Yang",
+        "Xinli Hou",
+        "Honglu Zhang",
+        "Guozhong Tang",
+        "Heng Zhao",
+        "Fuqiang Wang"
+      ],
+      "doi": "10.1371/journal.pone.0315971",
+      "url": "https://doi.org/10.1371/journal.pone.0315971",
+      "platform": "spaceborne Sentinel observations with field-observation validation; context only",
+      "sensor": "Sentinel-1 C-band SAR and Sentinel-2 MSI",
+      "region": "Nanyang Basin, China",
+      "target": "Surface soil moisture beneath dense vegetation",
+      "evidence_class": "measured",
+      "result": "Combines Sentinel-2 vegetation indices with a Water Cloud Model to separate vegetation and soil contributions to Sentinel-1 backscatter for surface soil-moisture retrieval.",
+      "abstract_summary": "A 2025 peer-reviewed study shows that vegetation affects Sentinel-1 backscatter and that Sentinel-2 indices can help model the vegetation contribution when estimating surface soil moisture. It is not a cavity study.",
+      "methodology": [
+        "Uses Sentinel-2 vegetation indices to estimate vegetation water content",
+        "Uses a Water Cloud Model to distinguish vegetation and soil contributions to Sentinel-1 backscatter",
+        "Uses the Oh model and look-up-table inversion for surface soil-moisture retrieval; compares against field observations"
+      ],
+      "key_findings": [
+        "Vegetation correction improved reported VV and VH soil-moisture correlations",
+        "The study reports soil-moisture retrieval performance for dense vegetation using Sentinel-1/2"
+      ],
+      "limitations": [
+        "The target is surface soil moisture, not a buried cavity",
+        "The study includes field observations and is therefore context only for this satellite-only operational system",
+        "Results are specific to the study site, vegetation and retrieval setup",
+        "No evidence for 20–25 m penetration or 100 m² cavity detection"
+      ],
+      "use_in_system": [
+        "Treat vegetation state as a major SAR backscatter confounder",
+        "Use Sentinel-2 vegetation context to interpret possible vegetation effects, not as direct subsurface evidence",
+        "Do not transfer soil-moisture retrieval accuracy to cavity detection"
+      ],
+      "integration_tags": [
+        "sentinel1",
+        "sentinel2",
+        "vegetation_water_content",
+        "water_cloud_model",
+        "soil_moisture",
+        "surface_confounder",
+        "field_validation_context"
+      ],
+      "operational_satellite_evidence": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text_available_not_ingested",
+      "full_text_url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0315971",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "CC BY; full text not ingested into repository"
     }
   ],
   "knowledge_policy": {
