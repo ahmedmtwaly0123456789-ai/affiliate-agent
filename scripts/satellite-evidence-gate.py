@@ -54,8 +54,8 @@ def validate_observation(obs):
         raise ValueError(f"unsupported evidence_class: {evidence_class}")
     native = number(obs["native_effective_resolution_m"], "native_effective_resolution_m")
     spacing = number(obs["pixel_spacing_m"], "pixel_spacing_m")
-    if spacing < native / 10:
-        raise ValueError("pixel_spacing_m is implausibly finer than native resolution; do not imply super-resolution")
+    # Oversampled pixel grids are possible; retain the ratio but never use
+    # pixel spacing as a substitute for the native effective resolution.
     url = str(obs["source_url"])
     if not (url.startswith("https://") or url.startswith("http://") or url.startswith("doi:")):
         raise ValueError("source_url must be http(s) or doi:")
@@ -84,6 +84,7 @@ def evaluate(payload):
             "evidence_class": obs["evidence_class"],
             "native_effective_resolution_m": native,
             "pixel_spacing_m": spacing,
+            "pixel_spacing_to_native_resolution_ratio": spacing / native,
             "target_scale_screen": "passes_heuristic_scale_screen" if scale_ok else "fails_heuristic_scale_screen",
             "can_establish_cavity_or_depth": False,
         })
