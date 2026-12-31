@@ -3,7 +3,7 @@
 ## Research objective and scope
 Integrate multispectral optical remote sensing, satellite radar, multitemporal analysis, deep-learning representations, and remote-sensing data fusion into one traceable workflow for small-area research. Operational inputs remain satellite-derived only. No ground survey, GPR, ERT, gravity, UAV, or other field sensor is part of the operating pipeline.
 
-This pipeline detects and organizes *surface and surface-deformation indicators*. It does not image underground cavities, estimate cavity depth, or claim a 20-25 m detection capability.
+This pipeline currently detects and organizes *surface indicators*: Sentinel-2 multispectral contrasts and Sentinel-1 GRD backscatter. Spaceborne deformation detection is deferred until a validated SLC InSAR processing chain is implemented and independently checked. It does not image underground cavities, estimate cavity depth, or claim a 20-25 m detection capability.
 
 ## Method families and implementation status
 
@@ -87,7 +87,7 @@ Rainfall/soil moisture, vegetation phenology, surface roughness, cultivation, la
 - Ye et al. (2021). Improving Co-Registration for Sentinel-1 SAR and Sentinel-2 Optical Images. DOI: 10.3390/rs13050928.
 - Gaber et al. (2013). Near-surface imaging of a buried foundation in the Western Desert, Egypt, using space-borne and ground penetrating radar. DOI: 10.1016/j.jas.2012.12.019.
 - Kulshrestha, Chang & Stein (2021). Sinkhole Scanner. DOI: 10.3390/rs13152906.
-- Gupta (2026). Multitemporal multisource satellite data and AI for ancient irrigation mapping. DOI: 10.1002/arp.70053.
+- Buławka et al. (2026). Multitemporal multisource satellite data and AI for ancient irrigation mapping. DOI: 10.1002/arp.70053.
 - Chiricallo et al. (2026). Deep Learning Enables the Automatic Mapping of Tell Sites on Satellite SAR Products. DOI: 10.3390/rs18132255.
 - Li et al. (2022). Review of the SBAS InSAR Time-series algorithms, applications, and challenges. DOI: 10.1016/j.geog.2021.09.007.
 - Zhang Yunjun, Fattahi & Amelung (2019). Small baseline InSAR time series analysis: Unwrapping error correction and noise reduction (MintPy). DOI: 10.1016/j.cageo.2019.104331.
