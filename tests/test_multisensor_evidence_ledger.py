@@ -1,0 +1,88 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "multisensor_evidence_ledger", ROOT / "scripts" / "multisensor-evidence-ledger.py"
+)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+def record(evidence_id, sensor, evidence_type, footprint=None, **extra):
+    base = {
+        "evidence_id": evidence_id,
+        "sensor": sensor,
+        "evidence_type": evidence_type,
+        "source_uri": "https://example.org/source",
+        "acquisition_time": "2026-06-01T10:00:00Z",
+        "crs": "EPSG:32636",
+        "processing_level": "L2",
+        "footprint_bbox_wgs84": footprint or [31.0, 27.0, 31.1, 27.1],
+        "native_resolution_m": {"x": 10, "y": 10},
+        "effective_resolution_m": {"x": 20, "y": 20},
+        "pixel_spacing_m": {"x": 10, "y": 10},
+        "resampling_history": [],
+        "quality_flags": ["cloud_mask_applied"],
+    }
+    base.update(extra)
+    return base
+
+
+class MultisensorEvidenceLedgerTests(unittest.TestCase):
+    def test_roles_remain_distinct_and_no_detection_score_is_created(self):
+        records = [
+            record("opt-1", "sentinel2_optical", "optical_surface_reflectance"),
+            record("sar-1", "sentinel1_sar_backscatter", "sar_backscatter"),
+            record("insar-1", "sentinel1_insar", "insar_surface_displacement_or_coherence"),
+        ]
+        report = MODULE.build_report([31.0000, 27.0000, 31.0001, 27.0001], records)
+        self.assertEqual(report["fusion_status"], "not_performed")
+        self.assertIsNone(report["detection_probability"])
+        self.assertEqual(len(report["evidence_roles_present"]), 3)
+        self.assertTrue(all(x["target_observability_screen"] == "below_effective_resolution"
+                            for x in report["evidence"]))
+
+    def test_missing_effective_resolution_is_not_replaced_by_native_or_spacing(self):
+        item = record("sar-2", "sentinel1_sar_backscatter", "sar_backscatter",
+                      effective_resolution_m=None)
+        result = MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
+        self.assertEqual(result["target_observability_screen"], "unknown_effective_resolution")
+        self.assertTrue(any("not substituted" in warning for warning in result["warnings"]))
+
+    def test_footprint_outside_target_is_flagged(self):
+        item = record("opt-2", "sentinel2_optical", "optical_surface_reflectance",
+                      footprint=[32.0, 27.0, 32.1, 27.1])
+        result = MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
+        self.assertFalse(result["footprint_intersects_target"])
+        self.assertEqual(result["target_observability_screen"], "outside_target_footprint")
+
+    def test_dem_can_be_static_reference_without_fabricated_date(self):
+        item = record("dem-1", "dem", "surface_elevation",
+                      temporal_role="static_reference", acquisition_time=None,
+                      effective_resolution_m={"x": 90, "y": 90})
+        result = MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
+        self.assertIsNone(result["acquisition_time"])
+        self.assertEqual(result["temporal_role"], "static_reference")
+
+    def test_resampling_does_not_improve_effective_resolution(self):
+        item = record("opt-3", "sentinel2_optical", "optical_surface_reflectance",
+                      resampling_history=["bilinear to 1 m grid"])
+        result = MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
+        self.assertEqual(result["effective_resolution_m"], {"x": 20, "y": 20})
+        self.assertTrue(result["warnings"])
+
+    def test_rejects_duplicate_evidence_ids(self):
+        item = record("same", "sentinel2_optical", "optical_surface_reflectance")
+        with self.assertRaisesRegex(ValueError, "unique"):
+            MODULE.build_report([31.0, 27.0, 31.0001, 27.0001], [item, item])
+
+    def test_rejects_wrong_sensor_evidence_type(self):
+        item = record("bad", "sentinel1_insar", "sar_backscatter")
+        with self.assertRaisesRegex(ValueError, "evidence_type"):
+            MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
+
+
+if __name__ == "__main__":
+    unittest.main()
