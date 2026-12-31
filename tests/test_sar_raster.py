@@ -1,0 +1,41 @@
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+import rasterio
+from rasterio.transform import from_origin
+
+SCRIPT = os.path.join(os.path.dirname(__file__), "..", "scripts", "analyze-sar-raster.py")
+
+
+class SarRasterTests(unittest.TestCase):
+    def test_target_pixel_is_flagged_as_insufficient(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "sar.tif")
+            data = np.ones((2, 21, 21), dtype=np.float32)
+            data[0] *= 0.2
+            data[1] *= 0.05
+            with rasterio.open(path, "w", driver="GTiff", height=21, width=21, count=2,
+                               dtype="float32", crs="EPSG:4326",
+                               transform=from_origin(31, 0.001887, 10/111320, 10/111320),
+                               nodata=-9999) as dst:
+                dst.write(data)
+            result = subprocess.run([
+                sys.executable, SCRIPT, "--input", path,
+                "--context-bbox", "31,0,31.001887,0.001887",
+                "--target-bbox", "31.000898,0.000898,31.000988,0.000988"
+            ], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertEqual(payload["valid_target_pixels"], 1)
+            self.assertEqual(payload["target_sampling_status"], "insufficient_spatial_sampling")
+            self.assertIn("VV_dB", payload["context_stats"])
+
+
+if __name__ == "__main__":
+    unittest.main()

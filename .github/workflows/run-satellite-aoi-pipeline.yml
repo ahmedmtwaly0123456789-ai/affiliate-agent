@@ -1,4 +1,4 @@
-name: Run satellite AOI research pipeline
+name: Run satellite optical and radar AOI pipeline
 on:
   workflow_dispatch:
     inputs:
@@ -32,28 +32,28 @@ on:
 jobs:
   pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -r requirements-research.txt
-      - name: Acquire Sentinel-2 raster
+      - name: Acquire Sentinel-2 optical data
         env:
           CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
           CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
           SIDE_METERS: ${{ inputs.side_meters }}
           BUFFER_METERS: ${{ inputs.buffer_meters }}
         run: |
-          python scripts/fetch-sentinel2-aoi.py \
-            --center-lat "${{ inputs.center_lat }}" \
-            --center-lon "${{ inputs.center_lon }}" \
-            --side-meters "${{ inputs.side_meters }}" \
-            --buffer-meters "${{ inputs.buffer_meters }}" \
-            --start-date "${{ inputs.start_date }}" \
-            --end-date "${{ inputs.end_date }}"
-      - name: Read AOI bounds from acquisition metadata
+          python scripts/fetch-sentinel2-aoi.py --center-lat "${{ inputs.center_lat }}" --center-lon "${{ inputs.center_lon }}" --side-meters "${{ inputs.side_meters }}" --buffer-meters "${{ inputs.buffer_meters }}" --start-date "${{ inputs.start_date }}" --end-date "${{ inputs.end_date }}"
+      - name: Acquire Sentinel-1 radar data
+        env:
+          CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
+          CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
+        run: |
+          python scripts/fetch-sentinel1-aoi.py --center-lat "${{ inputs.center_lat }}" --center-lon "${{ inputs.center_lon }}" --side-meters "${{ inputs.side_meters }}" --buffer-meters "${{ inputs.buffer_meters }}" --start-date "${{ inputs.start_date }}" --end-date "${{ inputs.end_date }}"
+      - name: Extract AOI bounds
         id: bounds
         run: |
           python - <<'PY'
@@ -64,17 +64,19 @@ jobs:
               f.write("context_bbox=" + ",".join(map(str, data["context_bbox_wgs84"])) + "\n")
               f.write("target_bbox=" + ",".join(map(str, data["target_bbox_wgs84"])) + "\n")
           PY
-      - name: Calculate surface indicators and target-context comparison
+      - name: Analyze optical surface indicators
         run: |
-          python scripts/analyze-optical-raster.py \
-            --input sentinel2-context.tif \
-            --bbox "${{ steps.bounds.outputs.context_bbox }}" \
-            --target-bbox "${{ steps.bounds.outputs.target_bbox }}" \
-            --output optical-indicators.json
+          python scripts/analyze-optical-raster.py --input sentinel2-context.tif --bbox "${{ steps.bounds.outputs.context_bbox }}" --target-bbox "${{ steps.bounds.outputs.target_bbox }}" --output optical-indicators.json
+      - name: Analyze radar backscatter
+        run: |
+          python scripts/analyze-sar-raster.py --input sentinel1-context.tif --context-bbox "${{ steps.bounds.outputs.context_bbox }}" --target-bbox "${{ steps.bounds.outputs.target_bbox }}" --output radar-indicators.json
       - uses: actions/upload-artifact@v4
         with:
-          name: satellite-aoi-research-results
+          name: satellite-optical-radar-aoi-results
           path: |
             sentinel2-context.tif
             sentinel2-context.tif.json
+            sentinel1-context.tif
+            sentinel1-context.tif.json
             optical-indicators.json
+            radar-indicators.json
