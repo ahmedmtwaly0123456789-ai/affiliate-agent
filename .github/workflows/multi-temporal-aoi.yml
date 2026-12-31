@@ -84,6 +84,15 @@ jobs:
         run: |
           python scripts/prepare-multimodal-evidence.py --report temporal-report.json --quality temporal-evidence-quality.json --output multimodal-evidence-input.json
           python scripts/multimodal-satellite-evidence.py --input multimodal-evidence-input.json --output multimodal-evidence-ledger.json
+      - name: Run unsupervised multispectral surface-anomaly screening
+        shell: bash
+        run: |
+          for raster in p*-sentinel2.tif; do
+            [ -f "$raster" ] || continue
+            bbox="$(python -c 'import json,sys; print(",".join(str(x) for x in json.load(open(sys.argv[1]))["target_bbox_wgs84"]))' "$raster.json")"
+            prefix="${raster%.tif}-anomaly"
+            python scripts/analyze-multispectral-anomalies.py --input "$raster" --target-bbox "$bbox" --output-prefix "$prefix"
+          done
       - name: Persist temporal observations
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
@@ -100,6 +109,8 @@ jobs:
             temporal-evidence-quality.json
             multimodal-evidence-input.json
             multimodal-evidence-ledger.json
+            p*-anomaly-*.tif
+            p*-anomaly-summary.json
             p*-sentinel*.tif
             p*-sentinel*.tif.json
             p*-optical.json
