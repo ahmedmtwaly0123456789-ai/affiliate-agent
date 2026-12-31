@@ -46,13 +46,8 @@ on:
         required: true
         default: false
         type: boolean
-      acknowledge_public_jobs:
-        description: "I understand HyP3 job metadata and scene locations are publicly visible"
-        required: true
-        default: false
-        type: boolean
-      acknowledge_context_only:
-        description: "I understand 1–10 m targets are below HyP3 InSAR resolution; context only"
+      acknowledge_public_context_only:
+        description: "I acknowledge public scene visibility and that 1–10 m targets are below HyP3 resolution"
         required: true
         default: false
         type: boolean
@@ -120,19 +115,14 @@ jobs:
         if: ${{ inputs.submit_hyp3_jobs }}
         env:
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
-          ACK_PUBLIC: ${{ inputs.acknowledge_public_jobs }}
-          ACK_CONTEXT: ${{ inputs.acknowledge_context_only }}
+          ACK_PUBLIC_CONTEXT: ${{ inputs.acknowledge_public_context_only }}
         run: |
           if [ -z "$EARTHDATA_TOKEN" ]; then
             echo "EARTHDATA_TOKEN repository secret is required. No job was submitted."
             exit 1
           fi
-          if [ "$ACK_PUBLIC" != "true" ]; then
-            echo "Public job visibility must be explicitly acknowledged. No job was submitted."
-            exit 1
-          fi
-          if [ "$ACK_CONTEXT" != "true" ]; then
-            echo "The target-scale resolution limit must be explicitly acknowledged. No job was submitted."
+          if [ "$ACK_PUBLIC_CONTEXT" != "true" ]; then
+            echo "Public job visibility and the target-scale resolution limit must be acknowledged. No job was submitted."
             exit 1
           fi
           python -m pip install "hyp3_sdk==7.7.8"
