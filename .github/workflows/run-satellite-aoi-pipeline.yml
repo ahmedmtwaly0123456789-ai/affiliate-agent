@@ -11,12 +11,12 @@ on:
         required: true
         type: string
       side_meters:
-        description: "Target square side in metres"
+        description: "Target square side in metres (1–10 m; maximum 100 m²)"
         required: true
         default: "10"
         type: string
       buffer_meters:
-        description: "Context buffer on each side, metres"
+        description: "Context buffer on each side, metres (0–1000)"
         required: true
         default: "100"
         type: string

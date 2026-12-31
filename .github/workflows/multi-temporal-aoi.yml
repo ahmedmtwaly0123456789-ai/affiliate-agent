@@ -11,7 +11,7 @@ on:
         required: true
         type: string
       side_meters:
-        description: "Target square side (10–100 m)"
+        description: "Target square side (1–10 m; maximum 100 m²)"
         required: true
         default: "10"
         type: string
