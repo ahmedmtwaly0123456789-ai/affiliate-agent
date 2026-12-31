@@ -111,12 +111,20 @@ def resolve_asset_path(value, manifest_dir):
 
 
 def _prepare_impl(manifest_path, latitude, longitude, output_dir):
+    manifest_file = Path(manifest_path).resolve()
+    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    center = manifest.get("center_wgs84") or {}
+    if latitude is None:
+        latitude = center.get("latitude")
+    if longitude is None:
+        longitude = center.get("longitude")
+    if latitude is None or longitude is None:
+        raise ValueError("Supply center coordinates or include center_wgs84 in the manifest.")
+    latitude, longitude = float(latitude), float(longitude)
     if not math.isfinite(latitude) or not -90 <= latitude <= 90:
         raise ValueError("Invalid WGS84 latitude.")
     if not math.isfinite(longitude) or not -180 <= longitude <= 180:
         raise ValueError("Invalid WGS84 longitude.")
-    manifest_file = Path(manifest_path).resolve()
-    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
     for scene in manifest.get("scenes", []):
         if isinstance(scene.get("bands"), dict):
             scene["bands"] = {
@@ -196,7 +204,7 @@ def _prepare_impl(manifest_path, latitude, longitude, output_dir):
     return output_manifest
 
 
-def prepare(manifest_path, latitude, longitude, output_dir):
+def prepare(manifest_path, latitude=None, longitude=None, output_dir="prithvi-inputs"):
     token = os.environ.get("EARTHDATA_TOKEN")
     options = {"GDAL_HTTP_HEADERS": f"Authorization: Bearer {token}"} if token else {}
     with rasterio.Env(**options):
@@ -206,8 +214,8 @@ def prepare(manifest_path, latitude, longitude, output_dir):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True, help="JSON manifest containing four HLS S30 dates and their six band paths plus Fmask.")
-    parser.add_argument("--center-lat", type=float, required=True)
-    parser.add_argument("--center-lon", type=float, required=True)
+    parser.add_argument("--center-lat", type=float)
+    parser.add_argument("--center-lon", type=float)
     parser.add_argument("--output-dir", default="prithvi-inputs")
     args = parser.parse_args()
     try:
