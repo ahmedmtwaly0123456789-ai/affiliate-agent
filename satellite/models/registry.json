@@ -18,12 +18,12 @@
         "location"
       ],
       "pretraining_data": "NASA HLS V2; 30 m granularity; six optical bands",
-      "input_requirements": "Exactly four chronological NASA HLS V2 L30 dates; each date requires separate B02,B03,B04,B05,B06,B07 reflectance COGs and its matching Fmask COG; all files must share the exact native 30 m grid; the preparation adapter crops a 224x224 context window; Prithvi normalization uses the published six-band mean/std.",
+      "input_requirements": "Exactly four chronological NASA HLS V2 S30 dates; each date requires separate B02,B03,B04,B05,B06,B07 reflectance COGs and its matching Fmask COG; all files must share the exact native 30 m grid; the preparation adapter crops a 224x224 context window; Prithvi normalization uses the published six-band mean/std.",
       "intended_use": "Feature extraction and transfer learning for surface Earth-observation tasks",
       "fit_for_100m2": "contextual_features_only; cannot resolve the target footprint",
       "status": "feature_extractor_and_hls_qa_adapter_implemented_not_run",
       "license_review": "Apache-2.0 model card; runtime dependencies and task suitability remain under review",
-      "notes": "Contextual embeddings only. 224x224 at 30 m covers about 6.72 km square; unsuitable for resolving a 100 m2 target. HLS V2 Fmask bits 1-5 are hard-masked (cloud, adjacent cloud/shadow, shadow, snow/ice, water); aerosol bits 6-7 are reported. The adapter accepts L30 only to preserve the model's Blue, Green, Red, Narrow NIR, SWIR1, SWIR2 channel semantics.",
+      "notes": "Contextual embeddings only. Official IBM/NASA model examples use HLS S30; B02-B07 therefore retain the S30 channel semantics (blue, green, red, red-edge 1, red-edge 2, red-edge 3). 224x224 at 30 m covers about 6.72 km square; unsuitable for resolving a 100 m2 target. HLS V2 Fmask bits 1-5 are hard-masked (cloud, adjacent cloud/shadow, shadow, snow/ice, water); aerosol bits 6-7 are reported. L30 is rejected to prevent spectral-channel substitution.",
       "inference_script": "scripts/extract-prithvi-features.py"
     },
     {
