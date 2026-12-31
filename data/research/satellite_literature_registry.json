@@ -9,9 +9,13 @@
     "evidence_classes": [
       "measured",
       "modelled",
-      "inferred"
+      "inferred",
+      "review"
     ],
-    "transferability_must_be_reviewed": true
+    "transferability_must_be_reviewed": true,
+    "evidence_class_guidance": {
+      "review": "Synthesis of multiple studies or platforms; not operational satellite evidence unless the record explicitly isolates a satellite-only component."
+    }
   },
   "records": [
     {
@@ -1816,7 +1820,11 @@
       "year": 2026,
       "title": "An improved DS-InSAR method based on dynamic confidence intervals for Karst ground deformation monitoring: A case study of the Dead Sea",
       "authors": [
-        "Shi Qining"
+        "Lingjie Zhu",
+        "Wenbin Xu",
+        "Lei Xie",
+        "Ran Novitsky Nof",
+        "Qining Shi"
       ],
       "doi": "10.11834/jrs.20265299",
       "url": "https://doi.org/10.11834/jrs.20265299",
@@ -1929,7 +1937,8 @@
       "full_text_url": "https://link.springer.com/article/10.1007/s43621-026-03547-5",
       "retrieved_full_text_into_repo": false,
       "citation_required": true,
-      "license": "Open access; verify article-specific license before reuse"
+      "license": "Open access; verify article-specific license before reuse",
+      "operational_satellite_evidence": false
     },
     {
       "id": "trivero-2026-giza-vhr-archaeological-signatures",
