@@ -226,7 +226,7 @@ def search_items(bbox, start, end, fetcher=fetch_json):
             url = None
             break
         href = next_link.get("href")
-        if href and href.startswith("/"):
+        if href and not urllib.parse.urlparse(href).scheme:
             href = urllib.parse.urljoin(STAC_SEARCH, href)
         url = href
         body = next_link.get("body") if str(next_link.get("method", "GET")).upper() == "POST" else None
