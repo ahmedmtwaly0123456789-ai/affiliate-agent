@@ -89,3 +89,15 @@ test("analysis context API rejects invalid payloads", async () => {
   const unsearchable = await invoke({ question: "???" });
   assert.equal(unsearchable.status, 400);
 });
+
+
+test("analysis instructions explicitly classify literature reviews as synthesis evidence", () => {
+  const result = buildScientificAnalysisContext({ question: "PRISMA systematic review karst remote sensing 56 studies", limit: 12 });
+  assert.equal(result.ok, true);
+  const review = result.references.find(r => r.id === "karim-2026-systematic-karst-remote-sensing-review");
+  assert.ok(review);
+  assert.equal(review.evidence_class, "review");
+  assert.equal(review.operational_satellite_evidence, false);
+  assert.match(result.analysis_instructions, /literature reviews or syntheses/i);
+  assert.match(result.analysis_instructions, /review\/synthesis findings/i);
+});

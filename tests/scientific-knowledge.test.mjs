@@ -4,9 +4,9 @@ import { searchScientificKnowledge, scientificKnowledgeStats } from "../lib/scie
 
 test("scientific knowledge registry exposes an expanded, versioned corpus", () => {
   const stats = scientificKnowledgeStats();
-  assert.ok(stats.total_records >= 45);
-  assert.ok(stats.total_chunks >= 200);
-  assert.equal(stats.schema_version, "1.5");
+  assert.ok(stats.total_records >= 48);
+  assert.ok(stats.total_chunks >= 220);
+  assert.equal(stats.schema_version, "1.7");
   assert.ok(stats.policy.retrieval_augmented_reference);
   assert.equal(stats.policy.no_automatic_weight_training, true);
 });
@@ -91,7 +91,85 @@ test("ground and airborne studies are explicitly marked as context only", () => 
   assert.equal(lab.use_class, "physics_or_validation_context_only");
 });
 
+
+test("2026 Dead Sea D-HTCI study is retrieved as surface-deformation methodology", () => {
+  const result = searchScientificKnowledge("Dead Sea D-HTCI Sentinel-1A distributed scatterer InSAR 832000 monitoring points", {limit:12});
+  const study = result.results.find(r => r.id === "shi-2026-dhtci-dead-sea-ds-insar");
+  assert.ok(study);
+  assert.equal(study.evidence_class, "inferred");
+  assert.ok(study.limitations.some(x => x.includes("not a subsurface cavity")));
+  assert.ok(study.key_findings.some(x => x.includes("832,000")));
+});
+
+test("2026 karst systematic review preserves scale and platform limitations", () => {
+  const result = searchScientificKnowledge("PRISMA systematic review karst remote sensing 56 studies micro-scale detection", {limit:12});
+  const study = result.results.find(r => r.id === "karim-2026-systematic-karst-remote-sensing-review");
+  assert.ok(study);
+  assert.equal(study.evidence_class, "review");
+  assert.ok(study.limitations.some(x => /micro-scale.*detection/i.test(x)));
+  assert.ok(study.limitations.some(x => x.includes("LiDAR")));
+});
+
+test("Giza VHR chamber claim is explicitly unverified and excluded from training labels", () => {
+  const result = searchScientificKnowledge("Giza VHR optical infrared satellite buried underground chamber archaeology", {limit:12});
+  const study = result.results.find(r => r.id === "trivero-2026-giza-vhr-archaeological-signatures");
+  assert.ok(study);
+  assert.equal(study.training_use, "retrieval_only_no_direct_supervised_labels");
+  assert.ok(study.limitations.some(x => x.includes("not be treated as independently confirmed")));
+  assert.ok(study.use_in_system.some(x => x.includes("Do not use the proposed chamber as a positive training label")));
+  assert.equal(study.operational_satellite_evidence, false);
+  const satelliteOnly = searchScientificKnowledge("Giza VHR optical infrared satellite buried underground chamber archaeology", {limit:12, includeContext:false});
+  assert.ok(!satelliteOnly.results.some(r => r.id === "trivero-2026-giza-vhr-archaeological-signatures"));
+});
+
 test("empty query and result limits are handled safely", () => {
   assert.equal(searchScientificKnowledge("   ").ok, false);
   assert.equal(searchScientificKnowledge("radar", {limit:100}).results.length <= 12, true);
+});
+
+
+test("mixed-platform karst review is context-only, not satellite operational evidence", () => {
+  const included = searchScientificKnowledge("PRISMA systematic review karst remote sensing 56 studies", {limit:12});
+  const review = included.results.find(r => r.id === "karim-2026-systematic-karst-remote-sensing-review");
+  assert.ok(review);
+  assert.equal(review.evidence_class, "review");
+  assert.equal(review.operational_satellite_evidence, false);
+  const satelliteOnly = searchScientificKnowledge("PRISMA systematic review karst remote sensing 56 studies", {limit:12, includeContext:false});
+  assert.ok(!satelliteOnly.results.some(r => r.id === "karim-2026-systematic-karst-remote-sensing-review"));
+  assert.ok(satelliteOnly.results.some(r => r.id === "ting-2026-andros-sentinel2-gedi-surface-karst"), "satellite-only retrieval must retain known operational satellite evidence");
+});
+
+
+test("2026 COSMO-SkyMed pre-failure study is satellite surface-deformation evidence, not cavity depth", () => {
+  const result = searchScientificKnowledge("COSMO-SkyMed X-band InSAR localized pre-failure deformation sinkhole Kazakhstan", {limit:12});
+  const study = result.results.find(r => r.id === "tyan-2026-cosmoskymed-prefailure-subsidence");
+  assert.ok(study);
+  assert.equal(study.operational_satellite_evidence, true);
+  assert.ok(study.limitations.some(x => x.includes("not direct cavity imaging")));
+  assert.ok(study.key_findings.some(x => x.includes("21.6 mm")));
+});
+
+test("2026 Sentinel-2 and GEDI karst paper is restricted to surficial reconnaissance", () => {
+  const result = searchScientificKnowledge("North Andros Bahamas Sentinel-2 GEDI karst dissolution holes SWIR", {limit:12});
+  const study = result.results.find(r => r.id === "ting-2026-andros-sentinel2-gedi-surface-karst");
+  assert.ok(study);
+  assert.equal(study.operational_satellite_evidence, true);
+  assert.ok(study.limitations.some(x => x.includes("surficial")));
+  assert.ok(study.limitations.some(x => x.includes("GEDI measures canopy")));
+});
+
+test("2026 L-band desert penetration result is not misrepresented as cavity depth", () => {
+  const result = searchScientificKnowledge("El Hage 2026 TanDEM-X ALOS PALSAR L-band penetration 2.38", {limit:12});
+  const study = result.results.find(r => r.id === "elhage-2026-x-l-band-desert-insar-dem-penetration");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not a direct measurement of a buried cavity depth")));
+  assert.ok(study.key_findings.some(x => x.includes("2.38")));
+});
+
+test("Siniyah SAR plus GPR study remains context-only", () => {
+  const result = searchScientificKnowledge("Siniyah Island L-band SAR tomography GPR 2.0 m", {limit:12});
+  const study = result.results.find(r => r.id === "santos-assuncao-2026-siniyah-sar-tomosar-gpr");
+  assert.ok(study);
+  assert.equal(study.operational_satellite_evidence, false);
+  assert.equal(study.use_class, "physics_or_validation_context_only");
 });
