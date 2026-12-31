@@ -80,6 +80,27 @@ jobs:
           python scripts/run-temporal-aoi.py --center-lat "$CENTER_LAT" --center-lon "$CENTER_LON" --side-meters "$SIDE_METERS" --buffer-meters "$BUFFER_METERS" --start-date "$START_DATE" --end-date "$END_DATE" --interval-months "$INTERVAL_MONTHS" --max-periods 12 --output temporal-report.json
       - name: Assess temporal recurrence and sampling quality
         run: python scripts/temporal-evidence-quality.py --input temporal-report.json --output temporal-evidence-quality.json
+      - name: Build multimodal satellite evidence ledger
+        run: |
+          python scripts/prepare-multimodal-evidence.py --report temporal-report.json --quality temporal-evidence-quality.json --output multimodal-evidence-input.json
+          python scripts/multimodal-satellite-evidence.py --input multimodal-evidence-input.json --output multimodal-evidence-ledger.json
+      - name: Discover Sentinel-1 SLC InSAR pair candidates
+        env:
+          START_DATE: ${{ inputs.start_date }}
+          END_DATE: ${{ inputs.end_date }}
+          TARGET_SIDE_METERS: ${{ inputs.side_meters }}
+        run: |
+          bbox="$(python -c 'import json; print(",".join(str(x) for x in json.load(open("temporal-report.json"))["aoi"]["context_bbox_wgs84"]))')"
+          python scripts/discover-sentinel1-slc-network.py --bbox "$bbox" --start-date "$START_DATE" --end-date "$END_DATE" --target-side-meters "$TARGET_SIDE_METERS" --output sentinel1-slc-network.json
+      - name: Run unsupervised multispectral surface-anomaly screening
+        shell: bash
+        run: |
+          for raster in p*-sentinel2.tif; do
+            [ -f "$raster" ] || continue
+            bbox="$(python -c 'import json,sys; print(",".join(str(x) for x in json.load(open(sys.argv[1]))["target_bbox_wgs84"]))' "$raster.json")"
+            prefix="${raster%.tif}-anomaly"
+            python scripts/analyze-multispectral-anomalies.py --input "$raster" --target-bbox "$bbox" --output-prefix "$prefix"
+          done
       - name: Persist temporal observations
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
@@ -94,6 +115,11 @@ jobs:
           path: |
             temporal-report.json
             temporal-evidence-quality.json
+            multimodal-evidence-input.json
+            multimodal-evidence-ledger.json
+            sentinel1-slc-network.json
+            p*-anomaly-*.tif
+            p*-anomaly-summary.json
             p*-sentinel*.tif
             p*-sentinel*.tif.json
             p*-optical.json
