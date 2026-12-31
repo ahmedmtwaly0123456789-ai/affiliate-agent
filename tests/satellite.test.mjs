@@ -6,7 +6,7 @@ test("satellite model registry has candidates and blocks self-labeling", () => {
   const registry = JSON.parse(fs.readFileSync(new URL("../satellite/models/registry.json", import.meta.url), "utf8"));
   assert.ok(registry.models.length >= 3);
   assert.equal(registry.policy.no_self_labeling, true);
-  assert.ok(registry.models.every((model) => ["candidate", "feature_extractor_implemented_not_run", "feature_extractor_and_hls_qa_adapter_implemented_not_run"].includes(model.status)));
+  assert.ok(registry.models.every((model) => ["candidate", "feature_extractor_implemented_not_run", "feature_extractor_and_hls_qa_adapter_implemented_not_run", "pretrained_loader_and_temporal_coordinates_fixed_smoke_test_pending"].includes(model.status)));
   const prithvi = registry.models.find((model) => model.id === "prithvi-eo-2.0-tiny-tl");
   assert.ok(prithvi.input_requirements.includes("Fmask"));
   assert.ok(prithvi.notes.includes("S30"));
