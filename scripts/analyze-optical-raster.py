@@ -70,14 +70,14 @@ def apply_scl_mask(common, scl):
     if scl is None:
         return common, {"applied": False, "valid_pixels_before_mask": before,
                         "valid_pixels_after_mask": before, "rejected_pixels": 0}
-    keep = np.isin(scl, [2, 4, 5, 6, 7])
+    keep = np.isin(scl, [2, 4, 5, 6])
     rejected = common & ~keep
     masked = common & keep
     return masked, {
         "applied": True,
         "source": "Sentinel-2 Scene Classification Layer",
-        "excluded_classes": [0, 1, 3, 8, 9, 10, 11],
-        "retained_classes": [2, 4, 5, 6, 7],
+        "excluded_classes": [0, 1, 3, 7, 8, 9, 10, 11],
+        "retained_classes": [2, 4, 5, 6],
         "valid_pixels_before_mask": before,
         "valid_pixels_after_mask": int(masked.sum()),
         "rejected_pixels": int(rejected.sum()),

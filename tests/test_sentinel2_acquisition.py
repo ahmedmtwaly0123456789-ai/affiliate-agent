@@ -20,6 +20,26 @@ class Sentinel2AcquisitionTests(unittest.TestCase):
         self.assertGreater(context[2] - context[0], target[2] - target[0])
         self.assertAlmostEqual((context[3] - context[1]) * 111320, 210, places=1)
 
+    def test_output_grid_spacing_uses_cli_target_and_buffer_dimensions(self):
+        width, spacing = MODULE.output_grid_dimensions(13, 100)
+        self.assertEqual(width, 22)
+        self.assertAlmostEqual(spacing, 213 / 22, places=6)
+
+    def test_output_grid_spacing_handles_one_metre_target_without_buffer(self):
+        width, spacing = MODULE.output_grid_dimensions(1, 0)
+        self.assertEqual(width, 1)
+        self.assertEqual(spacing, 1)
+
+    def test_output_grid_spacing_uses_large_cli_buffer_not_environment_defaults(self):
+        width, spacing = MODULE.output_grid_dimensions(100, 1000)
+        self.assertEqual(width, 210)
+        self.assertEqual(spacing, 10)
+
+    def test_metadata_distinguishes_native_band_resolution_from_output_spacing(self):
+        self.assertEqual(MODULE.NATIVE_BAND_RESOLUTION_M["B02"], 10)
+        self.assertEqual(MODULE.NATIVE_BAND_RESOLUTION_M["B11"], 20)
+        self.assertEqual(MODULE.NATIVE_BAND_RESOLUTION_M["SCL"], 20)
+
     def test_rejects_oversized_target_and_buffer(self):
         with self.assertRaises(ValueError):
             MODULE.square_bbox(27.1, 31.2, 101)

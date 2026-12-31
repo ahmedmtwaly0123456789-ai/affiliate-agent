@@ -10,11 +10,12 @@ S.loader.exec_module(M)
 
 class OpticalCloudMaskTests(unittest.TestCase):
     def test_scl_cloud_and_shadow_classes_are_removed(self):
-        common = np.ones((1, 7), dtype=bool)
-        scl = np.array([[4, 5, 6, 3, 8, 9, 10]], dtype=np.float32)
+        common = np.ones((1, 8), dtype=bool)
+        scl = np.array([[2, 4, 5, 6, 3, 7, 8, 9]], dtype=np.float32)
         masked, stats = M.apply_scl_mask(common, scl)
-        self.assertEqual(masked.tolist(), [[True, True, True, False, False, False, False]])
+        self.assertEqual(masked.tolist(), [[True, True, True, True, False, False, False, False]])
         self.assertEqual(stats["rejected_pixels"], 4)
+        self.assertEqual(stats["excluded_classes"], [0, 1, 3, 7, 8, 9, 10, 11])
         self.assertTrue(stats["applied"])
 
     def test_legacy_input_is_explicitly_unmasked(self):

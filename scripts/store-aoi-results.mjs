@@ -8,16 +8,16 @@ function readJson(path) {
   return JSON.parse(fs.readFileSync(path, "utf8"));
 }
 
-async function upsertSource(sql, { areaId, sensor, collectionId, itemId, bands, metadata, footprint }) {
+async function upsertSource(sql, { areaId, sensor, collectionId, itemId, bands, metadata, footprint, resolutionM = null }) {
   const rows = await sql.query(
     `INSERT INTO satellite_research.source_assets
       (provider, collection_id, item_id, sensor, bands, resolution_m, footprint_geojson, asset_metadata, license)
-     VALUES ('Copernicus Sentinel Hub Process API',$1,$2,$3,$4::jsonb,10,$5::jsonb,$6::jsonb,'review_required')
+     VALUES ('Copernicus Sentinel Hub Process API',$1,$2,$3,$4::jsonb,$5,$6::jsonb,$7::jsonb,'review_required')
      ON CONFLICT (provider, collection_id, item_id) DO UPDATE SET
       sensor=EXCLUDED.sensor, bands=EXCLUDED.bands, resolution_m=EXCLUDED.resolution_m,
       footprint_geojson=EXCLUDED.footprint_geojson, asset_metadata=EXCLUDED.asset_metadata
      RETURNING asset_id`,
-    [collectionId, itemId, sensor, JSON.stringify(bands), JSON.stringify(footprint), JSON.stringify(metadata)]
+    [collectionId, itemId, sensor, JSON.stringify(bands), resolutionM, JSON.stringify(footprint), JSON.stringify(metadata)]
   );
   if (!rows?.[0]?.asset_id) throw new Error(`Could not persist source asset for ${collectionId}.`);
   return rows[0].asset_id;
@@ -77,12 +77,14 @@ async function main() {
     areaId, sensor: "Sentinel-2 MSI L2A", collectionId: "sentinel-2-l2a",
     itemId: itemId + "-s2", bands: s2meta.bands || [],
     metadata: { ...s2meta, local_raster: "sentinel2-context.tif", context_bbox: contextBbox },
+    resolutionM: null, // Mixed native band resolutions; see native_resolution_by_band_m.
     footprint
   });
   const radarAssetId = await upsertSource(sql, {
     areaId, sensor: "Sentinel-1 IW GRD", collectionId: "sentinel-1-grd",
     itemId: itemId + "-s1", bands: s1meta.polarizations || [],
     metadata: { ...s1meta, local_raster: "sentinel1-context.tif", context_bbox: s1meta.context_bbox_wgs84 },
+    resolutionM: null, // Beam-dependent range/azimuth resolution is not one scalar; retain it in metadata.
     footprint
   });
 
