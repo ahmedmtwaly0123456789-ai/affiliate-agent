@@ -56,7 +56,7 @@ def validate_pair(pair):
         return False, "reference_must_be_older_than_secondary"
     if first.split("_")[0] not in ("S1A", "S1B", "S1C", "S1D") or second.split("_")[0] not in ("S1A", "S1B", "S1C", "S1D"):
         return False, "unsupported_platform"
-    if first.split("_")[3] != second.split("_")[3]:
+    if first.split("_")[4] != second.split("_")[4]:
         return False, "product_mode_or_polarization_code_mismatch"
     return True, None
 
