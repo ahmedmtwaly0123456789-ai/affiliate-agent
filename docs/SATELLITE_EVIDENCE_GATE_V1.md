@@ -23,7 +23,7 @@ Evidence classes: measured, modelled, inferred. A modelled or inferred value mus
 ## Target-scale screen
 For a square-equivalent target, the first-pass heuristic is three native effective resolution lengths per side. For a 100 m² square-equivalent target (10 m side), this gives 3.33 m as a stringent preliminary scale screen. This is a screening heuristic, not a universal sensor theorem or a detection guarantee. Product-specific point-spread functions, SNR, geolocation error, target contrast and processing matter.
 
-Pixel spacing is stored separately. Resampling a 10 m effective-resolution product to 1 m pixels does not make it a 1 m observation.
+Pixel spacing is stored separately, including oversampled grids where present. Resampling a 10 m effective-resolution product to 1 m pixels does not make it a 1 m observation; the scale gate always uses native effective resolution.
 
 ## Statuses
 - not_observable_at_target_scale_with_supplied_observations
