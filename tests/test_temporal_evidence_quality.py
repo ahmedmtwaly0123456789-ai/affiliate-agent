@@ -91,7 +91,7 @@ class TemporalEvidenceQualityTests(unittest.TestCase):
             )
             self.assertEqual(completed.returncode, 0, completed.stderr)
             raw = output.read_text(encoding="utf-8")
-            self.assertTrue(raw.endswith("\\n"))
+            self.assertTrue(raw.endswith("\n"))
             parsed = json.loads(raw)
             self.assertEqual(parsed["period_count"], 4)
 
