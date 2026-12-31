@@ -97,6 +97,9 @@ def asset_map(item):
         if parsed.scheme != "https" or parsed.hostname != "data.lpdaac.earthdatacloud.nasa.gov":
             missing.append(name)
             continue
+        if not parsed.path.lower().endswith(f".{name.lower()}.tif"):
+            missing.append(name)
+            continue
         result[name] = href
     return result, missing
 
