@@ -122,6 +122,16 @@ test("Giza VHR chamber claim is explicitly unverified and excluded from training
   assert.ok(!satelliteOnly.results.some(r => r.id === "trivero-2026-giza-vhr-archaeological-signatures"));
 });
 
+test("urban residential satellite studies are retrievable with surface-only limitations", () => {
+  const result = searchScientificKnowledge("urban residential Sentinel-1 PS-InSAR tunnel subsidence groundwater Giza", {limit:12});
+  assert.equal(result.ok, true);
+  const ids = new Set(result.results.map(r => r.id));
+  assert.ok(ids.has("karunathilake-2024-tokyo-residential-tunnel-insar") ||
+            ids.has("ramirez-2022-dangjin-tunnel-psinsar") ||
+            ids.has("elfadaly-2024-giza-urban-satellite-change"));
+  assert.ok(result.results.some(r => r.limitations?.some(x => /surface|cavity|depth/i.test(x))));
+});
+
 test("empty query and result limits are handled safely", () => {
   assert.equal(searchScientificKnowledge("   ").ok, false);
   assert.equal(searchScientificKnowledge("radar", {limit:100}).results.length <= 12, true);
