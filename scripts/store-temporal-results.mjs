@@ -52,4 +52,25 @@ await sql.query(
  [areaId,JSON.stringify({temporal_design:report.temporal_design,between_period_changes:report.between_period_changes,quality_and_interpretation:report.quality_and_interpretation}),report.method_version,identity+":temporal-summary:"+first.start+":"+last.end]
 );
 observationCount++;
+
+const ancillary=report.ancillary_sources||{};
+if(ancillary.dem_metadata){
+ const demRows=await sql.query(
+  "INSERT INTO satellite_research.source_assets (provider,collection_id,item_id,sensor,bands,resolution_m,footprint_geojson,asset_metadata,license) VALUES ('Copernicus Sentinel Hub Process API','copernicus-dem-glo90','dem-' || $1,'Copernicus DEM GLO-90',$2::jsonb,90,$3::jsonb,$4::jsonb,'Copernicus DEM GLO-90 free and open; attribution required') ON CONFLICT(provider,collection_id,item_id) DO UPDATE SET asset_metadata=EXCLUDED.asset_metadata RETURNING asset_id",
+  [identity,JSON.stringify(["DEM","dataMask"]),JSON.stringify(footprint),JSON.stringify(ancillary.dem_metadata)]
+ );
+ await sql.query(
+  "INSERT INTO satellite_research.observations (area_id,asset_id,indicator_type,value,method_version,observation_key) VALUES ($1,$2,'regional_terrain_context',$3::jsonb,'copernicus-dem-glo90-terrain-v1',$4) ON CONFLICT(observation_key) DO UPDATE SET value=EXCLUDED.value,method_version=EXCLUDED.method_version,observed_at=NOW()",
+  [areaId,demRows[0].asset_id,JSON.stringify(ancillary.terrain||{}),identity+":terrain-context"]
+ );
+ assetCount++;observationCount++;
+}
+if(ancillary.landsat_catalog){
+ await sql.query(
+  "INSERT INTO satellite_research.observations (area_id,indicator_type,value,method_version,observation_key) VALUES ($1,'landsat_catalog_discovery',$2::jsonb,'cdse-stac-landsat-discovery-v1',$3) ON CONFLICT(observation_key) DO UPDATE SET value=EXCLUDED.value,method_version=EXCLUDED.method_version,observed_at=NOW()",
+  [areaId,JSON.stringify(ancillary.landsat_catalog),identity+":landsat-catalog:"+report.temporal_design.periods[0].start+":"+report.temporal_design.periods[report.temporal_design.periods.length-1].end]
+ );
+ observationCount++;
+}
+
 console.log(JSON.stringify({ok:true,area_id:areaId,periods:report.period_results.length,source_assets_upserted:assetCount,observations_upserted:observationCount,interpretation:"surface indicators only; no cavity detection or depth estimate"}));

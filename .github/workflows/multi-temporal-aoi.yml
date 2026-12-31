@@ -77,3 +77,7 @@ jobs:
             p*-sentinel*.tif.json
             p*-optical.json
             p*-radar.json
+            copernicus-dem-glo90.tif
+            copernicus-dem-glo90.tif.json
+            dem-terrain.json
+            landsat-catalog.json
