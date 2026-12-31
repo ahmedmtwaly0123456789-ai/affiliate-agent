@@ -10,6 +10,10 @@ spec.loader.exec_module(module)
 
 
 class MultispectralAnomalyTests(unittest.TestCase):
+    def test_invalid_target_bbox_is_rejected(self):
+        with self.assertRaises(ValueError):
+            module.validate_bbox([10, 20, 9, 21])
+
     def test_robust_scale_handles_constant_band(self):
         x = np.array([[1, 2, 4], [2, 2, 5], [3, 2, 6], [4, 2, 7]], dtype=float)
         z, center, scale = module.robust_scale(x)
