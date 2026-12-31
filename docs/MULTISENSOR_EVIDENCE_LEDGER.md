@@ -11,7 +11,7 @@ Each evidence record must include:
 - Native resolution, effective resolution and pixel spacing as separate fields.
 - Resampling history and quality flags.
 
-Missing effective resolution is not silently replaced with native resolution or pixel spacing. A resampled grid does not gain native detail. The target-footprint screen is geometric only and uses the actual effective-resolution metadata when supplied.
+Dynamic acquisition times must include an explicit timezone and are normalized to UTC. Prithvi embeddings preserve their four (or more) chronological source acquisition times rather than being assigned a fabricated single timestamp. Static DEM references may omit an acquisition timestamp when marked explicitly as static.\n\nMissing effective resolution is not silently replaced with native resolution or pixel spacing. A resampled grid does not gain native detail. The target-footprint screen is geometric only and uses the actual effective-resolution metadata when supplied.
 
 ## Sensor roles
 | Sensor | Evidence role | Permitted interpretation |
