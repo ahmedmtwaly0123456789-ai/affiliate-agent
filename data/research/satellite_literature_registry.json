@@ -2476,7 +2476,7 @@
         "vegetation_water_content",
         "water_cloud_model",
         "soil_moisture",
-        "surface_confoudner",
+        "surface_confounder",
         "field_validation_context"
       ],
       "operational_satellite_evidence": false,
