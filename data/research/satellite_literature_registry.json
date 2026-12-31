@@ -3236,6 +3236,49 @@
         "Require atmospheric-delay uncertainty and correction provenance in future InSAR reports; do not equate a deformation anomaly with a cavity."
       ],
       "operational_satellite_evidence": false
+    },
+    {
+      "id": "hrysiewicz-2023-ez-insar-open-source-processing",
+      "year": 2023,
+      "title": "EZ-InSAR: An easy-to-use open-source toolbox for mapping ground surface deformation using satellite interferometric synthetic aperture radar",
+      "authors": [
+        "Alexis Hrysiewicz",
+        "Xiaowen Wang",
+        "Eoghan P. Holohan"
+      ],
+      "doi": "10.1007/s12145-023-00973-1",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 IW SLC",
+      "region": "Campi Flegrei, Italy; Long Valley, USA",
+      "target": "Line-of-sight ground surface deformation",
+      "evidence_class": "measured",
+      "result": "Describes a processing chain integrating ISCE for SLC stack and interferogram generation, StaMPS PSI/SBAS and MintPy SBAS time-series processing; reports GNSS comparisons at two volcanic test areas.",
+      "limitations": [
+        "Demonstrations concern kilometre-scale volcanic deformation areas, not 1–10 m targets or buried cavities",
+        "IW TOPS requires precise ESD-assisted co-registration; DEM, coherence, phase unwrapping and atmospheric/orbit corrections remain essential",
+        "Processing was computationally intensive in the reported tests, requiring a 64-core, 1-TB-RAM server for multi-hour to multi-day runs",
+        "Independent GNSS measurements were used for validation in the paper; this project has no such validation data"
+      ],
+      "integration_tags": [
+        "ez-insar",
+        "isce",
+        "stamps",
+        "mintpy",
+        "psi",
+        "sbas",
+        "tops",
+        "esd",
+        "gnss_validation",
+        "processing_cost"
+      ],
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.1007/s12145-023-00973-1",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use as an implementation and compute-cost reference for a future SLC processing phase; do not treat the paper's performance as validation for small AOIs or cavity detection."
+      ]
     }
   ],
   "knowledge_policy": {
