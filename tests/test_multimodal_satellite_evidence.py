@@ -42,19 +42,23 @@ class MultimodalEvidenceTests(unittest.TestCase):
         self.assertEqual(result["evidence_family_count"], 2)
         self.assertIsNone(result["fusion_policy"]["numeric_fusion_score"])
 
-    def test_missing_native_resolution_is_rejected_not_imputed(self):
+    def test_missing_native_resolution_is_retained_not_imputed(self):
         item = observation("optical", "Sentinel-2", "NDVI")
         item["effective_resolution_m"] = None
         result = module.build_ledger({"observations": [item]})
-        self.assertEqual(result["evidence_family_count"], 0)
-        self.assertEqual(result["rejected_observations"][0]["reason"], "missing_core_fields:effective_resolution_m")
+        family = result["evidence_families"]["optical"]
+        self.assertEqual(family["observation_count"], 1)
+        self.assertEqual(family["observations"][0]["assessability_status"], "insufficient_metadata")
+        self.assertIn("missing_or_invalid_native_effective_resolution", family["observations"][0]["quality_gaps"])
 
     def test_pixel_spacing_does_not_replace_effective_resolution(self):
         item = observation("optical", "Sentinel-2", "NDVI")
         item["effective_resolution_m"] = None
         item["pixel_spacing_m"] = 0.5
         result = module.build_ledger({"observations": [item]})
-        self.assertEqual(result["evidence_family_count"], 0)
+        family = result["evidence_families"]["optical"]
+        self.assertEqual(family["observation_count"], 1)
+        self.assertEqual(family["observations"][0]["assessability_status"], "insufficient_metadata")
 
     def test_temporal_recurrence_is_not_counted_as_an_independent_sensor(self):
         result = module.build_ledger({
