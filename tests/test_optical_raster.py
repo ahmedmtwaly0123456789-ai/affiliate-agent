@@ -15,7 +15,7 @@ SCRIPT = os.path.join(os.path.dirname(__file__), "..", "scripts", "analyze-optic
 
 class OpticalRasterTests(unittest.TestCase):
     def create_raster(self, path, width=21, height=21, pixel_size=10):
-        transform = from_origin(31.0, 27.001, pixel_size / 111320, pixel_size / 111320)
+        transform = from_origin(31.0, 0.001887, pixel_size / 111320, pixel_size / 111320)
         data = np.zeros((5, height, width), dtype=np.float32)
         data[0] = 0.10  # B02 blue
         data[1] = 0.15  # B03 green
@@ -38,7 +38,7 @@ class OpticalRasterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "synthetic.tif")
             self.create_raster(path)
-            result = self.run_script(path, "31,27.000,31.0019,27.001")
+            result = self.run_script(path, "31,0,31.001887,0.001887")
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(result.stdout)
             self.assertEqual(payload["context_sampling_status"], "adequate_for_summary")
@@ -50,7 +50,7 @@ class OpticalRasterTests(unittest.TestCase):
             path = os.path.join(directory, "synthetic.tif")
             self.create_raster(path)
             result = self.run_script(path, "31,27.000,31.0019,27.001",
-                                     "31.00085,27.00090,31.00095,27.00100")
+                                     "31.000898,0.000898,31.000988,0.000988")
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(result.stdout)
             self.assertEqual(payload["target_sampling_status"], "insufficient_spatial_sampling")
