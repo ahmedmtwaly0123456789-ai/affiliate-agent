@@ -81,11 +81,17 @@ python scripts/extract-prithvi-features.py \
 
 The extractor saves token and pooled embeddings in NPZ plus a JSON provenance report. The report records source dates, channel order, context footprint, QA coverage, aerosol classes, model identifier and known limitations.
 
+## Model loader and temporal metadata
+The extractor now explicitly requests the pretrained checkpoint with `pretrained=True`, fixes the four-frame input contract and enables the model's time/location encodings. Temporal coordinates use `[year, day_of_year - 1]`, as specified by TerraTorch (zero-based day index; leap-year day 366 maps to 365). The location tensor is ordered `[longitude, latitude]`.
+
+A manual synthetic smoke test is provided to verify that the pretrained model can be instantiated and run through a forward pass. This smoke test does not validate geological utility or cavity detection.
+
 ## Research basis
 - Ju et al. (2025), *The Harmonized Landsat and Sentinel-2 version 2.0 surface reflectance dataset*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2025.114723. HLS V2 harmonizes Landsat L30 and Sentinel-2 S30 at 30 m and distributes spectral bands plus Fmask QA as separate products.
 - Qiu et al. (2019), *Fmask 4.0: improved cloud and cloud shadow detection in Landsats 4–8 and Sentinel-2 imagery*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2019.05.024. HLS V2 uses Fmask 4.7; its own product documentation defines the V2 QA bit layout.
 - NASA HLS algorithms and data-products documentation: https://hls.gsfc.nasa.gov/algorithms/ and https://hls.gsfc.nasa.gov/data-products/.
-- Szwarcman et al. (2026), *Prithvi-EO-2.0: A Versatile Multitemporal Foundation Model for Earth Observation Applications*, IEEE Transactions on Geoscience and Remote Sensing, DOI: 10.1109/TGRS.2025.3642610.\n- Prithvi-EO-2.0-tiny-TL model card, config and official S30 inference example: https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-tiny-TL.
+- Szwarcman et al. (2026), *Prithvi-EO-2.0: A Versatile Multitemporal Foundation Model for Earth Observation Applications*, IEEE Transactions on Geoscience and Remote Sensing, DOI: 10.1109/TGRS.2025.3642610.
+- Prithvi-EO-2.0-tiny-TL model card, config and official S30 inference example: https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-tiny-TL.
 
 ## Manual GitHub Actions workflow
 The repository includes a manual `Prithvi HLS Context` workflow. It accepts a WGS84 centre and date range, computes the 6.72 km search envelope, discovers HLS S30 scenes and stores the discovery report/manifest as an artifact. By default, `run_model=false`, so it performs metadata discovery only.
@@ -95,4 +101,8 @@ To prepare remote HLS COGs and run Prithvi, the repository must first have a fre
 The workflow is manual only. It does not run on every push, does not use the phone's GPS automatically, does not deploy the website, and does not train or fine-tune the model. No real-site run has been triggered because no AOI centre has been selected.
 
 ## Current status
-The HLS stack adapter, Fmask decoder and QA-gated feature extractor are implemented and covered by software tests. No HLS scene stack has yet been supplied, the pretrained model has not been run in this repository, and no AOI-specific feature results exist. No training or fine-tuning is performed.
+The HLS stack adapter, Fmask decoder and QA-gated feature extractor are implemented and covered by software tests. The pretrained loader and temporal metadata convention have been repaired. The synthetic pretrained-model smoke workflow is available but has not yet been executed. No HLS scene stack has yet been supplied, and no AOI-specific feature results exist. No training or fine-tuning is performed.
+
+
+## Pretrained-model smoke test
+A separate manual workflow, `.github/workflows/prithvi-model-smoke.yml`, downloads the public pretrained tiny-TL checkpoint and runs a CPU forward pass on a synthetic four-date tensor. It validates model construction, metadata inputs, output shape and finite embeddings without requiring an AOI, Earthdata token, or real imagery. It is manual because it downloads approximately 129 MB of model weights. The smoke test has not yet been executed; the model remains unverified on actual HLS observations.

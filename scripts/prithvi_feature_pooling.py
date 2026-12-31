@@ -32,9 +32,9 @@ def pool_feature_array(array, num_features=192):
 
 
 def build_temporal_coordinates(dates):
-    """Return the Prithvi training convention [year, 1-based Julian day]."""
+    """Return the Prithvi convention [year, zero-based day-of-year]."""
     result = []
     for value in dates:
         date = value if isinstance(value, dt.date) else dt.date.fromisoformat(str(value))
-        result.append([int(date.year), int(date.timetuple().tm_yday)])
+        result.append([int(date.year), int(date.timetuple().tm_yday - 1)])
     return result
