@@ -12,6 +12,7 @@ This pipeline detects and organizes *surface and surface-deformation indicators*
 | Multispectral optical | `analyze-optical-raster.py` | NDVI, NDWI, NDBI, BSI; target/context contrasts; SCL cloud/shadow mask | Surface reflectance only; indices are correlated |
 | SAR backscatter | `analyze-sar-raster.py` | Sentinel-1 VV/VH, dB, ratio, target/context contrast | Backscatter is not deep subsurface imaging |
 | Radar mission discovery | `discover-radar-missions.py` | NISAR/BIOMASS metadata discovery | Catalog metadata is not raster analysis |
+| Sentinel-1 SLC InSAR discovery | `discover-sentinel1-slc-network.py` | CDSE STAC IW SLC scene discovery and same-relative-orbit pair candidates | Metadata-only; no SLC download, interferogram, phase unwrapping or displacement estimate |
 | Radar physics screening | `radar-propagation-physics.py`, `layered-radar-propagation.py` | Conditional propagation and attenuation sensitivity | Idealized physics; not a satellite echo/SNR detector |
 | Multitemporal analysis | `run-temporal-aoi.py`, `temporal-evidence-quality.py` | Recurrence of optical and SAR surface contrasts | Not an independent sensor; not cavity evidence |
 | Deep learning | `extract-prithvi-features.py` | Prithvi-EO-2.0 HLS contextual embeddings | Embeddings are not cavity predictions; model requires its checkpoint and aligned HLS input |
@@ -64,6 +65,14 @@ Scientific basis added to the RAG includes the Racetin & Krtalić systematic rev
 
 These are explicit next engineering stages, not silently assumed capabilities. Thermal satellite products may be investigated as contextual surface indicators later, but their coarse spatial support is unlikely to resolve a 1–10 m target.
 
+
+## Sentinel-1 SLC InSAR discovery (new metadata-only stage)
+The temporal workflow now queries the Copernicus Data Space STAC collection `sentinel-1-slc` and records IW SLC scene metadata. It proposes candidate pairs only when exact acquisition times, relative orbit, orbit direction and VV polarization are compatible. Missing relative orbit metadata is never inferred from absolute orbit numbers.
+
+The output is a discovery report, not an InSAR result. Each pair retains a null perpendicular baseline and explicit false values for precise-orbit verification, co-registration, coherence assessment and interferogram generation. The next processor must verify SAFE product mode/swath/bursts, precise orbits, perpendicular baselines, TOPS/ESD co-registration, coherence, DEM phase removal, filtering, phase unwrapping, atmospheric/orbital corrections, network redundancy and reference stability.
+
+Sentinel-1 IW SLC has about 22.5–22.7 m azimuth resolution even though azimuth pixel spacing is about 14.1 m; pixel spacing is not resolution. Therefore a target side below this azimuth resolution is marked `not_observable_at_target_scale`. The resulting InSAR product, if later built, can only describe line-of-sight surface deformation; it cannot directly image a cavity or measure its depth.
+
 ## Why the integration does not produce a fused probability
 Optical vegetation indices, SAR backscatter, InSAR displacement and foundation-model embeddings represent different observables and have different error structures. Without independent labelled positive/negative sites and calibrated likelihood models, a weighted sum would create false precision. The current ledger therefore reports availability and quality by family, not a probability.
 
@@ -80,6 +89,12 @@ Rainfall/soil moisture, vegetation phenology, surface roughness, cultivation, la
 - Kulshrestha, Chang & Stein (2021). Sinkhole Scanner. DOI: 10.3390/rs13152906.
 - Gupta (2026). Multitemporal multisource satellite data and AI for ancient irrigation mapping. DOI: 10.1002/arp.70053.
 - Chiricallo et al. (2026). Deep Learning Enables the Automatic Mapping of Tell Sites on Satellite SAR Products. DOI: 10.3390/rs18132255.
+- Li et al. (2022). Review of the SBAS InSAR Time-series algorithms, applications, and challenges. DOI: 10.1016/j.geog.2021.09.007.
+- Zhang Yunjun, Fattahi & Amelung (2019). Small baseline InSAR time series analysis: Unwrapping error correction and noise reduction (MintPy). DOI: 10.1016/j.cageo.2019.104331.
+- Li et al. (2019). Time-series InSAR ground deformation monitoring: Atmospheric delay modeling and estimating. DOI: 10.1016/j.earscirev.2019.03.008.
+- Higgins & Wdowinski (2025). InSAR Detection of Slow Ground Deformation: Taking Advantage of Sentinel-1 Time Series Length in Reducing Error Sources. DOI: 10.3390/rs17142420.
+- Copernicus Data Space STAC documentation: https://documentation.dataspace.copernicus.eu/APIs/STAC.html.
+- Copernicus Sentinel-1 product definition (IW SLC resolution and pixel spacing): https://sentiwiki.copernicus.eu/__attachments/1673968/S1-RS-MDA-52-7440-Sentinel-1-Product-Definition-2025-2.8.pdf.
 
 The bibliography/RAG registry contains further studies and limitations. Metadata/abstract summaries do not imply full-text ingestion or model fine-tuning.
 
