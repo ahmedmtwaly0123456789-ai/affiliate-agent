@@ -13,6 +13,7 @@ import math
 import os
 import re
 import sys
+import urllib.parse
 from pathlib import Path
 
 import rasterio
@@ -97,7 +98,19 @@ def validate_manifest(manifest):
     return validated, reference, tile or "TILE"
 
 
-def prepare(manifest_path, latitude, longitude, output_dir):
+def resolve_asset_path(value, manifest_dir):
+    parsed = urllib.parse.urlparse(str(value))
+    if parsed.scheme in ("http", "https"):
+        if parsed.scheme != "https" or parsed.hostname != "data.lpdaac.earthdatacloud.nasa.gov":
+            raise ValueError("Remote HLS assets must use the official HTTPS LP DAAC host.")
+        return str(value)
+    if parsed.scheme:
+        raise ValueError("Unsupported remote asset scheme.")
+    path = Path(value)
+    return str(path.resolve() if path.is_absolute() else (manifest_dir / path).resolve())
+
+
+def _prepare_impl(manifest_path, latitude, longitude, output_dir):
     if not math.isfinite(latitude) or not -90 <= latitude <= 90:
         raise ValueError("Invalid WGS84 latitude.")
     if not math.isfinite(longitude) or not -180 <= longitude <= 180:
@@ -107,11 +120,11 @@ def prepare(manifest_path, latitude, longitude, output_dir):
     for scene in manifest.get("scenes", []):
         if isinstance(scene.get("bands"), dict):
             scene["bands"] = {
-                band: str((manifest_file.parent / value).resolve()) if not Path(value).is_absolute() else value
+                band: resolve_asset_path(value, manifest_file.parent)
                 for band, value in scene["bands"].items()
             }
-        if scene.get("fmask") and not Path(scene["fmask"]).is_absolute():
-            scene["fmask"] = str((manifest_file.parent / scene["fmask"]).resolve())
+        if scene.get("fmask"):
+            scene["fmask"] = resolve_asset_path(scene["fmask"], manifest_file.parent)
     validated, signature, tile = validate_manifest(manifest)
     width, height, crs, _, _ = signature
     with rasterio.open(validated[0][1]["B02"]) as ref:
@@ -181,6 +194,13 @@ def prepare(manifest_path, latitude, longitude, output_dir):
     out_path = out_dir / "prithvi-input-manifest.json"
     out_path.write_text(json.dumps(output_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return output_manifest
+
+
+def prepare(manifest_path, latitude, longitude, output_dir):
+    token = os.environ.get("EARTHDATA_TOKEN")
+    options = {"GDAL_HTTP_HEADERS": f"Authorization: Bearer {token}"} if token else {}
+    with rasterio.Env(**options):
+        return _prepare_impl(manifest_path, latitude, longitude, output_dir)
 
 
 def main():
