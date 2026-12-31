@@ -77,7 +77,7 @@ def assess_pair(left,right,temporal_window_hours,minimum_elements_per_axis=3.0):
     a,b=left.get("normalized_signal"),right.get("normalized_signal")
     if not finite(a) or not finite(b): out.update(status="insufficient_evidence",reason="normalized_signal_missing_or_invalid"); return out
     out.update(comparison_key=key,comparison_permitted=True,normalized_signal_difference=float(a-b))
-    out["status"]="concordant_surface_only" if ((a==0 and b==0) or a*b>0) else "discordant_surface_only"
+    out["status"]="concordant_surface_only" if ((a == 0 and b == 0) or (a > 0 and b > 0) or (a < 0 and b < 0)) else "discordant_surface_only"
     out["caveat"]="Agreement is descriptive only, not independent subsurface confirmation. Do not assign the same comparison key to physically different indicators."
     return out
 

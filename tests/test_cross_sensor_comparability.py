@@ -6,6 +6,9 @@ def obs(sensor,when,res,signal=1.0):
 class Tests(unittest.TestCase):
  def test_small_target_not_observable_despite_fine_pixel_spacing(self):
   self.assertEqual(m.assess_pair(obs("S2","2025-01-01T10:00:00Z",10),obs("S1","2025-01-02T10:00:00Z",[20.4,22.5]),72)["status"],"not_observable")
+ def test_tiny_positive_signals_do_not_underflow_to_discordance(self):
+  r=m.assess_pair(obs("a","2025-01-01T10:00:00Z",2,1e-200),obs("b","2025-01-02T10:00:00Z",2,1e-200),48,3)
+  self.assertEqual(r["status"],"concordant_surface_only")
  def test_concordance_is_surface_only(self):
   r=m.assess_pair(obs("a","2025-01-01T10:00:00Z",2,1.5),obs("b","2025-01-02T10:00:00Z",2,.8),48,3)
   self.assertEqual(r["status"],"concordant_surface_only"); self.assertTrue(r["comparison_permitted"])

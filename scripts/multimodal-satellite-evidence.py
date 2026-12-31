@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a traceable, conservative multimodal satellite surface-evidence ledger."""
-import argparse, importlib.util, json, math, sys
+import argparse, hashlib, importlib.util, json, math, sys
 from collections import defaultdict
 from datetime import datetime
 
@@ -70,8 +70,21 @@ def build_ledger(payload):
         if family not in FAMILIES: rejected.append({"index":i,"reason":"unsupported_or_missing_family"}); continue
         ok,gaps=assess_item(item)
         if not ok: rejected.append({"index":i,"family":family,"reason":gaps}); continue
+        signal=item.get("normalized_signal")
+        if not finite(signal):
+            gaps=list(gaps)+["normalized_signal_unavailable"]
+        identity=item.get("observation_id")
+        if not isinstance(identity,str) or not identity.strip():
+            identity_source={
+                "family":family,"sensor":item["sensor"],"indicator":item["indicator"],
+                "source_product":item.get("source_product"),"source_uri":item.get("source_uri"),
+                "acquired_at":item.get("acquired_at"),"acquisition_window":item.get("acquisition_window")
+            }
+            identity="obs-"+hashlib.sha256(json.dumps(identity_source,sort_keys=True,separators=(",",":"),default=str).encode()).hexdigest()[:16]
         groups[family].append({
+          "observation_id":identity,
           "sensor":item["sensor"],"indicator":item["indicator"],"acquired_at":item.get("acquired_at"),
+          "acquisition_window":item.get("acquisition_window"),
           "target_side_m":item["target_side_m"],"effective_resolution_m":item["effective_resolution_m"],
           "pixel_spacing_m":item.get("pixel_spacing_m"),"quality_status":item.get("quality_status","unknown"),
           "uncertainty_bounded":item.get("uncertainty_bounded") is True,"comparison_key":item.get("comparison_key"),
@@ -85,8 +98,9 @@ def build_ledger(payload):
     for family in FAMILIES:
         items=groups[family]
         complete=sum(x["assessability_status"]=="assessable_metadata_complete" for x in items)
-        summary[family]={"status":("evidence_available" if items and complete==len(items) else "evidence_available_with_quality_gaps") if items else "not_available",
-          "observation_count":len(items),"assessable_observation_count":complete,
+        signal_count=sum(finite(x.get("normalized_signal")) for x in items)
+        summary[family]={"status":("evidence_available" if signal_count and signal_count==len(items) and complete==len(items) else "evidence_available_with_quality_gaps") if signal_count else "not_available",
+          "observation_count":len(items),"signal_available_observation_count":signal_count,"assessable_observation_count":complete,
           "indicators":sorted({x["indicator"] for x in items}),"sensors":sorted({x["sensor"] for x in items}),
           "observations":items,"independence_rule":"Indicators within one sensor family are correlated/contextual and count as one family, not independent votes."}
     comparisons=[]; keyed=defaultdict(list)
@@ -102,12 +116,15 @@ def build_ledger(payload):
             for i in range(len(items)):
                 for j in range(i+1,len(items)):
                     if items[i]["sensor"]!=items[j]["sensor"]:
-                        comparisons.append(engine.assess_pair(items[i],items[j],payload.get("temporal_window_hours",72)))
+                        result=engine.assess_pair(items[i],items[j],payload.get("temporal_window_hours",72))
+                        result["left_observation_id"]=items[i]["observation_id"]
+                        result["right_observation_id"]=items[j]["observation_id"]
+                        comparisons.append(result)
     except Exception as exc:
         comparisons.append({"status":"comparison_engine_unavailable","reason":str(exc)})
-    available=[k for k,v in summary.items() if v["observation_count"]]
+    available=[k for k,v in summary.items() if v["signal_available_observation_count"]>0]
     return {"method_version":"multimodal-satellite-evidence-ledger-v1","aoi":payload.get("aoi"),
-      "scope":"Satellite-only surface and surface-deformation evidence; no underground imaging or depth estimation.",
+      "scope":"Satellite-only surface evidence; InSAR deformation processing is not yet operational. No underground imaging or depth estimation.",
       "integration_status":"multi_family_surface_evidence_available" if len(available)>=2 else "single_family_surface_evidence" if available else "insufficient_satellite_evidence",
       "evidence_family_count":len(available),"evidence_families":summary,"temporal_assessment":temporal_summary(payload.get("temporal_assessment")),
       "deep_learning":deep_summary(payload.get("deep_learning")),"cross_sensor_comparisons":comparisons,"rejected_observations":rejected,
@@ -117,7 +134,8 @@ def build_ledger(payload):
         "Temporal repeats are not independent sensors.",
         "Foundation-model embeddings are representations only without a separately validated target-specific model.",
         "Only compare observations with a shared physically justified comparison_key after all comparability gates pass.",
-        "Missing metadata remains explicit; do not impute it."]},
+        "Missing metadata remains explicit; do not impute it.",
+        "Observations without finite measured signal values remain in the ledger for traceability but do not count as available evidence."]},
       "scientific_guardrails":["Surface anomalies are not proof of an underground cavity.",
         "Satellite-only observations do not directly measure cavity depth at 20-25 m.",
         "A 1-10 m target is sub-pixel or inadequately sampled by current Sentinel-1/2 products.",

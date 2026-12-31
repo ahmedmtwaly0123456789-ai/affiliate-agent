@@ -8,7 +8,7 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 
-def observation(family, sensor, indicator, key=None, signal=None):
+def observation(family, sensor, indicator, key=None, signal=0.5):
     return {
         "family": family, "sensor": sensor, "indicator": indicator,
         "acquired_at": "2025-01-01T10:00:00Z", "target_side_m": 10,
@@ -115,6 +115,42 @@ class MultimodalEvidenceTests(unittest.TestCase):
         self.assertEqual(result["evidence_family_count"], 1)
         self.assertEqual(result["evidence_families"]["optical"]["observations"][0]["assessability_status"], "insufficient_metadata")
         self.assertIn("exact_acquisition_timestamp_unavailable", result["evidence_families"]["optical"]["observations"][0]["quality_gaps"])
+
+    def test_observations_without_finite_signals_do_not_count_as_available(self):
+        item = observation("optical", "Sentinel-2", "NDVI", signal=None)
+        result = module.build_ledger({"observations": [item]})
+        family = result["evidence_families"]["optical"]
+        self.assertEqual(family["observation_count"], 1)
+        self.assertEqual(family["signal_available_observation_count"], 0)
+        self.assertEqual(family["status"], "not_available")
+        self.assertEqual(result["evidence_family_count"], 0)
+        self.assertEqual(result["integration_status"], "insufficient_satellite_evidence")
+        self.assertIn("normalized_signal_unavailable", family["observations"][0]["quality_gaps"])
+
+    def test_acquisition_window_and_stable_pair_ids_are_preserved(self):
+        left = observation("optical", "S2", "NDVI", key="same_surface_metric", signal=1.0)
+        right = observation("sar_backscatter", "S1", "custom", key="same_surface_metric", signal=2.0)
+        left["observation_id"] = "optical-001"
+        right["observation_id"] = "radar-001"
+        left["acquisition_window"] = {"start": "2025-01-01", "end": "2025-01-03"}
+        result = module.build_ledger({"observations": [left, right], "temporal_window_hours": 72})
+        stored = result["evidence_families"]["optical"]["observations"][0]
+        self.assertEqual(stored["acquisition_window"], left["acquisition_window"])
+        self.assertEqual(len(result["cross_sensor_comparisons"]), 1)
+        comparison = result["cross_sensor_comparisons"][0]
+        self.assertEqual(comparison["left_observation_id"], "optical-001")
+        self.assertEqual(comparison["right_observation_id"], "radar-001")
+
+    def test_generated_observation_ids_are_stable_under_input_reordering(self):
+        a = observation("optical", "S2", "NDVI")
+        b = observation("sar_backscatter", "S1", "VV")
+        a["source_product"] = "scene-a"
+        b["source_product"] = "scene-b"
+        one = module.build_ledger({"observations": [a, b]})
+        two = module.build_ledger({"observations": [b, a]})
+        ids_one = {x["sensor"]: x["observation_id"] for family in one["evidence_families"].values() for x in family["observations"]}
+        ids_two = {x["sensor"]: x["observation_id"] for family in two["evidence_families"].values() for x in family["observations"]}
+        self.assertEqual(ids_one, ids_two)
 
     def test_unknown_family_is_rejected(self):
         result = module.build_ledger({"observations": [{"family": "thermal_uav"}]})
