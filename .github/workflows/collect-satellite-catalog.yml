@@ -1,0 +1,50 @@
+name: Collect small-area satellite catalog
+on:
+  workflow_dispatch:
+    inputs:
+      bbox:
+        description: "WGS84 west,south,east,north; each side <= 0.02 degrees"
+        required: true
+        type: string
+      start_date:
+        description: "Start date (YYYY-MM-DD)"
+        required: true
+        default: "2025-01-01"
+        type: string
+      end_date:
+        description: "End date (YYYY-MM-DD)"
+        required: true
+        type: string
+      collections:
+        description: "Collections to query"
+        required: true
+        default: "sentinel-1-grd,sentinel-2-l2a"
+        type: choice
+        options:
+          - sentinel-1-grd,sentinel-2-l2a
+          - sentinel-1-grd
+          - sentinel-2-l2a
+permissions:
+  contents: read
+concurrency:
+  group: satellite-small-area-catalog
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      STAC_BBOX: ${{ inputs.bbox }}
+      STAC_START_DATE: ${{ inputs.start_date }}
+      STAC_END_DATE: ${{ inputs.end_date }}
+      STAC_COLLECTIONS: ${{ inputs.collections }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: test -n "$DATABASE_URL"
+      - run: node scripts/collect-satellite-catalog.mjs
