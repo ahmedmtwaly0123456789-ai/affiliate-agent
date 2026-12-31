@@ -8,9 +8,10 @@
     "node": ">=20"
   },
   "scripts": {
-    "check": "node --check api/index.js && node --check lib/api-handler.js && node --check scripts/migrate-satellite-db.mjs && node --check scripts/validate-research-config.mjs && node --check scripts/collect-satellite-catalog.mjs && node --check scripts/store-aoi-results.mjs",
+    "check": "node --check api/index.js && node --check lib/api-handler.js && node --check lib/scientific-knowledge.js && node --check scripts/migrate-satellite-db.mjs && node --check scripts/validate-research-config.mjs && node --check scripts/collect-satellite-catalog.mjs && node --check scripts/store-aoi-results.mjs",
     "test:node": "node --test tests/*.test.mjs",
-    "db:migrate:satellite": "node scripts/migrate-satellite-db.mjs"
+    "db:migrate:satellite": "node scripts/migrate-satellite-db.mjs",
+    "knowledge:index": "python scripts/build-scientific-knowledge-index.py"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2"
