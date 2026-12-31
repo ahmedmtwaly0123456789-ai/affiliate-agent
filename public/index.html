@@ -117,7 +117,7 @@ async function loadKnowledgeStats(){
     const r=await fetch("/api/satellite/knowledge");const data=await r.json();
     if(!r.ok||!data.ok)throw new Error(data.error||"Knowledge API unavailable");
     $("knowledge-count").textContent=data.knowledge_base.total_records;
-    $("knowledge-chunks").textContent="159+";
+    $("knowledge-chunks").textContent=data.knowledge_base.total_chunks;
     $("knowledge-version").textContent=data.knowledge_base.schema_version;
   }catch(e){$("knowledge-count").textContent="Unavailable";$("knowledge-status").textContent=e.message;}
 }
