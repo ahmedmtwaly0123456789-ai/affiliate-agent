@@ -130,6 +130,33 @@ def read_context(path, qa_path):
         return normalized, valid_fraction, p99, tuple(src.transform), masked_fraction, aerosol_counts
 
 
+def pool_feature_array(array, num_features=192):
+    """Spatially/temporally pool common TerraTorch feature tensor layouts."""
+    values = np.asarray(array)
+    if values.ndim == 2 and values.shape[-1] == num_features:
+        pooled = values[0]
+    elif values.ndim == 3 and values.shape[-1] == num_features:
+        pooled = values[0].mean(axis=0)
+    elif values.ndim == 3 and values.shape[1] == num_features:
+        pooled = values[0].mean(axis=-1)
+    elif values.ndim == 4 and values.shape[1] == num_features:
+        pooled = values[0].mean(axis=(1, 2))
+    elif values.ndim == 4 and values.shape[-1] == num_features:
+        pooled = values[0].mean(axis=(0, 1))
+    elif values.ndim == 5 and values.shape[1] == num_features:
+        pooled = values[0].mean(axis=(1, 2, 3))
+    elif values.ndim == 5 and values.shape[2] == num_features:
+        pooled = values[0].mean(axis=(0, 2, 3))
+    elif values.ndim == 5 and values.shape[-1] == num_features:
+        pooled = values[0].mean(axis=(0, 1, 2))
+    else:
+        raise ValueError(f"Unsupported TerraTorch feature tensor shape {values.shape}; expected a 192-channel feature axis.")
+    pooled = np.asarray(pooled, dtype=np.float32).reshape(-1)
+    if pooled.shape[0] != num_features or not np.isfinite(pooled).all():
+        raise ValueError("Pooled Prithvi embedding has an invalid shape or non-finite values.")
+    return pooled
+
+
 def extract(paths, qa_paths, latitude, longitude, prefix):
     dates, metadata, qa_metadata = validate_stack(paths, qa_paths)
     frames, coverage, p99s, transforms = [], [], [], []
@@ -161,14 +188,20 @@ def extract(paths, qa_paths, latitude, longitude, prefix):
     location = torch.tensor([[longitude, latitude]], dtype=torch.float32, device=device)
     with torch.inference_mode():
         features = model(image, temporal_coords=temporal, location_coords=location)
+    if isinstance(features, dict):
+        for key in ("features", "x_norm_patchtokens", "last_hidden_state"):
+            if key in features:
+                features = features[key]
+                break
+        else:
+            features = list(features.values())[-1]
     if isinstance(features, (tuple, list)):
         features = features[-1]
-    if not torch.is_tensor(features) or features.ndim != 3:
-        raise RuntimeError("Expected TerraTorch backbone tokens with shape [batch,tokens,embedding_dim].")
-    tokens = features[0].detach().float().cpu().numpy()
-    spatial = tokens[1:] if tokens.shape[0] > 1 else tokens
-    pooled = spatial.mean(axis=0)
-    np.savez_compressed(prefix + ".npz", tokens=tokens.astype(np.float32),
+    if not torch.is_tensor(features):
+        raise RuntimeError("TerraTorch did not return a tensor feature representation.")
+    feature_array = features.detach().float().cpu().numpy()
+    pooled = pool_feature_array(feature_array)
+    np.savez_compressed(prefix + ".npz", features=feature_array.astype(np.float32),
                         pooled_embedding=pooled.astype(np.float32))
     result = {
         "status": "contextual_features_extracted",
@@ -193,7 +226,7 @@ def extract(paths, qa_paths, latitude, longitude, prefix):
         "aerosol_bits": {"6-7": "reported_as_climatology_low_medium_high_not_hard_masked"},
         "minimum_valid_fraction": MIN_VALID_FRACTION,
         "reflectance_p99_per_scene": p99s,
-        "token_shape": list(tokens.shape),
+        "feature_tensor_shape": list(feature_array.shape),
         "pooled_embedding_dimension": int(pooled.shape[0]),
         "outputs": {"features": prefix + ".npz"},
         "input_files": metadata,
