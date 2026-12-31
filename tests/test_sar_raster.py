@@ -14,7 +14,7 @@ SCRIPT = os.path.join(os.path.dirname(__file__), "..", "scripts", "analyze-sar-r
 
 
 class SarRasterTests(unittest.TestCase):
-    def test_target_pixel_is_flagged_as_insufficient(self):
+    def test_target_pixel_is_retained_as_limited_context(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "sar.tif")
             data = np.ones((2, 21, 21), dtype=np.float32)
@@ -33,7 +33,8 @@ class SarRasterTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(result.stdout)
             self.assertEqual(payload["valid_target_pixels"], 1)
-            self.assertEqual(payload["target_sampling_status"], "insufficient_spatial_sampling")
+            self.assertEqual(payload["target_sampling_status"], "single_native_pixel_context_only")
+            self.assertIn("Only 1 valid target sample", payload["target_interpretation"])
             self.assertIn("VV_dB", payload["context_stats"])
 
 
