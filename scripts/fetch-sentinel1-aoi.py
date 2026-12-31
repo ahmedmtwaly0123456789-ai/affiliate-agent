@@ -132,7 +132,9 @@ def main():
             "context_buffer_meters": args.buffer_meters,
             "acquisition_window": [args.start_date, args.end_date],
             "requested_output_spacing_m": 10,
-            "native_resolution_warning": "Output spacing is not native resolution; Sentinel-1 IW resolution is coarser than the 10 m output grid.",
+            "native_resolution_range_azimuth_m": {"range": [20.3, 20.5], "azimuth": [22.5, 22.6], "beam_dependent": True},
+            "native_resolution_source": "Copernicus Sentinel-1 IW GRD High Resolution product specification; beam-specific values vary.",
+            "native_resolution_warning": "The 10 m output grid is pixel spacing, not effective ground resolution. IW GRD High Resolution is approximately 20.3–20.5 m range by 22.5–22.6 m azimuth, depending on beam.",
             "raster": result,
         }
         with open(args.output + ".json", "w", encoding="utf-8") as handle:
