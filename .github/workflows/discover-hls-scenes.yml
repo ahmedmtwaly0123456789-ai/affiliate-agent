@@ -1,0 +1,45 @@
+name: Discover NASA HLS scenes for Prithvi
+on:
+  workflow_dispatch:
+    inputs:
+      center_lat:
+        description: "Study-area centre latitude (WGS84)"
+        required: true
+        type: string
+      center_lon:
+        description: "Study-area centre longitude (WGS84)"
+        required: true
+        type: string
+      start_date:
+        description: "Start date YYYY-MM-DD"
+        required: true
+        default: "2023-01-01"
+        type: string
+      end_date:
+        description: "End date YYYY-MM-DD"
+        required: true
+        default: "2026-12-31"
+        type: string
+      context_side_meters:
+        description: "Context side; minimum 6720 m for Prithvi 224x224 at 30 m"
+        required: true
+        default: "8000"
+        type: string
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Discover HLS scenes
+        run: |
+          python scripts/discover-hls-aoi.py --center-lat "${{ inputs.center_lat }}" --center-lon "${{ inputs.center_lon }}" --start-date "${{ inputs.start_date }}" --end-date "${{ inputs.end_date }}" --context-side-meters "${{ inputs.context_side_meters }}" --output hls-catalog.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nasa-hls-catalog-discovery
+          path: hls-catalog.json
+          if-no-files-found: ignore
