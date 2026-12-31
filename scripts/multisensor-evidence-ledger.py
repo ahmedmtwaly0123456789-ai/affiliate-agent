@@ -58,7 +58,9 @@ def parse_acquisition_time(value):
         parsed = dt.datetime.fromisoformat(normalized)
     except ValueError as exc:
         raise ValueError("acquisition_time must be ISO-8601.") from exc
-    return parsed
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("acquisition_time must include an explicit timezone.")
+    return parsed.astimezone(dt.timezone.utc)
 
 
 def validate_record(record, target_bbox):
@@ -79,8 +81,8 @@ def validate_record(record, target_bbox):
     if not all(isinstance(record[k], str) and record[k].strip() for k in
                ("evidence_id", "source_uri", "crs", "processing_level")):
         raise ValueError("evidence_id, source_uri, CRS and processing_level must be non-empty strings.")
-    if not isinstance(record["quality_flags"], list):
-        raise ValueError("quality_flags must be a list.")
+    if not isinstance(record["quality_flags"], list) or not all(isinstance(x, str) for x in record["quality_flags"]):
+        raise ValueError("quality_flags must be a list of strings.")
     if not isinstance(record["resampling_history"], list):
         raise ValueError("resampling_history must be a list.")
     footprint = validate_bbox(record["footprint_bbox_wgs84"], "footprint_bbox_wgs84")
@@ -90,6 +92,7 @@ def validate_record(record, target_bbox):
 
     temporal_role = record.get("temporal_role", "dynamic_observation")
     acquisition = None
+    acquisition_times = []
     if temporal_role == "static_reference":
         if sensor != "dem":
             raise ValueError("Only DEM evidence may use temporal_role=static_reference.")
@@ -97,8 +100,17 @@ def validate_record(record, target_bbox):
             acquisition = parse_acquisition_time(record["acquisition_time"])
     elif temporal_role == "dynamic_observation":
         acquisition = parse_acquisition_time(record.get("acquisition_time"))
+    elif temporal_role == "multi_temporal_embedding":
+        if sensor != "prithvi_embedding":
+            raise ValueError("Only Prithvi embeddings may use temporal_role=multi_temporal_embedding.")
+        dates = record.get("acquisition_times")
+        if not isinstance(dates, list) or not dates:
+            raise ValueError("Multi-temporal embeddings require a non-empty acquisition_times list.")
+        acquisition_times = [parse_acquisition_time(value) for value in dates]
+        if acquisition_times != sorted(acquisition_times):
+            raise ValueError("Prithvi acquisition_times must be chronological.")
     else:
-        raise ValueError("temporal_role must be dynamic_observation or static_reference.")
+        raise ValueError("Unsupported temporal_role.")
 
     covered = intersects(footprint, target_bbox)
     dimensions = target_dimensions_m(target_bbox)
@@ -122,6 +134,7 @@ def validate_record(record, target_bbox):
         "evidence_role": expected_role,
         "source_uri": record["source_uri"],
         "acquisition_time": acquisition.isoformat() if acquisition else None,
+        "acquisition_times": [value.isoformat() for value in acquisition_times],
         "temporal_role": temporal_role,
         "crs": record["crs"],
         "processing_level": record["processing_level"],
@@ -147,6 +160,7 @@ def build_report(target_bbox, records):
         raise ValueError("Evidence IDs must be present and unique.")
     normalized = [validate_record(record, target) for record in records]
     dynamic_times = [r["acquisition_time"] for r in normalized if r["acquisition_time"]]
+    dynamic_times.extend(value for r in normalized for value in r["acquisition_times"])
     roles = sorted({r["evidence_role"] for r in normalized})
     return {
         "status": "multisensor_metadata_alignment_only",
