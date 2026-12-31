@@ -4014,10 +4014,14 @@
     },
     {
       "id": "nabil-2024-east-cairo-urban-psi-gnss",
-      "year": 2024,
+      "year": 2025,
       "title": "Crustal deformation in East of Cairo, Egypt, induced by rapid urbanization, as seen from remote sensing and GNSS data",
       "authors": [
-        "Ahmed Nabil et al."
+        "Ahmed Nabil",
+        "Mohamed El-Ashquer",
+        "Mohamed Saleh",
+        "Ashraf El-Kutb Mousa",
+        "Gamal Saber El-Fiky"
       ],
       "doi": "10.1515/jag-2024-0094",
       "platform": "spaceborne Sentinel-1 plus GNSS validation",
@@ -4262,7 +4266,7 @@
         "sentinel3",
         "modis",
         "sentinel1",
-        "uhi_confouders",
+        "uhi_confounders",
         "surface_temperature"
       ],
       "abstract_summary": "Greater Cairo day/night urban heat-island study using Sentinel-1, Sentinel-3, Sentinel-5P and MODIS. It documents major urban thermal confounders and scale limits for any attempted thermal anomaly interpretation.",
@@ -4400,7 +4404,7 @@
       "year": 2024,
       "title": "SAR Features and Techniques for Urban Planning—A Review",
       "authors": [
-        "Authors as listed by Remote Sensing journal"
+        "Georgia Koukiou"
       ],
       "doi": "10.3390/rs16111923",
       "platform": "review of spaceborne SAR and urban remote sensing",
