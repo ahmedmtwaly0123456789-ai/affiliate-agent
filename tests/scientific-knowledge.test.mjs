@@ -196,3 +196,38 @@ test("SADA 2026 anomaly methods retain UAV versus satellite provenance and valid
   assert.ok(study.limitations.some(x => x.includes("does not automatically detect")));
   assert.ok(study.use_in_system.some(x => x.includes("Pléiades evaluation as satellite precedent")));
 });
+
+test("RX anomaly review is retrievable with hyperspectral-to-multispectral transfer limits", () => {
+  const result = searchScientificKnowledge("Rac etin Krtalic RX anomaly PCA hyperspectral background false alarms", {limit:12});
+  const study = result.results.find(r => r.id === "racetin-krtalic-2021-hyperspectral-anomaly-review");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("Sentinel-2 is multispectral")));
+});
+
+test("Landsat surface anomaly study retrieves OCSVM, Isolation Forest and LOF precedent", () => {
+  const result = searchScientificKnowledge("Biskra Landsat desertification One-Class SVM Isolation Forest LOF", {limit:12});
+  const study = result.results.find(r => r.id === "biskra-2024-landsat-desertification-anomaly");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not archaeology or cavities")));
+});
+
+test("PCA and LISA methodological paper is retrievable without cavity claims", () => {
+  const result = searchScientificKnowledge("Goovaerts PCA geostatistics local indicator spatial autocorrelation hyperspectral", {limit:12});
+  const study = result.results.find(r => r.id === "goovaerts-2005-hyperspectral-local-cluster-anomaly");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("No underground cavity")));
+});
+
+test("PCA K-means change-detection precedent preserves very-high-resolution transfer limits", () => {
+  const result = searchScientificKnowledge("Leichtle PCA K-means unsupervised very high resolution satellite change detection", {limit:12});
+  const study = result.results.find(r => r.id === "leichtle-2017-unsupervised-vhr-change-clustering");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not comparable to Sentinel-1/2")));
+});
+
+test("Landsat RX gas-flaring precedent is retained with false-positive caveat", () => {
+  const result = searchScientificKnowledge("Landsat OLI SWIR Reed-Xiaoli RX gas flaring false positives", {limit:12});
+  const study = result.results.find(r => r.id === "landsat-oli-2023-rx-gas-flaring");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("False positives")));
+});
