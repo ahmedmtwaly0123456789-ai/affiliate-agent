@@ -37,6 +37,23 @@ This pipeline detects and organizes *surface and surface-deformation indicators*
 8. Report concordance, discordance, non-comparability and not-observable explicitly. Never sum correlated indices as independent votes.
 9. Produce a candidate surface-anomaly dossier with citations, uncertainty, confounders and rejected evidence. Human scientific review is required.
 
+## Current implementation boundary (important)
+The workflow now automatically converts each temporal Sentinel-1/2 report into a multimodal evidence input and writes a family-level evidence ledger as a GitHub Actions artifact. The current adapter deliberately records exact acquisition time, co-registration error, product-specific registration tolerance, and bounded uncertainty as unavailable because the current Process API workflow does not emit them. Such observations are retained with explicit quality gaps and are not eligible for cross-sensor comparison.
+
+Operationally integrated today:
+- Sentinel-2 multispectral indices and Sentinel-1 IW GRD VV/VH backscatter.
+- Multi-period optical and SAR contrast recurrence.
+- Evidence ledger and strict family-level counting, wired into the multi-temporal GitHub Actions workflow.
+- Optional Prithvi feature extraction exists as a separate workflow/script, but it is not yet automatically invoked by the current temporal job.
+
+Not yet operationally integrated:
+- A dedicated Sentinel-1 SLC InSAR time-series processor for line-of-sight deformation.
+- Full-polarimetric decomposition (the current Sentinel-1 IW GRD input is dual-polarization VV/VH, not full-pol ALOS/PALSAR).
+- PCA/unsupervised multispectral anomaly mapping as a separate validated processor.
+- A target-specific deep-learning classifier or segmentation model trained and independently validated on small underground cavities. No such labels or model are currently available.
+
+These are explicit next engineering stages, not silently assumed capabilities. Thermal satellite products may be investigated as contextual surface indicators later, but their coarse spatial support is unlikely to resolve a 1–10 m target.
+
 ## Why the integration does not produce a fused probability
 Optical vegetation indices, SAR backscatter, InSAR displacement and foundation-model embeddings represent different observables and have different error structures. Without independent labelled positive/negative sites and calibrated likelihood models, a weighted sum would create false precision. The current ledger therefore reports availability and quality by family, not a probability.
 
