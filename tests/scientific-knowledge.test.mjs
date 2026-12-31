@@ -6,7 +6,7 @@ test("scientific knowledge registry exposes an expanded, versioned corpus", () =
   const stats = scientificKnowledgeStats();
   assert.ok(stats.total_records >= 48);
   assert.ok(stats.total_chunks >= 220);
-  assert.equal(stats.schema_version, "1.9");
+  assert.equal(stats.schema_version, "2.0");
   assert.ok(stats.policy.retrieval_augmented_reference);
   assert.equal(stats.policy.no_automatic_weight_training, true);
 });
@@ -172,4 +172,27 @@ test("Siniyah SAR plus GPR study remains context-only", () => {
   assert.ok(study);
   assert.equal(study.operational_satellite_evidence, false);
   assert.equal(study.use_class, "physics_or_validation_context_only");
+});
+
+test("Sarah Parcak methodology is retrievable with its archaeological transfer limits", () => {
+  const result = searchScientificKnowledge("Sarah Parcak satellite remote sensing archaeology cropmarks multispectral", {limit:12});
+  const study = result.results.find(r => r.id === "parcak-2009-satellite-remote-sensing-archaeology");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not underground cavity detection")));
+  assert.equal(study.training_use, "retrieval_only_no_direct_supervised_labels");
+});
+
+test("Lasaponara and Masini multisensor archaeology methods are retrievable", () => {
+  const result = searchScientificKnowledge("Lasaponara Masini multitemporal multiscale multisensor satellite archaeology digital processing", {limit:12});
+  assert.ok(result.results.some(r => r.id === "lasaponara-masini-2012-satellite-remote-sensing-archaeology-book"));
+  assert.ok(result.results.some(r => r.id === "lasaponara-masini-2012-visual-to-digital-processing"));
+});
+
+test("SADA 2026 anomaly methods retain UAV versus satellite provenance and validation limits", () => {
+  const result = searchScientificKnowledge("SADA 2026 PCA RX Isolation Forest LOF one-class SVM K-means DBSCAN LISA Pléiades", {limit:12});
+  const study = result.results.find(r => r.id === "ciccone-2026-sada-anomaly-assistant");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("mixes UAV and satellite")));
+  assert.ok(study.limitations.some(x => x.includes("does not automatically detect")));
+  assert.ok(study.use_in_system.some(x => x.includes("Pléiades evaluation as satellite precedent")));
 });
