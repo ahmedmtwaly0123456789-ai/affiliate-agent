@@ -34,7 +34,7 @@ class PrepareHlsPrithviStackTests(unittest.TestCase):
             bands = {}
             for band_index, band in enumerate(BANDS):
                 prefix = "HLS.L30.T36SAB."
-                if alter == "s30" and index == 0:
+                if alter == "l30" and index == 0:
                     prefix = "HLS.S30.T36SAB."
                 filename = f"{prefix}{token}T080000.v2.0.{band}.tif"
                 file_path = scene_dir / filename
@@ -46,7 +46,7 @@ class PrepareHlsPrithviStackTests(unittest.TestCase):
                 with rasterio.open(file_path, "w", **profile) as dst:
                     dst.write(np.full((224, 224), 1000 + band_index, dtype=np.int16), 1)
                 bands[band] = str(file_path)
-            qa_path = scene_dir / f"HLS.L30.T36SAB.{token}T080000.v2.0.Fmask.tif"
+            qa_path = scene_dir / f"HLS.S30.T36SAB.{token}T080000.v2.0.Fmask.tif"
             qa_transform = transform_grid
             if alter == "qa_grid" and index == 0:
                 qa_transform = from_origin(500030, 2000000, 30, 30)
@@ -79,10 +79,10 @@ class PrepareHlsPrithviStackTests(unittest.TestCase):
                     self.assertEqual(stack.transform.f, 2000000)
             self.assertTrue((root / "out" / "prithvi-input-manifest.json").exists())
 
-    def test_rejects_s30_band_files_for_l30_pretraining_channel_order(self):
+    def test_rejects_l30_band_files_for_s30_pretraining_channel_order(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            manifest, lat, lon = self.make_manifest(root, alter="s30")
+            manifest, lat, lon = self.make_manifest(root, alter="l30")
             with self.assertRaises(ValueError):
                 module.prepare(manifest, lat, lon, root / "out")
 
