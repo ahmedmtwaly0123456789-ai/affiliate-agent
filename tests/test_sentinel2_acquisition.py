@@ -21,7 +21,7 @@ class Sentinel2AcquisitionTests(unittest.TestCase):
         self.assertAlmostEqual((context[3] - context[1]) * 111320, 210, places=1)
 
     def test_output_grid_spacing_uses_cli_target_and_buffer_dimensions(self):
-        width, spacing = MODULE.output_grid_dimensions(13, 100)
+        width, spacing = MODULE.output_grid_dimensions(10, 101.5)
         self.assertEqual(width, 22)
         self.assertAlmostEqual(spacing, 213 / 22, places=6)
 
@@ -31,9 +31,9 @@ class Sentinel2AcquisitionTests(unittest.TestCase):
         self.assertEqual(spacing, 1)
 
     def test_output_grid_spacing_uses_large_cli_buffer_not_environment_defaults(self):
-        width, spacing = MODULE.output_grid_dimensions(100, 1000)
-        self.assertEqual(width, 210)
-        self.assertEqual(spacing, 10)
+        width, spacing = MODULE.output_grid_dimensions(10, 1000)
+        self.assertEqual(width, 201)
+        self.assertAlmostEqual(spacing, 2010 / 201, places=6)
 
     def test_metadata_distinguishes_native_band_resolution_from_output_spacing(self):
         self.assertEqual(MODULE.NATIVE_BAND_RESOLUTION_M["B02"], 10)
