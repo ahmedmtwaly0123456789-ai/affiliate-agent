@@ -11,9 +11,21 @@ import rasterio
 from rasterio.transform import from_origin
 
 SCRIPT = os.path.join(os.path.dirname(__file__), "..", "scripts", "analyze-sar-raster.py")
+SPEC = importlib.util.spec_from_file_location("sar_raster_analyzer", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
 
 
 class SarRasterTests(unittest.TestCase):
+    def test_target_sampling_classification_boundaries(self):
+        self.assertEqual(MODULE.classify_target_sampling(0), "not_observable")
+        self.assertEqual(MODULE.classify_target_sampling(1), "single_native_pixel_context_only")
+        self.assertEqual(MODULE.classify_target_sampling(2), "sparse_native_sampling_context_only")
+        self.assertEqual(MODULE.classify_target_sampling(8), "sparse_native_sampling_context_only")
+        self.assertEqual(MODULE.classify_target_sampling(9), "adequate_for_internal_summary_only")
+        with self.assertRaises(ValueError):
+            MODULE.classify_target_sampling(-1)
+
     def test_target_pixel_is_retained_as_limited_context(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "sar.tif")
