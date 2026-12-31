@@ -4,7 +4,8 @@ import { searchScientificKnowledge, scientificKnowledgeStats } from "../lib/scie
 
 test("scientific knowledge registry exposes a non-empty, versioned corpus", () => {
   const stats = scientificKnowledgeStats();
-  assert.ok(stats.total_records >= 25);
+  assert.ok(stats.total_records >= 37);
+  assert.ok(stats.total_chunks >= 150);
   assert.ok(stats.schema_version);
   assert.ok(stats.policy.retrieval_augmented_reference);
   assert.equal(stats.policy.no_automatic_weight_training, true);
