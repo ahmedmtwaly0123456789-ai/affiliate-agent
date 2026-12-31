@@ -3452,6 +3452,67 @@
       "use_in_system": [
         "Use only as a pretrained contextual feature extractor after matching the published HLS band order, normalization, temporal coordinate convention and quality masks; do not present its features as cavity detections."
       ]
+    },
+    {
+      "id": "hogenson-2020-hyp3-cloud-native-sar-processing",
+      "year": 2020,
+      "title": "Hybrid Pluggable Processing Pipeline (HyP3): A Cloud-Native Infrastructure for Generic Processing of SAR Data",
+      "authors": [
+        "K. Hogenson",
+        "H. Kristenson",
+        "J. Kennedy",
+        "A. Johnston",
+        "R. Rine",
+        "T. Logan",
+        "Z. Zhu",
+        "F. Williams",
+        "J. Herrmann",
+        "J. Smale",
+        "F. Meyer"
+      ],
+      "doi": "10.5281/zenodo.4646138",
+      "platform": "cloud-native SAR processing software; not a satellite sensor",
+      "sensor": "Sentinel-1 SAR processing services",
+      "region": "Global Sentinel-1 processing service",
+      "target": "On-demand generation of SAR analysis-ready and InSAR products",
+      "evidence_class": "methodological",
+      "result": "Describes HyP3 as a cloud-native service for scalable, on-demand SAR processing, reducing the need for users to install and operate compute-intensive SAR processing stacks locally.",
+      "limitations": [
+        "Software infrastructure reference, not a scientific demonstration of small-cavity detection.",
+        "HyP3 Basic requires NASA Earthdata Login authentication, provides a monthly free credit allocation, and product/job policies may change.",
+        "HyP3 jobs and associated metadata are publicly visible to other HyP3 users; sensitive site information must not be placed in job names or submitted without explicit approval.",
+        "Full-scene and burst InSAR outputs have coarse spatial support relative to a 1–10 m target; pixel spacing must not be confused with effective resolution.",
+        "InSAR measures line-of-sight surface displacement, not subsurface cavity geometry or depth."
+      ],
+      "integration_tags": [
+        "hyp3",
+        "asf",
+        "cloud_processing",
+        "sentinel1_slc",
+        "insar",
+        "gamma",
+        "isce2",
+        "earthdata_login",
+        "processing_credits",
+        "public_job_visibility"
+      ],
+      "full_text_status": "software_reference_and_official_documentation",
+      "full_text_url": "https://doi.org/10.5281/zenodo.4646138",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use HyP3 Basic as a candidate cloud processor for Sentinel-1 SLC InSAR, avoiding the project's limited local hardware.",
+        "Require explicit opt-in before any job submission because HyP3 jobs are publicly visible and consume monthly credits.",
+        "Use official ASF HyP3 product documentation for exact product spacing, resolution, input requirements, job retention and API parameters; do not assume the software paper documents current service quotas.",
+        "Treat any InSAR output as contextual surface-deformation evidence only, never as direct cavity detection or depth measurement."
+      ],
+      "additional_sources": [
+        "https://hyp3-docs.asf.alaska.edu/products/",
+        "https://hyp3-docs.asf.alaska.edu/using/",
+        "https://hyp3-docs.asf.alaska.edu/guides/insar_product_guide/",
+        "https://hyp3-docs.asf.alaska.edu/guides/burst_insar_product_guide/"
+      ]
     }
   ],
   "knowledge_policy": {
