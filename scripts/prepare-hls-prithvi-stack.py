@@ -26,8 +26,13 @@ DATE_RE = re.compile(r"\.(\d{7})T\d{6}\.", re.IGNORECASE)
 TILE_RE = re.compile(r"HLS\.S30\.(T\d{2}[A-Z]{3})\.", re.IGNORECASE)
 
 
+def asset_basename(path):
+    parsed = urllib.parse.urlparse(str(path))
+    return os.path.basename(parsed.path if parsed.scheme else str(path))
+
+
 def date_token(path):
-    match = DATE_RE.search(os.path.basename(path))
+    match = DATE_RE.search(asset_basename(path))
     if not match:
         raise ValueError(f"Cannot read HLS acquisition date from {path}")
     return match.group(1)
@@ -43,7 +48,7 @@ def validate_scene(scene):
     if not fmask_path:
         raise ValueError("Every HLS S30 date requires its matching Fmask QA file.")
     for band, path in band_paths.items():
-        name = os.path.basename(path).upper()
+        name = asset_basename(path).upper()
         if not name.startswith("HLS.S30.") or not name.endswith(f".{band}.TIF"):
             raise ValueError(f"{path}: expected an HLS S30 {band} COG; L30 inputs are not accepted.")
         if date_token(path) != date.strftime("%Y%j"):
@@ -84,7 +89,7 @@ def validate_manifest(manifest):
                     reference = signature
                 elif signature != reference:
                     raise ValueError("All HLS bands and dates must share exactly the same native grid; no resampling is allowed.")
-                match = TILE_RE.search(os.path.basename(band_paths[band]))
+                match = TILE_RE.search(asset_basename(band_paths[band]))
                 if match:
                     if tile is None:
                         tile = match.group(1).upper()
