@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.5",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies.",
+  "schema_version": "1.6",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -1810,6 +1810,186 @@
       "retrieved_full_text_into_repo": false,
       "citation_required": true,
       "license": "Creative Commons; verify exact license version before reuse"
+    },
+    {
+      "id": "shi-2026-dhtci-dead-sea-ds-insar",
+      "year": 2026,
+      "title": "An improved DS-InSAR method based on dynamic confidence intervals for Karst ground deformation monitoring: A case study of the Dead Sea",
+      "authors": [
+        "Shi Qining"
+      ],
+      "doi": "10.11834/jrs.20265299",
+      "url": "https://doi.org/10.11834/jrs.20265299",
+      "platform": "spaceborne satellite",
+      "sensor": "Sentinel-1A C-band DS-InSAR time series",
+      "region": "Dead Sea karst region, Israel and Jordan",
+      "target": "surface deformation and sinkhole-related ground subsidence patterns",
+      "evidence_class": "inferred",
+      "result": "The study proposes Dynamic Hypothesis Test of Confidence Interval (D-HTCI) homogeneous-pixel identification combined with sequential phase linking. Using 242 Sentinel-1A scenes from 2016–2024, it reports 832,000 monitoring points, deformation rates mainly from −120 to +20 mm/year, maximum cumulative subsidence exceeding 800 mm in a southwestern collapse zone, and R² > 0.98 coupling with Dead Sea water-level change.",
+      "limitations": [
+        "The measured observable is surface displacement from InSAR, not a subsurface cavity, cavity geometry or cavity depth",
+        "The 832,000 points describe monitoring-point density, not independent sinkhole detections or target-scale spatial resolution",
+        "The reported deformation and water-level relationship is site-specific and does not establish a universal causal model",
+        "Low coherence, land cover, atmospheric delay and deformation gradients can affect DS-InSAR time-series quality",
+        "No result demonstrates detection of an isolated 100 m² cavity at 20–25 m depth"
+      ],
+      "integration_tags": [
+        "dead_sea",
+        "sentinel1a",
+        "ds_insar",
+        "d_htci",
+        "sequential_phase_linking",
+        "karst",
+        "surface_deformation",
+        "sinkhole_monitoring",
+        "time_series"
+      ],
+      "abstract_summary": "2026 Dead Sea study combines D-HTCI homogeneous-pixel selection and sequential phase linking over 242 Sentinel-1A scenes (2016–2024), producing a dense surface-deformation time series. It is a surface-monitoring method, not direct cavity imaging.",
+      "methodology": [
+        "Dynamic Hypothesis Test of Confidence Interval for homogeneous-pixel identification",
+        "Sequential phase-linking strategy for distributed-scatterer InSAR",
+        "Time-series analysis using 242 Sentinel-1A acquisitions from 2016 to 2024",
+        "Comparison of deformation patterns with Dead Sea water-level variation"
+      ],
+      "key_findings": [
+        "832,000 monitoring points were retrieved in the study area",
+        "Reported deformation rates mainly ranged from −120 to +20 mm/year; maximum cumulative subsidence exceeded 800 mm in one collapse zone",
+        "The study reports R² greater than 0.98 between its deformation time series and Dead Sea water-level changes"
+      ],
+      "use_in_system": [
+        "Use D-HTCI and sequential phase linking as candidate methods for robust time-series processing where suitable Sentinel-1 coverage exists",
+        "Track monitoring-point density and coherence separately from target detectability",
+        "Use water-level and hydrogeological relations only as site-specific contextual evidence",
+        "Never convert InSAR deformation into cavity depth or confirmed cavity labels"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "publisher_full_text_page_available_not_ingested",
+      "full_text_url": "https://www.ygxb.ac.cn/en/fullText/10.11834/jrs.20265299%26detailLang%3Den",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "Verify article-specific reuse terms before reproducing full text"
+    },
+    {
+      "id": "karim-2026-systematic-karst-remote-sensing-review",
+      "year": 2026,
+      "title": "A systematic review of remote sensing contributions to digital mapping of karst landscapes landforms and soils",
+      "authors": [
+        "Jufri Karim",
+        "Eko Haryono",
+        "Wirastuti Widyatmanti"
+      ],
+      "doi": "10.1007/s43621-026-03547-5",
+      "url": "https://doi.org/10.1007/s43621-026-03547-5",
+      "platform": "systematic review of satellite, airborne and other remote-sensing literature; not a single sensor mission",
+      "sensor": "Review of DEM, multispectral and other remote-sensing methods",
+      "region": "Global karst literature",
+      "target": "digital mapping of karst landscapes, landforms and soils",
+      "evidence_class": "review",
+      "result": "PRISMA-based review of 56 studies published from 2010–2023: 16 landscape, 22 landform, 3 soil-class and 15 soil-property studies. DEM geomorphometry using SRTM, ASTER and LiDAR was prominent for landforms; Landsat and Sentinel-2 multispectral indices were widely used for landscape dynamics. The review highlights limited micro-scale detection and limited multi-sensor and temporal integration.",
+      "limitations": [
+        "The reviewed studies span multiple platforms; LiDAR and other non-satellite data are not satellite-only operational inputs for this project",
+        "The 56-paper review is a synthesis of mapping methods, not evidence of deep-cavity detection",
+        "The review identifies micro-scale feature detection as a persistent limitation",
+        "The reviewed literature covers 2010–2023 and may not include every 2024–2026 development",
+        "Landform and soil mapping performance cannot be transferred directly to hidden voids at 20–25 m depth"
+      ],
+      "integration_tags": [
+        "systematic_review",
+        "karst",
+        "remote_sensing",
+        "prisma",
+        "dem_geomorphometry",
+        "sentinel2",
+        "landsat",
+        "micro_scale_limits",
+        "multi_sensor_fusion",
+        "temporal_integration"
+      ],
+      "abstract_summary": "Open-access 2026 systematic review of 56 karst remote-sensing studies (2010–2023). It finds DEM geomorphometry and multispectral landscape indices widely used, while identifying micro-scale detection and temporal/multi-sensor integration as research gaps.",
+      "methodology": [
+        "PRISMA systematic literature review",
+        "Screening and synthesis of 56 studies published from 2010 to 2023",
+        "Classification into landscape, landform, soil-class and soil-property applications",
+        "Comparison of sensors, spatial methods, environmental covariates and research gaps"
+      ],
+      "key_findings": [
+        "The review includes 16 landscape, 22 landform, 3 soil-class and 15 soil-property studies",
+        "DEM geomorphometry using SRTM, ASTER and LiDAR is prominent in landform mapping",
+        "Landsat and Sentinel-2 multispectral indices are widely used for landscape dynamics",
+        "The authors identify micro-scale feature detection and multi-sensor/temporal integration as gaps"
+      ],
+      "use_in_system": [
+        "Use the review to organize candidate satellite features and identify methodological gaps",
+        "Keep LiDAR and other non-satellite methods in literature context only",
+        "Use scale-aware observability checks before processing or ranking small targets",
+        "Prioritize multi-date satellite observations while recording native resolution and provenance"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text_available_not_ingested",
+      "full_text_url": "https://link.springer.com/article/10.1007/s43621-026-03547-5",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "Open access; verify article-specific license before reuse"
+    },
+    {
+      "id": "trivero-2026-giza-vhr-archaeological-signatures",
+      "year": 2026,
+      "title": "Archaeological signatures in arid regions detected by high-resolution satellite images",
+      "authors": [
+        "Paolo Trivero",
+        "Diego Baratono",
+        "Maria Borasi",
+        "Marco Cavagnero"
+      ],
+      "doi": "10.48258/ARC.2025.I4.2181",
+      "url": "https://doi.org/10.48258/ARC.2025.I4.2181",
+      "platform": "very-high-resolution satellite optical and infrared imagery with 3D topographic interpretation",
+      "sensor": "VHR optical and infrared satellite imagery; exact sensor/acquisition metadata not fully specified in abstract",
+      "region": "Giza Plateau desert, Egypt",
+      "target": "reported sand-covered archaeological areas and proposed buried structures",
+      "evidence_class": "inferred",
+      "result": "The article describes a VHR optical/infrared interpretation workflow applied around the Giza Plateau and reports four sand-covered areas of interest, including a proposed underground chamber and other possible archaeological features.",
+      "limitations": [
+        "The underground-chamber interpretation is an author-reported claim and must not be treated as independently confirmed without transparent independent validation",
+        "The abstract does not provide a measured burial depth, cavity dimensions, calibrated detection accuracy or a reproducible satellite-only ground-truth protocol",
+        "Shadow, spectral and topographic anomalies can have competing geological, geomorphological and anthropogenic explanations",
+        "The paper concerns archaeological interpretation and cannot establish detection of natural caves or voids at 20–25 m depth",
+        "Exact sensor, acquisition date, native ground sampling distance and full processing parameters must be verified from the full article before reproducing the workflow"
+      ],
+      "integration_tags": [
+        "giza",
+        "egypt",
+        "vhr_satellite",
+        "optical_remote_sensing",
+        "infrared",
+        "archaeology",
+        "buried_structure_claim",
+        "low_confidence",
+        "independent_validation_required",
+        "competing_explanations"
+      ],
+      "abstract_summary": "2026 Archeomatica article reports VHR optical/infrared satellite interpretation around Giza and proposes several sand-covered archaeological areas. The proposed underground chamber is retained only as a low-confidence, unverified literature claim, not as confirmed evidence.",
+      "methodology": [
+        "Very-high-resolution optical and infrared satellite image interpretation",
+        "Shadow and spectral signature analysis",
+        "3D topographic interpretation of the surrounding desert landscape"
+      ],
+      "key_findings": [
+        "The authors report four sand-covered areas of interest around the Giza Plateau",
+        "The article proposes an underground chamber and other possible archaeological features, but the repository does not treat these as independently verified detections"
+      ],
+      "use_in_system": [
+        "Index as a low-confidence discovery hypothesis and a case study for careful claim auditing",
+        "Require exact sensor metadata, reproducible processing, independent validation and competing-explanation analysis before operational use",
+        "Do not use the proposed chamber as a positive training label or ground truth",
+        "Do not infer cavity depth, geometry or natural-void detectability from the reported interpretation"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "publisher_article_page_and_pdf_link_available_not_ingested",
+      "full_text_url": "https://ojs.mediageo.it/index.php/archeomatica/article/view/2181",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "license": "Article page states CC BY 4.0 publication policy; confirm article-specific terms before reuse"
     }
   ],
   "knowledge_policy": {
