@@ -227,7 +227,7 @@ def main():
     args = parser.parse_args()
     try:
         manifest = json.loads(open(args.input_manifest, encoding="utf-8").read())
-        if manifest.get("status") != "hls_l30_prithvi_inputs_prepared":
+        if manifest.get("status") != "hls_s30_prithvi_inputs_prepared":
             raise ValueError("Input manifest is not a validated HLS S30 preparation output.")
         data_files = manifest.get("data_files", [])
         qa_files = manifest.get("qa_files", [])
