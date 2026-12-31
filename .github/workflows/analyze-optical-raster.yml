@@ -1,0 +1,49 @@
+name: Satellite Raster Analysis
+on:
+  workflow_dispatch:
+    inputs:
+      raster_url:
+        description: "Direct HTTPS GeoTIFF URL (optional; leave blank to run only when an input is available)"
+        required: false
+        type: string
+      bbox:
+        description: "WGS84 west,south,east,north bounding box"
+        required: true
+        type: string
+      band_map:
+        description: "1-based band mapping for B02,B03,B04,B08,B11"
+        required: true
+        default: "B02=2,B03=3,B04=4,B08=8,B11=11"
+        type: string
+jobs:
+  analyze:
+    if: ${{ inputs.raster_url != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-research.txt
+      - name: Download source raster
+        env:
+          RASTER_URL: ${{ inputs.raster_url }}
+        run: |
+          python - <<'PY'
+          import os
+          import urllib.request
+          from urllib.parse import urlparse
+          url = os.environ["RASTER_URL"]
+          if urlparse(url).scheme != "https":
+              raise SystemExit("Only HTTPS raster URLs are accepted.")
+          urllib.request.urlretrieve(url, "source.tif")
+          PY
+      - name: Analyze AOI
+        run: |
+          python scripts/analyze-optical-raster.py --input source.tif --bbox "${{ inputs.bbox }}" --band-map "${{ inputs.band_map }}" --output optical-indicators.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: optical-indicators
+          path: optical-indicators.json
