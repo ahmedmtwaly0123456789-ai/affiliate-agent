@@ -14,3 +14,6 @@ A target at 10 m output spacing may contain only one pixel. The pipeline reports
 The workflow has not been run on a real AOI. It requires valid Copernicus OAuth client secrets and the actual target coordinates. No location is assumed. Cloud/shadow masking, sensor-specific validation, SAR fusion, and independent reference calibration remain subsequent stages.
 
 The workflow also accepts a two-letter ISO country code (default EG) so the study-area record does not have to be hard-coded to Egypt.
+
+
+Spatial-resolution provenance: Sentinel-2 B02/B03/B04/B08 are native 10 m bands, while B11 and SCL are native 20 m inputs resampled to the requested 10 m output grid. Sentinel-1 IW GRD High Resolution uses 10 m pixel spacing but approximately 20.3–20.5 m range by 22.5–22.6 m azimuth effective resolution, depending on beam. The database scalar `resolution_m` is therefore NULL for these mixed/anisotropic assets; detailed native resolution is preserved in source metadata rather than mislabelled as 10 m.
