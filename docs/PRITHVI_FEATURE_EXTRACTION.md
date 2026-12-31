@@ -16,7 +16,7 @@ The model configuration's published normalization is:
 - Mean: [1087, 1342, 1433, 2734, 1958, 1363]
 - Standard deviation: [2248, 2179, 2178, 1850, 1242, 1049]
 
-HLS V2 S30 is required. S30 is rejected by the adapter because its B05–B07 bands are red-edge channels rather than the S30 narrow-NIR/SWIR1/SWIR2 sequence; silently substituting those bands would change channel semantics.
+Only HLS V2 S30 is accepted because the official IBM/NASA Prithvi-EO-2.0-tiny-TL inference examples use S30 with B02–B07. These are blue, green, red and three red-edge channels. L30 is rejected rather than silently substituting its different B05–B07 spectral meanings.
 
 Each acquisition must also provide its matching single-band Fmask QA COG. All reflectance and QA rasters must share the exact native 30 m grid, CRS, dimensions and transform. The preparation adapter does not resample. It crops the same 224×224 window around the supplied WGS84 centre for each date and writes a six-band stack plus a matching Fmask raster.
 
@@ -55,7 +55,7 @@ python scripts/extract-prithvi-features.py \
 The extractor saves token and pooled embeddings in NPZ plus a JSON provenance report. The report records source dates, channel order, context footprint, QA coverage, aerosol classes, model identifier and known limitations.
 
 ## Research basis
-- Ju et al. (2025), *The Harmonized Landsat and Sentinel-2 version 2.0 surface reflectance dataset*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2025.114723. HLS V2 harmonizes S30/S30 at 30 m and distributes spectral bands plus Fmask QA as separate products.
+- Ju et al. (2025), *The Harmonized Landsat and Sentinel-2 version 2.0 surface reflectance dataset*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2025.114723. HLS V2 harmonizes Landsat L30 and Sentinel-2 S30 at 30 m and distributes spectral bands plus Fmask QA as separate products.
 - Qiu et al. (2019), *Fmask 4.0: improved cloud and cloud shadow detection in Landsats 4–8 and Sentinel-2 imagery*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2019.05.024. HLS V2 uses Fmask 4.7; its own product documentation defines the V2 QA bit layout.
 - NASA HLS algorithms and data-products documentation: https://hls.gsfc.nasa.gov/algorithms/ and https://hls.gsfc.nasa.gov/data-products/.
 - Prithvi-EO-2.0-tiny-TL model card and config: https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-tiny-TL.
