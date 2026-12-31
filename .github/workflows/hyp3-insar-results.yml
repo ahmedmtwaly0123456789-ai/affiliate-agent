@@ -54,7 +54,7 @@ jobs:
         env:
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
           JOB_ID: ${{ inputs.job_id }}
-          TARGET_SIDE_M: ${{ inputs.target_side_m }}
+          TARGET_SIDE_M: ${{ inputs.target_side_m }}\n          TARGET_BBOX: ${{ inputs.target_bbox }}\n          CONTEXT_BBOX: ${{ inputs.context_bbox }}
         run: |
           if [ -z "$EARTHDATA_TOKEN" ]; then
             echo "EARTHDATA_TOKEN repository secret is required. No download was performed."
