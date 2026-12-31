@@ -21,6 +21,7 @@ from rasterio.windows import Window
 from terratorch.registry import BACKBONE_REGISTRY
 
 from hls_quality_mask import aerosol_histogram, decode_fmask
+from prithvi_feature_pooling import pool_feature_array
 
 BANDS = ["B02", "B03", "B04", "B05", "B06", "B07"]
 MEAN = np.array([1087., 1342., 1433., 2734., 1958., 1363.], dtype=np.float32)
@@ -128,33 +129,6 @@ def read_context(path, qa_path):
         masked_fraction = float(1.0 - qa_clear.mean())
         aerosol_counts = aerosol_histogram(qa_values, valid_mask=valid)
         return normalized, valid_fraction, p99, tuple(src.transform), masked_fraction, aerosol_counts
-
-
-def pool_feature_array(array, num_features=192):
-    """Spatially/temporally pool common TerraTorch feature tensor layouts."""
-    values = np.asarray(array)
-    if values.ndim == 2 and values.shape[-1] == num_features:
-        pooled = values[0]
-    elif values.ndim == 3 and values.shape[-1] == num_features:
-        pooled = values[0].mean(axis=0)
-    elif values.ndim == 3 and values.shape[1] == num_features:
-        pooled = values[0].mean(axis=-1)
-    elif values.ndim == 4 and values.shape[1] == num_features:
-        pooled = values[0].mean(axis=(1, 2))
-    elif values.ndim == 4 and values.shape[-1] == num_features:
-        pooled = values[0].mean(axis=(0, 1))
-    elif values.ndim == 5 and values.shape[1] == num_features:
-        pooled = values[0].mean(axis=(1, 2, 3))
-    elif values.ndim == 5 and values.shape[2] == num_features:
-        pooled = values[0].mean(axis=(0, 2, 3))
-    elif values.ndim == 5 and values.shape[-1] == num_features:
-        pooled = values[0].mean(axis=(0, 1, 2))
-    else:
-        raise ValueError(f"Unsupported TerraTorch feature tensor shape {values.shape}; expected a 192-channel feature axis.")
-    pooled = np.asarray(pooled, dtype=np.float32).reshape(-1)
-    if pooled.shape[0] != num_features or not np.isfinite(pooled).all():
-        raise ValueError("Pooled Prithvi embedding has an invalid shape or non-finite values.")
-    return pooled
 
 
 def extract(paths, qa_paths, latitude, longitude, prefix):
