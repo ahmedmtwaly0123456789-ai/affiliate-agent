@@ -48,9 +48,7 @@ Then pass the generated four stack files and four Fmask files to the extractor:
 
 ```bash
 python scripts/extract-prithvi-features.py \
-  --data-files <four-stack-files-oldest-first> \
-  --qa-files <four-fmask-files-in-the-same-order> \
-  --center-lat 0.0 --center-lon 0.0 \
+  --input-manifest prithvi-inputs/prithvi-input-manifest.json \
   --output-prefix prithvi-context
 ```
 
