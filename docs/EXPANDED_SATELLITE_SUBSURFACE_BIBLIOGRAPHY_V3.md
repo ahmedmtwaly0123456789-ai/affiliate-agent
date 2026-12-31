@@ -120,3 +120,20 @@ Scope: satellite-only operational evidence for indirect indicators of buried str
 ## Bibliographic quality note
 
 Some older conference papers, reports and reviews have incomplete publisher metadata in accessible abstracts. Before using them in a thesis bibliography, resolve exact author lists, page ranges, issue numbers and DOI from publisher or Crossref records. The project bibliography is a research discovery register, not yet a final thesis reference list. Every future record should include a stable DOI or institutional URL, method/platform class, observed target type, tested depth if reported, validation method, and transferability limitation.
+
+
+## K. Additional foundational radar-physics and desert case studies
+
+65. **Farr, Elachi, Hartl & Chowdhury (1986), IEEE Transactions on Geoscience and Remote Sensing GE-24(4), 590–594.** “Microwave Penetration and Attenuation in Desert Soil: A Field Experiment with the Shuttle Imaging Radar.” DOI: https://doi.org/10.1109/TGRS.1986.289675. Directly relevant field experiment on radar penetration/attenuation in desert soil. Use its measured conditions and frequency/soil context; do not extrapolate its result to arbitrary geology or deep isolated cavities.
+66. **Schaber et al. (1986), IEEE Transactions on Geoscience and Remote Sensing GE-24(4).** “Shuttle Imaging Radar: Physical Controls on Signal Penetration and Subsurface Scattering in the Eastern Sahara.” DOI: https://doi.org/10.1109/TGRS.1986.289677. Key physical-controls paper linking mineral/soil conditions and radar scattering/penetration in the eastern Sahara.
+67. **McCauley et al. (1986), IEEE Transactions on Geoscience and Remote Sensing GE-24(4), 624–648.** “Paleodrainages of the Eastern Sahara—The Radar Rivers Revisited.” DOI: https://doi.org/10.1109/TGRS.1986.289678. Distinguishes buried drainage morphologies and provides geological interpretation of the radar-river patterns.
+68. **Blom & Crippen (1984), Geology 12(6), 346–349.** “Detection of subsurface features in SEASAT radar images of Means Valley, Mojave Desert, California.” DOI: https://doi.org/10.1130/0091-7613(1984)12<346:DOSFIS>2.0.CO;2. An additional arid-region satellite radar case. The study concerns geological subsurface features, not a calibrated small-cavity detection method.
+69. **Elachi, Cimino & Settle (1986), Science 232(4757), 1511–1516.** “Overview of the Shuttle Imaging Radar-B Preliminary Scientific Results.” DOI: https://doi.org/10.1126/science.232.4757.1511. Mission-level results and context for SIR-B imaging; use specific acquisition details before attributing subsurface sensitivity.
+70. **McCauley et al. (1982), Science 218(4576), 1004–1020** and **Farr et al. (1986)** together are foundational for understanding the Egyptian/Sudanese desert radar phenomenon, but they do not provide an orbital validation dataset for a 100 m² void at 20–25 m depth.
+
+## L. New implementation consequences
+
+- Add acquisition metadata for incidence angle and polarization because the early SIR-A physical model and Egyptian buried-foundation case show that these affect the return and its interpretation.
+- Keep mineralogy and surface sediment class as confounders and as possible material-property covariates; do not use a mineral index as a direct conductivity or dielectric measurement.
+- Keep target geometry and scale separate from regional geomorphology: a radar-river is not a proxy training label for a small isolated cavity.
+- Where a paper uses GPR, GPS, UAV, trenches or field campaigns, record those as that paper's validation method only. They are not permitted operational sensors in this project.
