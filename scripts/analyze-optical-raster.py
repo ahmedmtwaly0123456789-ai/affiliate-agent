@@ -187,7 +187,7 @@ def analyze(path, bbox, band_map, min_pixels, target_bbox=None):
             result["target_raster_pixel_count"] = int(target_raster_pixels)
             result["valid_target_pixels"] = target_count
             result["target_sampling_status"] = classify_target_sampling(target_count)
-            result["target_indices"] = {name: summarize(values) for name, values in target_indices.items()} if target_count else {}
+            result["target_indices"] = {name: summarize(values) for name, values in target_indices.items()} if target_count >= min_pixels else {}
             result["target_vs_context"] = {
                 name: compare_target_to_context(target_indices[name], context_indices[name])
                 for name in context_indices
