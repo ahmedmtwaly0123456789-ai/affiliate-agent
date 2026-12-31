@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors. Added a dedicated 2027 urban/residential evidence review covering Giza, the Egyptian Delta, Buto, residential tunnel PS-InSAR, and karst DInSAR; all surface-deformation and archaeological proxy evidence is explicitly not a deep-cavity label.",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors. Added a dedicated 2027 urban/residential evidence review covering Giza, the Egyptian Delta, Buto, residential tunnel PS-InSAR, and karst DInSAR; all surface-deformation and archaeological proxy evidence is explicitly not a deep-cavity label. Expanded with additional 2023–2024 residential/urban collapse, East Cairo and Port Said InSAR, urban SAR geometry/layover, WorldView-3 Egyptian archaeology and Greater Cairo thermal-confounder studies. These additions remain surface, archaeological-proxy or methodological evidence and do not validate satellite-only deep-cavity detection.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -3952,6 +3952,502 @@
       "key_findings": [
         "Compared three DInSAR displacement maps with a comprehensive sinkhole inventory; detected some previously un-inventoried sinkholes and revised activity status for some known features."
       ]
+    },
+    {
+      "id": "alizadeh-2024-tehran-urban-collapse-insar",
+      "year": 2024,
+      "title": "Collapse Hotspot Detection in Urban Area Using Sentinel-1 and TerraSAR-X Dataset with SBAS and PSI Techniques",
+      "authors": [
+        "Niloofar Alizadeh",
+        "Yasser Maghsoudi",
+        "Tayebe Managhebi",
+        "Saeed Azadnejad"
+      ],
+      "doi": "10.3390/land13122237",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 C-band SAR (144 images) and TerraSAR-X X-band SAR (36 images); SBAS and PSI time series",
+      "region": "Three urban collapse-prone areas in Tehran, Iran",
+      "target": "Urban surface deformation and collapse-prone hotspots near known collapse locations",
+      "evidence_class": "measured",
+      "result": "The study compared PSI and SBAS using 144 Sentinel-1 scenes and added 36 TerraSAR-X scenes for one area. SBAS better exposed deformation patterns near known collapse locations; higher-resolution TerraSAR-X identified additional nearby points.",
+      "limitations": [
+        "Maps surface deformation and risk-associated hotspots, not underground void geometry or depth",
+        "Known collapse locations and event history informed the evaluation; this is not blind prospective validation",
+        "Urban buildings, infrastructure, groundwater changes and construction can produce similar deformation patterns",
+        "TerraSAR-X data access and acquisition density are not equivalent to freely available Sentinel-1",
+        "Three study areas do not establish transferability to all residential geology or 100 m² targets"
+      ],
+      "integration_tags": [
+        "urban",
+        "residential",
+        "tehran",
+        "sentinel1",
+        "terrasarx",
+        "sbas_insar",
+        "psi",
+        "collapse_hotspot",
+        "surface_deformation"
+      ],
+      "abstract_summary": "Urban collapse hotspot study comparing Sentinel-1 SBAS/PSI and TerraSAR-X time series. SBAS better captured reported patterns near known collapse sites; TerraSAR-X added spatial detail. This is surface-motion screening, not cavity imaging.",
+      "methodology": [
+        "Processed 144 Sentinel-1 images using PSI and SBAS time-series methods",
+        "Compared outputs across three urban areas with known collapse histories",
+        "Added 36 TerraSAR-X images for a higher-resolution cross-sensor comparison in one Tehran area"
+      ],
+      "key_findings": [
+        "SBAS outperformed PSI for identifying the reported deformation patterns near known collapse locations",
+        "TerraSAR-X time series identified additional nearby points attributed to its finer spatial resolution",
+        "Sentinel-1 and TerraSAR-X SBAS time series showed strong agreement in the reported comparison"
+      ],
+      "use_in_system": [
+        "Use SBAS and PSI as complementary urban surface-deformation screening methods",
+        "Treat TerraSAR-X as a possible high-resolution follow-up data source, not a substitute for native-resolution checks",
+        "Require control areas, building/road masks, groundwater and construction context, and independent event validation",
+        "Never label deformation hotspots as confirmed cavities or infer depth"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.3390/land13122237",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "nabil-2024-east-cairo-urban-psi-gnss",
+      "year": 2024,
+      "title": "Crustal deformation in East of Cairo, Egypt, induced by rapid urbanization, as seen from remote sensing and GNSS data",
+      "authors": [
+        "Ahmed Nabil et al."
+      ],
+      "doi": "10.1515/jag-2024-0094",
+      "platform": "spaceborne Sentinel-1 plus GNSS validation",
+      "sensor": "Sentinel-1 ascending and descending PSI time series (140 SAR images, 2015–2021) and two GNSS stations",
+      "region": "East Cairo new urban communities, Egypt",
+      "target": "Regional crustal deformation and land subsidence associated with rapid urbanization",
+      "evidence_class": "measured",
+      "result": "PSI time series across 140 Sentinel-1 scenes were compared with two GNSS stations. Several new cities showed low but spatially variable subsidence; Nasr City showed uplift in the reported estimates.",
+      "limitations": [
+        "Regional deformation rates do not identify a specific cavity, tunnel or buried metal target",
+        "GNSS is independent validation context and is not an operational satellite input",
+        "The reported millimetre-per-year signals require careful reference-frame, atmospheric and time-series uncertainty treatment",
+        "Urban expansion, loading, groundwater, tectonics and soil consolidation are competing explanations",
+        "Spatial support is regional and cannot be transferred to a 10×10 m target without a separate resolution and sampling analysis"
+      ],
+      "integration_tags": [
+        "egypt",
+        "east_cairo",
+        "urban",
+        "residential",
+        "sentinel1",
+        "psi_insar",
+        "gnss_validation",
+        "subsidence",
+        "urbanization"
+      ],
+      "abstract_summary": "East Cairo study using 140 Sentinel-1 ascending/descending scenes and two GNSS stations to assess 2015–2021 deformation in rapidly urbanizing new cities. It provides a local urban deformation baseline, not cavity detection.",
+      "methodology": [
+        "Persistent Scatterer Interferometry on ascending and descending Sentinel-1 tracks",
+        "Time-series analysis of 140 SAR scenes from 2015 to 2021",
+        "Comparison with two GNSS stations for independent deformation-rate validation"
+      ],
+      "key_findings": [
+        "Reported subsidence varies among East Cairo new communities, with the highest listed rates around 2 mm/year",
+        "The study reports uplift in Nasr City, demonstrating spatially heterogeneous urban motion",
+        "PSI rates were reported to agree with GNSS estimates"
+      ],
+      "use_in_system": [
+        "Use as Egypt-specific context for urban deformation rates and track geometry",
+        "Keep GNSS results in validation/reference context, not as satellite-only operational inputs",
+        "Model tectonic, urban-loading and groundwater alternatives before associating deformation with any underground feature"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "publisher_article_abstract_available",
+      "full_text_url": "https://doi.org/10.1515/jag-2024-0094",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "gaber-2017-port-said-sbas-insar",
+      "year": 2017,
+      "title": "Minimizing the Residual Topography Effect on Interferograms to Improve DInSAR Results: Estimating Land Subsidence in Port-Said City, Egypt",
+      "authors": [
+        "Ahmed Gaber",
+        "Noura Darwish",
+        "Magaly Koch"
+      ],
+      "doi": "10.3390/rs9070752",
+      "platform": "spaceborne ALOS/PALSAR-1 plus field-calibrated DEM validation",
+      "sensor": "ALOS/PALSAR-1 L-band; ALOS/PRISM stereo DEM; SBAS DInSAR",
+      "region": "Port Said City, Egypt",
+      "target": "Urban land subsidence and residual-topography error reduction",
+      "evidence_class": "measured",
+      "result": "Eight ALOS/PALSAR-1 scenes produced 22 interferogram pairs for SBAS analysis. An accurate 2.5 m ALOS/PRISM DEM reduced residual topographic phase effects; estimated vertical displacement over 2007–2010 was approximately −28 mm.",
+      "limitations": [
+        "The target is city-scale surface subsidence, not buried cavity or metal detection",
+        "The DEM was calibrated with 347 ground control points and co-registration used additional GCPs; these are validation inputs, not allowed operational inputs for this project",
+        "Residual topographic phase and DEM error can dominate small deformation estimates",
+        "Port Said coastal sediments and hydrology differ from other urban settings",
+        "The reported displacement cannot be interpreted as a void signature without independent causal evidence"
+      ],
+      "integration_tags": [
+        "egypt",
+        "port_said",
+        "urban",
+        "sentinel_insar_context",
+        "alos_palsar",
+        "sbas_dinsar",
+        "dem_error",
+        "residual_topography",
+        "subsidence"
+      ],
+      "abstract_summary": "Port Said SBAS-DInSAR study showing that accurate topographic reference data and residual-topography correction are critical for small urban deformation estimates. Ground control was used for calibration, so it is validation context.",
+      "methodology": [
+        "Processed eight ALOS/PALSAR-1 scenes and generated 22 interferogram pairs",
+        "Applied SBAS DInSAR with coherence filtering and phase unwrapping",
+        "Used a 2.5 m ALOS/PRISM stereo DEM to reduce residual topographic phase effects",
+        "Compared DEM and interferometric processing against field GCP/levelling information"
+      ],
+      "key_findings": [
+        "Estimated total vertical subsidence during 2007–2010 was approximately 28 mm",
+        "Northern and coastal Port Said showed higher reported subsidence than southern areas",
+        "Accurate DEM quality materially affected small-deformation estimates"
+      ],
+      "use_in_system": [
+        "Use as an Egypt-specific SBAS error-budget and DEM-sensitivity reference",
+        "Add DEM uncertainty and residual-topography diagnostics to urban InSAR QA",
+        "Do not treat the field-calibrated DEM or GCPs as operational satellite-only evidence",
+        "Keep city-scale subsidence separate from underground-target inference"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs9070752",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "elbehaedi-2022-hermopolis-worldview3",
+      "year": 2022,
+      "title": "Detection and 3D Modeling of Potential Buried Archaeological Structures Using WorldView-3 Satellite Imagery",
+      "authors": [
+        "Raghda El-Behaedi"
+      ],
+      "doi": "10.3390/rs14010092",
+      "platform": "spaceborne very-high-resolution optical satellite",
+      "sensor": "WorldView-3 optical imagery (~30 cm panchromatic; multispectral bands)",
+      "region": "Hermopolis (el-Ashmunein), Egypt",
+      "target": "Potential buried archaeological structures inferred from surface spectral and vegetation marks",
+      "evidence_class": "inferred",
+      "result": "The study used WorldView-3 imagery, vegetation cropmark and iron-oxide-related spectral indices to identify seven promising archaeological features and construct georeferenced 3D visualizations.",
+      "limitations": [
+        "Archaeological interpretation is not direct imaging of subsurface cavities or measurement of burial depth",
+        "The identified features are potential structures and require independent archaeological/ground validation",
+        "The case is an archaeological site, not a dense modern residential block",
+        "Cropmarks and iron-oxide indices depend on soil, vegetation, season, moisture and surface disturbance",
+        "WorldView-3 spatial/spectral capabilities are not comparable to Sentinel-2 native pixels"
+      ],
+      "integration_tags": [
+        "egypt",
+        "hermopolis",
+        "worldview3",
+        "vhr_optical",
+        "archaeology",
+        "cropmarks",
+        "iron_oxide",
+        "buried_structure_hypothesis"
+      ],
+      "abstract_summary": "WorldView-3 study at Hermopolis, Egypt, using vegetation and iron-oxide spectral indicators to propose buried archaeological features. It is a VHR archaeological proxy case, not validated deep-cavity detection.",
+      "methodology": [
+        "Analyzed very-high-resolution WorldView-3 optical imagery",
+        "Applied vegetation cropmark and iron-oxide spectral indices",
+        "Mapped candidate feature outlines and rendered georeferenced 3D visualizations"
+      ],
+      "key_findings": [
+        "Seven candidate archaeological structures were reported, including elongated installations and a possible foundation feature",
+        "VHR optical data supported detailed surface-pattern interpretation at the site"
+      ],
+      "use_in_system": [
+        "Use only as an archaeological spectral-proxy reference with low-confidence candidate status",
+        "Require exact native sensor metadata and independent validation before reproducing or transferring features",
+        "Do not transfer the archaeological-site result to modern residential blocks or deep natural cavities"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs14010092",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "gamba-2003-insar-builtup-layover-shadow",
+      "year": 2003,
+      "title": "Potential and limits of InSAR data for building reconstruction in built-up areas",
+      "authors": [
+        "Paolo Gamba et al."
+      ],
+      "doi": "10.1016/S0924-2716(03)00021-2",
+      "platform": "spaceborne SAR/InSAR methodological study",
+      "sensor": "High-resolution SAR/InSAR with elevation reference",
+      "region": "Dense built-up urban test area, Karlsruhe/Frankfurt context",
+      "target": "Urban building scattering, layover, radar shadow and InSAR elevation reliability",
+      "evidence_class": "methodological",
+      "result": "The study describes how side-looking SAR geometry creates layover, shadow and dominant building scattering that can contaminate large parts of built-up scenes; elevation context is needed to identify unreliable zones.",
+      "limitations": [
+        "This is a SAR geometry and urban mapping methods paper, not a subsurface target study",
+        "Building geometry and viewing direction strongly affect which ground areas are visible",
+        "A high backscatter or coherent point can be a building/road corner reflector rather than a subsurface response",
+        "Results depend on sensor geometry, elevation model quality and urban morphology"
+      ],
+      "integration_tags": [
+        "urban",
+        "built_up",
+        "sar_geometry",
+        "layover",
+        "shadow",
+        "building_scattering",
+        "quality_mask",
+        "insar_limitations"
+      ],
+      "abstract_summary": "Methodological paper explaining layover, radar shadow and strong building scattering in dense urban SAR/InSAR scenes. Essential for excluding unreliable pixels and avoiding false subsurface interpretations.",
+      "methodology": [
+        "Analyzed SAR/InSAR geometry over built-up scenes",
+        "Used elevation context to derive geometric constraints for layover and shadow",
+        "Considered dominant scattering from buildings and surrounding urban objects"
+      ],
+      "key_findings": [
+        "Layover and shadow can make significant portions of dense urban scenes unreliable",
+        "Strong building and road corner reflectors dominate many urban SAR returns",
+        "InSAR-derived urban elevation is noisier and less detailed than dedicated lidar in the reported setting"
+      ],
+      "use_in_system": [
+        "Implement incidence-direction-aware layover and shadow masks before urban anomaly scoring",
+        "Use building footprints/heights and DEM only as surface-context masks where licensed data are available",
+        "Never interpret building corner reflectors as subsurface evidence",
+        "Store observability masks and exclude occluded/layover pixels from AOI evidence"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "publisher_metadata_and_abstract",
+      "full_text_url": "https://doi.org/10.1016/S0924-2716(03)00021-2",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "abousamra-2023-greater-cairo-daynight-uhi",
+      "year": 2023,
+      "title": "Investigating and mapping day-night urban heat island and its driving factors using Sentinel/MODIS data and Google Earth Engine: Case study Greater Cairo, Egypt",
+      "authors": [
+        "Rasha M. Abou Samra"
+      ],
+      "doi": "10.1016/j.uclim.2023.101729",
+      "platform": "spaceborne optical, radar and thermal satellite observations",
+      "sensor": "Sentinel-1 SAR urban footprint; Sentinel-3 SLSTR thermal; Sentinel-5P TROPOMI; MODIS",
+      "region": "Greater Cairo, Egypt",
+      "target": "Urban land-surface temperature and heat-island confounders",
+      "evidence_class": "measured",
+      "result": "The study mapped annual and seasonal day/night heat-island behavior using Sentinel/MODIS data and found different daytime/nighttime drivers; urban vegetation, built-up indices, altitude and wind speed influenced the temperature patterns.",
+      "limitations": [
+        "Thermal surface temperature is not a direct subsurface measurement and cannot establish cavity or metal presence",
+        "Urban materials, roof types, shade, vegetation, traffic and anthropogenic heat confound thermal anomalies",
+        "Thermal sensor spatial support is much coarser than a 100 m² target",
+        "Atmospheric correction, overpass time and day/night thermal inertia affect comparability"
+      ],
+      "integration_tags": [
+        "egypt",
+        "greater_cairo",
+        "urban",
+        "thermal",
+        "lst",
+        "sentinel3",
+        "modis",
+        "sentinel1",
+        "uhi_confouders",
+        "surface_temperature"
+      ],
+      "abstract_summary": "Greater Cairo day/night urban heat-island study using Sentinel-1, Sentinel-3, Sentinel-5P and MODIS. It documents major urban thermal confounders and scale limits for any attempted thermal anomaly interpretation.",
+      "methodology": [
+        "Used Sentinel-1 and Random Forest to map urban footprint",
+        "Derived seasonal and annual day/night land-surface temperature from Sentinel-3 SLSTR",
+        "Analyzed links with NDVI, built-up indices, altitude, wind and atmospheric pollutant context"
+      ],
+      "key_findings": [
+        "Greater Cairo mean UHI intensity differed substantially between night and day in the study period",
+        "NDVI, built-up fraction, altitude and wind speed were influential explanatory variables",
+        "Thermal patterns were temporally and spatially variable"
+      ],
+      "use_in_system": [
+        "Treat satellite thermal layers as broad contextual covariates only",
+        "Build urban surface-material, vegetation, shade and day/night confounder features before any thermal anomaly interpretation",
+        "Reject thermal LST as a direct cavity or metal detector, especially at 100 m² scale"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "publisher_abstract_available",
+      "full_text_url": "https://doi.org/10.1016/j.uclim.2023.101729",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "elmarakby-2022-greater-cairo-uhi-methods",
+      "year": 2022,
+      "title": "Tailored methods for mapping urban heat islands in Greater Cairo Region",
+      "authors": [
+        "Esraa Elmarakby",
+        "Marwa Khalifa",
+        "Abeer Elshater",
+        "Samy Afifi"
+      ],
+      "doi": "10.1016/j.asej.2021.06.030",
+      "platform": "satellite thermal remote sensing plus ground/thermal measurements",
+      "sensor": "Thermal satellite remote sensing, thermal imaging and air-temperature observations",
+      "region": "Four urban cases in Greater Cairo, Egypt",
+      "target": "Reliability and confounding of urban heat-island measurement methods",
+      "evidence_class": "measured",
+      "result": "The study compared remote-sensing and field-based UHI measurement approaches across different Greater Cairo urban structures and found that remotely sensed UHI interpretation was affected by vegetation metrics and urban form.",
+      "limitations": [
+        "Mixed satellite and field study; field measurements are validation context only",
+        "UHI and thermal surface patterns do not identify subsurface cavities or metals",
+        "Vegetation, urban morphology and surface materials affect thermal estimates",
+        "The spatial/temporal support is not suitable for resolving a 100 m² buried target"
+      ],
+      "integration_tags": [
+        "egypt",
+        "greater_cairo",
+        "urban",
+        "thermal",
+        "uhi",
+        "ndvi",
+        "urban_morphology",
+        "confounder"
+      ],
+      "abstract_summary": "Greater Cairo study comparing urban heat-island measurement methods across different urban structures. It demonstrates that thermal remote-sensing outputs are sensitive to vegetation and urban form.",
+      "methodology": [
+        "Compared remote-sensing UHI outputs with air-temperature monitoring and thermal imaging across four urban cases",
+        "Evaluated the effect of urban structures and vegetation on measured heat-island patterns"
+      ],
+      "key_findings": [
+        "Remote-sensing UHI results were affected by NDVI and urban morphology",
+        "Method choice changes how urban thermal patterns should be interpreted"
+      ],
+      "use_in_system": [
+        "Use as a cautionary reference for urban thermal confounder modelling",
+        "Do not translate thermal anomalies into cavity scores or depth estimates",
+        "Keep ground measurements as paper-validation context only"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.1016/j.asej.2021.06.030",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "effat-2014-cairo-multitemporal-lst",
+      "year": 2014,
+      "title": "Change detection of urban heat islands and some related parameters using multi-temporal Landsat images; a case study for Cairo city, Egypt",
+      "authors": [
+        "Hala Adel Effat",
+        "Ossman Abdel Kader Hassan"
+      ],
+      "doi": "10.1016/j.uclim.2014.10.011",
+      "platform": "spaceborne Landsat optical and thermal",
+      "sensor": "Landsat TM and ETM+ thermal and optical bands",
+      "region": "Cairo, Egypt",
+      "target": "Multi-decadal urban land-cover and land-surface-temperature change",
+      "evidence_class": "measured",
+      "result": "Multi-temporal Landsat imagery was used to map land-cover changes and surface urban heat-island patterns over Cairo across several decades.",
+      "limitations": [
+        "Land-surface temperature reflects surface energy balance, not underground target depth or geometry",
+        "Urban growth, impervious cover, vegetation, albedo and surface materials confound thermal interpretation",
+        "Landsat thermal pixels are far larger than the project's 100 m² target",
+        "Historical thermal trends cannot be used as a direct positive label for a buried void"
+      ],
+      "integration_tags": [
+        "egypt",
+        "cairo",
+        "urban",
+        "landsat",
+        "thermal",
+        "lst",
+        "uhi",
+        "multitemporal",
+        "confounder"
+      ],
+      "abstract_summary": "Multi-temporal Landsat study of Cairo urban heat islands and land-cover change, useful for long-term urban thermal context but not for detecting small buried targets.",
+      "methodology": [
+        "Mapped multi-decadal land-cover change from Landsat TM/ETM+ imagery",
+        "Retrieved land-surface temperature from Landsat thermal bands",
+        "Compared temperature and land-cover/vegetation patterns through time"
+      ],
+      "key_findings": [
+        "Urban thermal and land-cover patterns changed substantially across the study period",
+        "LST and albedo varied among built-up and desert surfaces"
+      ],
+      "use_in_system": [
+        "Use only for long-term urban surface-change context and thermal confounder design",
+        "Do not use Landsat thermal observations as evidence for 10×10 m cavities or buried metals"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "publisher_abstract_available",
+      "full_text_url": "https://doi.org/10.1016/j.uclim.2014.10.011",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "urban-sar-features-planning-review-2024",
+      "year": 2024,
+      "title": "SAR Features and Techniques for Urban Planning—A Review",
+      "authors": [
+        "Authors as listed by Remote Sensing journal"
+      ],
+      "doi": "10.3390/rs16111923",
+      "platform": "review of spaceborne SAR and urban remote sensing",
+      "sensor": "Multi-frequency SAR, polarimetric SAR, InSAR and SAR tomography (review)",
+      "region": "Urban environments (global review)",
+      "target": "Urban SAR observability, built-form mapping and radar-tomography limitations",
+      "evidence_class": "review",
+      "result": "The review discusses SAR techniques for urban planning, including tomography and multi-scatterer separation. It emphasizes layover, sparse elevation sampling and false-alarm challenges in urban SAR tomography.",
+      "limitations": [
+        "A methods review is not a validated detector for subsurface cavities",
+        "Urban SAR tomography resolves scatterers within buildings and vertical structures; this is not equivalent to imaging deep underground voids",
+        "Sparse multi-baseline sampling creates elevation ambiguities and false alarms",
+        "Transfer to small 100 m² targets at 20–25 m depth is unsupported"
+      ],
+      "integration_tags": [
+        "urban",
+        "sar",
+        "polarimetry",
+        "insar",
+        "tomosar",
+        "layover",
+        "multi_scatterer",
+        "review",
+        "urban_observability"
+      ],
+      "abstract_summary": "Review of SAR methods for urban planning, including polarimetry, InSAR and tomography. It is useful for understanding urban scattering and layover, but urban tomography should not be confused with subsurface cavity imaging.",
+      "methodology": [
+        "Reviews spaceborne SAR features and processing methods for urban applications",
+        "Discusses SAR tomography prerequisites, multi-baseline sampling and separation of scatterers at different elevations",
+        "Summarizes layover and false-alarm challenges in built environments"
+      ],
+      "key_findings": [
+        "Urban SAR tomography requires multiple elevation-position scatterers and sufficient multi-baseline sampling",
+        "Layover and sparse elevation sampling can create ambiguities and false alarms",
+        "Urban SAR methods mainly characterize above-ground built structures and surface behavior"
+      ],
+      "use_in_system": [
+        "Use to design urban SAR observability and layover quality masks",
+        "Explicitly distinguish building-height tomography from subsurface penetration",
+        "Do not use urban TomoSAR literature as evidence of deep cavity detection"
+      ],
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs16111923",
+      "retrieved_full_text_into_repo": false,
+      "citation_required": true,
+      "operational_satellite_evidence": false
     }
   ],
   "knowledge_policy": {
