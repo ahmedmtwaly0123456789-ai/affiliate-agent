@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Prepare four aligned NASA HLS L30 dates for Prithvi-EO-2.0.
+"""Prepare four aligned NASA HLS S30 dates for Prithvi-EO-2.0.
 
 HLS V2 distributes each reflectance band and Fmask QA as separate COGs.
 This adapter crops the same 224x224 native 30 m context window from four
-chronological HLS L30 dates, writes six-band stacks plus matching Fmask rasters,
+chronological HLS S30 dates, writes six-band stacks plus matching Fmask rasters,
 and emits a manifest for extract-prithvi-features.py. No resampling occurs.
 """
 import argparse
@@ -22,7 +22,7 @@ from rasterio.warp import transform
 BANDS = ["B02", "B03", "B04", "B05", "B06", "B07"]
 PATCH = 224
 DATE_RE = re.compile(r"\.(\d{7})T\d{6}\.", re.IGNORECASE)
-TILE_RE = re.compile(r"HLS\.L30\.(T\d{2}[A-Z]{3})\.", re.IGNORECASE)
+TILE_RE = re.compile(r"HLS\.S30\.(T\d{2}[A-Z]{3})\.", re.IGNORECASE)
 
 
 def date_token(path):
@@ -40,16 +40,16 @@ def validate_scene(scene):
     all_paths = [band_paths[x] for x in BANDS]
     fmask_path = scene.get("fmask")
     if not fmask_path:
-        raise ValueError("Every HLS L30 date requires its matching Fmask QA file.")
+        raise ValueError("Every HLS S30 date requires its matching Fmask QA file.")
     for band, path in band_paths.items():
         name = os.path.basename(path).upper()
-        if not name.startswith("HLS.L30.") or not name.endswith(f".{band}.TIF"):
-            raise ValueError(f"{path}: expected an HLS L30 {band} COG; S30 inputs are not accepted.")
+        if not name.startswith("HLS.S30.") or not name.endswith(f".{band}.TIF"):
+            raise ValueError(f"{path}: expected an HLS S30 {band} COG; S30 inputs are not accepted.")
         if date_token(path) != date.strftime("%Y%j"):
             raise ValueError(f"{path}: filename acquisition date does not match manifest date.")
     qa_name = os.path.basename(fmask_path).upper()
-    if not qa_name.startswith("HLS.L30.") or not qa_name.endswith(".FMASK.TIF"):
-        raise ValueError("Fmask path must be the matching HLS L30 Fmask COG.")
+    if not qa_name.startswith("HLS.S30.") or not qa_name.endswith(".FMASK.TIF"):
+        raise ValueError("Fmask path must be the matching HLS S30 Fmask COG.")
     if date_token(fmask_path) != date.strftime("%Y%j"):
         raise ValueError("Fmask acquisition date does not match manifest date.")
     return date, band_paths, fmask_path, all_paths
@@ -68,7 +68,7 @@ def grid_signature(src):
 def validate_manifest(manifest):
     scenes = manifest.get("scenes")
     if not isinstance(scenes, list) or len(scenes) != 4:
-        raise ValueError("Manifest must contain exactly four HLS L30 scenes.")
+        raise ValueError("Manifest must contain exactly four HLS S30 scenes.")
     validated = [validate_scene(scene) for scene in scenes]
     dates = [x[0] for x in validated]
     if dates != sorted(dates) or len(set(dates)) != 4:
@@ -126,8 +126,8 @@ def prepare(manifest_path, latitude, longitude, output_dir):
     data_files, qa_files, scene_records = [], [], []
     for date, band_paths, fmask_path, _ in validated:
         token = date.strftime("%Y%j") + "T000000"
-        stack_path = out_dir / f"HLS.L30.{tile}.{token}.v2.0.stack.tif"
-        qa_out_path = out_dir / f"HLS.L30.{tile}.{token}.v2.0.Fmask.tif"
+        stack_path = out_dir / f"HLS.S30.{tile}.{token}.v2.0.stack.tif"
+        qa_out_path = out_dir / f"HLS.S30.{tile}.{token}.v2.0.Fmask.tif"
         with rasterio.open(band_paths["B02"]) as reference_band:
             profile = reference_band.profile.copy()
             profile.update(driver="GTiff", width=PATCH, height=PATCH,
@@ -167,7 +167,7 @@ def prepare(manifest_path, latitude, longitude, output_dir):
         })
     output_manifest = {
         "status": "hls_l30_prithvi_inputs_prepared",
-        "source": "NASA HLS V2 L30",
+        "source": "NASA HLS V2 S30",
         "center_wgs84": {"latitude": latitude, "longitude": longitude},
         "context_pixels": [PATCH, PATCH],
         "context_footprint_m": [PATCH * 30, PATCH * 30],
@@ -185,7 +185,7 @@ def prepare(manifest_path, latitude, longitude, output_dir):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", required=True, help="JSON manifest containing four HLS L30 dates and their six band paths plus Fmask.")
+    parser.add_argument("--manifest", required=True, help="JSON manifest containing four HLS S30 dates and their six band paths plus Fmask.")
     parser.add_argument("--center-lat", type=float, required=True)
     parser.add_argument("--center-lon", type=float, required=True)
     parser.add_argument("--output-dir", default="prithvi-inputs")
