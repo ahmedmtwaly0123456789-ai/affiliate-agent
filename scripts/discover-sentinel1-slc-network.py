@@ -78,6 +78,8 @@ def summarize_item(feature):
     when = props.get("datetime") or props.get("start_datetime") or props.get("startTime")
     relative_orbit = (props.get("sat:relative_orbit") or props.get("sat:relative_orbit_number")
                       or props.get("relativeOrbitNumber"))
+    if isinstance(relative_orbit, str) and relative_orbit.isdigit():
+        relative_orbit = int(relative_orbit)
     orbit_state = props.get("sat:orbit_state") or props.get("orbitDirection")
     platform = props.get("platform") or props.get("constellation")
     assets = feature.get("assets") or {}
