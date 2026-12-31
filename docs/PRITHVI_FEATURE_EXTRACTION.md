@@ -90,7 +90,8 @@ A manual synthetic smoke test is provided to verify that the pretrained model ca
 - Ju et al. (2025), *The Harmonized Landsat and Sentinel-2 version 2.0 surface reflectance dataset*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2025.114723. HLS V2 harmonizes Landsat L30 and Sentinel-2 S30 at 30 m and distributes spectral bands plus Fmask QA as separate products.
 - Qiu et al. (2019), *Fmask 4.0: improved cloud and cloud shadow detection in Landsats 4–8 and Sentinel-2 imagery*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2019.05.024. HLS V2 uses Fmask 4.7; its own product documentation defines the V2 QA bit layout.
 - NASA HLS algorithms and data-products documentation: https://hls.gsfc.nasa.gov/algorithms/ and https://hls.gsfc.nasa.gov/data-products/.
-- Szwarcman et al. (2026), *Prithvi-EO-2.0: A Versatile Multitemporal Foundation Model for Earth Observation Applications*, IEEE Transactions on Geoscience and Remote Sensing, DOI: 10.1109/TGRS.2025.3642610.\n- Prithvi-EO-2.0-tiny-TL model card, config and official S30 inference example: https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-tiny-TL.
+- Szwarcman et al. (2026), *Prithvi-EO-2.0: A Versatile Multitemporal Foundation Model for Earth Observation Applications*, IEEE Transactions on Geoscience and Remote Sensing, DOI: 10.1109/TGRS.2025.3642610.
+- Prithvi-EO-2.0-tiny-TL model card, config and official S30 inference example: https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-tiny-TL.
 
 ## Manual GitHub Actions workflow
 The repository includes a manual `Prithvi HLS Context` workflow. It accepts a WGS84 centre and date range, computes the 6.72 km search envelope, discovers HLS S30 scenes and stores the discovery report/manifest as an artifact. By default, `run_model=false`, so it performs metadata discovery only.
