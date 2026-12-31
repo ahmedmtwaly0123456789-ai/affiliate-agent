@@ -50,7 +50,7 @@ Build the chunk file:
 python scripts/build-scientific-knowledge-index.py
 ```
 
-### Current evidence corpus (schema 1.5; pending PR #88)
+### Current evidence corpus (schema 1.5; proposed in PR #88)
 - 45 structured literature records and 207 citation-preserving retrieval chunks after the proposed 2026 literature expansion.
 - Bibliography entries 91–94 include 2026 spaceborne InSAR/deep-learning studies and a negative/limiting PSI-InSAR result.
 - Key methodological lesson: recent deep-learning papers segment *surface subsidence patterns* in interferograms; their labels are manually mapped surface-response polygons, not underground cavity geometry or depth.
