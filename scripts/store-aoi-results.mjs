@@ -2,18 +2,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { neon } from "@neondatabase/serverless";
 
-export function makeAreaIdentity(targetBbox, sideMeters, countryCode = "EG") {
-  const canonical = JSON.stringify({ targetBbox: targetBbox.map((n) => Number(n)), sideMeters: Number(sideMeters), countryCode });
-  return createHash("sha256").update(canonical).digest("hex").slice(0, 20);
-}
-
-export function bboxPolygon(bbox) {
-  const [west, south, east, north] = bbox.map(Number);
-  return {
-    type: "Polygon",
-    coordinates: [[[west, south], [east, south], [east, north], [west, north], [west, south]]]
-  };
-}
+import { makeAreaIdentity, bboxPolygon } from "../lib/aoi-identity.js";
 
 function readJson(path) {
   return JSON.parse(fs.readFileSync(path, "utf8"));
@@ -114,9 +103,7 @@ async function main() {
   }));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch((error) => {
-    console.error(error.message);
-    process.exitCode = 1;
-  });
-}
+main().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

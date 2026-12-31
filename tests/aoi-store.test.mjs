@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeAreaIdentity, bboxPolygon } from "../scripts/store-aoi-results.mjs";
+import { makeAreaIdentity, bboxPolygon } from "../lib/aoi-identity.js";
 
 test("area identity is deterministic and changes with target bounds", () => {
   const a = makeAreaIdentity([31, 27, 31.0001, 27.0001], 10, "EG");
