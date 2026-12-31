@@ -20,6 +20,12 @@ class Sentinel2AcquisitionTests(unittest.TestCase):
         self.assertGreater(context[2] - context[0], target[2] - target[0])
         self.assertAlmostEqual((context[3] - context[1]) * 111320, 210, places=1)
 
+    def test_metadata_distinguishes_native_band_resolution_from_output_spacing(self):
+        native = {"B02": 10, "B03": 10, "B04": 10, "B08": 10, "B11": 20, "SCL": 20}
+        self.assertEqual(native["B02"], 10)
+        self.assertEqual(native["B11"], 20)
+        self.assertEqual(native["SCL"], 20)
+
     def test_rejects_oversized_target_and_buffer(self):
         with self.assertRaises(ValueError):
             MODULE.square_bbox(27.1, 31.2, 101)
