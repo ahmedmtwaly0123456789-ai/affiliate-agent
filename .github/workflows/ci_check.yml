@@ -1,17 +1,11 @@
-name: ClaimFinder CI
-
+name: Satellite Research CI
 on:
   push:
-    branches:
-      - main
-      - claimfinder-foundation
-      - "claimfinder/**"
+    branches: [main]
   pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -22,7 +16,6 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - name: Syntax checks and tests
-        env:
-          NODE_ENV: test
-        run: npm run check && npm run test:node
+      - run: npm run check
+      - run: npm run test:node
+      - run: node scripts/validate-research-config.mjs

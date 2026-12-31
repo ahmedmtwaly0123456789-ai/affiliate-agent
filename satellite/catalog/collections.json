@@ -1,0 +1,37 @@
+{
+  "sources": [
+    {
+      "provider": "Copernicus Data Space",
+      "collection": "sentinel-1-grd",
+      "sensor": "Sentinel-1 SAR",
+      "modalities": ["C-band SAR"],
+      "resolution_m": "product-dependent",
+      "purpose": "Surface backscatter, coherence and deformation analysis",
+      "caveat": "Does not directly image deep cavities."
+    },
+    {
+      "provider": "Copernicus Data Space",
+      "collection": "sentinel-2-l2a",
+      "sensor": "Sentinel-2 MSI",
+      "modalities": ["visible", "near-infrared", "shortwave-infrared"],
+      "resolution_m": "10/20/60",
+      "purpose": "Surface spectral and temporal indicators"
+    },
+    {
+      "provider": "USGS",
+      "collection": "landsat-c2-l2",
+      "sensor": "Landsat",
+      "modalities": ["optical", "thermal"],
+      "resolution_m": "30 (thermal native resolution is coarser)",
+      "purpose": "Long-term surface and thermal context"
+    },
+    {
+      "provider": "Copernicus DEM",
+      "collection": "cop-dem-glo-30",
+      "sensor": "Digital elevation model",
+      "modalities": ["elevation"],
+      "resolution_m": "30",
+      "purpose": "Terrain morphology and surface depression context"
+    }
+  ]
+}

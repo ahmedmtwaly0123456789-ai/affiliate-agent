@@ -1,0 +1,37 @@
+{
+  "policy": {
+    "no_self_labeling": true,
+    "require_verified_reference_samples": true,
+    "geographic_holdout_required": true,
+    "license_review_required": true
+  },
+  "models": [
+    {
+      "id": "prithvi-eo",
+      "repository": "https://huggingface.co/ibm-nasa-geospatial",
+      "modalities": ["multispectral", "temporal"],
+      "intended_use": "Earth observation feature extraction and transfer learning",
+      "status": "candidate",
+      "checkpoint": null,
+      "license_review": "pending"
+    },
+    {
+      "id": "croma",
+      "repository": "https://github.com/antofuller/CROMA",
+      "modalities": ["optical", "sar"],
+      "intended_use": "Multimodal optical and radar representation learning",
+      "status": "candidate",
+      "checkpoint": null,
+      "license_review": "pending"
+    },
+    {
+      "id": "satmae",
+      "repository": "https://github.com/sustainlab-group/SatMAE",
+      "modalities": ["multispectral"],
+      "intended_use": "Self-supervised satellite image representations",
+      "status": "candidate",
+      "checkpoint": null,
+      "license_review": "pending"
+    }
+  ]
+}

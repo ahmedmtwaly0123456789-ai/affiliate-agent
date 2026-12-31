@@ -2,40 +2,18 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {
-    "api/[...path].js": {
-      "includeFiles": "data/claimfinder/*.json"
-    },
-    "api/index.js": {
-      "includeFiles": "data/claimfinder/*.json"
-    }
+    "api/[...path].js": { "includeFiles": "satellite/**/*.json" },
+    "api/index.js": { "includeFiles": "satellite/**/*.json" }
   },
   "headers": [
-    {
-      "source": "/api/(.*)",
-      "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        }
-      ]
-    }
+    { "source": "/api/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "X-Frame-Options", "value": "DENY" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ]}
   ],
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/index?__claimfinder_route=$1"
-    },
-    {
-      "source": "/api",
-      "destination": "/api/index?__claimfinder_route=health"
-    }
+    { "source": "/api/(.*)", "destination": "/api/index?__satellite_route=$1" },
+    { "source": "/api", "destination": "/api/index?__satellite_route=health" }
   ]
 }

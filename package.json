@@ -1,18 +1,15 @@
 {
-  "name": "claimfinder-cloud",
-  "version": "1.0.0",
+  "name": "satellite-intelligence-research",
+  "version": "0.1.0",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
+  "engines": { "node": ">=20" },
   "scripts": {
-    "check": "node --check api/index.js && node --check api/[...path].js && node --check lib/api-handler.js && node --check scripts/migrate-claimfinder-db.mjs && node --check scripts/audit-claimfinder-sources.mjs && node --check scripts/record-claimfinder-content-review.mjs",
-    "test:node": "node --test tests/claimfinder.test.mjs",
-    "db:migrate:claimfinder": "node scripts/migrate-claimfinder-db.mjs"
+    "check": "node --check api/index.js && node --check lib/api-handler.js && node --check scripts/migrate-satellite-db.mjs && node --check scripts/cleanup-legacy-db.mjs",
+    "test:node": "node --test tests/satellite.test.mjs",
+    "db:migrate:satellite": "node scripts/migrate-satellite-db.mjs",
+    "db:cleanup:legacy": "node scripts/cleanup-legacy-db.mjs"
   },
-  "dependencies": {
-    "@neondatabase/serverless": "^1.2.2"
-  }
+  "dependencies": { "@neondatabase/serverless": "^1.2.2" }
 }

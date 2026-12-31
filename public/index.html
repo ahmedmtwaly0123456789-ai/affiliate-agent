@@ -2,70 +2,27 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="ابحث بنفسك عن الأموال والمستحقات غير المطالب بها عبر المصادر الرسمية.">
-<title>ClaimFinder — البحث عن المستحقات</title>
+<meta name="description" content="منصة بحثية لتحليل بيانات الأقمار الصناعية والذكاء الاصطناعي لرصد المؤشرات الجيولوجية.">
+<title>Satellite Intelligence Lab</title>
 <style>
-:root{color-scheme:light;--bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#65718a;--line:#dfe5ef;--brand:#2457c5;--soft:#eaf0ff;--warn:#fff7e6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,"Segoe UI",Tahoma,sans-serif}
-header{background:#12264a;color:#fff;padding:28px 18px}main,.hero,footer{max-width:980px;margin:auto}main{padding:20px}h1{font-size:clamp(1.6rem,4vw,2.35rem);margin:0 0 8px}h2{font-size:1.25rem;margin:0 0 10px}h3{font-size:1rem;margin:0 0 6px}p{margin:8px 0}.muted{color:var(--muted)}
-.notice{background:var(--warn);border:1px solid #f0d79c;border-radius:12px;padding:14px;margin:16px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 4px 16px #1720330a}
-.source{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}a{color:var(--brand);font-weight:650;text-decoration:none}a:hover{text-decoration:underline}
-.tag{display:inline-block;background:var(--soft);color:#234ca0;border-radius:20px;padding:2px 9px;font-size:.78rem;margin:2px}
-footer{padding:16px 20px;color:var(--muted);font-size:.86rem}#status{padding:10px;color:var(--muted)}.country-code{font-size:.8rem;color:var(--muted);font-weight:700;letter-spacing:.08em}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131f32;--ink:#edf3ff;--muted:#a9b8d0;--line:#293a54;--accent:#6db7ff;--good:#6ed5ae}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#0b1220,#101d30);color:var(--ink);font:16px/1.8 system-ui,"Segoe UI",Tahoma,sans-serif}
+header{padding:36px 20px;background:#142944;border-bottom:1px solid var(--line)}main,header>div,footer{max-width:1050px;margin:auto}main{padding:22px 18px}h1{font-size:clamp(1.8rem,5vw,3rem);margin:0}h2{font-size:1.2rem;margin:0 0 10px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.pill{display:inline-block;padding:2px 10px;border:1px solid #345777;border-radius:20px;color:var(--accent);font-size:.82rem}.metric{font-size:1.6rem;font-weight:700;color:var(--good)}ul{padding-right:22px}footer{padding:20px;color:var(--muted);font-size:.85rem}
 </style></head>
 <body>
-<header><div class="hero"><div style="font-size:.82rem;opacity:.8">بحث ذاتي • مصادر رسمية • خصوصية أولاً</div><h1>ClaimFinder</h1><p>اعثر على الجهات الرسمية التي تتيح لك البحث عن أموال أو مستحقات قديمة غير مطالب بها.</p></div></header>
+<header><div><span class="pill">منصة بحثية • متعددة المستشعرات • تعلم مستمر مضبوط بالأدلة</span><h1>مختبر الذكاء الاصطناعي والاستشعار الفضائي</h1><p class="muted">تحليل صور الأقمار الصناعية لاستخراج مؤشرات سطحية وجيولوجية قد ترتبط بالتجاويف الطبيعية والظواهر الأرضية.</p></div></header>
 <main>
-<section class="notice"><strong>تنبيه مهم:</strong> ClaimFinder دليل إرشادي فقط. لا نضمن وجود أموال باسمك، ولا نؤكد ملكية أي نتيجة. لا ترسل إلينا كلمات مرور أو بيانات بنكية أو صور هوية. البحث والمطالبة يتمان لدى الجهة الرسمية ووفق شروطها.</section>
-<section class="card"><h2>كيف تستخدم الخدمة؟</h2><ol><li>اختر الدولة التي عشت أو عملت أو تعاملت فيها.</li><li>افتح المصدر الرسمي وابحث بنفسك، وأدخل بياناتك داخل موقع الجهة فقط.</li><li>اتبع تعليمات الجهة الرسمية للتحقق والمطالبة.</li></ol><p class="muted">لا نجمع أسماء الأشخاص أو نتائج البحث، ولا نقدم المطالبات نيابة عنك.</p></section>
-
-<section class="card" style="margin-top:16px">
-<h2>ابحث عن المصادر المناسبة لحالتك</h2>
-<p class="muted">اختر الدولة ونوع المستحق فقط. لا تدخل اسمك أو تاريخ ميلادك أو أي بيانات تعريفية.</p>
-<form id="match-form" class="grid">
-<label>الدولة<select id="match-country" required><option value="US">الولايات المتحدة</option><option value="AU">أستراليا</option><option value="CA">كندا</option><option value="GB">المملكة المتحدة</option><option value="NZ">نيوزيلندا</option><option value="SG">سنغافورة</option><option value="FR">فرنسا</option><option value="ZA">جنوب أفريقيا</option></select></label>
-<label>نوع المستحق<select id="match-type" required><option value="bank_accounts">حسابات بنكية وأرصدة</option><option value="investments">أسهم واستثمارات</option><option value="insurance">تأمين على الحياة</option><option value="retirement">معاشات ومدخرات تقاعد</option><option value="government_payments">مدفوعات أو مستحقات حكومية</option><option value="employment_income">أجور ومستحقات عمل</option><option value="estate">ميراث وتركات غير مطالب بها</option><option value="other">أنواع أخرى / استكشاف كل المصادر</option></select></label>
-<button type="submit">اعرض المصادر المناسبة</button>
-</form>
-<div id="match-results" aria-live="polite"></div>
+<section class="card"><h2>الهدف العلمي</h2><p>دمج الصور البصرية ومتعددة الأطياف والرادارية والحرارية وبيانات التضاريس، ثم استخدام نماذج تعلم عميق مدربة مسبقاً لاستخراج مؤشرات احتمالية قابلة للاختبار.</p><p class="muted">لا تستطيع الأقمار الصناعية تأكيد وجود كهف على عمق 20–25 متراً أو قياس عمقه مباشرة. المنصة تبحث عن أدلة سطحية غير مباشرة، وتعرض عدم اليقين بوضوح.</p></section>
+<section class="grid">
+<article class="card"><h2>مصادر البيانات</h2><p class="metric">SAR + Optical</p><p class="muted">Sentinel-1 وSentinel-2 وLandsat وبيانات الارتفاعات، مع إضافة صور عالية الدقة عند توفر الحقوق.</p></article>
+<article class="card"><h2>النماذج المرشحة</h2><p class="metric" id="model-count">—</p><p class="muted">نماذج تأسيسية للاستشعار عن بعد، تخضع لمراجعة الترخيص والملاءمة قبل التدريب.</p></article>
+<article class="card"><h2>حالة قاعدة البيانات</h2><p class="metric" id="db-state">جارٍ الفحص</p><p class="muted">PostgreSQL / Neon • مخطط مستقل satellite_research.</p></article>
 </section>
-
-<div style="display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 10px"><div><h2>الدول المدعومة</h2><p class="muted">مصادر رسمية مختارة. نطاق كل مصدر محدود ومذكور بوضوح.</p></div><span id="status" aria-live="polite">جارٍ تحميل دليل المصادر…</span></div>
-<section id="countries" class="grid" aria-live="polite"></section>
+<section class="card"><h2>وكلاء البحث</h2><ul><li>جامع بيانات الأقمار وسجل التغطية.</li><li>محلل الصور البصرية والطيفية.</li><li>محلل SAR والتغيرات الزمنية.</li><li>وكيل دمج المؤشرات ورسم الخرائط الاحتمالية.</li><li>وكيل التعلم النشط وإدارة العينات المرجعية.</li><li>وكيل التقييم العلمي ومنع تسرب بيانات الاختبار.</li></ul></section>
+<section class="card"><h2>ضوابط التعلم</h2><p>لن تُستخدم توقعات النموذج كملصقات صحيحة لتدريب نفسه. لا يعتمد تحديث النموذج إلا على عينات مرجعية موثقة، مع الاحتفاظ بإصدارات النماذج ونتائج تقييم مستقلة.</p></section>
+<section class="card"><h2>حالة التشغيل</h2><p id="health" class="muted">جارٍ الاتصال بالخدمة…</p></section>
 </main>
-<footer>ClaimFinder ليس جهة حكومية أو مكتب مطالبات أو مستشاراً قانونياً. الروابط تنقلك إلى الجهات الرسمية؛ راجع شروطها الحالية قبل تقديم أي بيانات.</footer>
+<footer>Satellite Intelligence Research Platform — إصدار تأسيسي. لا توجد حتى الآن نتائج كشف ميدانية أو نماذج مدربة خصيصاً للتجاويف.</footer>
 <script>
-const labels={US:"الولايات المتحدة",AU:"أستراليا",CA:"كندا",GB:"المملكة المتحدة",NZ:"نيوزيلندا",SG:"سنغافورة",FR:"فرنسا",ZA:"جنوب أفريقيا"};
-const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-async function load(){const status=document.getElementById("status"),root=document.getElementById("countries");try{
- const response=await fetch("/api/claimfinder/sources",{headers:{accept:"application/json"}});if(!response.ok)throw new Error("source request failed");
- const {catalog}=await response.json();root.replaceChildren();
- for(const country of catalog.countries){const card=el("article","card");card.append(el("div","country-code",country.code),el("h2","",labels[country.code]||country.name),el("p","muted",country.coverageModel.replaceAll("_"," ")));
-  for(const source of country.sources){const section=el("div","source");section.append(el("h3","",source.name),el("p","muted",source.notes));const link=el("a","","افتح الموقع الرسمي");link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";section.append(link);for(const asset of source.coverage||[])section.append(el("span","tag",asset.replaceAll("_"," ")));card.append(section)}root.append(card)}
- status.textContent="تم تحميل "+catalog.countries.length+" دول.";
- }catch{status.textContent="تعذر تحميل المصادر. حاول تحديث الصفحة."}}
-document.getElementById("match-form").addEventListener("submit",async(event)=>{
- event.preventDefault();
- const out=document.getElementById("match-results");
- out.replaceChildren(el("p","muted","جارٍ مطابقة المصادر…"));
- try{
-  const response=await fetch("/api/claimfinder/match",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({country:document.getElementById("match-country").value,assetType:document.getElementById("match-type").value})});
-  const data=await response.json();out.replaceChildren();
-  if(!response.ok)throw new Error(data.error||"تعذر إكمال المطابقة");
-  out.append(el("p","muted",data.limitations));
-  if(data.guidance){
-   const guide=el("div","source");
-   guide.append(el("h3","",data.guidance.title));
-   const steps=el("ol","");
-   for(const step of data.guidance.steps||[])steps.append(el("li","",step));
-   guide.append(steps,el("p","muted",data.guidance.warning||""));
-   out.append(guide);
-  }
-  if(!data.matches.length){out.append(el("p","muted","لا يوجد تطابق محدد في الدليل الحالي. يمكنك استعراض جميع المصادر أدناه."));return}
-  for(const item of data.matches){const card=el("div","source");card.append(el("h3","",item.name),el("p","muted",item.notes));const link=el("a","","انتقل إلى المصدر الرسمي");link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";card.append(link);out.append(card)}
- }catch(error){out.replaceChildren(el("p","muted",error.message||"تعذر إكمال المطابقة"))}
-});
-
-load();
+async function init(){try{const [h,m,s]=await Promise.all([fetch("/api/health"),fetch("/api/satellite/models"),fetch("/api/satellite/status")]);const health=await h.json(),models=await m.json(),status=await s.json();document.getElementById("health").textContent=health.ok?"الخدمة تعمل — "+health.status:"الخدمة غير متاحة";document.getElementById("model-count").textContent=models.models.length+" نماذج مرشحة";document.getElementById("db-state").textContent=status.database==="connected"?"متصلة":status.database==="schema_pending"?"بانتظار التهيئة":"غير مهيأة";}catch{document.getElementById("health").textContent="تعذر الاتصال بالخدمة حالياً";document.getElementById("db-state").textContent="غير متاح";}}init();
 </script></body></html>
