@@ -100,7 +100,7 @@ def validate_stack(paths, qa_paths):
 def read_context(path, qa_path):
     with rasterio.open(path) as src, rasterio.open(qa_path) as qa_src:
         window = Window(0, 0, PATCH, PATCH)
-        raw_masked = src.read(window=window, masked=True)
+        raw_masked = src.read(window=window, masked=True).astype(np.float32)
         raw = np.asarray(raw_masked.filled(np.nan), dtype=np.float32)
         valid = np.all(np.isfinite(raw), axis=0)
         valid &= ~np.any(np.ma.getmaskarray(raw_masked), axis=0)
