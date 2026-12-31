@@ -1,4 +1,8 @@
 import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -40,7 +44,10 @@ class TemporalEvidenceQualityTests(unittest.TestCase):
                   period("c", adequate=False), period("d", adequate=False)]
         result = module.assess({"period_results": values})
         self.assertEqual(result["indicator_assessments"][0]["valid_periods"], 0)
-        self.assertFalse(result["indicator_assessments"][0]["recurrent_surface_contrast"])
+        self.assertIsNone(result["indicator_assessments"][0]["recurrent_surface_contrast"])
+        self.assertEqual(result["indicator_assessments"][0]["assessment_status"], "not_observable")
+        self.assertEqual(result["assessable_indicator_count"], 0)
+        self.assertEqual(result["not_observable_indicator_count"], 7)
 
     def test_requires_minimum_period_count(self):
         with self.assertRaises(ValueError):
@@ -67,6 +74,26 @@ class TemporalEvidenceQualityTests(unittest.TestCase):
                 {"period_id": "apr-jun", "period": values[1]["period"], "reason": "missing_or_undefined_robust_z"},
             ],
         )
+
+    def test_recurrence_period_count_matches_supporting_direction(self):
+        values = [period("a", 2.5), period("b", 2.5), period("c", 2.5), period("d", 0)]
+        result = module.assess({"period_results": values})
+        self.assertEqual(result["recurring_surface_contrasts"][0]["periods"], 3)
+
+    def test_cli_output_is_parseable_json_with_trailing_newline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.json"
+            output = Path(directory) / "output.json"
+            source.write_text(json.dumps({"period_results": [period(str(i)) for i in range(4)]}), encoding="utf-8")
+            completed = subprocess.run(
+                [sys.executable, str(PATH), "--input", str(source), "--output", str(output)],
+                check=False, capture_output=True, text=True,
+            )
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            raw = output.read_text(encoding="utf-8")
+            self.assertTrue(raw.endswith("\\n"))
+            parsed = json.loads(raw)
+            self.assertEqual(parsed["period_count"], 4)
 
     def test_threshold_must_be_positive(self):
         with self.assertRaises(ValueError):
