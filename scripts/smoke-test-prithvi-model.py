@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explicit smoke test for the pretrained Prithvi-EO-2.0 tiny-TL backbone."""
+"""Explicit smoke test for pretrained Prithvi-EO-2.0 tiny-TL using synthetic four-date inputs."""
 import argparse
 import datetime as dt
 import json
