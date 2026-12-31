@@ -136,6 +136,7 @@ test("mixed-platform karst review is context-only, not satellite operational evi
   assert.equal(review.operational_satellite_evidence, false);
   const satelliteOnly = searchScientificKnowledge("PRISMA systematic review karst remote sensing 56 studies", {limit:12, includeContext:false});
   assert.ok(!satelliteOnly.results.some(r => r.id === "karim-2026-systematic-karst-remote-sensing-review"));
+  assert.ok(satelliteOnly.results.some(r => r.id === "ting-2026-andros-sentinel2-gedi-surface-karst"), "satellite-only retrieval must retain known operational satellite evidence");
 });
 
 
