@@ -4,9 +4,9 @@ import { searchScientificKnowledge, scientificKnowledgeStats } from "../lib/scie
 
 test("scientific knowledge registry exposes an expanded, versioned corpus", () => {
   const stats = scientificKnowledgeStats();
-  assert.ok(stats.total_records >= 45);
-  assert.ok(stats.total_chunks >= 200);
-  assert.equal(stats.schema_version, "1.5");
+  assert.ok(stats.total_records >= 48);
+  assert.ok(stats.total_chunks >= 220);
+  assert.equal(stats.schema_version, "1.6");
   assert.ok(stats.policy.retrieval_augmented_reference);
   assert.equal(stats.policy.no_automatic_weight_training, true);
 });
@@ -89,6 +89,34 @@ test("ground and airborne studies are explicitly marked as context only", () => 
   assert.ok(lab);
   assert.equal(lab.operational_satellite_evidence, false);
   assert.equal(lab.use_class, "physics_or_validation_context_only");
+});
+
+
+test("2026 Dead Sea D-HTCI study is retrieved as surface-deformation methodology", () => {
+  const result = searchScientificKnowledge("Dead Sea D-HTCI Sentinel-1A distributed scatterer InSAR 832000 monitoring points", {limit:12});
+  const study = result.results.find(r => r.id === "shi-2026-dhtci-dead-sea-ds-insar");
+  assert.ok(study);
+  assert.equal(study.evidence_class, "inferred");
+  assert.ok(study.limitations.some(x => x.includes("not a subsurface cavity")));
+  assert.ok(study.key_findings.some(x => x.includes("832,000")));
+});
+
+test("2026 karst systematic review preserves scale and platform limitations", () => {
+  const result = searchScientificKnowledge("PRISMA systematic review karst remote sensing 56 studies micro-scale detection", {limit:12});
+  const study = result.results.find(r => r.id === "karim-2026-systematic-karst-remote-sensing-review");
+  assert.ok(study);
+  assert.equal(study.evidence_class, "review");
+  assert.ok(study.limitations.some(x => x.includes("micro-scale detection")));
+  assert.ok(study.limitations.some(x => x.includes("LiDAR")));
+});
+
+test("Giza VHR chamber claim is explicitly unverified and excluded from training labels", () => {
+  const result = searchScientificKnowledge("Giza VHR optical infrared satellite buried underground chamber archaeology", {limit:12});
+  const study = result.results.find(r => r.id === "trivero-2026-giza-vhr-archaeological-signatures");
+  assert.ok(study);
+  assert.equal(study.training_use, "retrieval_only_no_direct_supervised_labels");
+  assert.ok(study.limitations.some(x => x.includes("not be treated as independently confirmed")));
+  assert.ok(study.use_in_system.some(x => x.includes("Do not use the proposed chamber as a positive training label")));
 });
 
 test("empty query and result limits are handled safely", () => {
