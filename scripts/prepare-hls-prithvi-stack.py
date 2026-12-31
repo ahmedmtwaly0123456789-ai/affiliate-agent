@@ -102,7 +102,16 @@ def prepare(manifest_path, latitude, longitude, output_dir):
         raise ValueError("Invalid WGS84 latitude.")
     if not math.isfinite(longitude) or not -180 <= longitude <= 180:
         raise ValueError("Invalid WGS84 longitude.")
-    manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    manifest_file = Path(manifest_path).resolve()
+    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    for scene in manifest.get("scenes", []):
+        if isinstance(scene.get("bands"), dict):
+            scene["bands"] = {
+                band: str((manifest_file.parent / value).resolve()) if not Path(value).is_absolute() else value
+                for band, value in scene["bands"].items()
+            }
+        if scene.get("fmask") and not Path(scene["fmask"]).is_absolute():
+            scene["fmask"] = str((manifest_file.parent / scene["fmask"]).resolve())
     validated, signature, tile = validate_manifest(manifest)
     width, height, crs, _, _ = signature
     with rasterio.open(validated[0][1]["B02"]) as ref:
