@@ -139,7 +139,7 @@ def main():
         result = assess(report, args.min_periods, args.min_recurrent_periods, args.robust_z_threshold)
         with open(args.output, "w", encoding="utf-8") as handle:
             json.dump(result, handle, ensure_ascii=False, indent=2, allow_nan=False)
-            handle.write("\\n")
+            handle.write("\n")
         print(json.dumps({"ok": True, "period_count": result["period_count"],
                           "recurring_surface_contrasts_count": result["recurring_surface_contrasts_count"],
                           "output": args.output, "status": result["status"]}))
