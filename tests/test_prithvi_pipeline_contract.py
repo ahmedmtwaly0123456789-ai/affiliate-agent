@@ -15,7 +15,7 @@ class PrithviPipelineContractTests(unittest.TestCase):
         registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
         models = [m for m in registry["models"] if m["id"] == "prithvi-eo-2.0-tiny-tl"]
         self.assertEqual(len(models), 1)
-        self.assertEqual(models[0]["status"], "feature_extractor_and_hls_qa_adapter_implemented_not_run")
+        self.assertEqual(models[0]["status"], "pretrained_loader_and_temporal_coordinates_fixed_smoke_test_pending")
         self.assertIn("scripts/extract-prithvi-features.py", models[0]["inference_script"])
 
     def test_smoke_test_requires_explicit_model_download_and_pretrained_weights(self):
