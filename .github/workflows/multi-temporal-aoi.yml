@@ -98,6 +98,8 @@ jobs:
           path: |
             temporal-report.json
             temporal-evidence-quality.json
+            multimodal-evidence-input.json
+            multimodal-evidence-ledger.json
             p*-sentinel*.tif
             p*-sentinel*.tif.json
             p*-optical.json
