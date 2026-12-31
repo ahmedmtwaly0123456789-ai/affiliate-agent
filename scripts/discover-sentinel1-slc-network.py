@@ -113,7 +113,7 @@ def eligible_iw_scene(scene):
             and "VV" in scene.get("polarizations", []))
 
 
-def build_pair_candidates(scenes, min_days=1, max_days=48, max_pairs=2000):
+def build_pair_candidates(scenes, min_days=6, max_days=48, max_pairs=2000):
     groups = defaultdict(list)
     excluded = []
     for scene in scenes:
@@ -216,6 +216,11 @@ def discover(bbox, start, end, target_side_m=None, fetcher=fetch_json):
             "iw_slc_scene_count": len(iw_scenes),
             "eligible_orbit_group_count": orbit_groups,
             "pair_candidate_count": len(pairs),
+            "pair_selection_policy": {
+                "minimum_temporal_baseline_days": 6,
+                "maximum_temporal_baseline_days": 48,
+                "note": "Initial small-baseline catalogue filter only; a candidate still requires a measured perpendicular baseline and full SLC quality checks."
+            },
             "pagination_truncated": pagination_truncated,
             "pages_read": pages,
             "pairs": pairs,
