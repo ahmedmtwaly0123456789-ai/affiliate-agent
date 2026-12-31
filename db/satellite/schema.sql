@@ -34,7 +34,8 @@ CREATE TABLE IF NOT EXISTS satellite_research.observations (
   value JSONB NOT NULL,
   confidence NUMERIC CHECK (confidence >= 0 AND confidence <= 1),
   method_version TEXT NOT NULL,
-  observed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  observed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  observation_key TEXT
 );
 
 CREATE TABLE IF NOT EXISTS satellite_research.candidate_sites (
@@ -98,3 +99,8 @@ CREATE INDEX IF NOT EXISTS source_assets_sensor_time_idx ON satellite_research.s
 CREATE INDEX IF NOT EXISTS observations_area_time_idx ON satellite_research.observations(area_id, observed_at DESC);
 CREATE INDEX IF NOT EXISTS candidate_sites_score_idx ON satellite_research.candidate_sites(indicator_score DESC);
 CREATE INDEX IF NOT EXISTS reference_samples_split_status_idx ON satellite_research.reference_samples(split, verification_status);
+
+-- Idempotency for repeatable AOI processing runs.
+ALTER TABLE satellite_research.observations ADD COLUMN IF NOT EXISTS observation_key TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS study_areas_name_unique_idx ON satellite_research.study_areas(name);
+CREATE UNIQUE INDEX IF NOT EXISTS observations_observation_key_unique_idx ON satellite_research.observations(observation_key);

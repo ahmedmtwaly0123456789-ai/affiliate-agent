@@ -70,6 +70,11 @@ jobs:
       - name: Analyze radar backscatter
         run: |
           python scripts/analyze-sar-raster.py --input sentinel1-context.tif --context-bbox "${{ steps.bounds.outputs.context_bbox }}" --target-bbox "${{ steps.bounds.outputs.target_bbox }}" --output radar-indicators.json
+      - name: Store surface observations in Neon
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          AREA_COUNTRY_CODE: EG
+        run: node scripts/store-aoi-results.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: satellite-optical-radar-aoi-results
