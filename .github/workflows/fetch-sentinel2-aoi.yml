@@ -1,0 +1,60 @@
+name: Fetch Sentinel-2 AOI imagery
+on:
+  workflow_dispatch:
+    inputs:
+      center_lat:
+        description: "Centre latitude (WGS84)"
+        required: true
+        type: string
+      center_lon:
+        description: "Centre longitude (WGS84)"
+        required: true
+        type: string
+      side_meters:
+        description: "Target square side in metres"
+        required: true
+        default: "10"
+        type: string
+      buffer_meters:
+        description: "Context buffer around target, metres"
+        required: true
+        default: "100"
+        type: string
+      start_date:
+        description: "Start date YYYY-MM-DD"
+        required: true
+        default: "2025-01-01"
+        type: string
+      end_date:
+        description: "End date YYYY-MM-DD"
+        required: true
+        type: string
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch authenticated Sentinel-2 raster
+        env:
+          CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
+          CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
+          SIDE_METERS: ${{ inputs.side_meters }}
+          BUFFER_METERS: ${{ inputs.buffer_meters }}
+        run: |
+          python scripts/fetch-sentinel2-aoi.py \
+            --center-lat "${{ inputs.center_lat }}" \
+            --center-lon "${{ inputs.center_lon }}" \
+            --side-meters "${{ inputs.side_meters }}" \
+            --buffer-meters "${{ inputs.buffer_meters }}" \
+            --start-date "${{ inputs.start_date }}" \
+            --end-date "${{ inputs.end_date }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentinel2-aoi-raster
+          path: |
+            sentinel2-context.tif
+            sentinel2-context.tif.json

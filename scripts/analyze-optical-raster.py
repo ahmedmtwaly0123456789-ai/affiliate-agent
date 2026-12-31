@@ -132,7 +132,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, help="Multiband GeoTIFF with Sentinel-2 reflectance bands.")
     parser.add_argument("--bbox", required=True, help="west,south,east,north in WGS84.")
-    parser.add_argument("--band-map", default="B02=2,B03=3,B04=4,B08=8,B11=11",
+    parser.add_argument("--band-map", default="B02=1,B03=2,B04=3,B08=4,B11=5",
                         help="Comma-separated band=index mapping (1-based).")
     parser.add_argument("--min-pixels", type=int, default=9)
     parser.add_argument("--output", help="Optional JSON output path.")

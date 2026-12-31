@@ -30,7 +30,7 @@ class OpticalRasterTests(unittest.TestCase):
     def run_script(self, path, bbox, min_pixels=9):
         return subprocess.run(
             [sys.executable, SCRIPT, "--input", path, "--bbox", bbox,
-             "--min-pixels", str(min_pixels)],
+             "--min-pixels", str(min_pixels), "--band-map", "B02=2,B03=3,B04=4,B08=8,B11=11"],
             capture_output=True, text=True, check=False
         )
 
