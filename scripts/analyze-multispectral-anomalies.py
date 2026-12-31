@@ -24,7 +24,21 @@ from sklearn.svm import OneClassSVM
 RETAINED_SCL = (2, 4, 5, 6)
 MIN_SAMPLES_PER_FEATURE = 5
 MIN_BACKGROUND_SAMPLES = 30
-MIN_TARGET_PIXELS = 9
+MIN_TARGET_PIXELS = 9  # Only the floor for a multi-pixel target summary; not a detection requirement.
+
+
+def classify_target_sampling(valid_pixels):
+    """Describe native target sampling without discarding one-pixel observations."""
+    count = int(valid_pixels)
+    if count < 0:
+        raise ValueError("valid target pixel count cannot be negative.")
+    if count == 0:
+        return "not_observable"
+    if count == 1:
+        return "single_native_pixel_context_only"
+    if count < MIN_TARGET_PIXELS:
+        return "sparse_native_sampling_context_only"
+    return "adequate_for_internal_summary_only"
 
 
 def validate_bbox(values):
@@ -196,7 +210,7 @@ def run(input_path, target_bbox, output_prefix):
             "input_bands": ["B02", "B03", "B04", "B08", "B11"],
             "cloud_shadow_mask": {"source": "SCL", "retained_classes": list(RETAINED_SCL)},
             "target_valid_pixel_count": int(target_valid.sum()),
-            "target_sampling_status": "adequate_for_internal_summary_only" if target_valid.sum() >= MIN_TARGET_PIXELS else "not_observable",
+            "target_sampling_status": classify_target_sampling(target_valid.sum()),
             "minimum_target_pixels": MIN_TARGET_PIXELS,
             "target_sampling_floor_note": "Internal workflow gate, not a universal remote-sensing law or a claim of cavity detectability.",
             "valid_background_pixel_count": int(valid.sum()),
@@ -244,9 +258,11 @@ def run(input_path, target_bbox, output_prefix):
                         "isolation_forest", "lof", "one_class_svm", "kmeans", "dbscan", "lisa"):
                 summary["algorithms"][key] = result.get(key)
         summary["target_interpretation"] = (
-            "Target sampling is adequate only for an internal surface-statistics summary; this does not establish underground observability."
+            "At least nine valid native pixels are available for an internal surface-statistics summary only; this does not establish underground observability."
             if target_valid.sum() >= MIN_TARGET_PIXELS else
-            "Target is not observable at the available valid native samples; context anomaly maps must not be interpreted as target detection."
+            (f"Only {int(target_valid.sum())} valid native target pixel(s) are available. This is retained as limited context evidence, but is insufficient for a multi-pixel target summary or a target-detection claim."
+             if target_valid.sum() > 0 else
+             "No valid native pixel intersects the target. Context anomaly maps must not be interpreted as target detection.")
         )
     output_json = str(output_prefix) + "-summary.json"
     Path(output_json).write_text(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
