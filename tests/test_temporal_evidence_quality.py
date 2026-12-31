@@ -49,6 +49,15 @@ class TemporalEvidenceQualityTests(unittest.TestCase):
         self.assertEqual(result["assessable_indicator_count"], 0)
         self.assertEqual(result["not_observable_indicator_count"], 7)
 
+    def test_below_recurrence_sampling_minimum_is_not_observable(self):
+        values = [period("a"), period("b"), period("c", adequate=False), period("d", adequate=False)]
+        result = module.assess({"period_results": values})
+        first = result["indicator_assessments"][0]
+        self.assertEqual(first["valid_periods"], 2)
+        self.assertEqual(first["assessment_status"], "not_observable")
+        self.assertIsNone(first["recurrent_surface_contrast"])
+        self.assertEqual(result["status"], "not_observable")
+
     def test_requires_minimum_period_count(self):
         with self.assertRaises(ValueError):
             module.assess({"period_results": [period("a"), period("b"), period("c")]})
