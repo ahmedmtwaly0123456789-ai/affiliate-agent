@@ -97,7 +97,7 @@ def main():
             print(encoded)
         else:
             with open(args.output, "w", encoding="utf-8") as handle:
-                handle.write(encoded + "\\n")
+                handle.write(encoded + "\n")
         return 0
     except Exception as exc:
         print(json.dumps({"status": "invalid_input", "error": str(exc)}), file=sys.stderr)

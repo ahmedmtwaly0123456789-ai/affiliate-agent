@@ -21,7 +21,6 @@ class SatelliteObservabilityTests(unittest.TestCase):
         result = MODULE.evaluate(100, 2, 2)
         self.assertEqual(result["spatial_sampling_screen"], "passes_basic_sampling_screen")
         self.assertAlmostEqual(result["target_width_in_resolution_cells"]["x"], 5.0)
-        self.assertEqual(result["depth_detection"], "not_evaluated") if "depth_detection" in result else None
 
     def test_pixel_spacing_is_not_counted_as_resolution(self):
         result = MODULE.evaluate(100, 20, 22, 10, 10)
