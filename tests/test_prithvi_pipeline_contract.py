@@ -15,14 +15,16 @@ class PrithviPipelineContractTests(unittest.TestCase):
         registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
         models = [m for m in registry["models"] if m["id"] == "prithvi-eo-2.0-tiny-tl"]
         self.assertEqual(len(models), 1)
-        self.assertEqual(models[0]["status"], "feature_extractor_implemented_not_run")
+        self.assertEqual(models[0]["status"], "feature_extractor_and_hls_qa_adapter_implemented_not_run")
         self.assertIn("scripts/extract-prithvi-features.py", models[0]["inference_script"])
 
     def test_pipeline_requires_hls_not_sentinel2_and_native_context(self):
         source = SCRIPT.read_text(encoding="utf-8")
-        self.assertIn('BANDS=["B02","B03","B04","B05","B06","B07"]', source)
-        self.assertIn("PATCH=224", source)
-        self.assertIn("Exactly four HLS frames", source)
+        self.assertIn('BANDS = ["B02", "B03", "B04", "B05", "B06", "B07"]', source)
+        self.assertIn("PATCH = 224", source)
+        self.assertIn("Exactly four HLS S30 reflectance stacks", source)
+        self.assertIn("Fmask QA rasters", source)
+        self.assertIn("hls_s30_prithvi_inputs_prepared", source)
         self.assertIn("native 30 m", source.lower())
         self.assertIn("not a cavity probability", source)
 
