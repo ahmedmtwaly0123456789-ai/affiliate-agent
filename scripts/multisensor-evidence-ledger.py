@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Validate and align multisensor evidence metadata without producing detection scores."""
+import argparse
+import datetime as dt
+import json
+import math
+import sys
+
+ROLE_BY_SENSOR = {
+    "sentinel2_optical": ("surface_spectral_context", "optical_surface_reflectance"),
+    "sentinel1_sar_backscatter": ("surface_backscatter_context", "sar_backscatter"),
+    "sentinel1_insar": ("surface_displacement_coherence_context", "insar_surface_displacement_or_coherence"),
+    "dem": ("surface_topography_context", "surface_elevation"),
+    "prithvi_embedding": ("contextual_earth_observation_embedding", "pretrained_contextual_embedding"),
+}
+RESOLUTION_KEYS = ("x", "y")
+
+
+def _positive_pair(value, field, optional=False):
+    if value is None and optional:
+        return None
+    if not isinstance(value, dict) or any(k not in value for k in RESOLUTION_KEYS):
+        raise ValueError(f"{field} must contain positive x and y values.")
+    pair = {k: float(value[k]) for k in RESOLUTION_KEYS}
+    if not all(math.isfinite(v) and v > 0 for v in pair.values()):
+        raise ValueError(f"{field} values must be finite and positive.")
+    return pair
+
+
+def validate_bbox(value, field):
+    if not isinstance(value, (list, tuple)) or len(value) != 4:
+        raise ValueError(f"{field} must be [west,south,east,north] in WGS84.")
+    west, south, east, north = [float(v) for v in value]
+    if not all(math.isfinite(v) for v in (west, south, east, north)):
+        raise ValueError(f"{field} coordinates must be finite.")
+    if west < -180 or east > 180 or south < -90 or north > 90 or west >= east or south >= north:
+        raise ValueError(f"{field} is not a valid WGS84 bounding box.")
+    return [west, south, east, north]
+
+
+def intersects(a, b):
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+def target_dimensions_m(bbox):
+    west, south, east, north = bbox
+    latitude = (south + north) / 2.0
+    width = (east - west) * 111320.0 * math.cos(math.radians(latitude))
+    height = (north - south) * 111320.0
+    return {"x": width, "y": height}
+
+
+def parse_acquisition_time(value):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("Dynamic evidence requires acquisition_time in ISO-8601 format.")
+    normalized = value.strip().replace("Z", "+00:00")
+    try:
+        parsed = dt.datetime.fromisoformat(normalized)
+    except ValueError as exc:
+        raise ValueError("acquisition_time must be ISO-8601.") from exc
+    return parsed
+
+
+def validate_record(record, target_bbox):
+    if not isinstance(record, dict):
+        raise ValueError("Each evidence record must be an object.")
+    required = ("evidence_id", "sensor", "evidence_type", "source_uri", "crs",
+                "processing_level", "quality_flags", "footprint_bbox_wgs84",
+                "native_resolution_m", "pixel_spacing_m", "resampling_history")
+    missing = [key for key in required if key not in record]
+    if missing:
+        raise ValueError("Missing required evidence metadata: " + ", ".join(missing))
+    sensor = record["sensor"]
+    if sensor not in ROLE_BY_SENSOR:
+        raise ValueError(f"Unsupported sensor type: {sensor}")
+    expected_role, expected_type = ROLE_BY_SENSOR[sensor]
+    if record["evidence_type"] != expected_type:
+        raise ValueError(f"{sensor} evidence_type must be {expected_type}.")
+    if not all(isinstance(record[k], str) and record[k].strip() for k in
+               ("evidence_id", "source_uri", "crs", "processing_level")):
+        raise ValueError("evidence_id, source_uri, CRS and processing_level must be non-empty strings.")
+    if not isinstance(record["quality_flags"], list):
+        raise ValueError("quality_flags must be a list.")
+    if not isinstance(record["resampling_history"], list):
+        raise ValueError("resampling_history must be a list.")
+    footprint = validate_bbox(record["footprint_bbox_wgs84"], "footprint_bbox_wgs84")
+    native = _positive_pair(record["native_resolution_m"], "native_resolution_m")
+    spacing = _positive_pair(record["pixel_spacing_m"], "pixel_spacing_m")
+    effective = _positive_pair(record.get("effective_resolution_m"), "effective_resolution_m", optional=True)
+
+    temporal_role = record.get("temporal_role", "dynamic_observation")
+    acquisition = None
+    if temporal_role == "static_reference":
+        if sensor != "dem":
+            raise ValueError("Only DEM evidence may use temporal_role=static_reference.")
+        if record.get("acquisition_time") not in (None, ""):
+            acquisition = parse_acquisition_time(record["acquisition_time"])
+    elif temporal_role == "dynamic_observation":
+        acquisition = parse_acquisition_time(record.get("acquisition_time"))
+    else:
+        raise ValueError("temporal_role must be dynamic_observation or static_reference.")
+
+    covered = intersects(footprint, target_bbox)
+    dimensions = target_dimensions_m(target_bbox)
+    if not covered:
+        observability = "outside_target_footprint"
+    elif effective is None:
+        observability = "unknown_effective_resolution"
+    elif dimensions["x"] < effective["x"] or dimensions["y"] < effective["y"]:
+        observability = "below_effective_resolution"
+    else:
+        observability = "geometric_support_only_not_detection"
+    warnings = []
+    if record["resampling_history"]:
+        warnings.append("Resampling history is present; pixel spacing must not be interpreted as improved native or effective resolution.")
+    if effective is None:
+        warnings.append("Effective resolution is missing; native resolution and pixel spacing were not substituted.")
+    return {
+        "evidence_id": record["evidence_id"],
+        "sensor": sensor,
+        "evidence_type": record["evidence_type"],
+        "evidence_role": expected_role,
+        "source_uri": record["source_uri"],
+        "acquisition_time": acquisition.isoformat() if acquisition else None,
+        "temporal_role": temporal_role,
+        "crs": record["crs"],
+        "processing_level": record["processing_level"],
+        "footprint_bbox_wgs84": footprint,
+        "footprint_intersects_target": covered,
+        "native_resolution_m": native,
+        "effective_resolution_m": effective,
+        "pixel_spacing_m": spacing,
+        "resampling_history": record["resampling_history"],
+        "quality_flags": record["quality_flags"],
+        "target_dimensions_approx_m": dimensions,
+        "target_observability_screen": observability,
+        "warnings": warnings,
+    }
+
+
+def build_report(target_bbox, records):
+    target = validate_bbox(target_bbox, "target_bbox_wgs84")
+    if not isinstance(records, list) or not records:
+        raise ValueError("At least one evidence record is required.")
+    ids = [r.get("evidence_id") for r in records if isinstance(r, dict)]
+    if len(ids) != len(records) or len(set(ids)) != len(ids):
+        raise ValueError("Evidence IDs must be present and unique.")
+    normalized = [validate_record(record, target) for record in records]
+    dynamic_times = [r["acquisition_time"] for r in normalized if r["acquisition_time"]]
+    roles = sorted({r["evidence_role"] for r in normalized})
+    return {
+        "status": "multisensor_metadata_alignment_only",
+        "target_bbox_wgs84": target,
+        "target_dimensions_approx_m": target_dimensions_m(target),
+        "evidence_count": len(normalized),
+        "evidence_roles_present": roles,
+        "dynamic_acquisition_time_range": {
+            "earliest": min(dynamic_times) if dynamic_times else None,
+            "latest": max(dynamic_times) if dynamic_times else None,
+        },
+        "evidence": normalized,
+        "fusion_status": "not_performed",
+        "detection_probability": None,
+        "cavity_depth_estimate_m": None,
+        "scientific_guardrails": [
+            "Optical evidence describes surface spectral reflectance only.",
+            "SAR backscatter describes surface scattering context only.",
+            "InSAR describes line-of-sight surface displacement and coherence only.",
+            "DEM describes surface topography only.",
+            "Prithvi embeddings are contextual Earth-observation features, not cavity labels.",
+            "No evidence role is converted into underground detection or depth.",
+            "Native resolution, effective resolution and pixel spacing remain separate fields.",
+            "This report checks metadata and footprint alignment; it does not combine sensor measurements or calculate a probability."
+        ],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", required=True, help="JSON with target_bbox_wgs84 and evidence array.")
+    parser.add_argument("--output", default="-")
+    args = parser.parse_args()
+    try:
+        payload = json.loads(open(args.input, encoding="utf-8").read())
+        result = build_report(payload["target_bbox_wgs84"], payload["evidence"])
+        rendered = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
+        if args.output == "-":
+            print(rendered)
+        else:
+            with open(args.output, "w", encoding="utf-8") as handle:
+                handle.write(rendered + "\n")
+        return 0
+    except Exception as exc:
+        print(json.dumps({"status": "invalid_evidence_manifest", "error_type": type(exc).__name__,
+                          "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
