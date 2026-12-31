@@ -283,3 +283,17 @@ test("Fmask 4.0 paper is retrieved as cloud-mask context, not underground eviden
   assert.ok(study);
   assert.ok(study.limitations.some(x => x.includes("not validate underground targets")));
 });
+
+test("HLS V2 dataset paper retrieves native-grid and separate Fmask QA requirements", () => {
+  const result = searchScientificKnowledge("Ju Zhou HLS V2 30m L30 S30 separate COG Fmask quality layer", {limit:12});
+  const study = result.results.find(r => r.id === "ju-et-al-2025-hls-v2-surface-reflectance");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("S30 red-edge")));
+});
+
+test("Fmask 4.0 paper is retrieved as cloud-mask context, not underground evidence", () => {
+  const result = searchScientificKnowledge("Qiu Zhu He Fmask 4 cloud shadow Landsat Sentinel-2", {limit:12});
+  const study = result.results.find(r => r.id === "qiu-et-al-2019-fmask-4-cloud-shadow");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not validate underground targets")));
+});
