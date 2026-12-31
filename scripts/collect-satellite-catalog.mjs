@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 
 const STAC_URL = "https://stac.dataspace.copernicus.eu/v1/search";
-const MAX_SPAN_DEGREES = 0.005;
+const MAX_SIDE_METERS = 100;
 const MAX_ITEMS_PER_COLLECTION = 100;
 const COLLECTIONS = new Set(["sentinel-1-grd", "sentinel-2-l2a"]);
 
@@ -14,10 +14,25 @@ export function parseBbox(value) {
   if (west < -180 || east > 180 || south < -90 || north > 90 || west >= east || south >= north) {
     throw new Error("STAC_BBOX coordinates are invalid WGS84 bounds.");
   }
-  if (east - west > MAX_SPAN_DEGREES || north - south > MAX_SPAN_DEGREES) {
-    throw new Error(`Study area is too large. Each bbox side must be <= ${MAX_SPAN_DEGREES} degrees (about 550 m at the equator).`);
-  }
   return bbox;
+}
+
+// Build a local square AOI in metres around a WGS84 centre.
+// This is a geographic search window, not a claim about sensor ground resolution.
+export function squareBboxFromCenter(latitude, longitude, sideMeters = 10) {
+  const lat = Number(latitude);
+  const lon = Number(longitude);
+  const side = Number(sideMeters);
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) throw new Error("CENTER_LAT must be between -90 and 90.");
+  if (!Number.isFinite(lon) || lon < -180 || lon > 180) throw new Error("CENTER_LON must be between -180 and 180.");
+  if (!Number.isFinite(side) || side < 1 || side > MAX_SIDE_METERS) {
+    throw new Error(`SIDE_METERS must be between 1 and ${MAX_SIDE_METERS} metres.`);
+  }
+  if (Math.abs(lat) >= 89.9) throw new Error("A square AOI is not supported this close to the poles.");
+  const half = side / 2;
+  const latOffset = half / 111320;
+  const lonOffset = half / (111320 * Math.cos(lat * Math.PI / 180));
+  return [lon - lonOffset, lat - latOffset, lon + lonOffset, lat + latOffset];
 }
 
 function dateRange(start, end) {
@@ -70,7 +85,11 @@ async function searchCollection(collection, bbox, datetime) {
 
 async function main() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
-  const bbox = parseBbox(process.env.STAC_BBOX);
+  const bbox = squareBboxFromCenter(
+    process.env.STAC_CENTER_LAT,
+    process.env.STAC_CENTER_LON,
+    process.env.STAC_SIDE_METERS || "10"
+  );
   const datetime = dateRange(process.env.STAC_START_DATE || "2025-01-01", process.env.STAC_END_DATE || new Date().toISOString().slice(0, 10));
   const requested = (process.env.STAC_COLLECTIONS || "sentinel-1-grd,sentinel-2-l2a").split(",").map((s) => s.trim()).filter(Boolean);
   if (!requested.length || requested.some((id) => !COLLECTIONS.has(id))) throw new Error("STAC_COLLECTIONS may contain sentinel-1-grd and/or sentinel-2-l2a only.");
@@ -100,7 +119,13 @@ async function main() {
     }
     console.log(JSON.stringify({ collection, items_found: features.length }));
   }
-  console.log(JSON.stringify({ bbox, datetime, collections: requested, items_found: found, new_items_inserted: inserted, note: "Metadata only; no raster pixels downloaded and no subsurface depth inferred." }));
+  console.log(JSON.stringify({
+    center: { latitude: Number(process.env.STAC_CENTER_LAT), longitude: Number(process.env.STAC_CENTER_LON) },
+    side_meters: Number(process.env.STAC_SIDE_METERS || 10),
+    area_m2_approx: Number(process.env.STAC_SIDE_METERS || 10) ** 2,
+    bbox, datetime, collections: requested, items_found: found, new_items_inserted: inserted,
+    note: "Metadata only; no raster pixels downloaded and no subsurface depth inferred."
+  }));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

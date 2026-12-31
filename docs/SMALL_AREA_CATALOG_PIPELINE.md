@@ -1,20 +1,12 @@
-# Small-area satellite catalog pipeline
+# Precise small-area catalog collection
 
-The first executable stage searches Copernicus STAC metadata for Sentinel-1 GRD and Sentinel-2 L2A over a deliberately small AOI and records item metadata in Neon. It does not download raster pixels, train a model, detect a cavity, or estimate depth.
+The collector accepts the centre of a target site in WGS84 and a square side length in metres. The default is 10 m × 10 m (approximately 100 m²); smaller squares are supported down to 1 m × 1 m. The collector converts this local metric square to a WGS84 bounding box for the Copernicus STAC catalogue query.
 
-## AOI limits
+Workflow inputs:
+- centre latitude and longitude (required)
+- side length in metres (default 10; range 1–100)
+- date range and Sentinel collection selection
 
-Provide WGS84 bounds as `west,south,east,north`. Each side is limited to 0.005 degrees (roughly 550 m at the equator; east-west distance is smaller at higher latitudes). Smaller boxes are accepted. This is a guardrail against accidentally querying large regions, not a claim about image resolution.
+Important scientific boundary: the square is the requested area of interest, not the sensor's spatial resolution. Sentinel catalogue footprints and pixel spacing can be much larger than this AOI. A 10 m Sentinel-2 pixel is roughly the same area as the whole target, so it cannot resolve the internal shape of a 10 m × 10 m target. Sentinel-1 effective spatial resolution is also coarser than its nominal pixel spacing. This workflow indexes scene metadata only; it does not download raster pixels, detect cavities, or estimate underground depth. Satellite-only indicators must not be presented as confirmed cavities or 20–25 m depth estimates.
 
-## Run
-
-GitHub Actions → **Collect small-area satellite catalog** → Run workflow. Enter the bbox and date range. The workflow uses the existing `DATABASE_URL` secret and queries the Copernicus Data Space STAC API. It stores metadata only in `satellite_research.source_assets`; duplicate items are updated idempotently.
-
-## Next stages
-
-1. Choose a test site's exact coordinates and run this collector.
-2. Add raster download/window clipping and pixel-level preprocessing for that AOI.
-3. Extract optical/SAR/terrain features and evaluate candidate pretrained encoders.
-4. Only investigate depth estimation if independent, depth-verified reference sites exist. Satellite-only outputs remain surface-indicator probabilities otherwise.
-
-Copernicus STAC endpoint: https://stac.dataspace.copernicus.eu/v1/
+Run through GitHub Actions → Collect satellite catalog for precise small AOI. Enter the centre coordinates of the actual site; no default geographic site is assumed.

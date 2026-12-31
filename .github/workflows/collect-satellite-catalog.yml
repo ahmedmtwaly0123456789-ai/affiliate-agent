@@ -1,10 +1,19 @@
-name: Collect small-area satellite catalog
+name: Collect satellite catalog for precise small AOI
 on:
   workflow_dispatch:
     inputs:
-      bbox:
-        description: "WGS84 west,south,east,north; each side <= 0.005 degrees"
+      center_lat:
+        description: "Latitude of the centre of the target site (WGS84)"
         required: true
+        type: string
+      center_lon:
+        description: "Longitude of the centre of the target site (WGS84)"
+        required: true
+        type: string
+      side_meters:
+        description: "Square side length in metres (default 10 = about 100 m²; allowed 1–100)"
+        required: true
+        default: "10"
         type: string
       start_date:
         description: "Start date (YYYY-MM-DD)"
@@ -35,7 +44,9 @@ jobs:
     timeout-minutes: 15
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      STAC_BBOX: ${{ inputs.bbox }}
+      STAC_CENTER_LAT: ${{ inputs.center_lat }}
+      STAC_CENTER_LON: ${{ inputs.center_lon }}
+      STAC_SIDE_METERS: ${{ inputs.side_meters }}
       STAC_START_DATE: ${{ inputs.start_date }}
       STAC_END_DATE: ${{ inputs.end_date }}
       STAC_COLLECTIONS: ${{ inputs.collections }}

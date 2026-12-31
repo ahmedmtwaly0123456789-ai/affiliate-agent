@@ -1,13 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseBbox, normalizeFeature } from "../scripts/collect-satellite-catalog.mjs";
+import { parseBbox, squareBboxFromCenter, normalizeFeature } from "../scripts/collect-satellite-catalog.mjs";
 
-test("accepts a tightly bounded small study area", () => {
-  assert.deepEqual(parseBbox("31.20,27.10,31.205,27.105"), [31.2, 27.1, 31.205, 27.105]);
+test("creates an approximately 10 by 10 metre AOI from a centre point", () => {
+  const bbox = squareBboxFromCenter(27.1, 31.2, 10);
+  assert.equal(bbox.length, 4);
+  assert.ok(Math.abs((bbox[3] - bbox[1]) * 111320 - 10) < 0.01);
+  assert.ok(Math.abs((bbox[2] - bbox[0]) * 111320 * Math.cos(27.1 * Math.PI / 180) - 10) < 0.01);
 });
 
-test("rejects broad study areas and malformed coordinates", () => {
-  assert.throws(() => parseBbox("30,27,31,28"), /too large/);
+test("supports smaller AOIs and rejects invalid coordinates or dimensions", () => {
+  assert.ok(squareBboxFromCenter(27.1, 31.2, 2));
+  assert.throws(() => squareBboxFromCenter(91, 31.2, 10), /CENTER_LAT/);
+  assert.throws(() => squareBboxFromCenter(27.1, 181, 10), /CENTER_LON/);
+  assert.throws(() => squareBboxFromCenter(27.1, 31.2, 0.5), /SIDE_METERS/);
+  assert.throws(() => squareBboxFromCenter(27.1, 31.2, 101), /SIDE_METERS/);
+});
+
+test("validates explicit WGS84 bounds", () => {
+  assert.deepEqual(parseBbox("31.2,27.1,31.2001,27.1001"), [31.2, 27.1, 31.2001, 27.1001]);
   assert.throws(() => parseBbox("31,27,30,28"), /invalid/);
   assert.throws(() => parseBbox("31,27,31.1"), /west,south,east,north/);
 });
