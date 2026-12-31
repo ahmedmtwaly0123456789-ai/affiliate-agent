@@ -6,7 +6,7 @@ test("scientific knowledge registry exposes an expanded, versioned corpus", () =
   const stats = scientificKnowledgeStats();
   assert.ok(stats.total_records >= 48);
   assert.ok(stats.total_chunks >= 220);
-  assert.equal(stats.schema_version, "1.8");
+  assert.equal(stats.schema_version, "1.9");
   assert.ok(stats.policy.retrieval_augmented_reference);
   assert.equal(stats.policy.no_automatic_weight_training, true);
 });
