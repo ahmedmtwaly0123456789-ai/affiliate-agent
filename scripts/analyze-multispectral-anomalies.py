@@ -151,9 +151,16 @@ def run(input_path, target_bbox, output_prefix):
     with rasterio.open(input_path) as src:
         if src.count < 6:
             raise ValueError("Expected Sentinel-2 bands B02,B03,B04,B08,B11,SCL in that order.")
-        cube = src.read([1, 2, 3, 4, 5]).astype(np.float64)
-        scl = src.read(6)
-        valid = np.all(np.isfinite(cube), axis=0) & np.isin(scl, RETAINED_SCL)
+        if src.crs is None:
+            raise ValueError("Input raster has no CRS.")
+        raw_cube = src.read([1, 2, 3, 4, 5], masked=True)
+        cube = np.asarray(raw_cube.filled(np.nan), dtype=np.float64)
+        scl_masked = src.read(6, masked=True)
+        scl = np.asarray(scl_masked.filled(-9999))
+        valid = (np.all(np.isfinite(cube), axis=0)
+                 & ~np.any(np.ma.getmaskarray(raw_cube), axis=0)
+                 & ~np.ma.getmaskarray(scl_masked)
+                 & np.isin(scl, RETAINED_SCL))
         target_geometry = {
             "type": "Polygon",
             "coordinates": [[[target_bbox[0], target_bbox[1]], [target_bbox[2], target_bbox[1]],
@@ -167,8 +174,12 @@ def run(input_path, target_bbox, output_prefix):
         rows, cols = valid.shape
         flat_indices = np.flatnonzero(valid.ravel())
         samples = cube.reshape(5, -1)[:, flat_indices].T
-        z, center, scale = robust_scale(samples)
-        result = fit_models(samples, z, rows, cols, flat_indices)
+        minimum_samples = max(MIN_BACKGROUND_SAMPLES, cube.shape[0] * MIN_SAMPLES_PER_FEATURE)
+        if samples.shape[0] < minimum_samples:
+            result = fit_models(samples, samples, rows, cols, flat_indices)
+        else:
+            z, center, scale = robust_scale(samples)
+            result = fit_models(samples, z, rows, cols, flat_indices)
         summary = {
             "method_version": "multispectral-unsupervised-surface-anomaly-v1",
             "input_sensor": "Sentinel-2 MSI L2A",
@@ -198,6 +209,18 @@ def run(input_path, target_bbox, output_prefix):
         else:
             summary["status"] = "context_surface_anomaly_screened"
             maps = result.pop("maps")
+            target_score_summaries = {}
+            if target_valid.sum() >= MIN_TARGET_PIXELS:
+                for name, values in maps.items():
+                    if values.dtype.kind == "f":
+                        target_values = values[target_valid & np.isfinite(values)]
+                        if target_values.size:
+                            target_score_summaries[name] = {
+                                "valid_target_pixels": int(target_values.size),
+                                "median": float(np.median(target_values)),
+                                "p95": float(np.percentile(target_values, 95))
+                            }
+            summary["target_score_summaries"] = target_score_summaries
             for name, values in maps.items():
                 out_path = str(output_prefix) + "-" + name + ".tif"
                 profile = src.profile.copy()
