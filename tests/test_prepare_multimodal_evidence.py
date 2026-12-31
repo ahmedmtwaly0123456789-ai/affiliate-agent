@@ -36,7 +36,7 @@ class PrepareMultimodalEvidenceTests(unittest.TestCase):
         self.assertEqual(optical["effective_resolution_m"], 20)
         self.assertEqual(radar["effective_resolution_m"], [20.5, 22.6])
         self.assertIsNone(radar["registration_error_m"])
-        self.assertIn("exact scene acquisition timestamps", result["adapter_notes"][0])
+        self.assertIn("Exact scene acquisition timestamps", result["adapter_notes"][0])
 
     def test_does_not_invent_native_resolution_if_metadata_absent(self):
         result = module.build({"aoi": {"target_side_meters": 10}, "period_results": [{
