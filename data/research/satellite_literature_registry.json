@@ -3481,7 +3481,7 @@
         "Software infrastructure reference, not a scientific demonstration of small-cavity detection.",
         "HyP3 Basic requires NASA Earthdata Login authentication, provides a monthly free credit allocation, and product/job policies may change.",
         "HyP3 jobs and associated metadata are publicly visible to other HyP3 users; sensitive site information must not be placed in job names or submitted without explicit approval.",
-        "Full-scene and burst InSAR outputs have coarse spatial support relative to a 1–10 m target; pixel spacing must not be confused with effective resolution.",
+        "Full-scene 10x2 InSAR products have 40 m pixel spacing and 80 m output resolution; full-scene products use 40 or 80 m pixel spacing. Burst-based products can use 20 m pixel spacing but have 40 m output resolution. None can resolve a 1–10 m target.",
         "InSAR measures line-of-sight surface displacement, not subsurface cavity geometry or depth."
       ],
       "integration_tags": [
