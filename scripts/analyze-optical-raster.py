@@ -14,6 +14,19 @@ from rasterio.mask import mask
 from rasterio.warp import transform_geom
 
 
+def classify_target_sampling(valid_pixels):
+    count = int(valid_pixels)
+    if count < 0:
+        raise ValueError("valid target pixel count cannot be negative.")
+    if count == 0:
+        return "not_observable"
+    if count == 1:
+        return "single_native_pixel_context_only"
+    if count < 9:
+        return "sparse_native_sampling_context_only"
+    return "adequate_for_internal_summary_only"
+
+
 def parse_bbox(value):
     values = [float(part) for part in value.split(",")]
     if len(values) != 4:
@@ -173,19 +186,25 @@ def analyze(path, bbox, band_map, min_pixels, target_bbox=None):
             result["target_bbox_wgs84"] = list(target_bbox)
             result["target_raster_pixel_count"] = int(target_raster_pixels)
             result["valid_target_pixels"] = target_count
-            result["target_sampling_status"] = "adequate_for_within_target_summary" if target_count >= min_pixels else "insufficient_spatial_sampling"
-            result["target_indices"] = {name: summarize(values) for name, values in target_indices.items()} if target_count else {}
+            result["target_sampling_status"] = classify_target_sampling(target_count)
+            result["target_indices"] = {name: summarize(values) for name, values in target_indices.items()} if target_count >= min_pixels else {}
             result["target_vs_context"] = {
                 name: compare_target_to_context(target_indices[name], context_indices[name])
                 for name in context_indices
-            } if context_count >= min_pixels else {}
+            } if context_count >= min_pixels and target_count >= min_pixels else {}
             result["interpretation_status"] = (
                 "exploratory_surface_comparison_only"
-                if target_count > 0 and context_count >= min_pixels
-                else "insufficient_data"
+                if target_count >= min_pixels and context_count >= min_pixels
+                else ("limited_context_only" if target_count > 0 else "insufficient_data")
+            )
+            result["target_interpretation"] = (
+                "At least nine valid raster samples permit an internal surface summary only; this does not establish underground observability."
+                if target_count >= 9 else
+                (f"Only {target_count} valid native raster sample(s) are retained as limited context evidence; insufficient for a multi-pixel target summary or a detection claim."
+                 if target_count else "No valid raster sample intersects the target.")
             )
             if target_count < min_pixels:
-                result["warning"] = "The target contains fewer than the required valid pixels. A single pixel cannot resolve the internal structure of a 100 m² site."
+                result["warning"] = "The target has fewer than the configured samples for an internal multi-pixel summary. A single pixel cannot resolve internal target structure."
         else:
             result["indices"] = result["context_indices"]
             result["spatial_sampling_status"] = result["context_sampling_status"]

@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import os
 import subprocess
@@ -11,9 +12,21 @@ from rasterio.transform import from_origin
 
 
 SCRIPT = os.path.join(os.path.dirname(__file__), "..", "scripts", "analyze-optical-raster.py")
+SPEC = importlib.util.spec_from_file_location("optical_raster_analyzer", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
 
 
 class OpticalRasterTests(unittest.TestCase):
+    def test_target_sampling_classification_boundaries(self):
+        self.assertEqual(MODULE.classify_target_sampling(0), "not_observable")
+        self.assertEqual(MODULE.classify_target_sampling(1), "single_native_pixel_context_only")
+        self.assertEqual(MODULE.classify_target_sampling(2), "sparse_native_sampling_context_only")
+        self.assertEqual(MODULE.classify_target_sampling(8), "sparse_native_sampling_context_only")
+        self.assertEqual(MODULE.classify_target_sampling(9), "adequate_for_internal_summary_only")
+        with self.assertRaises(ValueError):
+            MODULE.classify_target_sampling(-1)
+
     def create_raster(self, path, width=21, height=21, pixel_size=10):
         transform = from_origin(31.0, 0.001887, pixel_size / 111320, pixel_size / 111320)
         data = np.zeros((5, height, width), dtype=np.float32)
@@ -53,9 +66,11 @@ class OpticalRasterTests(unittest.TestCase):
                                      "31.00089831,0.00089886,31.00098814,0.00098869")
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(result.stdout)
-            self.assertEqual(payload["target_sampling_status"], "insufficient_spatial_sampling")
-            self.assertEqual(payload["interpretation_status"], "exploratory_surface_comparison_only")
+            self.assertEqual(payload["target_sampling_status"], "single_native_pixel_context_only")
+            self.assertEqual(payload["interpretation_status"], "limited_context_only")
+            self.assertEqual(payload["target_vs_context"], {})
             self.assertEqual(payload["valid_target_pixels"], 1)
+            self.assertIn("Only 1 valid native raster sample", payload["target_interpretation"])
 
     def test_invalid_bbox_fails(self):
         with tempfile.TemporaryDirectory() as directory:
