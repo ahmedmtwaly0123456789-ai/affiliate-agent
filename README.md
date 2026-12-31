@@ -50,9 +50,9 @@ Build the chunk file:
 python scripts/build-scientific-knowledge-index.py
 ```
 
-### Current evidence corpus (schema 1.6; PR #89 proposal)
-- 48 structured literature records and 225 citation-preserving retrieval chunks after the 2026 literature expansion.
-- Bibliography entries 91–97 include 2026 spaceborne InSAR/deep-learning studies, a systematic karst review, a negative/limiting PSI-InSAR result, and a low-confidence Giza VHR claim.
+### Current evidence corpus (schema 1.7; proposed in PR #91)
+- 52 structured literature records and 249 citation-preserving retrieval chunks after the 2026 literature expansion.
+- Bibliography entries 91–101 include 2026 spaceborne InSAR/deep-learning studies, a systematic karst review, a negative/limiting PSI-InSAR result, a low-confidence Giza VHR claim, and four additional 2026 studies (entries 98–101).
 - Key methodological lesson: recent deep-learning papers segment *surface subsidence patterns* in interferograms; their labels are manually mapped surface-response polygons, not underground cavity geometry or depth.
 - The 2026 TerraSAR-X/Sentinel-1 fringe study reports a large subsidence area around a roughly 500 m diameter sinkhole (the diameter describes the sinkhole, not the subsidence footprint). Its 0.98/0.92 values are maximum weighted F1 scores across 12 interferograms; class-imbalance metrics are lower, and none of these scores transfer to a 100 m² target.
 - Mixed-platform studies retain explicit provenance for LiDAR, UAV, hydrochemical and field inputs; these are not operational satellite inputs in this project.
