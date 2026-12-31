@@ -1998,7 +1998,8 @@
       "full_text_url": "https://ojs.mediageo.it/index.php/archeomatica/article/view/2181",
       "retrieved_full_text_into_repo": false,
       "citation_required": true,
-      "license": "Article page states CC BY 4.0 publication policy; confirm article-specific terms before reuse"
+      "license": "Article page states CC BY 4.0 publication policy; confirm article-specific terms before reuse",
+      "operational_satellite_evidence": false
     },
     {
       "id": "tyan-2026-cosmoskymed-prefailure-subsidence",
