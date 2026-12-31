@@ -1,0 +1,79 @@
+name: Multi-temporal Sentinel-1 and Sentinel-2 analysis
+on:
+  workflow_dispatch:
+    inputs:
+      center_lat:
+        description: "Study-area centre latitude (WGS84)"
+        required: true
+        type: string
+      center_lon:
+        description: "Study-area centre longitude (WGS84)"
+        required: true
+        type: string
+      side_meters:
+        description: "Target square side (10–100 m)"
+        required: true
+        default: "10"
+        type: string
+      buffer_meters:
+        description: "Context buffer on each side"
+        required: true
+        default: "100"
+        type: string
+      start_date:
+        description: "Start date YYYY-MM-DD"
+        required: true
+        default: "2024-01-01"
+        type: string
+      end_date:
+        description: "End date YYYY-MM-DD"
+        required: true
+        default: "2026-12-31"
+        type: string
+      interval_months:
+        description: "Composite interval in months"
+        required: true
+        default: "3"
+        type: choice
+        options: ["1", "2", "3", "6"]
+      country_code:
+        description: "Two-letter ISO country code"
+        required: true
+        default: "EG"
+        type: string
+jobs:
+  temporal-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install -r requirements-research.txt
+      - name: Validate temporal acquisition plan
+        run: |
+          python scripts/run-temporal-aoi.py --center-lat "\${{ inputs.center_lat }}" --center-lon "\${{ inputs.center_lon }}" --side-meters "\${{ inputs.side_meters }}" --buffer-meters "\${{ inputs.buffer_meters }}" --start-date "\${{ inputs.start_date }}" --end-date "\${{ inputs.end_date }}" --interval-months "\${{ inputs.interval_months }}" --plan-only
+      - name: Acquire and analyse each period
+        env:
+          CDSE_CLIENT_ID: \${{ secrets.CDSE_CLIENT_ID }}
+          CDSE_CLIENT_SECRET: \${{ secrets.CDSE_CLIENT_SECRET }}
+        run: |
+          python scripts/run-temporal-aoi.py --center-lat "\${{ inputs.center_lat }}" --center-lon "\${{ inputs.center_lon }}" --side-meters "\${{ inputs.side_meters }}" --buffer-meters "\${{ inputs.buffer_meters }}" --start-date "\${{ inputs.start_date }}" --end-date "\${{ inputs.end_date }}" --interval-months "\${{ inputs.interval_months }}" --max-periods 12 --output temporal-report.json
+      - name: Persist temporal observations
+        env:
+          DATABASE_URL: \${{ secrets.DATABASE_URL }}
+          AREA_COUNTRY_CODE: \${{ inputs.country_code }}
+        run: node scripts/store-temporal-results.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: multi-temporal-satellite-analysis
+          path: |
+            temporal-report.json
+            p*-sentinel*.tif
+            p*-sentinel*.tif.json
+            p*-optical.json
+            p*-radar.json

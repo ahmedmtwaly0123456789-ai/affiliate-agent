@@ -1,0 +1,55 @@
+import { neon } from "@neondatabase/serverless";
+import fs from "node:fs";
+import { makeAreaIdentity, bboxPolygon } from "../lib/aoi-identity.js";
+
+const report=JSON.parse(fs.readFileSync("temporal-report.json","utf8"));
+if(!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
+if(!report.aoi?.target_bbox_wgs84||!Array.isArray(report.period_results)||!report.period_results.length) throw new Error("Temporal report is incomplete.");
+const country=(process.env.AREA_COUNTRY_CODE||"EG").toUpperCase();
+if(!/^[A-Z]{2}$/.test(country)) throw new Error("AREA_COUNTRY_CODE must be ISO-2.");
+const identity=makeAreaIdentity(report.aoi.target_bbox_wgs84,Number(report.aoi.target_side_meters),country);
+const footprint=bboxPolygon(report.aoi.target_bbox_wgs84);
+const sql=neon(process.env.DATABASE_URL);
+const areas=await sql.query(
+ "INSERT INTO satellite_research.study_areas (name,country_code,geometry_geojson,description) VALUES ($1,$2,$3::jsonb,$4) ON CONFLICT(name) DO UPDATE SET description=EXCLUDED.description RETURNING area_id",
+ ["satellite-aoi-"+identity,country,JSON.stringify(footprint),"Multi-temporal Sentinel-1/2 surface indicator study; no subsurface depth inference."]
+);
+const areaId=areas[0]?.area_id;
+if(!areaId) throw new Error("Unable to resolve study area.");
+let assetCount=0,observationCount=0;
+for(const period of report.period_results){
+ const start=period.period.start,end=period.period.end,id=period.period_id;
+ const srcs=[
+  {sensor:"Sentinel-2 MSI L2A",collection:"sentinel-2-l2a",bands:period.sentinel2_metadata.bands||[],metadata:period.sentinel2_metadata,suffix:"s2"},
+  {sensor:"Sentinel-1 IW GRD",collection:"sentinel-1-grd",bands:period.sentinel1_metadata.polarizations||[],metadata:period.sentinel1_metadata,suffix:"s1"}
+ ];
+ const assetIds={};
+ for(const src of srcs){
+  const rows=await sql.query(
+   "INSERT INTO satellite_research.source_assets (provider,collection_id,item_id,sensor,bands,resolution_m,footprint_geojson,asset_metadata,license) VALUES ('Copernicus Sentinel Hub Process API',$1,$2,$3,$4::jsonb,10,$5::jsonb,$6::jsonb,'review_required') ON CONFLICT(provider,collection_id,item_id) DO UPDATE SET asset_metadata=EXCLUDED.asset_metadata RETURNING asset_id",
+   [src.collection,id+"-"+src.suffix,src.sensor,JSON.stringify(src.bands),JSON.stringify(footprint),JSON.stringify(src.metadata)]
+  );
+  assetIds[src.suffix]=rows[0].asset_id;assetCount++;
+ }
+ const entries=[
+  {asset:assetIds.s2,type:"optical_surface_indices",value:period.optical,version:"optical-indices-context-v2"},
+  {asset:assetIds.s1,type:"sar_backscatter_context",value:period.radar,version:"sar-backscatter-context-v1"}
+ ];
+ for(const e of entries){
+  await sql.query(
+   "INSERT INTO satellite_research.observations (area_id,asset_id,indicator_type,value,method_version,observation_key,observed_at) VALUES ($1,$2,$3,$4::jsonb,$5,$6,$7::timestamptz) ON CONFLICT(observation_key) DO UPDATE SET value=EXCLUDED.value,method_version=EXCLUDED.method_version,observed_at=EXCLUDED.observed_at",
+   [areaId,e.asset,e.type,JSON.stringify(e.value),e.version,identity+":"+e.type+":"+start+":"+end,end+"T12:00:00Z"]
+  );observationCount++;
+ }
+ await sql.query(
+  "INSERT INTO satellite_research.observations (area_id,indicator_type,value,method_version,observation_key,observed_at) VALUES ($1,'temporal_surface_change',$2::jsonb,$3,$4,$5::timestamptz) ON CONFLICT(observation_key) DO UPDATE SET value=EXCLUDED.value,method_version=EXCLUDED.method_version,observed_at=EXCLUDED.observed_at",
+  [areaId,JSON.stringify({period:period.period,period_id:id,optical_target_indices:period.optical.target_indices||{},optical_target_vs_context:period.optical.target_vs_context||{},radar_target_stats:period.radar.target_stats||{},radar_target_vs_context:period.radar.target_vs_context||{},target_sampling:{optical:period.optical.target_sampling_status,radar:period.radar.target_sampling_status},interpretation_status:"exploratory_surface_change_screening"}),report.method_version,identity+":temporal:"+start+":"+end,end+"T12:00:00Z"]
+ );observationCount++;
+}
+const first=report.temporal_design.periods[0],last=report.temporal_design.periods[report.temporal_design.periods.length-1];
+await sql.query(
+ "INSERT INTO satellite_research.observations (area_id,indicator_type,value,method_version,observation_key) VALUES ($1,'temporal_change_summary',$2::jsonb,$3,$4) ON CONFLICT(observation_key) DO UPDATE SET value=EXCLUDED.value,method_version=EXCLUDED.method_version,observed_at=NOW()",
+ [areaId,JSON.stringify({temporal_design:report.temporal_design,between_period_changes:report.between_period_changes,quality_and_interpretation:report.quality_and_interpretation}),report.method_version,identity+":temporal-summary:"+first.start+":"+last.end]
+);
+observationCount++;
+console.log(JSON.stringify({ok:true,area_id:areaId,periods:report.period_results.length,source_assets_upserted:assetCount,observations_upserted:observationCount,interpretation:"surface indicators only; no cavity detection or depth estimate"}));
