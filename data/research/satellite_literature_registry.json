@@ -3076,6 +3076,164 @@
       "use_in_system": [
         "Adds a satellite multispectral RX precedent and explicit false-positive warning; not a cavity detection precedent."
       ]
+    },
+    {
+      "id": "li-2022-sbas-insar-time-series-review",
+      "year": 2022,
+      "title": "Review of the SBAS InSAR Time-series algorithms, applications, and challenges",
+      "authors": [
+        "Shaowei Li",
+        "Wenbin Xu"
+      ],
+      "doi": "10.1016/j.geog.2021.09.007",
+      "platform": "Mixed spaceborne InSAR literature",
+      "sensor": "Satellite SAR interferometry",
+      "region": "Multiple geophysical applications",
+      "target": "Slow surface displacement time series",
+      "evidence_class": "review",
+      "result": "Reviews SBAS time-series algorithms, inversion strategies, coherence-point density, deformation accuracy and applications including subsidence, landslides, glaciers, volcanoes and earthquakes.",
+      "limitations": [
+        "A methodological review is not a validation of this project's AOI",
+        "SBAS requires coherent multi-acquisition SLC interferograms and a suitable temporal network",
+        "Displacement is line-of-sight surface motion, not cavity geometry or depth"
+      ],
+      "integration_tags": [
+        "sbas",
+        "insar",
+        "time_series",
+        "surface_deformation",
+        "coherence",
+        "phase_unwrapping",
+        "review"
+      ],
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.1016/j.geog.2021.09.007",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use to define the later SBAS processing design and its quality gates; no displacement result is inferred from GRD products."
+      ]
+    },
+    {
+      "id": "higgins-wdowinski-2025-sentinel1-insar-error-sources",
+      "year": 2025,
+      "title": "InSAR Detection of Slow Ground Deformation: Taking Advantage of Sentinel-1 Time Series Length in Reducing Error Sources",
+      "authors": [
+        "Machel Higgins",
+        "Shimon Wdowinski"
+      ],
+      "doi": "10.3390/rs17142420",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 C-band IW SAR",
+      "region": "Tampa Bay Area and southern Mississippi, USA",
+      "target": "Long-term slow surface deformation",
+      "evidence_class": "measured",
+      "result": "Examines long Sentinel-1 time series and long-temporal/short-perpendicular-baseline interferograms to reduce error impacts and improve sensitivity for coherent persistent scatterers; discusses atmospheric delay and phase-unwrapping errors.",
+      "limitations": [
+        "Performance depends on long-term coherent persistent scatterers and a dense acquisition archive",
+        "Tropospheric delay and phase-unwrapping errors remain important and cannot be universally corrected",
+        "Results concern regional surface deformation, not small isolated cavities or depth"
+      ],
+      "integration_tags": [
+        "sentinel1",
+        "insar",
+        "sbas",
+        "long_time_series",
+        "perpendicular_baseline",
+        "atmospheric_delay",
+        "phase_unwrapping"
+      ],
+      "full_text_status": "open_access_article",
+      "full_text_url": "https://doi.org/10.3390/rs17142420",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Supports a multi-year SLC network and explicit baseline/coherence/atmosphere/unwrap quality reporting; no accuracy is transferred to cavity detection."
+      ]
+    },
+    {
+      "id": "small-baseline-insar-mintpy-2019-time-series",
+      "year": 2019,
+      "title": "Small baseline InSAR time series analysis: Unwrapping error correction and noise reduction",
+      "authors": [
+        "Fengjun Yunjun",
+        "Jonathan F. A. Biggs",
+        "Zhenhong Li"
+      ],
+      "doi": "10.1016/j.cageo.2019.104331",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 and ALOS-1 SAR",
+      "region": "Galápagos volcanoes, Ecuador",
+      "target": "Time-series surface deformation",
+      "evidence_class": "measured",
+      "result": "Presents the MintPy small-baseline InSAR time-series workflow, evaluates unwrapping-error correction, temporal coherence and interferogram network redundancy, and compares deformation estimates with independent GPS measurements.",
+      "limitations": [
+        "Study area and target are volcanic deformation, not buried cavities",
+        "InSAR precision is limited by decorrelation, atmospheric delay and phase-unwrapping errors",
+        "Requires coregistered SLC interferograms and independent validation; it is not an analysis of GRD amplitude"
+      ],
+      "integration_tags": [
+        "mintpy",
+        "sbas",
+        "insar",
+        "phase_unwrapping",
+        "temporal_coherence",
+        "network_redundancy",
+        "sentinel1",
+        "alos"
+      ],
+      "full_text_status": "abstract_and_bibliographic_metadata",
+      "full_text_url": "https://doi.org/10.1016/j.cageo.2019.104331",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Use MintPy workflow concepts for later time-series processing and quality control, conditional on genuine SLC phase inputs."
+      ]
+    },
+    {
+      "id": "li-2019-insar-atmospheric-delay-review",
+      "year": 2019,
+      "title": "Time-series InSAR ground deformation monitoring: Atmospheric delay modeling and estimating",
+      "authors": [
+        "Zhiwei Li",
+        "Yunmeng Cao",
+        "Jianchao Wei",
+        "Meng Duan",
+        "Lixin Wu",
+        "Jingxing Hou",
+        "Jianjun Zhu"
+      ],
+      "doi": "10.1016/j.earscirev.2019.03.008",
+      "platform": "Mixed spaceborne InSAR literature",
+      "sensor": "Satellite SAR interferometry",
+      "region": "Multiple regions",
+      "target": "Tropospheric delay in time-series InSAR",
+      "evidence_class": "review",
+      "result": "Reviews spatially heterogeneous atmospheric refractivity and tropospheric-delay modelling in InSAR deformation time series, including impacts on geophysical interpretation.",
+      "limitations": [
+        "Atmospheric correction methods vary in availability, resolution and suitability by region",
+        "Residual atmospheric phase can resemble or obscure deformation",
+        "A corrected surface-displacement field is not direct subsurface imaging"
+      ],
+      "integration_tags": [
+        "insar",
+        "atmospheric_delay",
+        "troposphere",
+        "time_series",
+        "error_model",
+        "review"
+      ],
+      "full_text_status": "abstract_and_bibliographic_metadata",
+      "full_text_url": "https://doi.org/10.1016/j.earscirev.2019.03.008",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "use_in_system": [
+        "Require atmospheric-delay uncertainty and correction provenance in future InSAR reports; do not equate a deformation anomaly with a cavity."
+      ]
     }
   ],
   "knowledge_policy": {
