@@ -62,7 +62,8 @@ def assess(report, min_periods=4, min_recurrent_periods=3, threshold=2.0):
                     })
             positive = sum(x["robust_z"] >= threshold for x in observations)
             negative = sum(x["robust_z"] <= -threshold for x in observations)
-            recurrent = max(positive, negative) >= min_recurrent_periods
+            assessable = len(observations) >= min_recurrent_periods
+            recurrent = (max(positive, negative) >= min_recurrent_periods) if assessable else None
             direction = "higher_than_context" if positive >= min_recurrent_periods and positive >= negative else (
                 "lower_than_context" if negative >= min_recurrent_periods else None
             )
@@ -70,6 +71,7 @@ def assess(report, min_periods=4, min_recurrent_periods=3, threshold=2.0):
                 "sensor_family": sensor,
                 "indicator": key,
                 "valid_periods": len(observations),
+                "assessment_status": "assessable" if assessable else "not_observable",
                 "required_recurrent_periods": min_recurrent_periods,
                 "robust_z_threshold": float(threshold),
                 "positive_contrast_periods": positive,
@@ -101,10 +103,13 @@ def assess(report, min_periods=4, min_recurrent_periods=3, threshold=2.0):
         "optical_target_sampling_status_counts": dict(status_counts),
         "radar_target_sampling_status_counts": dict(radar_status_counts),
         "indicator_assessments": assessments,
+        "assessable_indicator_count": sum(x["assessment_status"] == "assessable" for x in assessments),
+        "not_observable_indicator_count": sum(x["assessment_status"] == "not_observable" for x in assessments),
         "recurring_surface_contrasts_count": len(recurring),
         "recurring_surface_contrasts": [
             {"sensor_family": x["sensor_family"], "indicator": x["indicator"],
-             "direction": x["recurrence_direction"], "periods": x["valid_periods"]}
+             "direction": x["recurrence_direction"],
+             "periods": x["positive_contrast_periods"] if x["recurrence_direction"] == "higher_than_context" else x["negative_contrast_periods"]}
             for x in recurring
         ],
         "scientific_guardrails": [
