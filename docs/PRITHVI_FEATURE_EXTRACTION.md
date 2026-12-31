@@ -4,19 +4,19 @@
 The project uses `ibm-nasa-geospatial/Prithvi-EO-2.0-tiny-TL` only as a pretrained Earth-observation representation extractor. Its output is a contextual embedding, not a cavity classifier, underground detector, depth estimator, or calibrated probability. The model was pretrained on NASA HLS V2 at 30 m and its 224×224 input covers approximately 6.72 km × 6.72 km. A 1–10 m target, including a 100 m² target, is far below that input's spatial support and cannot be resolved by this model.
 
 ## Input contract
-Exactly four unique, chronological HLS V2 L30 acquisitions are required. For each date, the manifest must supply six separate reflectance COGs in this order:
+Exactly four unique, chronological HLS V2 S30 acquisitions are required. For each date, the manifest must supply six separate reflectance COGs in this order:
 - B02: Blue
 - B03: Green
 - B04: Red
-- B05: Narrow NIR
-- B06: SWIR 1
-- B07: SWIR 2
+- B05: Red-edge 1
+- B06: Red-edge 2
+- B07: Red-edge 3
 
 The model configuration's published normalization is:
 - Mean: [1087, 1342, 1433, 2734, 1958, 1363]
 - Standard deviation: [2248, 2179, 2178, 1850, 1242, 1049]
 
-HLS V2 L30 is required. S30 is rejected by the adapter because its B05–B07 bands are red-edge channels rather than the L30 narrow-NIR/SWIR1/SWIR2 sequence; silently substituting those bands would change channel semantics.
+HLS V2 S30 is required. S30 is rejected by the adapter because its B05–B07 bands are red-edge channels rather than the S30 narrow-NIR/SWIR1/SWIR2 sequence; silently substituting those bands would change channel semantics.
 
 Each acquisition must also provide its matching single-band Fmask QA COG. All reflectance and QA rasters must share the exact native 30 m grid, CRS, dimensions and transform. The preparation adapter does not resample. It crops the same 224×224 window around the supplied WGS84 centre for each date and writes a six-band stack plus a matching Fmask raster.
 
@@ -39,7 +39,7 @@ Run the preparation adapter:
 
 ```bash
 python scripts/prepare-hls-prithvi-stack.py \
-  --manifest hls-l30-manifest.json \
+  --manifest hls-s30-manifest.json \
   --center-lat 0.0 --center-lon 0.0 \
   --output-dir prithvi-inputs
 ```
@@ -55,7 +55,7 @@ python scripts/extract-prithvi-features.py \
 The extractor saves token and pooled embeddings in NPZ plus a JSON provenance report. The report records source dates, channel order, context footprint, QA coverage, aerosol classes, model identifier and known limitations.
 
 ## Research basis
-- Ju et al. (2025), *The Harmonized Landsat and Sentinel-2 version 2.0 surface reflectance dataset*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2025.114723. HLS V2 harmonizes L30/S30 at 30 m and distributes spectral bands plus Fmask QA as separate products.
+- Ju et al. (2025), *The Harmonized Landsat and Sentinel-2 version 2.0 surface reflectance dataset*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2025.114723. HLS V2 harmonizes S30/S30 at 30 m and distributes spectral bands plus Fmask QA as separate products.
 - Qiu et al. (2019), *Fmask 4.0: improved cloud and cloud shadow detection in Landsats 4–8 and Sentinel-2 imagery*, Remote Sensing of Environment, DOI: 10.1016/j.rse.2019.05.024. HLS V2 uses Fmask 4.7; its own product documentation defines the V2 QA bit layout.
 - NASA HLS algorithms and data-products documentation: https://hls.gsfc.nasa.gov/algorithms/ and https://hls.gsfc.nasa.gov/data-products/.
 - Prithvi-EO-2.0-tiny-TL model card and config: https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-tiny-TL.
