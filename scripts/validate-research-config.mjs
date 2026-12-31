@@ -4,7 +4,7 @@ if (!Array.isArray(registry.models) || registry.models.length < 3) throw new Err
 for (const model of registry.models) {
   if (!model.id || !model.repository || !model.status) throw new Error("Invalid model registry entry.");
   if (model.status === "candidate") continue;
-  if (model.status === "feature_extractor_implemented_not_run" && model.inference_script) continue;
+  if (["feature_extractor_implemented_not_run", "feature_extractor_and_hls_qa_adapter_implemented_not_run"].includes(model.status) && model.inference_script) continue;
   throw new Error("Only candidate or explicitly implemented-but-not-run model statuses are allowed.");
 }
 console.log("Research configuration is valid.");
