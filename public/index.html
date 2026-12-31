@@ -1,28 +1,99 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="منصة بحثية لتحليل بيانات الأقمار الصناعية والذكاء الاصطناعي لرصد المؤشرات الجيولوجية.">
-<title>Satellite Intelligence Lab</title>
+<meta name="description" content="Satellite intelligence research platform for evidence-based analysis of surface anomalies using optical and radar Earth observation data.">
+<meta name="theme-color" content="#0b1220">
+<title>Satellite Intelligence Research Platform</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#131f32;--ink:#edf3ff;--muted:#a9b8d0;--line:#293a54;--accent:#6db7ff;--good:#6ed5ae}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#0b1220,#101d30);color:var(--ink);font:16px/1.8 system-ui,"Segoe UI",Tahoma,sans-serif}
-header{padding:36px 20px;background:#142944;border-bottom:1px solid var(--line)}main,header>div,footer{max-width:1050px;margin:auto}main{padding:22px 18px}h1{font-size:clamp(1.8rem,5vw,3rem);margin:0}h2{font-size:1.2rem;margin:0 0 10px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.pill{display:inline-block;padding:2px 10px;border:1px solid #345777;border-radius:20px;color:var(--accent);font-size:.82rem}.metric{font-size:1.6rem;font-weight:700;color:var(--good)}ul{padding-right:22px}footer{padding:20px;color:var(--muted);font-size:.85rem}
-</style></head>
+:root{color-scheme:dark;--bg:#09111e;--panel:#121f31;--panel2:#17283e;--ink:#edf4ff;--muted:#a9bad0;--line:#2a405c;--accent:#73baff;--good:#70d6ad;--warn:#f1c879;--bad:#ff9292}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#09111e,#10213a);color:var(--ink);font:15px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}header{padding:34px 20px 26px;background:linear-gradient(120deg,#142d4a,#102239);border-bottom:1px solid var(--line)}header>div,main,footer{max-width:1180px;margin:auto}main{padding:22px 18px 40px}h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.15;margin:8px 0}h2{font-size:1.15rem;margin:0 0 12px}h3{font-size:1rem;margin:14px 0 6px}.eyebrow,.muted,small{color:var(--muted)}.eyebrow{letter-spacing:.11em;text-transform:uppercase;font-size:.76rem}.pill{display:inline-block;border:1px solid #42658a;border-radius:30px;padding:2px 10px;color:var(--accent);font-size:.78rem}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{font-size:1.55rem;font-weight:750;color:var(--good);overflow-wrap:anywhere}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:#2878bd;color:white}.btn.secondary{background:#263d58;border:1px solid #46617e}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}.field input{width:100%;background:#0b1727;color:var(--ink);border:1px solid #3a506d;border-radius:9px;padding:10px;font:inherit}.notice{border-left:3px solid var(--warn);padding:10px 13px;background:#25283a;border-radius:7px;color:#e9dfc5}.success{color:var(--good)}.error{color:var(--bad)}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#b9d9f8;font-weight:650}code{overflow-wrap:anywhere;color:#b9d9f8}.status{padding:10px;border-radius:8px;background:#0b1727;color:var(--muted);white-space:pre-wrap}.section-note{font-size:.9rem;color:var(--muted)}footer{padding:18px;color:var(--muted);font-size:.82rem;border-top:1px solid var(--line)}a{color:var(--accent)}.hidden{display:none}
+</style>
+</head>
 <body>
-<header><div><span class="pill">منصة بحثية • متعددة المستشعرات • تعلم مستمر مضبوط بالأدلة</span><h1>مختبر الذكاء الاصطناعي والاستشعار الفضائي</h1><p class="muted">تحليل صور الأقمار الصناعية لاستخراج مؤشرات سطحية وجيولوجية قد ترتبط بالتجاويف الطبيعية والظواهر الأرضية.</p></div></header>
+<header><div><div class="eyebrow">Earth Observation • Multi-Sensor Research • Evidence-First AI</div><h1>Satellite Intelligence Research Platform</h1><p class="muted">A research workspace for collecting satellite observations, analysing surface indicators, tracking candidate areas and reporting scientific uncertainty.</p><span class="pill">Research build • English interface</span></div></header>
 <main>
-<section class="card"><h2>الهدف العلمي</h2><p>دمج الصور البصرية ومتعددة الأطياف والرادارية والحرارية وبيانات التضاريس، ثم استخدام نماذج تعلم عميق مدربة مسبقاً لاستخراج مؤشرات احتمالية قابلة للاختبار.</p><p class="muted">لا تستطيع الأقمار الصناعية تأكيد وجود كهف على عمق 20–25 متراً أو قياس عمقه مباشرة. المنصة تبحث عن أدلة سطحية غير مباشرة، وتعرض عدم اليقين بوضوح.</p></section>
-<section class="grid">
-<article class="card"><h2>مصادر البيانات</h2><p class="metric">SAR + Optical</p><p class="muted">Sentinel-1 وSentinel-2 وLandsat وبيانات الارتفاعات، مع إضافة صور عالية الدقة عند توفر الحقوق.</p></article>
-<article class="card"><h2>النماذج المرشحة</h2><p class="metric" id="model-count">—</p><p class="muted">نماذج تأسيسية للاستشعار عن بعد، تخضع لمراجعة الترخيص والملاءمة قبل التدريب.</p></article>
-<article class="card"><h2>حالة قاعدة البيانات</h2><p class="metric" id="db-state">جارٍ الفحص</p><p class="muted">PostgreSQL / Neon • مخطط مستقل satellite_research.</p></article>
+<section class="card">
+<h2>1. Create a Study Area Using Your Phone Location</h2>
+<p class="section-note">Use your phone's location services to obtain coordinates. On supported phones, the browser may use GPS; it can also use Wi-Fi or network positioning. The reported accuracy is shown in metres.</p>
+<div class="actions"><button class="btn" id="locate">Use My Current Location</button><button class="btn secondary" id="clear-location" type="button">Clear Coordinates</button></div>
+<div id="gps-status" class="status" role="status" aria-live="polite">Location has not been requested. Your browser will ask for permission after you press the location button.</div>
+<div class="field-grid" style="margin-top:14px">
+<div class="field"><label for="lat">Latitude (WGS84)</label><input id="lat" type="number" step="any" min="-90" max="90" placeholder="e.g. 27.000000"></div>
+<div class="field"><label for="lon">Longitude (WGS84)</label><input id="lon" type="number" step="any" min="-180" max="180" placeholder="e.g. 31.000000"></div>
+<div class="field"><label for="accuracy">Location accuracy (metres)</label><input id="accuracy" type="number" step="any" min="0" placeholder="Filled by device GPS"></div>
+<div class="field"><label for="side">Target square side (metres)</label><input id="side" type="number" min="10" max="5000" value="10"></div>
+<div class="field"><label for="buffer">Context buffer on each side (metres)</label><input id="buffer" type="number" min="10" max="10000" value="100"></div>
+<div class="field"><label for="country">Country code (ISO-2)</label><input id="country" maxlength="2" value="EG"></div>
+</div>
+<p class="section-note">The target dimensions define the study footprint. The surrounding context is used only for comparison. Location is not uploaded or saved until you press “Save Study Area”.</p>
+<div class="actions"><button class="btn" id="save-area">Save Study Area</button></div>
+<div id="save-status" class="status" role="status" aria-live="polite">No study area saved in this session.</div>
 </section>
-<section class="card"><h2>وكلاء البحث</h2><ul><li>جامع بيانات الأقمار وسجل التغطية.</li><li>محلل الصور البصرية والطيفية.</li><li>محلل SAR والتغيرات الزمنية.</li><li>وكيل دمج المؤشرات ورسم الخرائط الاحتمالية.</li><li>وكيل التعلم النشط وإدارة العينات المرجعية.</li><li>وكيل التقييم العلمي ومنع تسرب بيانات الاختبار.</li></ul></section>
-<section class="card"><h2>ضوابط التعلم</h2><p>لن تُستخدم توقعات النموذج كملصقات صحيحة لتدريب نفسه. لا يعتمد تحديث النموذج إلا على عينات مرجعية موثقة، مع الاحتفاظ بإصدارات النماذج ونتائج تقييم مستقلة.</p></section>
-<section class="card"><h2>حالة التشغيل</h2><p id="health" class="muted">جارٍ الاتصال بالخدمة…</p></section>
+
+<section class="grid">
+<article class="card"><h2>Platform Status</h2><div class="metric" id="service-state">Checking…</div><p class="muted" id="service-detail">API availability</p></article>
+<article class="card"><h2>Database</h2><div class="metric" id="db-state">Checking…</div><p class="muted">Neon PostgreSQL • satellite_research schema</p></article>
+<article class="card"><h2>Registered Models</h2><div class="metric" id="model-count">—</div><p class="muted">Pretrained Earth-observation candidates; not cavity detectors.</p></article>
+<article class="card"><h2>Study Areas</h2><div class="metric" id="area-count">—</div><p class="muted">Saved research locations</p></article>
+</section>
+
+<section class="card"><h2>2. Study Area Records</h2><p class="section-note">Saved areas are listed here with their coordinates and geometry metadata.</p><div class="table-wrap"><table><thead><tr><th>Area ID</th><th>Name</th><th>Center</th><th>Country</th><th>Created</th></tr></thead><tbody id="areas-body"><tr><td colspan="5" class="muted">Loading study areas…</td></tr></tbody></table></div></section>
+
+<section class="card"><h2>3. Satellite Data and Observations</h2><p class="section-note">This section reports the observations currently stored in the database. It will populate after a real satellite acquisition and processing run.</p><div class="grid"><div><h3>Source Assets</h3><div class="metric" id="asset-count">—</div></div><div><h3>Surface Observations</h3><div class="metric" id="observation-count">—</div></div><div><h3>Candidate Sites</h3><div class="metric" id="candidate-count">—</div></div><div><h3>Verified Depth References</h3><div class="metric" id="depth-reference-count">—</div></div></div><h3>Latest Observations</h3><div class="table-wrap"><table><thead><tr><th>Observed</th><th>Area</th><th>Indicator</th><th>Value / Evidence</th><th>Method</th></tr></thead><tbody id="observations-body"><tr><td colspan="5" class="muted">Loading observations…</td></tr></tbody></table></div></section>
+
+<section class="card"><h2>4. Candidate Area Assessments</h2><p class="section-note">Candidate scores are exploratory indicator scores only. They must not be interpreted as validated probabilities of an underground cavity.</p><div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Area</th><th>Indicator score</th><th>Uncertainty</th><th>Depth estimate</th><th>Validation</th><th>Status</th></tr></thead><tbody id="candidates-body"><tr><td colspan="7" class="muted">Loading candidate assessments…</td></tr></tbody></table></div></section>
+
+<section class="card"><h2>5. Data Sources and Model Registry</h2><div class="table-wrap"><table><thead><tr><th>Model</th><th>Family</th><th>Input modalities</th><th>License</th><th>Status</th><th>Scientific limitation</th></tr></thead><tbody id="models-body"><tr><td colspan="6" class="muted">Loading model registry…</td></tr></tbody></table></div></section>
+
+<section class="card"><h2>6. Scientific Interpretation and Limitations</h2><ul><li>Satellite sensors measure surface or near-surface responses; they do not directly image a cavity 20–25 metres underground.</li><li>Optical indices and SAR backscatter may identify surface anomalies related to moisture, vegetation, roughness or temporal change. These signals are not unique evidence of a cavity.</li><li>A 10-metre Sentinel-2 pixel covers approximately 100 m². A 10 × 10 m target may therefore contain only one nominal pixel, which is insufficient to resolve its internal shape.</li><li>Depth estimates remain disabled until independently measured depth references are available and a model passes a separate validation test.</li><li>All findings must include acquisition dates, source identifiers, spatial resolution, quality flags, uncertainty and processing version.</li></ul><div class="notice">No validated underground-cavity detections or depth estimates are currently available. The platform must display “Not estimable” rather than inventing a depth.</div></section>
+<section class="card"><h2>System Messages</h2><div id="system-log" class="status">Waiting for API responses…</div></section>
 </main>
-<footer>Satellite Intelligence Research Platform — إصدار تأسيسي. لا توجد حتى الآن نتائج كشف ميدانية أو نماذج مدربة خصيصاً للتجاويف.</footer>
+<footer>Satellite Intelligence Research Platform. Location access requires HTTPS and explicit browser permission. Coordinates are sent to the research database only after user confirmation. The browser Geolocation API may use GPS, Wi-Fi or network signals; it does not guarantee GPS-only positioning.</footer>
 <script>
-async function init(){try{const [h,m,s]=await Promise.all([fetch("/api/health"),fetch("/api/satellite/models"),fetch("/api/satellite/status")]);const health=await h.json(),models=await m.json(),status=await s.json();document.getElementById("health").textContent=health.ok?"الخدمة تعمل — "+health.status:"الخدمة غير متاحة";document.getElementById("model-count").textContent=models.models.length+" نماذج مرشحة";document.getElementById("db-state").textContent=status.database==="connected"?"متصلة":status.database==="schema_pending"?"بانتظار التهيئة":"غير مهيأة";}catch{document.getElementById("health").textContent="تعذر الاتصال بالخدمة حالياً";document.getElementById("db-state").textContent="غير متاح";}}init();
-</script></body></html>
+const $=id=>document.getElementById(id);
+let locationFix=null;
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function num(v,d=5){return Number.isFinite(Number(v))?Number(v).toFixed(d):"—";}
+function log(message){$("system-log").textContent=message;}
+$("locate").addEventListener("click",()=>{
+  const box=$("gps-status");locationFix=null;
+  if(!("geolocation" in navigator)){box.textContent="Geolocation is not available in this browser.";box.className="status error";return;}
+  if(!window.isSecureContext){box.textContent="Location access requires a secure HTTPS page. Open the production website over HTTPS.";box.className="status error";return;}
+  box.textContent="Requesting a high-accuracy device location. Keep location services enabled and allow the browser permission prompt…";box.className="status";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const c=pos.coords;locationFix={latitude:c.latitude,longitude:c.longitude,accuracy_m:c.accuracy,altitude_m:c.altitude,altitude_accuracy_m:c.altitudeAccuracy,timestamp:new Date(pos.timestamp).toISOString()};
+    $("lat").value=c.latitude.toFixed(7);$("lon").value=c.longitude.toFixed(7);$("accuracy").value=Number(c.accuracy).toFixed(1);
+    box.textContent="Location acquired successfully.\nLatitude: "+c.latitude.toFixed(7)+"\nLongitude: "+c.longitude.toFixed(7)+"\nHorizontal accuracy: ±"+Number(c.accuracy).toFixed(1)+" m\nTimestamp: "+locationFix.timestamp+"\nReview the coordinates, then press Save Study Area to upload them.";
+    box.className="status success";
+  },err=>{
+    const reasons={1:"Permission denied. Enable location permission for this website in your browser settings.",2:"Position unavailable. Check GPS/location services and try outdoors or near a window.",3:"Location request timed out. Try again and wait for a better GPS fix."};
+    box.textContent=(reasons[err.code]||"Unable to retrieve device location.")+"\n"+err.message;box.className="status error";
+  },{enableHighAccuracy:true,maximumAge:0,timeout:60000});
+});
+$("clear-location").addEventListener("click",()=>{locationFix=null;["lat","lon","accuracy"].forEach(id=>$(id).value="");$("gps-status").textContent="Coordinates cleared. You may request GPS again or enter coordinates manually.";});
+$("save-area").addEventListener("click",async()=>{
+  const latitude=Number($("lat").value),longitude=Number($("lon").value),side_meters=Number($("side").value),buffer_meters=Number($("buffer").value),country_code=$("country").value.trim().toUpperCase();
+  if(!Number.isFinite(latitude)||latitude < -90||latitude>90||!Number.isFinite(longitude)||longitude < -180||longitude>180){$("save-status").textContent="Enter valid latitude and longitude or obtain them from your phone.";return;}
+  if(!Number.isFinite(side_meters)||side_meters<10||side_meters>5000||!Number.isFinite(buffer_meters)||buffer_meters<10||buffer_meters>10000||!/^[A-Z]{2}$/.test(country_code)){$("save-status").textContent="Check target size, context buffer and two-letter country code.";return;}
+  $("save-area").disabled=true;$("save-status").textContent="Saving the confirmed study area…";
+  try{const r=await fetch("/api/satellite/areas",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({latitude,longitude,side_meters,buffer_meters,country_code,location_accuracy_m:locationFix?.accuracy_m??(Number($("accuracy").value)||null),location_timestamp:locationFix?.timestamp??null,location_method:locationFix?"device_geolocation":"manual"})});const data=await r.json();if(!r.ok||!data.ok)throw new Error(data.error||"Save failed");$("save-status").textContent="Study area saved. Area ID: "+data.area.area_id+"\nCenter: "+latitude.toFixed(7)+", "+longitude.toFixed(7)+"\nTarget: "+side_meters+" × "+side_meters+" m\nContext buffer: "+buffer_meters+" m on each side\nYou can find this record in the Study Area Records table below.";await loadOverview();}catch(e){$("save-status").textContent="Unable to save study area: "+e.message;}finally{$("save-area").disabled=false;}
+});
+async function loadOverview(){
+  try{
+    const [h,m,o]=await Promise.all([fetch("/api/health"),fetch("/api/satellite/models"),fetch("/api/satellite/overview")]);
+    const health=await h.json(),models=await m.json(),overview=await o.json();
+    $("service-state").textContent=health.ok?"Online":"Unavailable";$("service-detail").textContent=health.status||"API status";
+    $("db-state").textContent=overview.database==="connected"?"Connected":overview.database||"Unknown";
+    $("model-count").textContent=(models.models||[]).length;$("area-count").textContent=overview.counts?.study_areas??"—";
+    $("asset-count").textContent=overview.counts?.source_assets??"—";$("observation-count").textContent=overview.counts?.observations??"—";$("candidate-count").textContent=overview.counts?.candidate_sites??"—";$("depth-reference-count").textContent=overview.counts?.verified_depth_references??"—";
+    $("areas-body").innerHTML=(overview.areas||[]).map(a=>{const g=a.geometry_geojson||{};const c=g.coordinates||[];return "<tr><td>"+esc(a.area_id)+"</td><td>"+esc(a.name)+"</td><td>"+(c.length>=2?num(c[1],7)+", "+num(c[0],7):"—")+"</td><td>"+esc(a.country_code)+"</td><td>"+esc(a.created_at||"")+"</td></tr>";}).join("")||'<tr><td colspan="5" class="muted">No study areas have been saved yet.</td></tr>';
+    $("observations-body").innerHTML=(overview.observations||[]).map(x=>"<tr><td>"+esc(x.observed_at)+"</td><td>"+esc(x.area_name||x.area_id||"—")+"</td><td>"+esc(x.indicator_type)+"</td><td><code>"+esc(JSON.stringify(x.value))+"</code></td><td>"+esc(x.method_version)+"</td></tr>").join("")||'<tr><td colspan="5" class="muted">No satellite observations stored yet. Run the satellite acquisition pipeline to populate this section.</td></tr>';
+    $("candidates-body").innerHTML=(overview.candidates||[]).map(x=>"<tr><td>"+esc(x.candidate_id)+"</td><td>"+esc(x.area_name||x.area_id||"—")+"</td><td>"+(x.indicator_score==null?"—":num(x.indicator_score,3))+"</td><td>"+(x.uncertainty==null?"—":num(x.uncertainty,3))+"</td><td>"+(x.depth_estimate_m==null?"Not estimable":num(x.depth_estimate_m,1)+" m")+"</td><td>"+esc(x.depth_validation_status||"not_estimable")+"</td><td>"+esc(x.status)+"</td></tr>").join("")||'<tr><td colspan="7" class="muted">No candidate assessments are stored yet.</td></tr>';
+    $("models-body").innerHTML=(models.models||[]).map(x=>"<tr><td>"+esc(x.id)+"</td><td>"+esc(x.family)+"</td><td>"+esc((x.modalities||[]).join(", "))+"</td><td>"+esc(x.license)+"</td><td>"+esc(x.status)+"</td><td>"+esc(x.note)+"</td></tr>").join("")||'<tr><td colspan="6">No model records.</td></tr>';
+    log("API request completed. Database: "+overview.database+". Last refreshed: "+new Date().toISOString());
+  }catch(e){$("service-state").textContent="Connection error";$("db-state").textContent="Unavailable";log("Unable to load platform data: "+e.message);}
+}
+loadOverview();
+</script>
+</body></html>
