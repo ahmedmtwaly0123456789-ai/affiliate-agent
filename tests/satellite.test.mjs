@@ -6,7 +6,7 @@ test("satellite model registry has candidates and blocks self-labeling", () => {
   const registry = JSON.parse(fs.readFileSync(new URL("../satellite/models/registry.json", import.meta.url), "utf8"));
   assert.ok(registry.models.length >= 3);
   assert.equal(registry.policy.no_self_labeling, true);
-  assert.ok(registry.models.every((model) => model.status === "candidate"));
+  assert.ok(registry.models.every((model) => ["candidate", "feature_extractor_implemented_not_run"].includes(model.status)));
 });
 
 test("database schema creates isolated research namespace", () => {
