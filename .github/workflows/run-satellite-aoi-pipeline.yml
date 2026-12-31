@@ -101,8 +101,8 @@ jobs:
           with open("sentinel2-context.tif.json", encoding="utf-8") as f:
               data = json.load(f)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-              f.write("context_bbox=" + ",".join(map(str, data["context_bbox_wgs84"])) + "\\n")
-              f.write("target_bbox=" + ",".join(map(str, data["target_bbox_wgs84"])) + "\\n")
+              f.write("context_bbox=" + ",".join(map(str, data["context_bbox_wgs84"])) + "\n")
+              f.write("target_bbox=" + ",".join(map(str, data["target_bbox_wgs84"])) + "\n")
           PY
       - name: Analyze optical surface indicators
         env:
