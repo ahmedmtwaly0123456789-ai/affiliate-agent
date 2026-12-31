@@ -10,11 +10,13 @@
       "measured",
       "modelled",
       "inferred",
-      "review"
+      "review",
+      "methodological"
     ],
     "transferability_must_be_reviewed": true,
     "evidence_class_guidance": {
-      "review": "Synthesis of multiple studies or platforms; not operational satellite evidence unless the record explicitly isolates a satellite-only component."
+      "review": "Synthesis of multiple studies or platforms; not operational satellite evidence unless the record explicitly isolates a satellite-only component.",
+      "methodological": "Software, processing infrastructure, or method implementation references; not direct observations, labels, or validated target-detection evidence."
     }
   },
   "records": [
