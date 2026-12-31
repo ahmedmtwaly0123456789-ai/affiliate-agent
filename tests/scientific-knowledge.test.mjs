@@ -117,6 +117,9 @@ test("Giza VHR chamber claim is explicitly unverified and excluded from training
   assert.equal(study.training_use, "retrieval_only_no_direct_supervised_labels");
   assert.ok(study.limitations.some(x => x.includes("not be treated as independently confirmed")));
   assert.ok(study.use_in_system.some(x => x.includes("Do not use the proposed chamber as a positive training label")));
+  assert.equal(study.operational_satellite_evidence, false);
+  const satelliteOnly = searchScientificKnowledge("Giza VHR optical infrared satellite buried underground chamber archaeology", {limit:12, includeContext:false});
+  assert.ok(!satelliteOnly.results.some(r => r.id === "trivero-2026-giza-vhr-archaeological-signatures"));
 });
 
 test("empty query and result limits are handled safely", () => {
