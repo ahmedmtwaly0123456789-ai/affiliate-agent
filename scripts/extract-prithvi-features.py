@@ -106,7 +106,6 @@ def read_context(path, qa_path):
         valid &= ~np.any(np.ma.getmaskarray(raw_masked), axis=0)
         if src.nodata is not None:
             valid &= np.all(raw != src.nodata, axis=0)
-        valid &= np.all(raw >= 0, axis=0)
 
         qa_masked = qa_src.read(1, window=window, masked=True)
         qa_values = np.asarray(qa_masked.filled(255), dtype=np.uint16)
