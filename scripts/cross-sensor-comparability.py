@@ -31,21 +31,32 @@ def spatial(obs,minimum):
 
 def assess_pair(left,right,temporal_window_hours,minimum_elements_per_axis=3.0):
     if not isinstance(left,dict) or not isinstance(right,dict): raise ValueError("left and right must be objects")
-    if not finite(temporal_window_hours) or temporal_window_hours<=0: raise ValueError("temporal window must be positive and finite")
+    if not finite(temporal_window_hours) or temporal_window_hours<0: raise ValueError("temporal window must be nonnegative and finite")
     if not finite(minimum_elements_per_axis) or minimum_elements_per_axis<=0: raise ValueError("minimum elements must be positive and finite")
     out={"method_version":"cross-sensor-comparability-v1","status":None,"comparison_permitted":False,"gates":{},"interpretation":"Satellite surface comparison quality control only; not subsurface confirmation."}
+    spatial_results=[]
     for label,obs in (("left",left),("right",right)):
         state,detail=spatial(obs,minimum_elements_per_axis)
         out["gates"][label+"_spatial_support"]={"status":state,"detail":detail}
-        if state=="not_observable": out.update(status=state,reason=label+":target_below_declared_native_resolution_support"); return out
-        if state!="pass": out.update(status="insufficient_evidence",reason=label+":"+detail); return out
+        spatial_results.append((label,state,detail))
+    # Evaluate both observations before deciding: the verdict must not depend on pair order.
+    failed=[(label,detail) for label,state,detail in spatial_results if state=="not_observable"]
+    if failed:
+        label,detail=failed[0]
+        out.update(status="not_observable",reason=label+":target_below_declared_native_resolution_support")
+        return out
+    missing=[(label,detail) for label,state,detail in spatial_results if state!="pass"]
+    if missing:
+        label,detail=missing[0]
+        out.update(status="insufficient_evidence",reason=label+":"+str(detail))
+        return out
     try: delta=abs((parse_time(left.get("acquired_at"))-parse_time(right.get("acquired_at"))).total_seconds())/3600
     except (ValueError,TypeError) as e: out.update(status="not_comparable",reason="invalid_acquisition_time:"+str(e)); return out
     out["gates"]["temporal_alignment"]={"status":"pass" if delta<=temporal_window_hours else "fail","absolute_difference_hours":delta,"declared_window_hours":float(temporal_window_hours)}
     if delta>temporal_window_hours: out.update(status="not_comparable",reason="acquisitions_outside_declared_temporal_window"); return out
     for obs in (left,right):
         for k in ("registration_error_m","registration_tolerance_m"):
-            if not finite(obs.get(k)) or obs[k]<0: out.update(status="insufficient_evidence",reason="missing_or_invalid_"+k); return out
+            if not finite(obs.get(k)) or obs[k]<0: out.update(status="not_comparable",reason="missing_or_invalid_"+k); return out
     error=max(left["registration_error_m"],right["registration_error_m"])
     tolerance=min(left["registration_tolerance_m"],right["registration_tolerance_m"])
     out["gates"]["co_registration"]={"status":"pass" if error<=tolerance else "fail","max_estimated_error_m":error,"strictest_declared_tolerance_m":tolerance}
