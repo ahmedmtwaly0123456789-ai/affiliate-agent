@@ -231,3 +231,31 @@ test("Landsat RX gas-flaring precedent is retained with false-positive caveat", 
   assert.ok(study);
   assert.ok(study.limitations.some(x => x.includes("False positives")));
 });
+
+test("SBAS InSAR review is retrievable as a time-series methodology reference", () => {
+  const result = searchScientificKnowledge("SBAS InSAR time-series algorithms applications coherence deformation", {limit:12});
+  const study = result.results.find(r => r.id === "li-2022-sbas-insar-time-series-review");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not a cavity")));
+});
+
+test("MintPy paper is retrievable with phase-unwrapping and network-redundancy limits", () => {
+  const result = searchScientificKnowledge("Zhang Yunjun Fattahi Amelung MintPy SBAS phase unwrapping GPS", {limit:12});
+  const study = result.results.find(r => r.id === "small-baseline-insar-mintpy-2019-time-series");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("not buried cavities")));
+});
+
+test("Sentinel-1 long time-series study preserves atmospheric and unwrapping error caveats", () => {
+  const result = searchScientificKnowledge("Higgins Wdowinski Sentinel-1 long time series atmospheric phase unwrapping", {limit:12});
+  const study = result.results.find(r => r.id === "higgins-wdowinski-2025-sentinel1-insar-error-sources");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("Tropospheric delay")));
+});
+
+test("InSAR atmospheric delay review is retrievable with its error-model role", () => {
+  const result = searchScientificKnowledge("Li 2019 time series InSAR atmospheric tropospheric delay modeling", {limit:12});
+  const study = result.results.find(r => r.id === "li-2019-insar-atmospheric-delay-review");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("Residual atmospheric phase")));
+});
