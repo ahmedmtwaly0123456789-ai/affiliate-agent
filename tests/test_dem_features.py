@@ -11,4 +11,11 @@ class DemFeatureTests(unittest.TestCase):
   self.assertEqual(result["median_m"],2.0)
  def test_empty_summary(self):
   self.assertEqual(M.summarize(np.array([np.nan]))["valid_pixels"],0)
+ def test_target_sampling_classes(self):
+  self.assertEqual(M.classify_target_sampling(0),"not_observable")
+  self.assertEqual(M.classify_target_sampling(1),"single_native_pixel_context_only")
+  self.assertEqual(M.classify_target_sampling(8),"sparse_native_sampling_context_only")
+  self.assertEqual(M.classify_target_sampling(9),"adequate_for_internal_summary_only")
+ def test_negative_target_sampling_rejected(self):
+  with self.assertRaises(ValueError): M.classify_target_sampling(-1)
 if __name__=="__main__":unittest.main()
