@@ -16,12 +16,12 @@ class PrepareMultimodalEvidenceTests(unittest.TestCase):
                 "period_id": "p01",
                 "period": {"start": "2025-01-01", "end": "2025-03-31"},
                 "sentinel2_metadata": {
-                    "sensor": "Sentinel-2 L2A",
+                    "sensor": "Sentinel-2 L2A", "acquired_at": "2025-01-03T10:00:00Z",
                     "acquisition_window": ["2025-01-01", "2025-03-31"],
                     "native_resolution_by_band_m": {"B02": 10, "B03": 10, "B04": 10, "B08": 10, "B11": 20}
                 },
                 "sentinel1_metadata": {
-                    "sensor": "Sentinel-1 IW GRD",
+                    "sensor": "Sentinel-1 IW GRD", "acquired_at": "2025-01-07T10:00:00Z",
                     "acquisition_window": ["2025-01-01", "2025-03-31"],
                     "native_resolution_range_azimuth_m": {"range": [20.3, 20.5], "azimuth": [22.5, 22.6]}
                 },
@@ -32,11 +32,15 @@ class PrepareMultimodalEvidenceTests(unittest.TestCase):
         result = module.build(report, {"status": "not_observable", "period_count": 1})
         optical = next(x for x in result["observations"] if x["indicator"] == "NDBI")
         radar = next(x for x in result["observations"] if x["indicator"] == "VV_dB")
-        self.assertIsNone(optical["acquired_at"])
+        self.assertEqual(optical["acquired_at"], "2025-01-03T10:00:00Z")
+        self.assertEqual(radar["acquired_at"], "2025-01-07T10:00:00Z")
+        self.assertNotEqual(optical["acquired_at"], radar["acquired_at"])
         self.assertEqual(optical["effective_resolution_m"], 20)
         self.assertEqual(radar["effective_resolution_m"], [20.5, 22.6])
         self.assertIsNone(radar["registration_error_m"])
         self.assertIn("Exact scene acquisition timestamps", result["adapter_notes"][0])
+        self.assertEqual(optical["acquisition_window"], ["2025-01-01", "2025-03-31"])
+        self.assertEqual(radar["acquisition_window"], ["2025-01-01", "2025-03-31"])
 
     def test_does_not_invent_native_resolution_if_metadata_absent(self):
         result = module.build({"aoi": {"target_side_meters": 10}, "period_results": [{
