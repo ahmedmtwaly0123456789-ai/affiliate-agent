@@ -50,7 +50,7 @@ class OpticalRasterTests(unittest.TestCase):
             path = os.path.join(directory, "synthetic.tif")
             self.create_raster(path)
             result = self.run_script(path, "31,27.000,31.0019,27.001",
-                                     "31.000898,0.000898,31.000988,0.000988")
+                                     "31.00089831,0.00089886,31.00098814,0.00098869")
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(result.stdout)
             self.assertEqual(payload["target_sampling_status"], "insufficient_spatial_sampling")

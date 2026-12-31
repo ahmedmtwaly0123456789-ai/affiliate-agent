@@ -28,7 +28,7 @@ class SarRasterTests(unittest.TestCase):
             result = subprocess.run([
                 sys.executable, SCRIPT, "--input", path,
                 "--context-bbox", "31,0,31.001887,0.001887",
-                "--target-bbox", "31.000898,0.000898,31.000988,0.000988"
+                "--target-bbox", "31.00089831,0.00089886,31.00098814,0.00098869"
             ], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(result.stdout)
