@@ -36,6 +36,14 @@ class Sentinel1SlcPairDiscoveryTests(unittest.TestCase):
         self.assertEqual(excluded, [])
         self.assertEqual(groups, 1)
 
+    def test_pairs_below_six_day_revisit_floor_are_not_candidates(self):
+        items = [
+            scene("S1A_IW_SLC__1SDV_20250101", "2025-01-01"),
+            scene("S1A_IW_SLC__1SDV_20250105", "2025-01-05"),
+        ]
+        pairs, _, _ = module.build_pair_candidates(items)
+        self.assertEqual(pairs, [])
+
     def test_different_relative_orbits_are_never_paired(self):
         items = [
             scene("S1A_IW_SLC__1SDV_20250101", "2025-01-01", orbit=42),
