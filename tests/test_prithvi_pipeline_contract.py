@@ -27,6 +27,8 @@ class PrithviPipelineContractTests(unittest.TestCase):
         self.assertIn("hls_s30_prithvi_inputs_prepared", source)
         self.assertIn("native 30 m", source.lower())
         self.assertIn("not a cavity probability", source)
+        self.assertIn("pretrained=True", source)
+        self.assertIn('coords_encoding=["time", "location"]', source)
 
 if __name__ == "__main__":
     unittest.main()
