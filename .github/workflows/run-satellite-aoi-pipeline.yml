@@ -118,6 +118,16 @@ jobs:
         run: |
           python scripts/analyze-sar-raster.py --input sentinel1-context.tif \
             --context-bbox "$CONTEXT_BBOX" --target-bbox "$TARGET_BBOX" --output radar-indicators.json
+      - name: Build satellite-derived urban surface context
+        run: |
+          python scripts/urban_context_builder.py --input sentinel2-context.tif \
+            --band-map "B02=1,B03=2,B04=3,B08=4,B11=5,SCL=6" \
+            --output-tif urban-context-classes.tif --output-json urban-context-summary.json
+      - name: Build Sentinel-1 urban SAR quality mask
+        run: |
+          python scripts/urban_sar_quality_masks.py --input sentinel1-context.tif \
+            --vv-band 1 --vh-band 2 --output-tif urban-sar-quality-mask.tif \
+            --output-json urban-sar-quality-summary.json
       - name: Store surface observations in Neon
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
