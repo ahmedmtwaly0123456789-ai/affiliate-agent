@@ -63,7 +63,7 @@ def summarize_raster(path):
         value_min = None
         value_max = None
         below_coherence_threshold = 0
-        is_coherence = "_corr" in Path(path).name.lower()
+        is_coherence = ("_corr" in Path(path).name.lower() or "coherence" in Path(path).name.lower())
         for _, window in ds.block_windows(1):
             block = ds.read(1, window=window, masked=True)
             values = np.asarray(block.compressed(), dtype=np.float64)
@@ -112,9 +112,12 @@ def summarize_raster(path):
 def inspect_products(downloaded_files, target_side_m):
     extracted = []
     for file_path in downloaded_files:
+        suffix = Path(file_path).suffix.lower()
         if zipfile.is_zipfile(file_path):
             destination = Path(file_path).parent / (Path(file_path).stem + "-extracted")
             extracted.extend(safe_extract(file_path, destination))
+        elif suffix in (".tif", ".tiff", ".txt", ".md"):
+            extracted.append(str(Path(file_path).resolve()))
     text_files = [p for p in extracted if p.lower().endswith((".txt", ".md"))]
     effective_resolution = parse_effective_resolution(text_files)
     rasters = []
