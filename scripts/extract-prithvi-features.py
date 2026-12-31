@@ -218,25 +218,30 @@ def extract(paths, qa_paths, latitude, longitude, prefix):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-files", nargs=4, required=True, help="Four HLS L30 stacks, oldest first.")
-    parser.add_argument("--qa-files", nargs=4, required=True, help="Four matching HLS L30 Fmask rasters.")
-    parser.add_argument("--center-lat", type=float, required=True)
-    parser.add_argument("--center-lon", type=float, required=True)
+    parser.add_argument("--input-manifest", required=True,
+                        help="prithvi-input-manifest.json created by prepare-hls-prithvi-stack.py")
     parser.add_argument("--output-prefix", default="prithvi-context")
     args = parser.parse_args()
-    if not math.isfinite(args.center_lat) or not -90 <= args.center_lat <= 90:
-        parser.error("Invalid latitude.")
-    if not math.isfinite(args.center_lon) or not -180 <= args.center_lon <= 180:
-        parser.error("Invalid longitude.")
     try:
-        result = extract(args.data_files, args.qa_files, args.center_lat, args.center_lon, args.output_prefix)
+        manifest = json.loads(open(args.input_manifest, encoding="utf-8").read())
+        if manifest.get("status") != "hls_l30_prithvi_inputs_prepared":
+            raise ValueError("Input manifest is not a validated HLS L30 preparation output.")
+        data_files = manifest.get("data_files", [])
+        qa_files = manifest.get("qa_files", [])
+        center = manifest.get("center_wgs84") or {}
+        latitude = float(center["latitude"])
+        longitude = float(center["longitude"])
+        if not math.isfinite(latitude) or not -90 <= latitude <= 90:
+            raise ValueError("Invalid latitude in input manifest.")
+        if not math.isfinite(longitude) or not -180 <= longitude <= 180:
+            raise ValueError("Invalid longitude in input manifest.")
+        result = extract(data_files, qa_files, latitude, longitude, args.output_prefix)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except Exception as exc:
         print(json.dumps({"status": "not_run", "error_type": type(exc).__name__,
                           "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
