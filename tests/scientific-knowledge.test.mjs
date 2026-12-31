@@ -313,6 +313,6 @@ test("HyP3 cloud processing reference preserves authentication, public-job and r
   assert.ok(study);
   assert.equal(study.operational_satellite_evidence, false);
   assert.ok(study.limitations.some(x => x.includes("publicly visible")));
-  assert.ok(study.limitations.some(x => x.includes("80 m effective resolution")));
+  assert.ok(study.limitations.some(x => x.includes("80 m output resolution")));
   assert.ok(study.use_in_system.some(x => x.includes("explicit approval")));
 });
