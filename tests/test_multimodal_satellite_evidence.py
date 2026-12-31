@@ -95,6 +95,15 @@ class MultimodalEvidenceTests(unittest.TestCase):
         self.assertIsNone(result["fusion_policy"]["cavity_probability"])
         self.assertIsNone(result["fusion_policy"]["depth_estimate_m"])
 
+    def test_missing_native_resolution_is_retained_as_insufficient_metadata(self):
+        item = observation("optical", "Sentinel-2", "NDVI")
+        item["effective_resolution_m"] = None
+        result = module.build_ledger({"observations": [item]})
+        family = result["evidence_families"]["optical"]
+        self.assertEqual(family["observation_count"], 1)
+        self.assertEqual(family["observations"][0]["assessability_status"], "insufficient_metadata")
+        self.assertIn("missing_or_invalid_native_effective_resolution", family["observations"][0]["quality_gaps"])
+
     def test_missing_exact_time_is_retained_as_insufficient_metadata(self):
         item = observation("optical", "Sentinel-2", "NDVI")
         item["acquired_at"] = None
