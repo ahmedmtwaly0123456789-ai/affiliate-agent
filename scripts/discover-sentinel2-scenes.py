@@ -16,7 +16,7 @@ import requests
 
 STAC_URL = "https://planetarycomputer.microsoft.com/api/stac/v1"
 STAC_HOST = "planetarycomputer.microsoft.com"
-MAX_PAGINATION_PAGES = 10
+MAX_PAGINATION_PAGES = 25
 COLLECTION = "sentinel-2-l2a"
 REQUIRED_ASSETS = ("B02", "B03", "B04", "B08")
 
@@ -40,8 +40,8 @@ def load_config(path):
     if not math.isfinite(cloud) or not 0 <= cloud <= 100:
         raise ValueError("max_cloud_cover_percent_must_be_between_0_and_100")
     max_items = int(config.get("max_items", 100))
-    if not 1 <= max_items <= 500:
-        raise ValueError("max_items_must_be_between_1_and_500")
+    if not 1 <= max_items <= 2000:
+        raise ValueError("max_items_must_be_between_1_and_2000")
     minimum = int(config.get("minimum_scenes_per_tile", 3))
     if not 1 <= minimum <= 50:
         raise ValueError("minimum_scenes_per_tile_must_be_between_1_and_50")
