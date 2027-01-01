@@ -50,7 +50,17 @@ class Sentinel2IntakeDiagnosticsTests(unittest.TestCase):
 
     def test_product_metadata_baseline_04_requires_offsets(self):
         xml = "<root><BOA_QUANTIFICATION_VALUE>10000</BOA_QUANTIFICATION_VALUE></root>"
-        with self.assertRaisesRegex(ValueError, "product_metadata_boa_offsets_missing"):
+        with self.assertRaisesRegex(ValueError, "product_metadata_boa_offset_missing_for_required_band"):
+            intake.INGESTION.parse_product_reflectance_calibration(xml, "04.00")
+
+    def test_product_metadata_baseline_04_requires_each_selected_band_offset(self):
+        xml = """<root><BOA_QUANTIFICATION_VALUE>10000</BOA_QUANTIFICATION_VALUE>
+        <BOA_ADD_OFFSET_VALUES_LIST>
+        <BOA_ADD_OFFSET band_id="1">-1000</BOA_ADD_OFFSET>
+        <BOA_ADD_OFFSET band_id="2">-1000</BOA_ADD_OFFSET>
+        <BOA_ADD_OFFSET band_id="3">-1000</BOA_ADD_OFFSET>
+        </BOA_ADD_OFFSET_VALUES_LIST></root>"""
+        with self.assertRaisesRegex(ValueError, "product_metadata_boa_offset_missing_for_required_band"):
             intake.INGESTION.parse_product_reflectance_calibration(xml, "04.00")
 
     def test_product_metadata_calibration_takes_precedence_over_missing_stac_scale(self):

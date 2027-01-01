@@ -221,8 +221,8 @@ def parse_product_reflectance_calibration(xml_text, processing_baseline):
         raise ValueError("product_metadata_processing_baseline_missing")
     if not math.isfinite(baseline) or baseline <= 0:
         raise ValueError("product_metadata_processing_baseline_invalid")
-    if baseline >= 4.0 and not offsets:
-        raise ValueError("product_metadata_boa_offsets_missing")
+    if baseline >= 4.0 and any(band_id not in offsets for band_id in BAND_ID_BY_NAME.values()):
+        raise ValueError("product_metadata_boa_offset_missing_for_required_band")
 
     calibration = {}
     for band, band_id in BAND_ID_BY_NAME.items():
@@ -577,7 +577,7 @@ SAFE_VALIDATION_CODES = {
     "product_metadata_xml_invalid", "product_metadata_boa_quantification_missing",
     "product_metadata_boa_quantification_invalid", "product_metadata_processing_baseline_missing",
     "product_metadata_processing_baseline_invalid", "product_metadata_boa_offsets_missing",
-    "product_metadata_boa_offset_invalid", "candidate_missing_product_metadata_asset",
+    "product_metadata_boa_offset_missing_for_required_band", "product_metadata_boa_offset_invalid", "candidate_missing_product_metadata_asset",
     "reflectance_scale_missing_for_B02", "reflectance_scale_missing_for_B03",
     "reflectance_scale_missing_for_B04", "reflectance_scale_missing_for_B08",
     "reflectance_offset_missing_for_B02", "reflectance_offset_missing_for_B03",
