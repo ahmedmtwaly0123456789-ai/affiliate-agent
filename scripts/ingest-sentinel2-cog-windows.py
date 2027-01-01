@@ -98,12 +98,20 @@ def request_sas_token(session=None):
 
 
 def signed_href(href, token):
+    """Sign only unsigned Sentinel-2 L2A assets from the documented blob container."""
     parts = urlsplit(href)
-    if parts.scheme != "https" or not parts.netloc:
-        raise ValueError("asset_href_must_be_https")
-    if parts.query:
-        return href + "&" + token
-    return href + "?" + token
+    try:
+        port = parts.port
+    except ValueError as exc:
+        raise ValueError("asset_href_invalid_port") from exc
+    if (parts.scheme != "https" or parts.hostname != "sentinel2l2a01.blob.core.windows.net"
+            or port not in (None, 443) or parts.username or parts.password
+            or parts.query or parts.fragment or not parts.path.startswith("/sentinel2-l2/")):
+        raise ValueError("asset_href_must_be_unsigned_sentinel2_blob_url")
+    if (not isinstance(token, str) or not token.strip()
+            or any(char in token for char in "\\r\\n?#")):
+        raise ValueError("planetary_computer_token_invalid")
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, token.strip().lstrip("?"), ""))
 
 
 def read_scl_validity(href, token, source_crs, source_transform, window, out_height, out_width):
