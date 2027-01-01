@@ -106,14 +106,13 @@ def apply_common_reference(manifest, output_dir):
                 if los_ds.count != 1 or coh_ds.count != 1:
                     raise ValueError("LOS and coherence rasters must be single-band.")
                 grid = (los_ds.crs.to_string(), tuple(los_ds.transform), los_ds.width, los_ds.height)
-                if common_grid is None:
-                    common_grid, common_resolution, common_direction = grid, float(resolution), direction
-                elif grid != common_grid:
-                    raise ValueError("native_grid_mismatch_no_resampling_allowed")
-                elif not math.isclose(float(resolution), common_resolution, rel_tol=0, abs_tol=0.01):
-                    raise ValueError("effective_resolution_mismatch")
-                elif direction != common_direction:
-                    raise ValueError("mixed_orbit_directions_not_comparable")
+                if common_grid is not None:
+                    if grid != common_grid:
+                        raise ValueError("native_grid_mismatch_no_resampling_allowed")
+                    if not math.isclose(float(resolution), common_resolution, rel_tol=0, abs_tol=0.01):
+                        raise ValueError("effective_resolution_mismatch")
+                    if direction != common_direction:
+                        raise ValueError("mixed_orbit_directions_not_comparable")
                 x, y = transform("EPSG:4326", los_ds.crs, [lon], [lat])
                 row, col = los_ds.index(x[0], y[0])
                 if not (0 <= row < los_ds.height and 0 <= col < los_ds.width):
@@ -150,6 +149,8 @@ def apply_common_reference(manifest, output_dir):
                         interpretation="relative LOS displacement after subtracting the value at an externally verified stable reference point"
                     )
             digest = hashlib.sha256(output_path.read_bytes()).hexdigest()
+            if common_grid is None:
+                common_grid, common_resolution, common_direction = grid, float(resolution), direction
             accepted.append({
                 "job_id": result["job_id"], "reference_acquisition_utc": refs[0],
                 "secondary_acquisition_utc": secs[0], "source_los_file": los_name,
