@@ -31,6 +31,20 @@ class Sentinel2CogIngestionTests(unittest.TestCase):
     def test_band_order_is_native_10m_only(self):
         self.assertEqual(ingest.BANDS, ("B02", "B03", "B04", "B08"))
 
+    def test_error_code_does_not_echo_signed_urls_or_query_tokens(self):
+        exc = RuntimeError("GET https://example.test/band.tif?sig=very-secret-token failed")
+        code = ingest.safe_error_code(exc)
+        self.assertEqual(code, "unexpected_error")
+        self.assertNotIn("example.test", code)
+        self.assertNotIn("secret", code)
+
+    def test_safe_internal_validation_codes_remain_diagnostic(self):
+        self.assertEqual(
+            ingest.safe_error_code(ValueError("candidate_missing_SCL_cloud_quality_asset")),
+            "candidate_missing_SCL_cloud_quality_asset",
+        )
+        self.assertEqual(ingest.safe_error_code(ValueError("URL=https://secret.test/?sig=abc")), "validation_error")
+
 
 if __name__ == "__main__":
     unittest.main()

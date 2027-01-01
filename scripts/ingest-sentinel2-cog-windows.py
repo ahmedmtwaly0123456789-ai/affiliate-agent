@@ -243,6 +243,43 @@ def ingest(config_path, session=None):
             "scientific_limit": "Surface reflectance sample only; no underground detection or depth inference."}
 
 
+SAFE_VALIDATION_CODES = {
+    "invalid_wgs84_center",
+    "patch_dimensions_must_be_2_to_256_pixels",
+    "split_group_required_and_must_be_nonempty",
+    "candidate_report_missing",
+    "planetary_computer_token_response_invalid",
+    "asset_href_must_be_https",
+    "scl_asset_missing_grid",
+    "scl_window_empty",
+    "candidate_report_has_no_selected_tile_scenes",
+    "scene_count_exceeds_24_scene_safety_cap",
+    "candidate_missing_required_10m_band",
+    "candidate_missing_SCL_cloud_quality_asset",
+    "spectral_asset_missing_crs_or_band",
+    "requested_patch_outside_source_scene",
+    "spectral_bands_do_not_share_identical_native_grid",
+    "acquisitions_do_not_share_exact_native_grid_and_pixel_window",
+    "insufficient_acquisitions_for_temporal_sample",
+    "scene_dates_must_be_unique_and_chronological",
+    "no_valid_pixels_after_spectral_and_SCL_masks",
+}
+
+
+def safe_error_code(exc):
+    """Return only allowlisted internal codes; never echo arbitrary exception text."""
+    message = str(exc).strip()
+    if isinstance(exc, ValueError) and message in SAFE_VALIDATION_CODES:
+        return message
+    if isinstance(exc, requests.RequestException):
+        return "provider_request_error"
+    if isinstance(exc, (OSError, rasterio.errors.RasterioError)):
+        return "remote_raster_io_error"
+    if isinstance(exc, ValueError):
+        return "validation_error"
+    return "unexpected_error"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
@@ -252,9 +289,9 @@ def main():
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except Exception as exc:
-        # Avoid printing exception messages: a remote URL could contain an ephemeral SAS token.
+        # Never echo arbitrary exception text: GDAL/HTTP errors can embed signed asset URLs.
         print(json.dumps({"status": "ingestion_failed", "error_type": type(exc).__name__,
-                          "error_code": str(exc).split(":")[0][:100],
+                          "error_code": safe_error_code(exc),
                           "sensitive_urls_redacted": True}, ensure_ascii=False))
         return 2
 
