@@ -246,7 +246,7 @@ def main():
             result = build_network(json.load(handle), args.target_side_m, args.max_pairs)
         with open(args.output, "w", encoding="utf-8") as handle:
             json.dump(result, handle, ensure_ascii=False, indent=2, allow_nan=False)
-            handle.write("\\n")
+            handle.write("\n")
         print(json.dumps({
             "status": result["status"], "network_count": result["network_count"],
             "jobs_submitted": False, "output": args.output
