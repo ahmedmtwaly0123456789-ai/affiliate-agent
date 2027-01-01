@@ -93,6 +93,15 @@ class MultiAoiIntakeTests(unittest.TestCase):
         parsed, *_ = orchestrator.parse_config(json.dumps(cfg))
         self.assertEqual(parsed["reflectance_scale_factor"], 0.0001)
 
+    def test_quality_thresholds_are_propagated_and_validated(self):
+        cfg = self.config()
+        cfg["minimum_valid_pixel_fraction"] = 0.4
+        parsed, *_ = orchestrator.parse_config(json.dumps(cfg))
+        self.assertEqual(parsed["minimum_valid_pixel_fraction"], 0.4)
+        cfg["max_out_of_range_fraction"] = 1.5
+        with self.assertRaisesRegex(ValueError, "quality_max_out_of_range_fraction_must_be_0_to_1"):
+            orchestrator.parse_config(json.dumps(cfg))
+
     def test_rejects_invalid_calibration_fallback(self):
         cfg = self.config()
         cfg["reflectance_scale_factor"] = float("nan")
