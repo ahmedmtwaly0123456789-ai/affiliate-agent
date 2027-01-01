@@ -53,6 +53,9 @@ def verified_tiff_download(session,url,path):
     return True,{"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),
                  "content_type":r.headers.get("Content-Type","unknown").split(";")[0]}
 
+MAX_INSPECTION_PIXELS = 4_000_000
+
+
 def inspect_geotiff_metadata(path, target_geom):
     """Inspect WCS TIFF geospatial metadata without claiming native accuracy or eligibility."""
     try:
@@ -81,6 +84,11 @@ def inspect_geotiff_metadata(path, target_geom):
                         "scientific_eligibility": "blocked"}
             if ds.width <= 0 or ds.height <= 0 or ds.count < 1:
                 return {"status": "blocked", "reason": "invalid_raster_dimensions",
+                        "scientific_eligibility": "blocked"}
+            if ds.width * ds.height > MAX_INSPECTION_PIXELS:
+                return {"status": "blocked", "reason": "raster_pixel_limit_exceeded",
+                        "pixel_limit": MAX_INSPECTION_PIXELS,
+                        "raster_pixel_count": int(ds.width * ds.height),
                         "scientific_eligibility": "blocked"}
             values = ds.read(1, masked=True)
             rows, cols = np.indices((ds.height, ds.width))
