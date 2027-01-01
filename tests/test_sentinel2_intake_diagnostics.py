@@ -95,14 +95,18 @@ class Sentinel2IntakeDiagnosticsTests(unittest.TestCase):
                 captured["metadata_session"] = session
                 raise ValueError("stop_after_session_assertion")
 
-            with patch.object(ingestion, "load_config", return_value=(
-                root / "config.json", {}, 0.0, 0.0, 2, 2, "test-group",
-                candidate_path, output_path
-            )), patch.object(ingestion.requests, "Session", return_value=fake_session), \\
-                 patch.object(ingestion, "request_sas_token", side_effect=lambda session: (
-                     captured.setdefault("token_session", session) and ("test-token", None)
-                 )), patch.object(ingestion, "fetch_product_reflectance_calibration",
-                                  side_effect=capture_product_metadata):
+            with (
+                patch.object(ingestion, "load_config", return_value=(
+                    root / "config.json", {}, 0.0, 0.0, 2, 2, "test-group",
+                    candidate_path, output_path
+                )),
+                patch.object(ingestion.requests, "Session", return_value=fake_session),
+                patch.object(ingestion, "request_sas_token", side_effect=lambda session: (
+                    captured.setdefault("token_session", session) and ("test-token", None)
+                )),
+                patch.object(ingestion, "fetch_product_reflectance_calibration",
+                             side_effect=capture_product_metadata),
+            ):
                 with self.assertRaisesRegex(ValueError, "stop_after_session_assertion"):
                     ingestion.ingest(root / "config.json")
 
