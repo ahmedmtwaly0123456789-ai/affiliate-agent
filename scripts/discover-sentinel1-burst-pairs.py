@@ -64,7 +64,7 @@ def bbox_wkt(bbox):
 
 def summarize_feature(feature):
     props = feature.get("properties") or {}
-    burst_id = feature.get("id") or props.get("fileID") or props.get("granuleName")
+    burst_id = props.get("fileID") or props.get("granuleName") or feature.get("id")
     match = BURST_ID_RE.fullmatch(str(burst_id or ""))
     if not match:
         return None, "invalid_or_missing_burst_granule_id"
