@@ -11,13 +11,13 @@ This module adds a conservative recurrence and sampling-quality summary to the e
 - Requires at least three valid same-direction observations by default. This is an operational recurrence rule, not a validated cavity criterion.
 - Uses an explicitly configurable descriptive threshold (default absolute robust z >= 2). The value is a screening heuristic, not a statistical significance test and not a cavity threshold.
 - Uses context median and median absolute deviation (MAD) through the upstream processors. Robust statistics reduce sensitivity to outliers but do not remove sensor, sampling, or spatial-support bias.
-- Requires an adequate target sampling status before using a period's robust z-score.
+- Requires the exact upstream analyzer status `adequate_for_internal_summary_only` and an explicit `valid_target_pixels >= 9` count before using a period's robust z-score. This aligns the consumer contract with both optical and SAR analyzers; a status string alone cannot bypass the nine-pixel gate.
 - Reports excluded periods and their reasons rather than silently treating missing values as zero.
 - Does not pool optical and radar scores into a probability or composite cavity score.
 
 ## Critical spatial observability constraint
 
-The current optical and radar analyzers default to a minimum of nine valid target pixels. The requested target is constrained to 1–10 m per side (maximum 100 m²), while the Sentinel-2 10 m bands and nominal 10 m output grid can provide at most about one pixel center across a 10 m square. Sentinel-1's effective spatial resolution is coarser than its 10 m output pixel spacing. Consequently, many or all requested target observations can be rejected as `not_observable` by the existing nine-pixel criterion.
+The optical and radar analyzers classify nine or more valid target pixels as `adequate_for_internal_summary_only`; the temporal consumer now checks that exact status and independently verifies the reported count is at least nine. The analyzers default to a minimum of nine valid target pixels. The requested target is constrained to 1–10 m per side (maximum 100 m²), while the Sentinel-2 10 m bands and nominal 10 m output grid can provide at most about one pixel center across a 10 m square. Sentinel-1's effective spatial resolution is coarser than its 10 m output pixel spacing. Consequently, many or all requested target observations can be rejected as `not_observable` by the existing nine-pixel criterion.
 
 This is an intentional quality failure, not a reason to lower the minimum or resample and pretend that new information exists. A one-pixel observation cannot characterize internal target variability or geometry. The pipeline must preserve `not_observable` when spatial support is inadequate. Resampling changes pixel spacing, not native effective resolution.
 
