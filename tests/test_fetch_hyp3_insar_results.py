@@ -83,8 +83,8 @@ class Hyp3ResultsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             metadata = pathlib.Path(temp) / "pair.txt"
             metadata.write_text(
-                "Reference Granule S1_136231_IW2_20200604T022312_VV_7C85-BURST\\n"
-                "Secondary Granule S1_136231_IW2_20200616T022313_VV_5D11-BURST\\n",
+                "Reference Granule: S1_136231_IW2_20200604T022312_VV_7C85-BURST\\n"
+                "Secondary Granule: S1_136231_IW2_20200616T022313_VV_5D11-BURST\\n",
                 encoding="utf-8"
             )
             pair = module.parse_pair_metadata([metadata])
