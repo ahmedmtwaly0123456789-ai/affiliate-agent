@@ -17,7 +17,8 @@ class MultiAoiIntakeTests(unittest.TestCase):
             "split_group": group,
             "bbox": [0, 0, 0.01, 0.01],
             "center_wgs84": {"latitude": 0.005, "longitude": 0.005},
-            "start_date": "2024-01-01", "end_date": "today"
+            "start_date": "2024-01-01", "end_date": "today",
+            "target_width_m": 21, "target_height_m": 21
         }
 
     def config(self, sites=None):
@@ -110,8 +111,8 @@ class MultiAoiIntakeTests(unittest.TestCase):
 
     def test_target_dimensions_are_validated(self):
         cfg = self.config()
-        cfg["sites"][0]["target_width_m"] = 10
-        cfg["sites"][0]["target_height_m"] = 12
+        cfg["sites"][0]["target_width_m"] = 21
+        cfg["sites"][0]["target_height_m"] = 22
         orchestrator.parse_config(json.dumps(cfg))
         cfg["sites"][0]["target_width_m"] = 0
         with self.assertRaisesRegex(ValueError, "target_width_m_must_be_between_1_and_1000"):

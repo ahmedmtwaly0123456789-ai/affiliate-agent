@@ -144,6 +144,36 @@ class Sentinel2IntakeDiagnosticsTests(unittest.TestCase):
             [4],
         )
 
+    def test_10m_target_fails_preflight_for_nine_native_sentinel2_pixels(self):
+        config = {
+            "sites": [{
+                "split_group": "test-aoi",
+                "start_date": "2017-01-01",
+                "bbox": [-1, -1, 1, 1],
+                "center_wgs84": {"latitude": 0, "longitude": 0},
+                "target_width_m": 10,
+                "target_height_m": 10,
+            }],
+        }
+        with self.assertRaisesRegex(
+            ValueError, "target_footprint_cannot_contain_9_native_sentinel2_pixels"
+        ):
+            intake.parse_config(json.dumps(config))
+
+    def test_target_larger_than_two_native_pixels_per_axis_passes_upper_bound(self):
+        config = {
+            "sites": [{
+                "split_group": "test-aoi",
+                "start_date": "2017-01-01",
+                "bbox": [-1, -1, 1, 1],
+                "center_wgs84": {"latitude": 0, "longitude": 0},
+                "target_width_m": 21,
+                "target_height_m": 21,
+            }],
+        }
+        parsed = intake.parse_config(json.dumps(config))
+        self.assertEqual(parsed[0]["sites"][0]["target_width_m"], 21)
+
     def test_catalogue_item_limit_allows_2000(self):
         config = {
             "max_items_per_site": 2000,
@@ -152,6 +182,7 @@ class Sentinel2IntakeDiagnosticsTests(unittest.TestCase):
                 "start_date": "2017-01-01",
                 "bbox": [-1, -1, 1, 1],
                 "center_wgs84": {"latitude": 0, "longitude": 0},
+                "target_width_m": 21, "target_height_m": 21,
             }],
         }
         self.assertEqual(intake.parse_config(__import__("json").dumps(config))[4], 2000)
@@ -164,6 +195,7 @@ class Sentinel2IntakeDiagnosticsTests(unittest.TestCase):
                 "start_date": "2017-01-01",
                 "bbox": [-1, -1, 1, 1],
                 "center_wgs84": {"latitude": 0, "longitude": 0},
+                "target_width_m": 21, "target_height_m": 21,
             }],
         }
         with self.assertRaisesRegex(ValueError, "max_items_per_site_must_be_1_to_2000"):
