@@ -29,7 +29,7 @@ class LearningFoundationTests(unittest.TestCase):
             root = Path(tmp)
             (root / "sample.npz").touch()
             manifest = root / "manifest.jsonl"
-            manifest.write_text("".join(json.dumps(x) + "\n" for x in rows), encoding="utf-8")
+            manifest.write_text("".join(json.dumps(x) + "\\n" for x in rows), encoding="utf-8")
             return validator.validate_manifest(manifest)
 
     def test_synthetic_is_not_real_ground_truth(self):
