@@ -20,12 +20,13 @@ def period(pid, optical_z=2.5, radar_z=-2.4, adequate=True):
     except (TypeError, ValueError):
         index = labels.get(pid, ord(str(pid)[0].lower()) - ord("a"))
     start_month = (index % 4) * 3 + 1
-    start = f"2024-{start_month:02d}-01"
+    year = 2024 + index // 4
+    start = f"{year}-{start_month:02d}-01"
     end_month = start_month + 2
     end_day = 31 if end_month in (3, 12) else 30
     return {
         "period_id": pid,
-        "period": {"start": start, "end": f"2024-{end_month:02d}-{end_day:02d}"},
+        "period": {"start": start, "end": f"{year}-{end_month:02d}-{end_day:02d}"},
         "optical": {
             "target_sampling_status": status,
             "target_vs_context": {k: {"robust_z": optical_z} for k in module.OPTICAL_KEYS},
