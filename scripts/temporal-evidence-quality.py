@@ -5,6 +5,7 @@ This is a conservative descriptive screen. It does not estimate cavity probabili
 subsurface depth, or a causal relationship between surface changes and cavities.
 """
 import argparse
+import datetime as dt
 import json
 import math
 import sys
@@ -30,10 +31,47 @@ def metric_value(period, sensor, key):
     return float(value), None
 
 
+def validate_period_independence(periods):
+    seen_ids, seen_ranges = set(), set()
+    normalized = []
+    for index, item in enumerate(periods):
+        if not isinstance(item, dict):
+            raise ValueError("Each period result must be an object.")
+        period_id = item.get("period_id")
+        if not isinstance(period_id, str) or not period_id.strip():
+            raise ValueError("Every period requires a non-empty period_id.")
+        if period_id in seen_ids:
+            raise ValueError("Duplicate period_id values are not independent temporal observations.")
+        seen_ids.add(period_id)
+        interval = item.get("period")
+        if not isinstance(interval, dict):
+            raise ValueError("Every period requires a start/end interval.")
+        try:
+            start = dt.date.fromisoformat(interval.get("start", ""))
+            end = dt.date.fromisoformat(interval.get("end", ""))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Period start/end must be ISO-8601 calendar dates.") from exc
+        if start > end:
+            raise ValueError("Period start must not be after period end.")
+        key = (start, end)
+        if key in seen_ranges:
+            raise ValueError("Duplicate date ranges cannot be counted as independent periods.")
+        seen_ranges.add(key)
+        normalized.append((start, end, index))
+    ordered = sorted(normalized, key=lambda value: value[0])
+    for previous, current in zip(ordered, ordered[1:]):
+        if current[0] <= previous[1]:
+            raise ValueError("Temporal periods must not overlap.")
+    if normalized != ordered:
+        raise ValueError("Period results must be supplied in chronological order.")
+    return True
+
+
 def assess(report, min_periods=4, min_recurrent_periods=3, threshold=2.0):
     periods = report.get("period_results")
     if not isinstance(periods, list) or len(periods) < min_periods:
         raise ValueError(f"At least {min_periods} period results are required.")
+    validate_period_independence(periods)
     if min_recurrent_periods < 2 or min_recurrent_periods > len(periods):
         raise ValueError("min_recurrent_periods must be between 2 and the period count.")
     if not finite_number(threshold) or threshold <= 0:
