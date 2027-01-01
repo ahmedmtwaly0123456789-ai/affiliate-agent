@@ -31,8 +31,12 @@ This is a strict collection-specific allowlist, not a general-purpose Planetary 
 asset resolver. Exception messages are redacted because a remote library may include a
 signed URL in its error text.
 
-Reads are limited to the requested COG windows. Provider throttling can occur; run with
-small patches and a bounded scene count. The default cap is 24 acquisitions.
+Reads are limited to the requested COG windows. Spectral windows are capped at 256×256
+pixels. SCL QA source windows are checked for valid in-raster bounds and capped to a
+conservative 4× output dimension per axis (and 16× output pixel count) before any remote
+read. Remote GDAL HTTP reads use a 30-second timeout, at most two retries, a one-second
+retry delay and at most four concurrent connections. Provider throttling can still occur;
+run with small patches and a bounded scene count. The default cap is 24 acquisitions.
 
 ## Spatial and QA rules
 

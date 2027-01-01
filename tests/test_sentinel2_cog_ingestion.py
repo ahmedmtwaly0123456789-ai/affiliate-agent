@@ -46,6 +46,21 @@ class Sentinel2CogIngestionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "planetary_computer_token_invalid"):
                     ingest.signed_href(href, token)
 
+    def test_scl_window_is_bounded_and_inside_source(self):
+        from rasterio.windows import Window
+        self.assertTrue(ingest.validate_qa_read_window(Window(0, 0, 128, 128), 256, 256, 256, 256))
+        with self.assertRaisesRegex(ValueError, "scl_window_exceeds_safe_read_limit"):
+            ingest.validate_qa_read_window(Window(0, 0, 2048, 128), 4096, 4096, 256, 256)
+        with self.assertRaisesRegex(ValueError, "scl_window_outside_source_bounds"):
+            ingest.validate_qa_read_window(Window(-1, 0, 128, 128), 256, 256, 256, 256)
+        with self.assertRaisesRegex(ValueError, "scl_window_outside_source_bounds"):
+            ingest.validate_qa_read_window(Window(200, 0, 128, 128), 256, 256, 256, 256)
+
+    def test_remote_gdal_reads_use_bounded_retry_and_timeout_options(self):
+        self.assertEqual(ingest.REMOTE_GDAL_OPTIONS["GDAL_HTTP_TIMEOUT"], "30")
+        self.assertEqual(ingest.REMOTE_GDAL_OPTIONS["GDAL_HTTP_MAX_RETRY"], "2")
+        self.assertEqual(ingest.REMOTE_GDAL_OPTIONS["GDAL_HTTP_MAX_TOTAL_CONNECTIONS"], "4")
+
     def test_scl_validity_classes_are_explicit_and_exclude_clouds(self):
         self.assertEqual(ingest.VALID_SCL_CLASSES, (2, 4, 5, 6))
         self.assertNotIn(3, ingest.VALID_SCL_CLASSES)
