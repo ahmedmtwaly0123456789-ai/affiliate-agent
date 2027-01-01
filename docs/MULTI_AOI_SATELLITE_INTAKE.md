@@ -19,6 +19,8 @@ The secret JSON contains:
   `split_group` and therefore remain in the same train/validation/test partition.
 - `end_date` may be `today` to use the current UTC date at runtime.
 - `max_scenes_per_site`: 3–12, default example 6.
+- Optional `target_width_m` and `target_height_m` (site-level, or global defaults): target footprint dimensions in metres; each defaults to 10 m and is recorded separately from the surrounding context window.
+- `patch_width_pixels` and `patch_height_pixels` define the context window, not the target. At native 10 m Sentinel-2 sampling, a nominal 10 m × 10 m footprint spans about one native pixel. Its position relative to the pixel grid is retained as fractional pixel geometry; this does not create sub-pixel information or prove target visibility.
 - `minimum_scenes`: at least 3.
 - `max_cloud_cover_percent` and `max_items_per_site`.
 - Optional `reflectance_scale_factor`.
@@ -51,5 +53,6 @@ cannot serve as its own geographic holdout.
 - No paid service or subscription key is used. Public provider throttling may apply.
 - COG reads are bounded by patch and scene caps.
 - A sample is unlabelled surface reflectance, not a cavity/metal/depth label.
+- Target footprint geometry and context-window geometry are recorded separately. The surrounding context is not evidence that the small target itself is observable.
 - Successful intake or self-supervised reconstruction is not evidence of underground
   detectability.
