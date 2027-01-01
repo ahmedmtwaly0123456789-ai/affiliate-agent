@@ -54,7 +54,7 @@ class Sentinel2DiscoveryTests(unittest.TestCase):
             self.assertIn("SCL", output["scenes"][0]["assets"])
             self.assertFalse(output["scenes"][0]["asset_urls_signed"])
             self.assertEqual(output["scenes"][0]["assets"]["B02"]["href"],
-                             "https://example.test/a/B02.tif")
+                             "https://example.test/b/B02.tif")
 
     def test_rejects_invalid_bbox(self):
         with tempfile.TemporaryDirectory() as tmp:
