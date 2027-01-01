@@ -23,8 +23,13 @@ Do not commit precise residential AOI coordinates or private site identifiers to
 
 The script requests one short-lived public SAS token for the Sentinel-2 L2A collection at
 runtime. It stays in process memory only. It is not written to a file, manifest, log, or
-model artifact. Remote URLs are HTTPS-only. Exception messages are redacted because a
-remote library may include a signed URL in its error text.
+model artifact. Asset URLs are accepted only when they are unsigned HTTPS URLs on the
+documented `sentinel2l2a01.blob.core.windows.net/sentinel2-l2/` Sentinel-2 L2A container.
+Other hosts, non-default ports, URL credentials, fragments, and pre-existing query strings
+are rejected before Rasterio opens the asset. The token is added only after this validation.
+This is a strict collection-specific allowlist, not a general-purpose Planetary Computer
+asset resolver. Exception messages are redacted because a remote library may include a
+signed URL in its error text.
 
 Reads are limited to the requested COG windows. Provider throttling can occur; run with
 small patches and a bounded scene count. The default cap is 24 acquisitions.
