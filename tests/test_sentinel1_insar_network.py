@@ -28,7 +28,7 @@ def pair(a, b, days, orbit=12):
 
 class Sentinel1InsarNetworkTests(unittest.TestCase):
     def test_builds_connected_redundant_network_without_claiming_sbas(self):
-        ids = [granule(f"2025010{i}T060000", f"{i:04X}") for i in (1, 7, 13)]
+        ids = [granule(f"202501{i:02d}T060000", f"{i:04X}") for i in (1, 7, 13)]
         payload = {"provider": "CDSE", "collection": "sentinel-1-slc", "pairs": [
             pair(ids[0], ids[1], (1, 7)), pair(ids[1], ids[2], (7, 13)),
             pair(ids[0], ids[2], (1, 13))
