@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Summarize urban surface masks on one exact, affine-georeferenced grid; no subsurface inference."""
 import argparse, json, os, sys
+from math import hypot
 from pathlib import Path
 import numpy as np
 import rasterio
@@ -66,7 +67,7 @@ def run(target_path,context_path,layer_paths):
         layer,valid,meta=_read_mask(path); _assert_same_grid(tm,meta,name)
         layers[name]=layer; validity[name]=valid; sources[name]=meta
     grid={"crs":tm["crs"],"width":tm["width"],"height":tm["height"],"transform":list(tm["transform"]),
-        "pixel_spacing_crs_units":[abs(tm["transform"][0]),abs(tm["transform"][4])],"sources":sources}
+        "pixel_spacing_crs_units":[hypot(tm["transform"][0],tm["transform"][3]),hypot(tm["transform"][1],tm["transform"][4])],"sources":sources}
     return summarize(target,context,layers,grid,validity)
 
 def _same_path(a,b):
