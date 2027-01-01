@@ -2,14 +2,6 @@ name: Collect satellite catalog for precise small AOI
 on:
   workflow_dispatch:
     inputs:
-      center_lat:
-        description: "Latitude of the centre of the target site (WGS84)"
-        required: true
-        type: string
-      center_lon:
-        description: "Longitude of the centre of the target site (WGS84)"
-        required: true
-        type: string
       side_meters:
         description: "Square side length in metres (default 10 = about 100 m²; allowed 1–100)"
         required: true
@@ -44,8 +36,8 @@ jobs:
     timeout-minutes: 15
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      STAC_CENTER_LAT: ${{ inputs.center_lat }}
-      STAC_CENTER_LON: ${{ inputs.center_lon }}
+      STAC_CENTER_LAT: ${{ secrets.SATELLITE_AOI_CENTER_LAT }}
+      STAC_CENTER_LON: ${{ secrets.SATELLITE_AOI_CENTER_LON }}
       STAC_SIDE_METERS: ${{ inputs.side_meters }}
       STAC_START_DATE: ${{ inputs.start_date }}
       STAC_END_DATE: ${{ inputs.end_date }}
@@ -57,5 +49,6 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: test -n "$DATABASE_URL"
+      - name: Validate private AOI secrets
+        run: test -n "$STAC_CENTER_LAT" && test -n "$STAC_CENTER_LON" && test -n "$DATABASE_URL"
       - run: node scripts/collect-satellite-catalog.mjs

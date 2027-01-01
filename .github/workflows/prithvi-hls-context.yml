@@ -3,14 +3,6 @@ name: Prithvi HLS Context
 on:
   workflow_dispatch:
     inputs:
-      center_lat:
-        description: WGS84 latitude of the context centre
-        required: true
-        type: string
-      center_lon:
-        description: WGS84 longitude of the context centre
-        required: true
-        type: string
       start_date:
         description: First HLS acquisition date (YYYY-MM-DD)
         required: true
@@ -52,23 +44,37 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-research.txt
 
+      - name: Validate private AOI secrets
+        env:
+          CENTER_LAT: ${{ secrets.SATELLITE_AOI_CENTER_LAT }}
+          CENTER_LON: ${{ secrets.SATELLITE_AOI_CENTER_LON }}
+        run: test -n "$CENTER_LAT" && test -n "$CENTER_LON"
+
       - name: Compute 6.72 km context search bbox
+        env:
+          CENTER_LAT: ${{ secrets.SATELLITE_AOI_CENTER_LAT }}
+          CENTER_LON: ${{ secrets.SATELLITE_AOI_CENTER_LON }}
         run: |
           python scripts/compute-hls-context-bbox.py \
-            --center-lat "${{ inputs.center_lat }}" \
-            --center-lon "${{ inputs.center_lon }}" \
+            --center-lat "$CENTER_LAT" \
+            --center-lon "$CENTER_LON" \
             --output hls-context-bbox.json
           bbox="$(python -c 'import json; print(",".join(str(x) for x in json.load(open("hls-context-bbox.json"))["bbox_wgs84"]))')"
           echo "HLS_CONTEXT_BBOX=$bbox" >> "$GITHUB_ENV"
 
       - name: Discover HLS S30 scenes
+        env:
+          CENTER_LAT: ${{ secrets.SATELLITE_AOI_CENTER_LAT }}
+          CENTER_LON: ${{ secrets.SATELLITE_AOI_CENTER_LON }}
+          START_DATE: ${{ inputs.start_date }}
+          END_DATE: ${{ inputs.end_date }}
         run: |
           python scripts/discover-hls-s30.py \
             --bbox "$HLS_CONTEXT_BBOX" \
-            --start-date "${{ inputs.start_date }}" \
-            --end-date "${{ inputs.end_date }}" \
-            --center-lat "${{ inputs.center_lat }}" \
-            --center-lon "${{ inputs.center_lon }}" \
+            --start-date "$START_DATE" \
+            --end-date "$END_DATE" \
+            --center-lat "$CENTER_LAT" \
+            --center-lon "$CENTER_LON" \
             --output hls-s30-discovery.json \
             --manifest-output hls-s30-manifest.json
 
@@ -108,17 +114,3 @@ jobs:
             --input-manifest prithvi-inputs/prithvi-input-manifest.json \
             --output-prefix prithvi-context
 
-      - name: Upload discovery and feature artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: prithvi-hls-context-${{ github.run_id }}
-          if-no-files-found: warn
-          retention-days: 30
-          path: |
-            hls-context-bbox.json
-            hls-s30-discovery.json
-            hls-s30-manifest.json
-            prithvi-inputs/
-            prithvi-context.npz
-            prithvi-context.json

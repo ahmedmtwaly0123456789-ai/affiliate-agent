@@ -2,14 +2,6 @@ name: Multi-temporal Sentinel-1 and Sentinel-2 analysis
 on:
   workflow_dispatch:
     inputs:
-      center_lat:
-        description: "Study-area centre latitude (WGS84)"
-        required: true
-        type: string
-      center_lon:
-        description: "Study-area centre longitude (WGS84)"
-        required: true
-        type: string
       side_meters:
         description: "Target square side (1–10 m; maximum 100 m²)"
         required: true
@@ -64,10 +56,15 @@ jobs:
         with:
           node-version: "20"
       - run: pip install -r requirements-research.txt
+      - name: Validate private AOI secrets
+        env:
+          CENTER_LAT: ${{ secrets.SATELLITE_AOI_CENTER_LAT }}
+          CENTER_LON: ${{ secrets.SATELLITE_AOI_CENTER_LON }}
+        run: test -n "$CENTER_LAT" && test -n "$CENTER_LON"
       - name: Validate temporal acquisition plan
         env:
-          CENTER_LAT: ${{ inputs.center_lat }}
-          CENTER_LON: ${{ inputs.center_lon }}
+          CENTER_LAT: ${{ secrets.SATELLITE_AOI_CENTER_LAT }}
+          CENTER_LON: ${{ secrets.SATELLITE_AOI_CENTER_LON }}
           SIDE_METERS: ${{ inputs.side_meters }}
           BUFFER_METERS: ${{ inputs.buffer_meters }}
           START_DATE: ${{ inputs.start_date }}
@@ -79,8 +76,8 @@ jobs:
         env:
           CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
           CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
-          CENTER_LAT: ${{ inputs.center_lat }}
-          CENTER_LON: ${{ inputs.center_lon }}
+          CENTER_LAT: ${{ secrets.SATELLITE_AOI_CENTER_LAT }}
+          CENTER_LON: ${{ secrets.SATELLITE_AOI_CENTER_LON }}
           SIDE_METERS: ${{ inputs.side_meters }}
           BUFFER_METERS: ${{ inputs.buffer_meters }}
           START_DATE: ${{ inputs.start_date }}
@@ -148,27 +145,4 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           AREA_COUNTRY_CODE: ${{ inputs.country_code }}
         run: node scripts/store-temporal-results.mjs
-      - name: Upload reproducible multi-temporal outputs
-        uses: actions/upload-artifact@v4
-        with:
-          name: multi-temporal-satellite-analysis
-          retention-days: 14
-          if-no-files-found: error
-          path: |
-            temporal-report.json
-            temporal-evidence-quality.json
-            multimodal-evidence-input.json
-            multimodal-evidence-ledger.json
-            sentinel1-slc-network.json
-            hyp3-insar-job-plan.json
-            hyp3-insar-submission.json
-            p*-anomaly-*.tif
-            p*-anomaly-summary.json
-            p*-sentinel*.tif
-            p*-sentinel*.tif.json
-            p*-optical.json
-            p*-radar.json
-            copernicus-dem-glo90.tif
-            copernicus-dem-glo90.tif.json
-            dem-terrain.json
-            landsat-catalog.json
+
