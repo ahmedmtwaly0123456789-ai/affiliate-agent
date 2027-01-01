@@ -30,13 +30,14 @@ INGESTION = load_module("sentinel2_ingestion", "ingest-sentinel2-cog-windows.py"
 GROUP_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
-
 def safe_discovery_error_code(exc):
     """Expose bounded diagnostics without leaking request URLs or private configuration."""
+    requests_json_error = getattr(DISCOVERY.requests.exceptions, "JSONDecodeError", ())
+    json_error_types = tuple(t for t in (json.JSONDecodeError, requests_json_error) if isinstance(t, type))
+    if isinstance(exc, json_error_types):
+        return "catalogue_json_response_invalid"
     if isinstance(exc, DISCOVERY.requests.RequestException):
         return "catalogue_request_error"
-    if isinstance(exc, json.JSONDecodeError):
-        return "catalogue_json_response_invalid"
     if isinstance(exc, ValueError):
         message = str(exc)
         allowed = {
@@ -193,7 +194,7 @@ def run_intake(raw_config, output_dir):
     intake_dir = output / "intake"
     intake_dir.mkdir(parents=True, exist_ok=True)
     results = []
-    for site in config["sites"]:
+    for site_index, site in enumerate(config["sites"], start=1):
         group = site["split_group"]
         group_hash = hashlib.sha256(group.encode("utf-8")).hexdigest()[:12]
         start = date.fromisoformat(site["start_date"]).isoformat()
@@ -201,7 +202,7 @@ def run_intake(raw_config, output_dir):
         centers = site.get("patch_centers") or [site.get("center_wgs84")]
         requested_patch_count = len(centers)
         if start > end:
-            results.append({"split_group": group, "status": "skipped", "reason": "start_date_after_end_date",
+            results.append({"site_index": site_index, "status": "skipped", "reason": "start_date_after_end_date",
                             "requested_patch_count": requested_patch_count, "sample_count": 0})
             continue
         discovery_config = {
@@ -266,7 +267,6 @@ def run_intake(raw_config, output_dir):
                 try:
                     ingested = INGESTION.ingest(ingestion_path)
                     sample_results.append({"status": ingested["status"],
-                                           "sample_id": ingested.get("sample_id"),
                                            "scene_count": ingested.get("scene_count")})
                 except Exception as exc:
                     sample_results.append({"status": "ingestion_failed",
@@ -280,7 +280,7 @@ def run_intake(raw_config, output_dir):
                 "requested_patch_count": len(centers),
                 "samples": sample_results,
             })
-    successful_groups = {x["split_group"] for x in results if x.get("sample_count", 0) > 0}
+    successful_groups = {x["site_index"] for x in results if x.get("sample_count", 0) > 0}
     successful_samples = sum(x.get("sample_count", 0) for x in results)
     report = {
         "schema_version": "1.1",
