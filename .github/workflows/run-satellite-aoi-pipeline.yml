@@ -184,3 +184,5 @@ jobs:
             urban-sar-quality-mask.tif
             urban-sar-quality-summary.json
             sentinel2-timeseries/
+            sentinel1-slc-network.json
+            sentinel1-insar-network-plan.json
