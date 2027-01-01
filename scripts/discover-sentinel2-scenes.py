@@ -202,7 +202,7 @@ def discover(config_path, output_path, session=None):
         "pages_read": pages_read,
         "pagination_truncated": pagination_truncated,
         "pagination_remaining": pagination_remaining,
-        "catalog_complete": not pagination_remaining,
+        "catalog_complete": not pagination_remaining and len(raw_items) <= cfg["max_items"],
         "requested_item_limit_reached": len(raw_items) >= cfg["max_items"],
         "tile_summaries": [
             {"mgrs_tile": tile, "scene_count": len(items),
