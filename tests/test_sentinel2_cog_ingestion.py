@@ -31,6 +31,31 @@ class Sentinel2CogIngestionTests(unittest.TestCase):
     def test_band_order_is_native_10m_only(self):
         self.assertEqual(ingest.BANDS, ("B02", "B03", "B04", "B08"))
 
+    def test_uses_stac_scale_and_offset(self):
+        result = ingest.resolve_reflectance_calibration(
+            {"raster:bands": [{"scale": 0.0002, "offset": -0.01}]}, {}, "B02")
+        self.assertEqual(result["scale"], 0.0002)
+        self.assertEqual(result["offset"], -0.01)
+        self.assertEqual(result["scale_source"], "stac_raster_bands")
+
+    def test_requires_explicit_fallback_when_stac_values_missing(self):
+        with self.assertRaisesRegex(ValueError, "reflectance_scale_missing_for_B02"):
+            ingest.resolve_reflectance_calibration({}, {}, "B02")
+
+    def test_uses_and_records_explicit_fallback(self):
+        result = ingest.resolve_reflectance_calibration(
+            {}, {"reflectance_scale_factor": 0.0001, "reflectance_offset": 0.0}, "B02")
+        self.assertEqual(result["scale_source"], "explicit_config_fallback")
+        self.assertEqual(result["offset_source"], "explicit_config_fallback")
+
+    def test_rejects_nonfinite_or_implausible_values(self):
+        with self.assertRaisesRegex(ValueError, "reflectance_scale_outside_plausible_range_for_B02"):
+            ingest.resolve_reflectance_calibration(
+                {"raster:bands": [{"scale": float("nan"), "offset": 0.0}]}, {}, "B02")
+        with self.assertRaisesRegex(ValueError, "reflectance_offset_outside_plausible_range_for_B02"):
+            ingest.resolve_reflectance_calibration(
+                {"raster:bands": [{"scale": 0.0001, "offset": 2.0}]}, {}, "B02")
+
     def test_error_code_does_not_echo_signed_urls_or_query_tokens(self):
         exc = RuntimeError("GET https://example.test/band.tif?sig=very-secret-token failed")
         code = ingest.safe_error_code(exc)

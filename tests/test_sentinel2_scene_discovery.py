@@ -16,8 +16,10 @@ def feature(item_id, tile="36RXX", day="2026-05-01", cloud=10):
         "type": "Feature", "id": item_id, "collection": "sentinel-2-l2a",
         "properties": {"datetime": day + "T08:00:00Z", "s2:mgrs_tile": tile,
                        "eo:cloud_cover": cloud, "platform": "sentinel-2a"},
-        "assets": {key: {"href": "https://example.test/" + item_id + "/" + key + ".tif"}
-                   for key in discovery.REQUIRED_ASSETS + ("SCL",)},
+        "assets": {key: {
+            "href": "https://example.test/" + item_id + "/" + key + ".tif",
+            "raster:bands": [{"scale": 0.0001, "offset": 0.0, "nodata": 0, "data_type": "uint16"}],
+        } for key in discovery.REQUIRED_ASSETS + ("SCL",)},
     }
 
 
@@ -55,6 +57,7 @@ class Sentinel2DiscoveryTests(unittest.TestCase):
             self.assertFalse(output["scenes"][0]["asset_urls_signed"])
             self.assertEqual(output["scenes"][0]["assets"]["B02"]["href"],
                              "https://example.test/b/B02.tif")
+            self.assertEqual(output["scenes"][0]["assets"]["B02"]["raster:bands"][0]["scale"], 0.0001)
 
     def test_rejects_invalid_bbox(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -80,6 +83,16 @@ class Sentinel2DiscoveryTests(unittest.TestCase):
         item = feature("bad")
         del item["assets"]["B08"]
         self.assertIsNone(discovery.normalize_item(item))
+
+    def test_preserves_asset_calibration_and_does_not_invent_missing_metadata(self):
+        item = feature("calibrated")
+        item["assets"]["B02"]["raster:bands"] = [{"scale": 0.0002, "offset": -0.01}]
+        normalized = discovery.normalize_item(item)
+        self.assertEqual(normalized["assets"]["B02"]["raster:bands"],
+                         [{"scale": 0.0002, "offset": -0.01}])
+        del item["assets"]["B03"]["raster:bands"]
+        normalized = discovery.normalize_item(item)
+        self.assertEqual(normalized["assets"]["B03"]["raster:bands"], [])
 
 
 if __name__ == "__main__":

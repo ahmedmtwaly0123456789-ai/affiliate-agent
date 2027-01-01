@@ -99,6 +99,14 @@ def normalize_item(item):
     collection = item.get("collection")
     if collection not in {COLLECTION, None}:
         return None
+    def asset_metadata(asset):
+        raster_bands = asset.get("raster:bands")
+        if not isinstance(raster_bands, list):
+            return []
+        allowed = ("scale", "offset", "nodata", "data_type", "unit")
+        return [{key: band[key] for key in allowed if key in band}
+                for band in raster_bands if isinstance(band, dict)]
+
     return {
         "item_id": item.get("id"),
         "collection": COLLECTION,
@@ -108,8 +116,11 @@ def normalize_item(item):
         "cloud_cover_percent": cloud,
         "platform": props.get("platform"),
         "processing_baseline": props.get("s2:processing_baseline"),
-        "assets": {key: {"href": assets[key]["href"], "type": assets[key].get("type")}
-                   for key in REQUIRED_ASSETS + (("SCL",) if isinstance(assets.get("SCL"), dict) and isinstance(assets["SCL"].get("href"), str) else ())},
+        "assets": {key: {
+            "href": assets[key]["href"],
+            "type": assets[key].get("type"),
+            "raster:bands": asset_metadata(assets[key]),
+        } for key in REQUIRED_ASSETS + (("SCL",) if isinstance(assets.get("SCL"), dict) and isinstance(assets["SCL"].get("href"), str) else ())},
         "asset_urls_signed": False,
     }
 

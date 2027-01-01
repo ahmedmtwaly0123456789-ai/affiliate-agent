@@ -83,6 +83,22 @@ class MultiAoiIntakeTests(unittest.TestCase):
     def test_today_is_resolved_to_utc_calendar_date(self):
         self.assertRegex(orchestrator.effective_date("today"), r"^\d{4}-\d{2}-\d{2}$")
 
+    def test_calibration_fallbacks_are_optional(self):
+        cfg = self.config()
+        parsed, *_ = orchestrator.parse_config(json.dumps(cfg))
+        self.assertNotIn("reflectance_scale_factor", parsed)
+        self.assertNotIn("reflectance_offset", parsed)
+        cfg["reflectance_scale_factor"] = 0.0001
+        cfg["reflectance_offset"] = 0.0
+        parsed, *_ = orchestrator.parse_config(json.dumps(cfg))
+        self.assertEqual(parsed["reflectance_scale_factor"], 0.0001)
+
+    def test_rejects_invalid_calibration_fallback(self):
+        cfg = self.config()
+        cfg["reflectance_scale_factor"] = float("nan")
+        with self.assertRaisesRegex(ValueError, "reflectance_scale_factor_outside_plausible_range"):
+            orchestrator.parse_config(json.dumps(cfg))
+
     def test_run_reports_without_coordinates_and_handles_insufficient_scenes(self):
         cfg = self.config()
         with tempfile.TemporaryDirectory() as tmp:
