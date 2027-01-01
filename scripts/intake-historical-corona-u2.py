@@ -70,8 +70,14 @@ def inspect_geotiff_metadata(path, target_geom):
             if not all(math.isfinite(v) for v in (tr.a, tr.b, tr.c, tr.d, tr.e, tr.f)):
                 return {"status": "blocked", "reason": "non_finite_affine_transform",
                         "scientific_eligibility": "blocked"}
-            if abs(tr.a) < 1e-12 or abs(tr.e) < 1e-12 or (abs(tr.a) < 1e-12 and abs(tr.e) < 1e-12):
+            determinant = tr.a * tr.e - tr.b * tr.d
+            basis_scale = max(abs(tr.a), abs(tr.b), abs(tr.d), abs(tr.e), 1e-30)
+            if abs(determinant) <= 1e-12 * basis_scale * basis_scale:
                 return {"status": "blocked", "reason": "degenerate_affine_transform",
+                        "scientific_eligibility": "blocked"}
+            gcps, _ = ds.gcps
+            if tr == rasterio.Affine.identity() and not gcps and not ds.rpcs:
+                return {"status": "blocked", "reason": "missing_affine_georeferencing",
                         "scientific_eligibility": "blocked"}
             if ds.width <= 0 or ds.height <= 0 or ds.count < 1:
                 return {"status": "blocked", "reason": "invalid_raster_dimensions",
@@ -89,14 +95,18 @@ def inspect_geotiff_metadata(path, target_geom):
             target_centres = int(inside.sum())
             valid_centres = int(valid.sum())
             mid_lat = target_geom.centroid.y
-            spacing_lon_m = math.hypot(tr.a, tr.d) * 111320.0 * max(0.01, math.cos(math.radians(mid_lat)))
-            spacing_lat_m = math.hypot(tr.b, tr.e) * 111320.0
-            gcps, _ = ds.gcps
+            lon_scale = max(0.01, math.cos(math.radians(mid_lat)))
+            spacing_lon_m = math.hypot(tr.a * lon_scale, tr.d) * 111320.0
+            spacing_lat_m = math.hypot(tr.b * lon_scale, tr.e) * 111320.0
             return {
                 "status": "metadata_present_accuracy_unverified",
                 "crs": ds.crs.to_string(),
                 "width": int(ds.width), "height": int(ds.height),
                 "band_count": int(ds.count), "dtype": ds.dtypes[0],
+                "affine_transform": {
+                    "a": float(tr.a), "b": float(tr.b), "c": float(tr.c),
+                    "d": float(tr.d), "e": float(tr.e), "f": float(tr.f)
+                },
                 "grid_spacing_m_approx": {
                     "longitude_direction": round(spacing_lon_m, 3),
                     "latitude_direction": round(spacing_lat_m, 3)
@@ -333,11 +343,14 @@ def run_corona(session,targets,outdir,state=None):
             continue
         try:
             q = wcs_bounded_coverage_params(session, frame_name, targets[target_index]["geom"])
-            output_path = outdir / "corona" / (re.sub(r"[^A-Za-z0-9_.-]", "_", frame_name) + ".tif")
+            safe_frame = re.sub(r"[^A-Za-z0-9_.-]", "_", frame_name)
+            output_name = f"{safe_frame}__target_{target_index:03d}.tif"
+            output_path = outdir / "corona" / output_name
             ok, info = verified_tiff_download(session, WCS + "?" + urlencode(q, doseq=True), output_path)
             rec["download_status"] = "downloaded_tiff" if ok else "rejected"
             rec["download_info"] = info
             if ok:
+                rec["artifact_relative_path"] = f"corona/{output_name}"
                 rec["geospatial_metadata"] = inspect_geotiff_metadata(output_path, targets[target_index]["geom"])
                 downloaded.append(rec)
         except Exception as exc:
