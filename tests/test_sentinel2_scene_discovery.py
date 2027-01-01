@@ -53,6 +53,8 @@ class Sentinel2DiscoveryTests(unittest.TestCase):
             self.assertEqual(output["selected_mgrs_tile"], "36RXX")
             self.assertEqual(output["selected_scene_count"], 2)
             self.assertTrue(output["minimum_temporal_coverage_met"])
+            self.assertTrue(output["catalog_complete"])
+            self.assertFalse(output["pagination_remaining"])
             self.assertEqual(output["scenes"][0]["acquisition_date"], "2026-04-01")
             self.assertIn("SCL", output["scenes"][0]["assets"])
             self.assertFalse(output["scenes"][0]["asset_urls_signed"])
@@ -106,6 +108,8 @@ class Sentinel2DiscoveryTests(unittest.TestCase):
             output = discovery.discover(config, root / "out.json", session)
             self.assertEqual(output["pages_read"], discovery.MAX_PAGINATION_PAGES)
             self.assertTrue(output["pagination_truncated"])
+            self.assertTrue(output["pagination_remaining"])
+            self.assertFalse(output["catalog_complete"])
             self.assertEqual(session.get.call_count, discovery.MAX_PAGINATION_PAGES - 1)
 
     def test_rejects_invalid_bbox(self):
