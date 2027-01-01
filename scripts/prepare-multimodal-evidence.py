@@ -30,7 +30,9 @@ def build(report, quality):
             resolution = max(values) if values and all(v is not None for v in values) else None
             metric = optical.get("target_vs_context", {}).get(indicator, {})
             observations.append({
-                "family": "optical", "sensor": "Sentinel-2 MSI L2A", "indicator": indicator,
+                "family": "optical", "sensor": "Sentinel-2 MSI L2A", "sensor_family": "sentinel-2",
+                "dependency_group": f"sentinel-2:{period.get('period_id', 'unknown-period')}:{s2meta.get('acquired_at') or window}",
+                "indicator": indicator,
                 "acquired_at": s2meta.get("acquired_at"), "acquisition_window": window,
                 "target_side_m": side, "effective_resolution_m": resolution,
                 "pixel_spacing_m": s2meta.get("approximate_output_pixel_spacing_m"),
@@ -47,7 +49,9 @@ def build(report, quality):
         for indicator in ("VV_dB", "VH_dB", "VH_VV_ratio"):
             metric = radar.get("target_vs_context", {}).get(indicator, {})
             observations.append({
-                "family": "sar_backscatter", "sensor": "Sentinel-1 IW GRD", "indicator": indicator,
+                "family": "sar_backscatter", "sensor": "Sentinel-1 IW GRD", "sensor_family": "sentinel-1",
+                "dependency_group": f"sentinel-1:{period.get('period_id', 'unknown-period')}:{s1meta.get('acquired_at') or s1meta.get('acquisition_window') or period.get('period')}",
+                "indicator": indicator,
                 "acquired_at": s1meta.get("acquired_at"), "acquisition_window": s1meta.get("acquisition_window") or period.get("period", {}),
                 "target_side_m": side, "effective_resolution_m": radar_resolution,
                 "pixel_spacing_m": s1meta.get("requested_output_spacing_m"),
