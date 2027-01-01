@@ -40,6 +40,7 @@ class Sentinel2DiscoveryTests(unittest.TestCase):
             config = self.config(root)
             response = Mock()
             response.raise_for_status = Mock()
+            response.status_code = 200
             response.json.return_value = {"features": [
                 feature("a", "36RXX", "2026-05-01", 10),
                 feature("b", "36RXX", "2026-04-01", 15),
@@ -59,6 +60,54 @@ class Sentinel2DiscoveryTests(unittest.TestCase):
                              "https://example.test/b/B02.tif")
             self.assertEqual(output["scenes"][0]["assets"]["B02"]["raster:bands"][0]["scale"], 0.0001)
 
+
+    def test_rejects_pagination_to_untrusted_host_before_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = self.config(root)
+            first = Mock()
+            first.raise_for_status = Mock()
+            first.status_code = 200
+            first.json.return_value = {
+                "features": [feature("first")],
+                "links": [{"rel": "next", "href": "https://attacker.example/collect", "method": "GET"}]
+            }
+            session = Mock()
+            session.post.return_value = first
+            with self.assertRaisesRegex(ValueError, "official_https_host"):
+                discovery.discover(config, root / "out.json", session)
+            session.get.assert_not_called()
+
+    def test_rejects_http_pagination_link(self):
+        with self.assertRaisesRegex(ValueError, "official_https_host"):
+            discovery.validate_pagination_href("http://planetarycomputer.microsoft.com/api/stac/v1/search")
+
+    def test_caps_pagination_pages_even_when_provider_repeats_empty_next_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = self.config(root)
+            first = Mock()
+            first.raise_for_status = Mock()
+            first.status_code = 200
+            first.json.return_value = {
+                "features": [],
+                "links": [{"rel": "next", "href": "https://planetarycomputer.microsoft.com/api/stac/v1/search?page=1", "method": "GET"}]
+            }
+            page = Mock()
+            page.raise_for_status = Mock()
+            page.status_code = 200
+            page.json.return_value = {
+                "features": [],
+                "links": [{"rel": "next", "href": "https://planetarycomputer.microsoft.com/api/stac/v1/search?page=1", "method": "GET"}]
+            }
+            session = Mock()
+            session.post.return_value = first
+            session.get.return_value = page
+            output = discovery.discover(config, root / "out.json", session)
+            self.assertEqual(output["pages_read"], discovery.MAX_PAGINATION_PAGES)
+            self.assertTrue(output["pagination_truncated"])
+            self.assertEqual(session.get.call_count, discovery.MAX_PAGINATION_PAGES - 1)
+
     def test_rejects_invalid_bbox(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "bad.json"
@@ -73,6 +122,7 @@ class Sentinel2DiscoveryTests(unittest.TestCase):
             config = self.config(root)
             response = Mock()
             response.raise_for_status = Mock()
+            response.status_code = 200
             response.json.return_value = {"features": [feature("one")], "links": []}
             session = Mock()
             session.post.return_value = response

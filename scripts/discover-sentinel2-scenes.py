@@ -15,6 +15,8 @@ from urllib.parse import urlparse
 import requests
 
 STAC_URL = "https://planetarycomputer.microsoft.com/api/stac/v1"
+STAC_HOST = "planetarycomputer.microsoft.com"
+MAX_PAGINATION_PAGES = 10
 COLLECTION = "sentinel-2-l2a"
 REQUIRED_ASSETS = ("B02", "B03", "B04", "B08")
 
@@ -54,9 +56,12 @@ def load_config(path):
 
 def _request_page(session, method, href, body=None):
     if method == "POST":
-        response = session.post(href, json=body, timeout=45)
+        response = session.post(href, json=body, timeout=45, allow_redirects=False)
     else:
-        response = session.get(href, timeout=45)
+        response = session.get(href, timeout=45, allow_redirects=False)
+    status_code = getattr(response, "status_code", None)
+    if isinstance(status_code, int) and 300 <= status_code < 400:
+        raise ValueError("stac_redirects_are_not_followed")
     response.raise_for_status()
     payload = response.json()
     if not isinstance(payload, dict) or not isinstance(payload.get("features"), list):
@@ -72,6 +77,18 @@ def _next_request(payload):
                 raise ValueError("unsupported_stac_pagination_method")
             return method, link["href"], link.get("body") if method == "POST" else None
     return None
+
+
+def validate_pagination_href(href):
+    parsed = urlparse(href)
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("invalid_stac_pagination_port") from exc
+    if (parsed.scheme != "https" or parsed.hostname != STAC_HOST
+            or port not in (None, 443) or parsed.username or parsed.password):
+        raise ValueError("stac_pagination_link_must_use_official_https_host")
+    return href
 
 
 def normalize_item(item):
@@ -139,13 +156,19 @@ def discover(config_path, output_path, session=None):
     payload = _request_page(session, "POST", STAC_URL + "/search", body)
     raw_items = list(payload["features"])
     next_request = _next_request(payload)
-    while next_request and len(raw_items) < cfg["max_items"]:
+    pages_read = 1
+    while (next_request and len(raw_items) < cfg["max_items"]
+           and pages_read < MAX_PAGINATION_PAGES):
         method, href, next_body = next_request
-        if urlparse(href).scheme != "https":
-            raise ValueError("stac_pagination_link_must_use_https")
+        validate_pagination_href(href)
         page = _request_page(session, method, href, next_body)
         raw_items.extend(page["features"])
+        pages_read += 1
         next_request = _next_request(page)
+    pagination_truncated = bool(
+        next_request and len(raw_items) < cfg["max_items"]
+        and pages_read >= MAX_PAGINATION_PAGES
+    )
     normalized = []
     seen = set()
     for item in raw_items[:cfg["max_items"]]:
@@ -175,6 +198,9 @@ def discover(config_path, output_path, session=None):
         "selected_mgrs_tile": selected_tile,
         "selected_scene_count": len(selected_items),
         "minimum_temporal_coverage_met": enough,
+        "pages_read": pages_read,
+        "pagination_truncated": pagination_truncated,
+        "requested_item_limit_reached": len(raw_items) >= cfg["max_items"],
         "tile_summaries": [
             {"mgrs_tile": tile, "scene_count": len(items),
              "mean_cloud_cover_percent": round(sum(x["cloud_cover_percent"] for x in items) / len(items), 3)}
