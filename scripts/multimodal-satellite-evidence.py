@@ -89,6 +89,30 @@ def insar_processing_summary(records):
             "interpretation":"HyP3 product inventory is retained separately. Raster inventory and coherence metadata are not converted into deformation measurements."}
 
 
+def insar_stack_validation_summary(item):
+    if item is None: return {"status":"not_provided","evidence_vote_count":0,"time_series_inversion_performed":False}
+    if not isinstance(item,dict) or item.get("method_version")!="hyp3-insar-los-stack-validation-v1":
+        return {"status":"rejected_invalid_report","evidence_vote_count":0,"time_series_inversion_performed":False}
+    if item.get("time_series_inversion_performed") is not False:
+        return {"status":"rejected_non_validation_report","evidence_vote_count":0,"time_series_inversion_performed":False}
+    return {
+        "status":item.get("status"),
+        "pair_count":item.get("pair_count"),
+        "rejected_pair_count":item.get("rejected_pair_count"),
+        "unique_acquisition_count":item.get("unique_acquisition_count"),
+        "network_connected":item.get("network_connected"),
+        "effective_resolution_m":item.get("effective_resolution_m"),
+        "target_scale_observable":item.get("target_scale_observable"),
+        "pass_direction":item.get("pass_direction"),
+        "reference_point":item.get("reference_point"),
+        "scientific_guardrails":item.get("scientific_guardrails",[]),
+        "source_file":item.get("source_file"),
+        "evidence_vote_count":0,
+        "time_series_inversion_performed":False,
+        "interpretation":"Stack compatibility validation only; no deformation trend, cavity probability, or depth is computed."
+    }
+
+
 def build_ledger(payload):
     if not isinstance(payload,dict): raise ValueError("Input must be a JSON object.")
     observations=payload.get("observations",[])
@@ -160,10 +184,10 @@ def build_ledger(payload):
     except Exception as exc:
         comparisons.append({"status":"comparison_engine_unavailable","reason":str(exc)})
     available=[k for k,v in summary.items() if v["signal_available_observation_count"]>0]
-    insar_products=insar_processing_summary(payload.get("insar_processing_products",[]))
+    insar_products=insar_processing_summary(payload.get("insar_processing_products",[]))\n    insar_stack=insar_stack_validation_summary(payload.get("insar_los_stack_validation"))
     return {"method_version":"multimodal-satellite-evidence-ledger-v1","aoi":payload.get("aoi"),
       "scope":"Satellite-only surface evidence. HyP3 InSAR product provenance may be retained separately, but no LOS displacement signal is inferred by the ledger. No underground imaging or depth estimation.",
-      "insar_processing_products":insar_products,
+      "insar_processing_products":insar_products,"insar_los_stack_validation":insar_stack,
       "integration_status":"multi_family_surface_evidence_available" if len(available)>=2 else "single_family_surface_evidence" if available else "insufficient_satellite_evidence",
       "evidence_family_count":len(available),"evidence_families":summary,"temporal_assessment":temporal_summary(payload.get("temporal_assessment")),
       "deep_learning":deep_summary(payload.get("deep_learning")),"cross_sensor_comparisons":comparisons,"rejected_observations":rejected,
