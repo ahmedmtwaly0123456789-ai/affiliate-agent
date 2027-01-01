@@ -52,7 +52,7 @@ def make_pair(root, index, ref, sec, coherence=0.8, origin_x=500000):
 class CommonReferenceTests(unittest.TestCase):
     def setUp(self):
         self.reference = {
-            "longitude_wgs84": 33.0, "latitude_wgs84": 0.009,
+            "longitude_wgs84": 33.0002, "latitude_wgs84": 0.009,
             "status": "independently_verified_stable",
             "evidence_reference": "survey-or-reference-study-001",
             "verification_method": "independent long-term stable-area assessment"
