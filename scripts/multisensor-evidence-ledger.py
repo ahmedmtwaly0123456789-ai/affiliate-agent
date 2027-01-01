@@ -7,11 +7,11 @@ import math
 import sys
 
 ROLE_BY_SENSOR = {
-    "sentinel2_optical": ("surface_spectral_context", "optical_surface_reflectance"),
-    "sentinel1_sar_backscatter": ("surface_backscatter_context", "sar_backscatter"),
-    "sentinel1_insar": ("surface_displacement_coherence_context", "insar_surface_displacement_or_coherence"),
-    "dem": ("surface_topography_context", "surface_elevation"),
-    "prithvi_embedding": ("contextual_earth_observation_embedding", "pretrained_contextual_embedding"),
+    "sentinel2_optical": ("surface_spectral_context", "optical_surface_reflectance", "sentinel-2"),
+    "sentinel1_sar_backscatter": ("surface_backscatter_context", "sar_backscatter", "sentinel-1"),
+    "sentinel1_insar": ("surface_displacement_coherence_context", "insar_surface_displacement_or_coherence", "sentinel-1"),
+    "dem": ("surface_topography_context", "surface_elevation", "dem"),
+    "prithvi_embedding": ("contextual_earth_observation_embedding", "pretrained_contextual_embedding", "prithvi"),
 }
 RESOLUTION_KEYS = ("x", "y")
 
@@ -75,7 +75,7 @@ def validate_record(record, target_bbox):
     sensor = record["sensor"]
     if sensor not in ROLE_BY_SENSOR:
         raise ValueError(f"Unsupported sensor type: {sensor}")
-    expected_role, expected_type = ROLE_BY_SENSOR[sensor]
+    expected_role, expected_type, sensor_family = ROLE_BY_SENSOR[sensor]
     if record["evidence_type"] != expected_type:
         raise ValueError(f"{sensor} evidence_type must be {expected_type}.")
     if not all(isinstance(record[k], str) and record[k].strip() for k in
@@ -109,6 +109,8 @@ def validate_record(record, target_bbox):
         acquisition_times = [parse_acquisition_time(value) for value in dates]
         if acquisition_times != sorted(acquisition_times):
             raise ValueError("Prithvi acquisition_times must be chronological.")
+        if len(set(acquisition_times)) != len(acquisition_times):
+            raise ValueError("Prithvi acquisition_times must be unique; duplicate dates are not independent acquisitions.")
     else:
         raise ValueError("Unsupported temporal_role.")
 
@@ -122,6 +124,18 @@ def validate_record(record, target_bbox):
         observability = "below_effective_resolution"
     else:
         observability = "geometric_support_only_not_detection"
+    # Records sharing a sensor family and acquisition event are dependent evidence.
+    # This is a lineage grouping, not a claim that different families are independent.
+    if temporal_role == "multi_temporal_embedding":
+        dependency_key = "|".join(value.isoformat() for value in acquisition_times)
+    elif acquisition is not None:
+        dependency_key = acquisition.isoformat()
+    else:
+        dependency_key = "static"
+    dependency_group = record.get("dependency_group")
+    if dependency_group is not None and (not isinstance(dependency_group, str) or not dependency_group.strip()):
+        raise ValueError("dependency_group must be a non-empty string when supplied.")
+    dependency_group = dependency_group or f"{sensor_family}:{dependency_key}"
     warnings = []
     if record["resampling_history"]:
         warnings.append("Resampling history is present; pixel spacing must not be interpreted as improved native or effective resolution.")
@@ -132,6 +146,9 @@ def validate_record(record, target_bbox):
         "sensor": sensor,
         "evidence_type": record["evidence_type"],
         "evidence_role": expected_role,
+        "sensor_family": sensor_family,
+        "dependency_group": dependency_group,
+        "independence_class": "dependent_within_dependency_group",
         "source_uri": record["source_uri"],
         "acquisition_time": acquisition.isoformat() if acquisition else None,
         "acquisition_times": [value.isoformat() for value in acquisition_times],
@@ -162,12 +179,31 @@ def build_report(target_bbox, records):
     dynamic_times = [r["acquisition_time"] for r in normalized if r["acquisition_time"]]
     dynamic_times.extend(value for r in normalized for value in r["acquisition_times"])
     roles = sorted({r["evidence_role"] for r in normalized})
+    dependency_groups = {}
+    for item in normalized:
+        group = dependency_groups.setdefault(item["dependency_group"], {
+            "sensor_family": item["sensor_family"], "evidence_ids": [], "evidence_roles": []
+        })
+        group["evidence_ids"].append(item["evidence_id"])
+        if item["evidence_role"] not in group["evidence_roles"]:
+            group["evidence_roles"].append(item["evidence_role"])
+    family_groups = {}
+    for item in normalized:
+        family_groups.setdefault(item["sensor_family"], []).append(item["evidence_id"])
     return {
         "status": "multisensor_metadata_alignment_only",
         "target_bbox_wgs84": target,
         "target_dimensions_approx_m": target_dimensions_m(target),
         "evidence_count": len(normalized),
         "evidence_roles_present": roles,
+        "dependency_groups": dependency_groups,
+        "sensor_family_membership": family_groups,
+        "independence_policy": {
+            "within_dependency_group": "dependent; never count records in one group as independent confirmations",
+            "within_sensor_family": "potentially correlated even across products or dates; independence requires separate validation",
+            "across_sensor_families": "different measurement families do not by themselves prove statistical independence or a shared subsurface cause",
+            "fusion": "not performed"
+        },
         "dynamic_acquisition_time_range": {
             "earliest": min(dynamic_times) if dynamic_times else None,
             "latest": max(dynamic_times) if dynamic_times else None,
