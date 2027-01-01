@@ -38,6 +38,8 @@ class HistoricalIntakeTests(unittest.TestCase):
     def test_tiff_magic_check_rejects_html(self):
         class Response:
             headers = {"Content-Type": "text/html"}
+            def raise_for_status(self):
+                return None
             def iter_content(self, size):
                 yield b"<html>not an image</html>"
         class Session:
