@@ -4,6 +4,9 @@ import { makeAreaIdentity, bboxPolygon } from "../lib/aoi-identity.js";
 
 const report=JSON.parse(fs.readFileSync("temporal-report.json","utf8"));
 const quality=JSON.parse(fs.readFileSync("temporal-evidence-quality.json","utf8"));
+const evidenceLedger=JSON.parse(fs.readFileSync("multimodal-evidence-ledger.json","utf8"));
+if(evidenceLedger.method_version!=="multimodal-satellite-evidence-ledger-v1"||!evidenceLedger.fusion_policy||evidenceLedger.fusion_policy.numeric_fusion_score!==null||evidenceLedger.fusion_policy.cavity_probability!==null||evidenceLedger.fusion_policy.depth_estimate_m!==null) throw new Error("Multimodal evidence ledger is invalid or violates no-fusion scientific policy.");
+if(!Number.isInteger(evidenceLedger.evidence_family_count)||evidenceLedger.evidence_family_count<0) throw new Error("Multimodal evidence ledger family count is invalid.");
 if(!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
 if(!report.aoi?.target_bbox_wgs84||!Array.isArray(report.period_results)||!report.period_results.length) throw new Error("Temporal report is incomplete.");
 const country=(process.env.AREA_COUNTRY_CODE||"EG").toUpperCase();
@@ -74,4 +77,10 @@ if(ancillary.landsat_catalog){
  observationCount++;
 }
 
-console.log(JSON.stringify({ok:true,area_id:areaId,periods:report.period_results.length,source_assets_upserted:assetCount,observations_upserted:observationCount,interpretation:"surface indicators only; no cavity detection or depth estimate"}));
+const ledgerFirst=report.temporal_design.periods[0],ledgerLast=report.temporal_design.periods[report.temporal_design.periods.length-1];
+await sql.query(
+ "INSERT INTO satellite_research.observations (area_id,indicator_type,value,method_version,observation_key,observed_at) VALUES ($1,$2,$3::jsonb,$4,$5,NOW()) ON CONFLICT(observation_key) DO UPDATE SET value=EXCLUDED.value,method_version=EXCLUDED.method_version,observed_at=NOW()",
+ [areaId,"multimodal_surface_evidence_ledger",JSON.stringify(evidenceLedger),evidenceLedger.method_version,identity+":multimodal-ledger:"+ledgerFirst.start+":"+ledgerLast.end]
+);
+observationCount++;
+console.log(JSON.stringify({ok:true,area_id:areaId,periods:report.period_results.length,source_assets_upserted:assetCount,observations_upserted:observationCount,multimodal_ledger_persisted:true,interpretation:"surface indicators only; no cavity detection or depth estimate"}));
