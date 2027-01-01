@@ -29,6 +29,40 @@ class Sentinel2IntakeDiagnosticsTests(unittest.TestCase):
         self.assertEqual(intake.safe_discovery_error_code(exc), 'stac_redirects_are_not_followed')
 
 
+    def test_product_metadata_calibration_reads_baseline_04_offsets(self):
+        xml = """<root><BOA_QUANTIFICATION_VALUE>10000</BOA_QUANTIFICATION_VALUE>
+        <BOA_ADD_OFFSET_VALUES_LIST>
+        <BOA_ADD_OFFSET band_id="1">-1000</BOA_ADD_OFFSET>
+        <BOA_ADD_OFFSET band_id="2">-1000</BOA_ADD_OFFSET>
+        <BOA_ADD_OFFSET band_id="3">-1000</BOA_ADD_OFFSET>
+        <BOA_ADD_OFFSET band_id="7">-1000</BOA_ADD_OFFSET>
+        </BOA_ADD_OFFSET_VALUES_LIST></root>"""
+        calibration = intake.INGESTION.parse_product_reflectance_calibration(xml, "04.00")
+        self.assertAlmostEqual(calibration["B02"]["scale"], 0.0001)
+        self.assertAlmostEqual(calibration["B02"]["offset"], -0.1)
+        self.assertAlmostEqual(calibration["B08"]["offset"], -0.1)
+
+    def test_product_metadata_pre_04_has_zero_offset(self):
+        xml = "<root><BOA_QUANTIFICATION_VALUE>10000</BOA_QUANTIFICATION_VALUE></root>"
+        calibration = intake.INGESTION.parse_product_reflectance_calibration(xml, "03.01")
+        self.assertAlmostEqual(calibration["B02"]["scale"], 0.0001)
+        self.assertEqual(calibration["B02"]["offset"], 0.0)
+
+    def test_product_metadata_baseline_04_requires_offsets(self):
+        xml = "<root><BOA_QUANTIFICATION_VALUE>10000</BOA_QUANTIFICATION_VALUE></root>"
+        with self.assertRaisesRegex(ValueError, "product_metadata_boa_offsets_missing"):
+            intake.INGESTION.parse_product_reflectance_calibration(xml, "04.00")
+
+    def test_product_metadata_calibration_takes_precedence_over_missing_stac_scale(self):
+        product = {"B02": {"scale": 0.0001, "offset": -0.1,
+                           "scale_source": "product_metadata_boa_quantification",
+                           "offset_source": "product_metadata_boa_add_offset"}}
+        result = intake.INGESTION.resolve_reflectance_calibration(
+            {"raster:bands": []}, {}, "B02", product
+        )
+        self.assertAlmostEqual(result["scale"], 0.0001)
+        self.assertAlmostEqual(result["offset"], -0.1)
+
     def test_catalogue_item_limit_allows_2000(self):
         config = {
             "max_items_per_site": 2000,
