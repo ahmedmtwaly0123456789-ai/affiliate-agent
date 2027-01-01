@@ -34,6 +34,15 @@ class MultimodalEvidenceTests(unittest.TestCase):
         self.assertEqual(result["evidence_families"]["optical"]["observation_count"], 4)
         self.assertEqual(result["evidence_families"]["optical"]["observations"][0]["assessability_status"], "assessable_metadata_complete")
 
+    def test_sentinel1_grd_and_insar_share_sensor_family_and_are_not_compared_as_independent(self):
+        grd = observation("sar_backscatter", "Sentinel-1 IW GRD", "VV_dB", key="same_surface_metric")
+        insar = observation("insar_deformation", "Sentinel-1 IW SLC", "LOS_displacement", key="same_surface_metric")
+        grd["sensor_family"] = insar["sensor_family"] = "sentinel-1"
+        result = module.build_ledger({"observations": [grd, insar]})
+        self.assertEqual(result["evidence_families"]["sar_backscatter"]["observations"][0]["sensor_family"], "sentinel-1")
+        self.assertEqual(result["evidence_families"]["insar_deformation"]["observations"][0]["sensor_family"], "sentinel-1")
+        self.assertEqual(result["cross_sensor_comparisons"][0]["status"], "not_comparable")
+
     def test_sar_backscatter_and_insar_are_separate_families(self):
         result = module.build_ledger({"observations": [
             observation("sar_backscatter", "Sentinel-1 IW GRD", "VV_dB"),
