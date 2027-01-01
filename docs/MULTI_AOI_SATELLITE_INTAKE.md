@@ -26,7 +26,10 @@ The secret JSON contains:
 - Optional `reflectance_scale_factor`.
 
 The run is capped at 12 AOIs, 8 patches per AOI, 48 total patch centers and 12 scenes per
-site. It selects the newest bounded temporal stack from the best-covered MGRS tile.
+site. It selects the newest bounded temporal stack from the best-covered MGRS tile. A site is
+not ingested when catalogue pagination remains incomplete or an item cap leaves a next page
+unread; the partial scene list is reported as `catalog_incomplete` rather than treated as a
+complete temporal search.
 
 ## Run
 
