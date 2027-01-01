@@ -75,7 +75,7 @@ class CommonReferenceTests(unittest.TestCase):
                     values = ds.read(1)
                     self.assertAlmostEqual(float(values[0, 0]), 0.0)
                     self.assertEqual(ds.tags()["method_version"], "hyp3-los-common-reference-v1")
-        self.assertFalse(any("absolute" in item.lower() for item in report["scientific_guardrails"]))
+        self.assertTrue(any("not absolute ground motion" in item.lower() for item in report["scientific_guardrails"]))
 
     def test_rejects_low_coherence_at_common_reference(self):
         with tempfile.TemporaryDirectory() as temp:
