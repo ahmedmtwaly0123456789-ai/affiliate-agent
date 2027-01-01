@@ -390,6 +390,9 @@ def build_target_context_geometry(center_x, center_y, crs, affine, window,
             "interpretation": "Geometry only; not a resolved target, detection, or depth estimate."}
 
 def ingest(config_path, session=None):
+    # Reuse one HTTP session for the SAS token and every metadata/asset request.
+    # Passing None onward would make product-metadata retrieval call .get() on None.
+    session = session or requests.Session()
     config_path, cfg, lat, lon, patch_w, patch_h, group, candidate_path, output = load_config(config_path)
     candidates = json.loads(candidate_path.read_text(encoding="utf-8"))
     scenes = candidates.get("scenes")

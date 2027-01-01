@@ -1,6 +1,9 @@
 import importlib.util
+import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -72,6 +75,43 @@ class Sentinel2IntakeDiagnosticsTests(unittest.TestCase):
         )
         self.assertAlmostEqual(result["scale"], 0.0001)
         self.assertAlmostEqual(result["offset"], -0.1)
+
+    def test_ingest_creates_and_reuses_http_session_for_product_metadata(self):
+        ingestion = intake.INGESTION
+        fake_session = object()
+        captured = {}
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            candidate_path = root / "candidates.json"
+            output_path = root / "output"
+            assets = {band: {"href": "https://example.invalid/" + band} for band in ingestion.BANDS}
+            assets["SCL"] = {"href": "https://example.invalid/SCL"}
+            candidate_path.write_text(json.dumps({
+                "scenes": [{"assets": assets, "product_metadata": {"href": "https://example.invalid/metadata.xml"}}],
+                "selected_mgrs_tile": "test-tile",
+            }), encoding="utf-8")
+
+            def capture_product_metadata(item, token, session):
+                captured["metadata_session"] = session
+                raise ValueError("stop_after_session_assertion")
+
+            with (
+                patch.object(ingestion, "load_config", return_value=(
+                    root / "config.json", {}, 0.0, 0.0, 2, 2, "test-group",
+                    candidate_path, output_path
+                )),
+                patch.object(ingestion.requests, "Session", return_value=fake_session),
+                patch.object(ingestion, "request_sas_token", side_effect=lambda session: (
+                    captured.setdefault("token_session", session) and ("test-token", None)
+                )),
+                patch.object(ingestion, "fetch_product_reflectance_calibration",
+                             side_effect=capture_product_metadata),
+            ):
+                with self.assertRaisesRegex(ValueError, "stop_after_session_assertion"):
+                    ingestion.ingest(root / "config.json")
+
+        self.assertIs(captured["token_session"], fake_session)
+        self.assertIs(captured["metadata_session"], fake_session)
 
     def test_catalogue_item_limit_allows_2000(self):
         config = {
