@@ -217,7 +217,7 @@ def run_intake(raw_config, output_dir):
             try:
                 discovered = DISCOVERY.discover(discovery_path, candidate_path)
             except Exception as exc:
-                results.append({"split_group": group, "status": "discovery_failed",
+                results.append({"site_index": site_index, "status": "discovery_failed",
                                 "error_type": type(exc).__name__,
                                 "error_code": safe_discovery_error_code(exc),
                                 "requested_patch_count": requested_patch_count, "sample_count": 0})
@@ -225,7 +225,7 @@ def run_intake(raw_config, output_dir):
             scenes = discovered.get("scenes", [])
             if discovered.get("catalog_complete") is not True:
                 results.append({
-                    "split_group": group,
+                    "site_index": site_index,
                     "status": "catalog_incomplete",
                     "scene_count": len(scenes),
                     "pagination_truncated": bool(discovered.get("pagination_truncated")),
@@ -236,7 +236,7 @@ def run_intake(raw_config, output_dir):
                 })
                 continue
             if len(scenes) < min_scenes:
-                results.append({"split_group": group, "status": "insufficient_scenes",
+                results.append({"site_index": site_index, "status": "insufficient_scenes",
                                 "scene_count": len(scenes), "minimum_required": min_scenes,
                                 "requested_patch_count": requested_patch_count, "sample_count": 0})
                 continue
@@ -274,7 +274,7 @@ def run_intake(raw_config, output_dir):
                                            "error_code": INGESTION.safe_error_code(exc)})
             success_count = sum(x["status"] in {"sample_ingested", "already_ingested"} for x in sample_results)
             results.append({
-                "split_group": group,
+                "site_index": site_index,
                 "status": "complete" if success_count == len(sample_results) else ("partial" if success_count else "no_samples"),
                 "sample_count": success_count,
                 "requested_patch_count": len(centers),
