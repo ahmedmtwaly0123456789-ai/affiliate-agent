@@ -87,7 +87,7 @@ def freeze(manifest_path, output_root, version):
         item = dict(row)
         asset = resolve_inside(base, row["asset_path"])
         asset_info = inspect_npz(asset, row)
-        item["asset_sha256"] = sha256(asset)
+        item["asset_origin_path"] = str(asset)\n        item["asset_sha256"] = sha256(asset)
         item["asset_size_bytes"] = asset.stat().st_size
         item["tensor_metadata"] = asset_info
         metadata_rel = row.get("metadata_path")
@@ -96,7 +96,7 @@ def freeze(manifest_path, output_root, version):
             parsed = json.loads(metadata.read_text(encoding="utf-8"))
             if parsed.get("sample_id") != row["sample_id"]:
                 raise ValueError("metadata_sample_id_mismatch:" + row["sample_id"])
-            item["metadata_sha256"] = sha256(metadata)
+            item["metadata_origin_path"] = str(metadata)\n            item["metadata_sha256"] = sha256(metadata)
         frozen_rows.append(item)
         asset_records.append({"sample_id": row["sample_id"], "asset_sha256": item["asset_sha256"],
                               "metadata_sha256": item.get("metadata_sha256")})
@@ -114,7 +114,7 @@ def freeze(manifest_path, output_root, version):
         "schema_version": "1.0",
         "dataset_version": version_id,
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "source_manifest": str(manifest),
+        "source_manifest": str(manifest),\n        "source_manifest_directory": str(base),
         "source_manifest_sha256": sha256(manifest),
         "frozen_manifest_sha256": manifest_hash,
         "sample_count": len(rows),
