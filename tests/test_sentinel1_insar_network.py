@@ -49,10 +49,10 @@ class Sentinel1InsarNetworkTests(unittest.TestCase):
         result = build_network({"pairs": [pair(a, b, (1, 7), 12), pair(c, d, (13, 19), 44)]})
         self.assertEqual(result["network_count"], 2)
 
-    def test_rejects_cross_platform_and_invalid_pairs(self):
+    def test_rejects_polarization_mismatch_and_invalid_pairs(self):
         a, b = granule("20250101T060000", "0001"), granule("20250107T060000", "0002")
         bad = pair(a, b, (1, 7))
-        bad["slave_id"] = b.replace("S1A_", "S1B_")
+        bad["slave_id"] = b.replace("1SDV", "1SSH")
         result = build_network({"pairs": [bad, {"master_id": "bad"}]})
         self.assertEqual(result["rejected_pair_count"], 2)
         self.assertEqual(result["network_count"], 0)
