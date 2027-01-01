@@ -1,0 +1,15 @@
+{
+  "policy_version": "1.0.0",
+  "mode": "zero_cost_first",
+  "paid_services_allowed": false,
+  "max_training_minutes": 15,
+  "max_epochs": 5,
+  "max_samples_per_run": 256,
+  "minimum_samples_for_pretraining": 12,
+  "minimum_independent_groups": 3,
+  "group_split": {"train": 0.70, "validation": 0.15, "test": 0.15, "seed": 20270101},
+  "acceptance": {"require_validation_improvement": true, "require_test_evaluation": true, "require_data_lineage": true, "require_independent_group_split": true, "automatic_production_promotion": false},
+  "scientific_guardrails": {"self_supervised_embeddings_are_not_cavity_predictions": true, "synthetic_labels_are_not_real_world_ground_truth": true, "no_depth_claim_without_independent_depth_labels": true, "no_metal_or_void_detection_claim_without_independent_labels": true, "no_pseudo_label_feedback_into_test_set": true},
+  "retention": {"training_artifact_days": 7, "logs_days": 30},
+  "resource_fallback": "defer_without_paid_fallback"
+}
