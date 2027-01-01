@@ -137,7 +137,7 @@ def validate_sentinel2_metadata(row, base_dir):
             recorded_counts = metadata.get("target_footprint_valid_native_pixel_count_by_date")
             if recorded_counts != actual_counts or metadata.get("minimum_valid_native_pixels_inside_target_per_acquisition") != 9:
                 errors.append("sentinel2_target_pixel_count_provenance_mismatch")
-        except (KeyError, TypeError, ValueError, OverflowError, OSError, zipfile.BadZipFile):
+        except (KeyError, TypeError, ValueError, OverflowError, OSError, EOFError, zipfile.BadZipFile):
             errors.append("sentinel2_target_context_geometry_invalid")
     expected_bands = ("B02", "B03", "B04", "B08")
     for index, (scene, report) in enumerate(zip(scenes, reports)):
