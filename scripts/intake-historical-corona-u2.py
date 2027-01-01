@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Private CORONA and Brown U-2 historical imagery discovery and guarded download."""
 import hashlib, json, math, os, re, sys, xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.parse import urlencode
 import requests
@@ -36,7 +37,8 @@ def targets_from_secret(raw):
     return out
 
 def get(session,url,**kw):
-    r=session.get(url,timeout=TIMEOUT,**kw); r.raise_for_status(); return r
+    timeout = kw.pop("timeout", TIMEOUT)
+    r=session.get(url,timeout=timeout,**kw); r.raise_for_status(); return r
 
 def verified_tiff_download(session,url,path):
     if not url.startswith("https://"): return False,"non_https_url"
@@ -144,34 +146,106 @@ def corona_pixel_at_point(session,name,lon,lat):
     p={"service":"WMS","version":"1.1.1","request":"GetFeatureInfo","layers":"corona:"+name,
        "query_layers":"corona:"+name,"info_format":"application/json","srs":"EPSG:4326",
        "bbox":f"{lon-d},{lat-d},{lon+d},{lat+d}","width":11,"height":11,"x":5,"y":5,"feature_count":5}
-    features=get(session,WMS,params=p).json().get("features",[])
+    features=get(session,WMS,params=p,timeout=(10,20)).json().get("features",[])
     return any((f.get("properties") or {}).get("GRAY_INDEX",0) not in (0,None) for f in features)
+
+
+def corona_layer_has_pixels(name, lon, lat, headers):
+    # Each worker owns its Session; do not share mutable requests.Session state across threads.
+    with requests.Session() as local:
+        local.headers.update(headers)
+        try:
+            return name, corona_pixel_at_point(local, name, lon, lat), None
+        except Exception as exc:
+            return name, None, safe_failure_code("corona_featureinfo", exc)
+
+
+def pass_frames(pass_name, all_layer_names):
+    if pass_name.endswith("Fore"):
+        prefix, frame_tag = pass_name[:-4], "df"
+    elif pass_name.endswith("Aft"):
+        prefix, frame_tag = pass_name[:-3], "da"
+    else:
+        return []
+    return sorted(name for name in all_layer_names if name.startswith(prefix + frame_tag))
 
 def run_corona(session,targets,outdir,state=None):
     state = state if state is not None else {"confirmed": [], "downloads": []}
-    candidates = state["confirmed"]; downloaded = state["downloads"]
-    layers=corona_catalog(session);
-    for t in targets:
-        lon,lat=t["geom"].centroid.x,t["geom"].centroid.y
-        for name,b in layers:
-            if not box(*b).intersects(t["geom"]): continue
-            try: confirmed=corona_pixel_at_point(session,name,lon,lat)
-            except requests.RequestException: continue
-            if not confirmed: continue
-            rec={"layer_id":name,"historical_period":"1960-1972",
-                 "coverage_status":"nonzero_pixel_confirmed_at_target_center","download_status":"not_attempted"}
-            candidates.append(rec)
-            if len(downloaded)>=MAX_DOWNLOADS: continue
-            q={"service":"WCS","version":"2.0.1","request":"GetCoverage","coverageId":"corona__"+name,"format":"image/tiff"}
-            try:
-                ok,info=verified_tiff_download(session,WCS+"?"+urlencode(q),
-                    outdir/"corona"/(re.sub(r"[^A-Za-z0-9_.-]","_",name)+".tif"))
-                rec["download_status"]="downloaded_tiff" if ok else "rejected"
-                rec["download_info"]=info
-                if ok: downloaded.append(rec)
-            except requests.RequestException: rec["download_status"]="download_failed"
-    return {"catalogue_layer_count":len(layers),"bbox_candidates":sum(1 for t in targets for _,b in layers if box(*b).intersects(t["geom"])),
-            "pixel_confirmed_count":len(candidates),"confirmed":candidates,"downloads":downloaded}
+    confirmed_frames = state["confirmed"]
+    downloaded = state["downloads"]
+    layers = corona_catalog(session)
+    by_name = dict(layers)
+    layer_names = set(by_name)
+    pass_candidates = []
+    for target_index, target in enumerate(targets):
+        lon, lat = target["geom"].centroid.x, target["geom"].centroid.y
+        for name, bbox in layers:
+            if not (name.endswith("Fore") or name.endswith("Aft")):
+                continue
+            if bbox[1] <= -89 and bbox[3] >= 89:
+                continue
+            if box(*bbox).intersects(target["geom"]):
+                pass_candidates.append((target_index, name, lon, lat))
+    # Deduplicate the same pass/target before querying the live image service.
+    pass_candidates = list(dict.fromkeys(pass_candidates))
+    pass_confirmed = []
+    pass_errors = 0
+    headers = dict(session.headers)
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        futures = {pool.submit(corona_layer_has_pixels, name, lon, lat, headers): (target_index, name, lon, lat)
+                   for target_index, name, lon, lat in pass_candidates}
+        for future in as_completed(futures):
+            target_index, name, lon, lat = futures[future]
+            _, has_pixels, error = future.result()
+            if error:
+                pass_errors += 1
+            elif has_pixels:
+                pass_confirmed.append((target_index, name, lon, lat))
+    frame_candidates = []
+    for target_index, pass_name, lon, lat in pass_confirmed:
+        for frame_name in pass_frames(pass_name, layer_names):
+            frame_candidates.append((target_index, pass_name, frame_name, lon, lat))
+    frame_candidates = list(dict.fromkeys(frame_candidates))
+    frame_errors = 0
+    frame_confirmed = []
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        futures = {pool.submit(corona_layer_has_pixels, frame_name, lon, lat, headers):
+                   (target_index, pass_name, frame_name, lon, lat)
+                   for target_index, pass_name, frame_name, lon, lat in frame_candidates}
+        for future in as_completed(futures):
+            target_index, pass_name, frame_name, lon, lat = futures[future]
+            _, has_pixels, error = future.result()
+            if error:
+                frame_errors += 1
+            elif has_pixels:
+                frame_confirmed.append((target_index, pass_name, frame_name))
+    for target_index, pass_name, frame_name in sorted(frame_confirmed):
+        rec = {"layer_id": frame_name, "pass_id": pass_name, "target_index": target_index,
+               "historical_period": "1960-1972",
+               "coverage_status": "nonzero_gray_index_confirmed_at_target_center",
+               "download_status": "not_attempted"}
+        confirmed_frames.append(rec)
+        if len(downloaded) >= MAX_DOWNLOADS:
+            rec["download_status"] = "download_limit_reached"
+            continue
+        q = {"service": "WCS", "version": "2.0.1", "request": "GetCoverage",
+             "coverageId": "corona__" + frame_name, "format": "image/tiff"}
+        try:
+            ok, info = verified_tiff_download(session, WCS + "?" + urlencode(q),
+                outdir / "corona" / (re.sub(r"[^A-Za-z0-9_.-]", "_", frame_name) + ".tif"))
+            rec["download_status"] = "downloaded_tiff" if ok else "rejected"
+            rec["download_info"] = info
+            if ok:
+                downloaded.append(rec)
+        except requests.RequestException:
+            rec["download_status"] = "download_failed"
+    return {"catalogue_layer_count": len(layers), "candidate_pass_count": len(pass_candidates),
+            "pass_pixel_confirmed_count": len(pass_confirmed),
+            "frame_candidate_count": len(frame_candidates),
+            "pixel_confirmed_count": len(frame_confirmed),
+            "featureinfo_error_count": pass_errors + frame_errors,
+            "confirmed_passes": [{"pass_id": p, "target_index": i} for i, p, _, _ in pass_confirmed],
+            "confirmed": confirmed_frames, "downloads": downloaded}
 
 def run_u2(session,targets,outdir,state=None):
     state = state if state is not None else {"confirmed": [], "downloads": [], "footprint_intersection_count": 0}
@@ -241,7 +315,7 @@ def main():
         stage = "corona_cast"
         try:
             corona = run_corona(s, targets, out, state=corona_state)
-            corona["status"] = "completed"
+            corona["status"] = "partial" if corona.get("featureinfo_error_count", 0) else "completed"
         except Exception as exc:
             corona = {"status": "failed", "error_code": safe_failure_code("corona_cast", exc),
                       "confirmed": corona_state["confirmed"], "downloads": corona_state["downloads"],
