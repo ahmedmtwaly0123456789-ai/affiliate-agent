@@ -66,6 +66,13 @@ def parse_config(raw):
             raise ValueError("patch_dimensions_must_be_integers")
         if not 2 <= patch_width <= 256 or not 2 <= patch_height <= 256:
             raise ValueError("patch_dimensions_must_be_2_to_256_pixels")
+        for target_key in ("target_width_m", "target_height_m"):
+            try:
+                target_value = float(site.get(target_key, config.get(target_key, 10.0)))
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError(target_key + "_must_be_numeric")
+            if not math.isfinite(target_value) or not 1.0 <= target_value <= 1000.0:
+                raise ValueError(target_key + "_must_be_between_1_and_1000")
 
         centers = site.get("patch_centers")
         if centers is None:
@@ -186,6 +193,8 @@ def run_intake(raw_config, output_dir):
                     "center_wgs84": center,
                     "patch_width_pixels": int(site.get("patch_width_pixels", 32)),
                     "patch_height_pixels": int(site.get("patch_height_pixels", 32)),
+                    "target_width_m": float(site.get("target_width_m", config.get("target_width_m", 10.0))),
+                    "target_height_m": float(site.get("target_height_m", config.get("target_height_m", 10.0))),
                     "split_group": group, "minimum_scenes": min_scenes,
                     "output_dir": str(output),
                 }

@@ -3,6 +3,8 @@
   "center_wgs84": {"latitude": 0.005, "longitude": -0.995},
   "patch_width_pixels": 32,
   "patch_height_pixels": 32,
+  "target_width_m": 10,
+  "target_height_m": 10,
   "split_group": "replace-with-independent-site-id",
   "minimum_scenes": 3,
   "reflectance_scale_factor": 0.0001,
