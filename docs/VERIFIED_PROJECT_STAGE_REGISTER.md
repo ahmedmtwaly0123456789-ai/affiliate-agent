@@ -65,6 +65,14 @@ A separate evidence review was added at `docs/FREE_HIGH_RESOLUTION_IMAGERY_ACCES
 - Critical extra gate: high native GSD does not guarantee positional accuracy. Product-specific geolocation and co-registration must be evaluated; some Satellogic distributor specifications report about 10 m CE90, comparable to the target width.
 - The AOI dimensions and nine-native-pixel gate remain unchanged. No paid order/tasking is authorized.
 
+## Free high-resolution archive search automation
+
+- PR #197 merged the evidence review of free imagery options.
+- A metadata-only SkyFi search adapter and manual GitHub Actions workflow are being added. They search only provider SATELLOGIC with openData=true, require zero listed price and reported GSD <=1.5 m, and do not place orders, task satellites or download imagery.
+- The workflow requires a new repository secret SKYFI_API_KEY from a free SkyFi account. The key must be stored only in GitHub Actions Secrets; it must never be pasted into chat or committed.
+- The separate SkyFi announcement of up to 50 free Satellogic sample scenes may not appear in the ordinary openData catalogue. If the API search returns no result, request sample access from SkyFi and do not buy or order imagery.
+- Exact AOI coverage remains unverified until the private workflow has actually run and its report has been reviewed. Even a matching archive scene is not eligible until native grid, nine-pixel, geolocation, calibration, QA and licence gates pass.
+
 ## Mandatory gates before advancing
 
 ### Gate A — unlock actual Sentinel-2 sample intake
