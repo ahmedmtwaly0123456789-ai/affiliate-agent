@@ -38,7 +38,11 @@ jobs:
         env:
           SATELLITE_AOI_CONFIG_JSON: ${{ secrets.SATELLITE_AOI_CONFIG_JSON }}
         run: python scripts/run-sentinel2-multi-aoi-intake.py --output-dir data/learning
+      - name: Validate learning dataset manifest
+        run: python scripts/validate-learning-dataset.py --manifest data/learning/dataset-manifest.jsonl --output /tmp/learning-dataset-validation.json
+      - name: Freeze immutable dataset release
+        run: python scripts/version-learning-dataset.py --manifest data/learning/dataset-manifest.jsonl --output-root data/learning/releases --version "gha-${GITHUB_RUN_ID}" --max-total-bytes 20971520
       - name: Persist unlabelled samples privately in Neon
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: node scripts/store-learning-samples.mjs data/learning
+        run: node scripts/store-learning-samples.mjs "data/learning/releases/gha-${GITHUB_RUN_ID}"
