@@ -54,7 +54,10 @@ def _load_scene(row, root):
         features += x[t].transpose(1, 2, 0) * valid[t][..., None]
     np.divide(features, counts[..., None], out=features, where=counts[..., None] > 0)
     usable = counts > 0
-    # Only mark a pixel as nuisance-affected when at least one valid acquisition\n    # actually contributes that nuisance to the temporal feature vector.\n    effective_confounders = (confounders & valid[:, None, :, :]).any(axis=0)\n    return features[usable], labels[usable], effective_confounders[:, usable].T
+    # Only mark a pixel as nuisance-affected when at least one valid acquisition
+    # actually contributes that nuisance to the temporal feature vector.
+    effective_confounders = (confounders & valid[:, None, :, :]).any(axis=0)
+    return features[usable], labels[usable], effective_confounders[:, usable].T
 
 
 def evaluate(manifest_path, output_path=None):
