@@ -13,7 +13,7 @@ spec.loader.exec_module(module)
 
 
 def period(pid, optical_z=2.5, radar_z=-2.4, adequate=True):
-    status = "adequate_for_within_target_summary" if adequate else "insufficient_spatial_sampling"
+    status = "adequate_for_internal_summary_only" if adequate else "insufficient_spatial_sampling"
     labels = {"jan-mar": 0, "apr-jun": 1, "jul-sep": 2, "oct-dec": 3}
     try:
         index = int(pid)
@@ -43,6 +43,22 @@ class TemporalEvidenceQualityTests(unittest.TestCase):
         result = module.assess({"period_results": [period(str(i)) for i in range(4)]})
         self.assertEqual(result["recurring_surface_contrasts_count"], 7)
         self.assertTrue(all(x["recurrent_surface_contrast"] for x in result["indicator_assessments"]))
+
+
+    def test_accepts_current_internal_summary_status_without_upgrading_scientific_claim(self):
+        result = module.assess({"period_results": [period(str(i)) for i in range(4)]})
+        self.assertEqual(result["status"], "descriptive_multi_temporal_surface_screen")
+        self.assertIn("internal descriptive surface summary only", result["sampling_caveat"])
+        self.assertTrue(all("not a cavity indicator" in item["interpretation"]
+                            for item in result["indicator_assessments"]))
+
+    def test_legacy_sampling_status_remains_supported(self):
+        values = [period(str(i)) for i in range(4)]
+        for item in values:
+            item["optical"]["target_sampling_status"] = "adequate_for_within_target_summary"
+            item["radar"]["target_sampling_status"] = "adequate_for_within_target_summary"
+        result = module.assess({"period_results": values})
+        self.assertEqual(result["assessable_indicator_count"], 7)
 
     def test_opposing_signs_do_not_count_as_recurrence(self):
         values = [period("a", 2.5), period("b", -2.5), period("c", 2.5), period("d", -2.5)]
