@@ -126,6 +126,42 @@ class HistoricalIntakeTests(unittest.TestCase):
         layers = module.parse_gwc_capabilities(content)
         self.assertEqual(layers, [("fixture", (30.0, 20.0, 31.0, 21.0))])
 
+    def test_pass_frames_only_returns_matching_frame_family(self):
+        names = {"1046-1015df015", "1046-1015df016", "1046-1015da001", "otherdf001"}
+        self.assertEqual(module.pass_frames("1046-1015Fore", names),
+                         ["1046-1015df015", "1046-1015df016"])
+        self.assertEqual(module.pass_frames("1046-1015Aft", names),
+                         ["1046-1015da001"])
+        self.assertEqual(module.pass_frames("not-a-pass", names), [])
+
+    def test_run_corona_queries_passes_then_matching_frames(self):
+        from unittest.mock import patch
+        import tempfile
+        import requests
+
+        raw = json.dumps({"sites": [{"center_wgs84": {"latitude": 27.0, "longitude": 31.0},
+                                     "target_width_m": 10, "target_height_m": 10}]})
+        targets = module.targets_from_secret(raw)
+        bbox = (30.0, 26.0, 32.0, 28.0)
+        catalogue = [("1046-1015Fore", bbox), ("1046-1015Aft", bbox),
+                    ("1046-1015df015", bbox), ("1046-1015df016", bbox),
+                    ("1046-1015da001", bbox), ("unrelateddf001", bbox)]
+        session = requests.Session()
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.object(module, "corona_catalog", return_value=catalogue), \
+             patch.object(module, "corona_layer_has_pixels", side_effect=lambda name, lon, lat, headers: (name, True, None)) as pixel_check, \
+             patch.object(module, "verified_tiff_download", return_value=(True, {"bytes": 100, "sha256": "fixture"})):
+            result = module.run_corona(session, targets, Path(tmp))
+        self.assertEqual(result["candidate_pass_count"], 2)
+        self.assertEqual(result["pass_pixel_confirmed_count"], 2)
+        self.assertEqual(result["frame_candidate_count"], 3)
+        self.assertEqual(result["pixel_confirmed_count"], 3)
+        self.assertEqual(len(result["downloads"]), 3)
+        queried = [call.args[0] for call in pixel_check.call_args_list]
+        self.assertIn("1046-1015Fore", queried)
+        self.assertIn("1046-1015df015", queried)
+        self.assertNotIn("unrelateddf001", queried)
+
 
 if __name__ == "__main__":
     unittest.main()
