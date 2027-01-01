@@ -103,6 +103,15 @@ def parse_config(raw):
         raise ValueError("invalid_cloud_cover_limit")
     if not 1 <= max_items <= 100:
         raise ValueError("max_items_per_site_must_be_1_to_100")
+    for key in ("reflectance_scale_factor", "reflectance_offset"):
+        if key in config:
+            try:
+                value = float(config[key])
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError(key + "_must_be_numeric")
+            valid = math.isfinite(value) and (0.0 < value <= 1.0 if key == "reflectance_scale_factor" else -1.0 <= value <= 1.0)
+            if not valid:
+                raise ValueError(key + "_outside_plausible_range")
     return config, max_scenes, min_scenes, max_cloud, max_items
 
 
@@ -162,9 +171,11 @@ def run_intake(raw_config, output_dir):
                     "patch_width_pixels": int(site.get("patch_width_pixels", 32)),
                     "patch_height_pixels": int(site.get("patch_height_pixels", 32)),
                     "split_group": group, "minimum_scenes": min_scenes,
-                    "reflectance_scale_factor": float(config.get("reflectance_scale_factor", 0.0001)),
                     "output_dir": str(output),
                 }
+                for calibration_key in ("reflectance_scale_factor", "reflectance_offset"):
+                    if calibration_key in config:
+                        ingestion_config[calibration_key] = float(config[calibration_key])
                 ingestion_path = Path(tmp) / ("ingestion-" + str(center_index) + ".json")
                 ingestion_path.write_text(json.dumps(ingestion_config), encoding="utf-8")
                 try:
@@ -216,7 +227,7 @@ def main():
         return 0 if report["successful_sample_count"] else 2
     except Exception as exc:
         print(json.dumps({"status": "intake_not_run", "error_type": type(exc).__name__,
-                          "error_code": str(exc).split(":")[0][:100],
+                          "error_code": "configuration_or_intake_error",
                           "coordinates_written_to_log": False}, ensure_ascii=False))
         return 2
 
