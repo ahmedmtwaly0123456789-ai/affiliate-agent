@@ -120,6 +120,23 @@ jobs:
               f.write("context_bbox=" + ",".join(map(str, data["context_bbox_wgs84"])) + "\n")
               f.write("target_bbox=" + ",".join(map(str, data["target_bbox_wgs84"])) + "\n")
           PY
+      - name: Discover Sentinel-1 IW SLC temporal pair candidates
+        env:
+          CONTEXT_BBOX: ${{ steps.bounds.outputs.context_bbox }}
+          START_DATE: ${{ inputs.start_date }}
+          END_DATE: ${{ inputs.end_date }}
+          SIDE_METERS: ${{ inputs.side_meters }}
+        run: |
+          python scripts/discover-sentinel1-slc-network.py \
+            --bbox "$CONTEXT_BBOX" --start-date "$START_DATE" --end-date "$END_DATE" \
+            --target-side-meters "$SIDE_METERS" --output sentinel1-slc-network.json
+      - name: Build Sentinel-1 multi-date temporal network plan
+        env:
+          SIDE_METERS: ${{ inputs.side_meters }}
+        run: |
+          python scripts/plan-sentinel1-insar-network.py \
+            --input sentinel1-slc-network.json --target-side-m "$SIDE_METERS" \
+            --output sentinel1-insar-network-plan.json
       - name: Analyze optical surface indicators
         env:
           CONTEXT_BBOX: ${{ steps.bounds.outputs.context_bbox }}
@@ -167,3 +184,5 @@ jobs:
             urban-sar-quality-mask.tif
             urban-sar-quality-summary.json
             sentinel2-timeseries/
+            sentinel1-slc-network.json
+            sentinel1-insar-network-plan.json
