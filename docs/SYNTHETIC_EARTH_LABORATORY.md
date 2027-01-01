@@ -49,3 +49,29 @@ offsets, and stochastic masks. It does not model atmospheric radiative transfer,
 spread functions, SAR scattering physics, urban multipath, topography, soil propagation,
 or underground target responses. It is a software test fixture, not an Earth-observation
 product simulator.
+
+
+## Controlled surface-class benchmark (v1.1)
+
+The companion evaluator `scripts/evaluate-synthetic-surface.py` runs a deliberately
+simple nearest-class-mean baseline. It fits prototypes from **train scenes only**,
+reserves validation scenes unused, and reports final metrics on test scenes. A
+`split_group` may occur in exactly one split; leakage fails closed. It reports
+per-class support, precision, recall, F1, macro-F1, accuracy, a confusion matrix,
+scene counts, and SHA-256 hashes for the evaluated assets.
+
+Run after generating a dataset:
+
+```bash
+python scripts/generate-synthetic-earth.py --output /tmp/synthetic-earth --scenes 12
+python scripts/evaluate-synthetic-surface.py \
+  --manifest /tmp/synthetic-earth/synthetic-manifest.jsonl \
+  --output /tmp/synthetic-earth/benchmark-report.json
+```
+
+This evaluator measures only whether a simple baseline can recover the generator's
+four **surface** classes from its abstract channels. It is not a satellite sensor
+simulator, does not test underground-target observability, and cannot support a
+cavity/metal/depth claim. The validation split is reserved but this baseline does
+not tune hyperparameters, so no model-selection claim is made. Results are
+conditional on this generator and must not be presented as real-world accuracy.
