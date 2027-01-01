@@ -164,5 +164,68 @@ class HistoricalIntakeTests(unittest.TestCase):
         self.assertNotIn("unrelateddf001", queried)
 
 
+    def test_geotiff_inspection_rejects_singular_affine_transform(self):
+        import tempfile
+        import numpy as np
+        import rasterio
+        from rasterio.transform import Affine
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "singular.tif"
+            with rasterio.open(path, "w", driver="GTiff", width=20, height=20,
+                               count=1, dtype="uint8", crs="EPSG:4326",
+                               transform=Affine(0.00002, 0.00002, 31.0,
+                                                0.00002, 0.00002, 60.01)) as ds:
+                ds.write(np.ones((20, 20), dtype="uint8"), 1)
+            result = module.inspect_geotiff_metadata(path, box(30, 59, 32, 61))
+        self.assertEqual(result["reason"], "degenerate_affine_transform")
+        self.assertEqual(result["scientific_eligibility"], "blocked")
+
+    def test_geotiff_inspection_records_affine_and_correct_rotated_spacing(self):
+        import tempfile
+        import numpy as np
+        import rasterio
+        from rasterio.transform import Affine
+
+        transform = Affine(0.00002, 0.00002, 31.0,
+                           0.00002, -0.00002, 60.01)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rotated.tif"
+            with rasterio.open(path, "w", driver="GTiff", width=20, height=20,
+                               count=1, dtype="uint8", crs="EPSG:4326",
+                               transform=transform) as ds:
+                ds.write(np.ones((20, 20), dtype="uint8"), 1)
+            result = module.inspect_geotiff_metadata(path, box(30, 59, 32, 61))
+        expected = ((0.00002 * 0.5) ** 2 + 0.00002 ** 2) ** 0.5 * 111320.0
+        self.assertEqual(result["affine_transform"], {
+            "a": transform.a, "b": transform.b, "c": transform.c,
+            "d": transform.d, "e": transform.e, "f": transform.f
+        })
+        self.assertAlmostEqual(result["grid_spacing_m_approx"]["longitude_direction"],
+                               expected, places=3)
+        self.assertAlmostEqual(result["grid_spacing_m_approx"]["latitude_direction"],
+                               expected, places=3)
+        self.assertEqual(result["scientific_eligibility"],
+                         "blocked_pending_independent_geolocation_calibration_and_registration_review")
+
+    def test_geotiff_inspection_caps_pixels_before_reading_raster(self):
+        import tempfile
+        import numpy as np
+        import rasterio
+        from rasterio.transform import Affine
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "oversized.tif"
+            with rasterio.open(path, "w", driver="GTiff", width=2001, height=2000,
+                               count=1, dtype="uint8", crs="EPSG:4326",
+                               transform=Affine(0.00002, 0, 31.0, 0, -0.00002, 60.01)) as ds:
+                ds.write(np.zeros((2000, 2001), dtype="uint8"), 1)
+            result = module.inspect_geotiff_metadata(path, box(30, 59, 32, 61))
+        self.assertEqual(result["reason"], "raster_pixel_limit_exceeded")
+        self.assertEqual(result["pixel_limit"], module.MAX_INSPECTION_PIXELS)
+        self.assertGreater(result["raster_pixel_count"], result["pixel_limit"])
+        self.assertEqual(result["scientific_eligibility"], "blocked")
+
+
 if __name__ == "__main__":
     unittest.main()
