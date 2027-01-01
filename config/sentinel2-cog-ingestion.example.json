@@ -1,10 +1,10 @@
 {
-  "candidate_report": "intake/sentinel2-scene-candidates.json",
+  "candidate_report": "../data/learning/intake/sentinel2-scene-candidates.json",
   "center_wgs84": {"latitude": 0.005, "longitude": -0.995},
   "patch_width_pixels": 32,
   "patch_height_pixels": 32,
   "split_group": "replace-with-independent-site-id",
   "minimum_scenes": 3,
   "reflectance_scale_factor": 0.0001,
-  "output_dir": "samples"
+  "output_dir": "../data/learning"
 }
