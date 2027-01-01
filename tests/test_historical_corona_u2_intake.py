@@ -46,22 +46,11 @@ class HistoricalIntakeTests(unittest.TestCase):
             def get(self, *args, **kwargs):
                 return Response()
         import tempfile
-        with (
-            tempfile.TemporaryDirectory() as tmp,
-            patch.object(module, "corona_catalog", return_value=catalogue),
-            patch.object(module, "corona_layer_has_pixels",
-                         side_effect=lambda name, lon, lat, headers: (name, True, None)),
-            patch.object(module, "wcs_bounded_coverage_params",
-                         return_value={"service": "WCS", "subset": ["Lat(27,27.01)", "Long(31,31.01)"]}),
-            patch.object(module, "verified_tiff_download", side_effect=write_tiff),
-            patch.object(module, "inspect_geotiff_metadata",
-                         return_value={"status": "blocked", "scientific_eligibility": "blocked"}),
-        ):
-            result = module.run_corona(session, targets, Path(tmp))
-        files = [r["artifact_relative_path"] for r in result["downloads"]]
-        self.assertEqual(len(files), 2)
-        self.assertEqual(len(set(files)), 2)
-        self.assertTrue(all(Path(tmp, "corona", Path(f).name).exists() for f in files))
+        with tempfile.TemporaryDirectory() as tmp:
+            ok, reason = module.verified_tiff_download(Session(), "https://example.org/file",
+                                                        Path(tmp) / "bad.tif")
+        self.assertFalse(ok)
+        self.assertEqual(reason, "response_not_verified_tiff")
 
     def test_json_decode_error_is_not_reported_as_network_error(self):
         exc = module.requests.exceptions.JSONDecodeError("bad json", "{", 0)
