@@ -269,7 +269,7 @@ def validate_manifest(path):
     path = Path(path)
     if not path.exists():
         return {"status": "manifest_missing", "record_count": 0, "issues": [{"line": 0, "errors": ["manifest_file_missing"]}]}
-    records, issues = [], []
+    records, issues, split_records = [], [], []
     for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not raw.strip():
             continue
@@ -278,13 +278,17 @@ def validate_manifest(path):
         except json.JSONDecodeError as exc:
             issues.append({"line": number, "errors": ["invalid_json:" + exc.msg]})
             continue
+        if isinstance(row, dict) and isinstance(row.get("split_group"), str) and row["split_group"].strip() and row.get("split") in SPLITS:
+            split_records.append(row)
         errors = validate_record(row, path.parent)
         if errors:
             issues.append({"line": number, "errors": errors})
         else:
             records.append(row)
+    # Leakage is a manifest-level integrity issue and must still be detected
+    # when a row has an unrelated asset/metadata validation failure.
     groups = {}
-    for row in records:
+    for row in split_records:
         if row.get("split"):
             groups.setdefault(row["split_group"], set()).add(row["split"])
     for group, splits in groups.items():
