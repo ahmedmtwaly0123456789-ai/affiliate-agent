@@ -17,7 +17,11 @@ function resolveInside(root, relative) {
     throw new Error("sample_asset_path_must_be_relative");
   }
   const resolvedRoot = fs.realpathSync(root);
-  const resolved = fs.realpathSync(path.resolve(resolvedRoot, relative));
+  const lexicalPath = path.resolve(resolvedRoot, relative);
+  if (lexicalPath !== resolvedRoot && !lexicalPath.startsWith(resolvedRoot + path.sep)) {
+    throw new Error("sample_asset_path_escapes_input_directory");
+  }
+  const resolved = fs.realpathSync(lexicalPath);
   if (resolved !== resolvedRoot && !resolved.startsWith(resolvedRoot + path.sep)) {
     throw new Error("sample_asset_path_escapes_input_directory");
   }
@@ -89,17 +93,24 @@ export async function storeLearningSamples({ inputDir, databaseUrl, sqlClient = 
   if (!rows.length || rows.length > MAX_SAMPLES) throw new Error("dataset_sample_count_outside_limit");
   const sql = sqlClient || neon(databaseUrl);
   const seen = new Set();
-  let inserted = 0;
-  let alreadyPresent = 0;
+  const prepared = [];
   let totalBytes = 0;
-
   for (const row of rows) {
     if (seen.has(row.sample_id)) throw new Error("duplicate_sample_id_in_manifest");
     seen.add(row.sample_id);
     const sample = prepareLearningSample(row, root);
     totalBytes += sample.assetBytes.length;
     if (totalBytes > MAX_TOTAL_BYTES) throw new Error("dataset_total_asset_bytes_exceed_limit");
+    const manifestRecord = { ...sample.manifestRecord };
+    delete manifestRecord.asset_origin_path;
+    delete manifestRecord.metadata_origin_path;
+    sample.manifestRecord = manifestRecord;
+    prepared.push(sample);
+  }
 
+  let inserted = 0;
+  let alreadyPresent = 0;
+  for (const sample of prepared) {
     const result = await sql.query(
       `INSERT INTO satellite_research.learning_samples
         (sample_id, split_group, modality, acquisition_date, source, label,
