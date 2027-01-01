@@ -43,7 +43,39 @@ def load_insar_product(path):
     }
 
 
-def build(report, quality, insar_results=None):
+def load_insar_stack_validation(path):
+    with open(path, encoding="utf-8") as handle:
+        result = json.load(handle)
+    if not isinstance(result, dict) or result.get("method_version") != "hyp3-insar-los-stack-validation-v1":
+        raise ValueError("Unsupported InSAR LOS stack validation report: " + path)
+    if result.get("time_series_inversion_performed") is not False:
+        raise ValueError("Only validation-only InSAR stack reports are accepted: " + path)
+    if result.get("status") not in (
+        "eligible_for_context_time_series_only",
+        "eligible_for_target_and_context_time_series",
+        "not_eligible_for_time_series_inversion"
+    ):
+        raise ValueError("Invalid InSAR LOS stack validation status: " + path)
+    return {
+        "method_version": result["method_version"],
+        "status": result["status"],
+        "pair_count": result.get("pair_count"),
+        "rejected_pair_count": result.get("rejected_pair_count"),
+        "unique_acquisition_count": result.get("unique_acquisition_count"),
+        "network_connected": result.get("network_connected"),
+        "effective_resolution_m": result.get("effective_resolution_m"),
+        "target_scale_observable": result.get("target_scale_observable"),
+        "pass_direction": result.get("pass_direction"),
+        "reference_point": result.get("reference_point"),
+        "time_series_inversion_performed": False,
+        "scientific_guardrails": result.get("scientific_guardrails", []),
+        "source_file": path,
+        "evidence_vote_count": 0,
+        "interpretation": "Stack compatibility validation only; no time-series inversion or cavity/depth evidence."
+    }
+
+
+def build(report, quality, insar_results=None, insar_stack_validation=None):
     observations = []
     for period in report.get("period_results", []):
         optical = period.get("optical", {})
@@ -92,10 +124,11 @@ def build(report, quality, insar_results=None):
                 "source_uri": None
             })
     products = [load_insar_product(path) for path in (insar_results or [])]
+    stack_validation = load_insar_stack_validation(insar_stack_validation) if insar_stack_validation else None
     return {
         "aoi": report.get("aoi"),
         "observations": observations,
-        "insar_processing_products": products,
+        "insar_processing_products": products,\n        "insar_los_stack_validation": stack_validation,
         "temporal_assessment": quality,
         "deep_learning": None,
         "temporal_window_hours": 72,
@@ -113,15 +146,15 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--report",default="temporal-report.json")
     p.add_argument("--quality",default="temporal-evidence-quality.json")
-    p.add_argument("--insar-results",action="append",default=[],help="Optional completed hyp3-insar-results.json; may be repeated.")
+    p.add_argument("--insar-results",action="append",default=[],help="Optional completed hyp3-insar-results.json; may be repeated.")\n    p.add_argument("--insar-stack-validation",help="Optional validation-only report from validate-hyp3-los-stack.py.")
     p.add_argument("--output",default="multimodal-evidence-input.json")
     a=p.parse_args()
     try:
         with open(a.report,encoding="utf-8") as f: report=json.load(f)
         with open(a.quality,encoding="utf-8") as f: quality=json.load(f)
-        result=build(report,quality,a.insar_results)
+        result=build(report,quality,a.insar_results,a.insar_stack_validation)
         with open(a.output,"w",encoding="utf-8") as f: json.dump(result,f,ensure_ascii=False,indent=2,allow_nan=False); f.write("\n")
-        print(json.dumps({"ok":True,"observations":len(result["observations"]),"insar_processing_products":len(result["insar_processing_products"]),"output":a.output}))
+        print(json.dumps({"ok":True,"observations":len(result["observations"]),"insar_processing_products":len(result["insar_processing_products"]),"insar_stack_validation":bool(result["insar_los_stack_validation"]),"output":a.output}))
         return 0
     except Exception as e:
         print(json.dumps({"ok":False,"error":str(e)},ensure_ascii=False),file=sys.stderr); return 2
