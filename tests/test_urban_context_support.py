@@ -1,4 +1,5 @@
 import importlib.util, subprocess, sys, tempfile, unittest
+from affine import Affine
 from pathlib import Path
 import numpy as np, rasterio
 from rasterio.transform import from_origin
@@ -27,6 +28,10 @@ class UrbanContextSupportTests(unittest.TestCase):
     with rasterio.open(p,"w",driver="GTiff",height=2,width=2,count=1,dtype="uint8",crs="EPSG:32636",transform=tr) as ds: ds.write(np.ones((2,2),dtype="uint8"),1)
    _,_,ma=module._read_mask(a); _,_,mb=module._read_mask(b)
    with self.assertRaisesRegex(ValueError,"exactly match"): module._assert_same_grid(ma,mb,"test")
+ def test_rotated_grid_spacing_uses_both_affine_basis_vectors(self):
+  tr=Affine(0,-10,100,10,0,200)
+  result=module.summarize(np.array([[1]],bool),np.array([[0,1]],bool),{},{"transform":list(tr),"pixel_spacing_crs_units":[10,10]})
+  self.assertEqual(result["grid"]["pixel_spacing_crs_units"],[10.0,10.0])
  def test_missing_affine_rejected(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/"no_transform.tif"
