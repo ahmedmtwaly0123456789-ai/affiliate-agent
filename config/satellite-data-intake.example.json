@@ -1,0 +1,8 @@
+{
+  "bbox": [31.0000, 27.0000, 31.0100, 27.0100],
+  "start_date": "2024-01-01",
+  "end_date": "2026-12-31",
+  "max_cloud_cover_percent": 25,
+  "max_items": 100,
+  "minimum_scenes_per_tile": 3
+}
