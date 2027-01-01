@@ -16,6 +16,15 @@ history=load("historical_urban_change","historical_urban_change.py")
 sar=load("urban_sar_quality_masks","urban_sar_quality_masks.py")
 
 class UrbanResidentialModulesTests(unittest.TestCase):
+    def acquisition_metadata(self, product_id, date):
+        return {
+            "source_id": "Copernicus Data Space Catalog",
+            "product_id": product_id,
+            "acquisition_date": date,
+            "processing_baseline": "04.00",
+            "reflectance_provenance": "Sentinel-2 L2A BOA reflectance; per-band product metadata reviewed",
+        }
+
     def test_context_classes_keep_ambiguous_pixels_separate(self):
         shape=(2,3)
         bands={
@@ -43,10 +52,47 @@ class UrbanResidentialModulesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             before=Path(d)/"before.tif";after=Path(d)/"after.tif"
             self.write_raster(before,0);self.write_raster(after,.2)
-            result=history.analyze(before,after,{"B02":1,"B03":2,"B04":3,"B08":4,"B11":5})
+            result=history.analyze(
+                    before, after, {"B02":1,"B03":2,"B04":3,"B08":4,"B11":5},
+                    self.acquisition_metadata("S2_BEFORE", "2024-05-10"),
+                    self.acquisition_metadata("S2_AFTER", "2024-05-20"))
             self.assertEqual(result["module"],"historical-urban-change-v1")
             self.assertEqual(result["common_valid_pixels"],16)
             self.assertIn("surface",result["interpretation"])
+
+    def test_historical_change_requires_acquisition_and_reflectance_provenance(self):
+        with tempfile.TemporaryDirectory() as d:
+            before=Path(d)/"before.tif";after=Path(d)/"after.tif"
+            self.write_raster(before,0);self.write_raster(after,.1)
+            with self.assertRaisesRegex(ValueError, "before_metadata_must_be_object"):
+                history.analyze(before, after, {"B02":1,"B03":2,"B04":3,"B08":4,"B11":5}, None,
+                                self.acquisition_metadata("S2_AFTER", "2024-05-20"))
+            invalid=self.acquisition_metadata("S2_BEFORE", "2024-05-10")
+            invalid["reflectance_provenance"]=""
+            with self.assertRaisesRegex(ValueError, "before_metadata_missing_reflectance_provenance"):
+                history.analyze(before, after, {"B02":1,"B03":2,"B04":3,"B08":4,"B11":5}, invalid,
+                                self.acquisition_metadata("S2_AFTER", "2024-05-20"))
+
+    def test_historical_change_flags_season_mismatch_and_disables_screening(self):
+        with tempfile.TemporaryDirectory() as d:
+            before=Path(d)/"before.tif";after=Path(d)/"after.tif"
+            self.write_raster(before,0);self.write_raster(after,.1)
+            result=history.analyze(
+                before, after, {"B02":1,"B03":2,"B04":3,"B08":4,"B11":5},
+                self.acquisition_metadata("S2_BEFORE", "2024-01-10"),
+                self.acquisition_metadata("S2_AFTER", "2024-07-10"))
+            self.assertFalse(result["temporal_comparability"]["seasonally_comparable_under_configured_screen"])
+            self.assertFalse(result["change_results_usable_for_screening"])
+
+    def test_historical_change_requires_distinct_chronological_products(self):
+        with tempfile.TemporaryDirectory() as d:
+            before=Path(d)/"before.tif";after=Path(d)/"after.tif"
+            self.write_raster(before,0);self.write_raster(after,.1)
+            with self.assertRaisesRegex(ValueError, "before_and_after_product_ids_must_differ"):
+                history.analyze(
+                    before, after, {"B02":1,"B03":2,"B04":3,"B08":4,"B11":5},
+                    self.acquisition_metadata("SAME", "2024-05-10"),
+                    self.acquisition_metadata("SAME", "2024-05-20"))
 
     def test_historical_change_rejects_misaligned_rasters(self):
         with tempfile.TemporaryDirectory() as d:
@@ -55,7 +101,10 @@ class UrbanResidentialModulesTests(unittest.TestCase):
             data=np.zeros((5,4,4),dtype="float32")
             with rasterio.open(after,"w",driver="GTiff",height=4,width=4,count=5,dtype="float32",crs="EPSG:32636",transform=from_origin(300010,3500000,10,10)) as dst:dst.write(data)
             with self.assertRaises(ValueError):
-                history.analyze(before,after,{"B02":1,"B03":2,"B04":3,"B08":4,"B11":5})
+                history.analyze(
+                    before, after, {"B02":1,"B03":2,"B04":3,"B08":4,"B11":5},
+                    self.acquisition_metadata("S2_BEFORE", "2024-05-10"),
+                    self.acquisition_metadata("S2_AFTER", "2024-05-20"))
 
     def test_sar_quality_screen_does_not_emit_log_zero_warning(self):
         import warnings
