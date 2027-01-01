@@ -57,6 +57,23 @@ class UrbanResidentialModulesTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 history.analyze(before,after,{"B02":1,"B03":2,"B04":3,"B08":4,"B11":5})
 
+    def test_sar_quality_screen_does_not_emit_log_zero_warning(self):
+        import warnings
+        vv=np.array([[0.0,0.1]])
+        vh=np.array([[0.0,0.02]])
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            result=sar.assess(vv,vh)
+        self.assertEqual(len(caught),0)
+        self.assertFalse(result["valid"][0,0])
+        self.assertEqual(int(result["accepted"].sum()),1)
+
+    def test_sar_coherence_threshold_must_be_finite_and_unit_interval(self):
+        vv=np.full((1,1),0.1);vh=np.full((1,1),0.02)
+        for value in (-0.1, 1.1, float("nan")):
+            with self.assertRaisesRegex(ValueError,"coherence_min"):
+                sar.assess(vv,vh,coherence_min=value)
+
     def test_sar_mask_does_not_claim_geometry_without_inputs(self):
         vv=np.full((3,3),.1);vh=np.full((3,3),.02)
         result=sar.assess(vv,vh)
