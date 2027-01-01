@@ -136,6 +136,29 @@ class MultiAoiIntakeTests(unittest.TestCase):
             stored = json.loads((Path(tmp) / "intake-run-report.json").read_text())
             self.assertNotIn("center_wgs84", json.dumps(stored))
 
+
+    def test_incomplete_catalog_is_not_ingested_even_when_scene_count_is_sufficient(self):
+        cfg = self.config()
+        scenes = [
+            {"item_id": "a", "acquisition_date": "2026-01-01"},
+            {"item_id": "b", "acquisition_date": "2026-02-01"},
+            {"item_id": "c", "acquisition_date": "2026-03-01"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(orchestrator.DISCOVERY, "discover", return_value={
+                "status": "scene_candidates_found", "catalog_complete": False,
+                "pagination_truncated": True, "pagination_remaining": True,
+                "requested_item_limit_reached": False, "scenes": scenes,
+                "selected_mgrs_tile": "36RXX"
+            }):
+                with patch.object(orchestrator.INGESTION, "ingest") as ingest_mock:
+                    report = orchestrator.run_intake(json.dumps(cfg), tmp)
+            self.assertEqual(report["status"], "not_ready")
+            self.assertEqual(report["successful_sample_count"], 0)
+            self.assertEqual(report["results"][0]["status"], "catalog_incomplete")
+            self.assertTrue(report["results"][0]["pagination_truncated"])
+            ingest_mock.assert_not_called()
+
     def test_multiple_patches_from_one_site_keep_one_geographic_group(self):
         cfg = self.config()
         cfg["sites"][0]["patch_centers"] = [
@@ -148,7 +171,7 @@ class MultiAoiIntakeTests(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory() as tmp:
             with patch.object(orchestrator.DISCOVERY, "discover", return_value={
-                "status": "scene_candidates_found", "scenes": scenes, "selected_mgrs_tile": "36RXX"
+                "status": "scene_candidates_found", "catalog_complete": True, "scenes": scenes, "selected_mgrs_tile": "36RXX"
             }):
                 with patch.object(orchestrator.INGESTION, "ingest",
                                   side_effect=lambda path: {"status": "sample_ingested",
