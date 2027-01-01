@@ -109,7 +109,7 @@ def signed_href(href, token):
             or parts.query or parts.fragment or not parts.path.startswith("/sentinel2-l2/")):
         raise ValueError("asset_href_must_be_unsigned_sentinel2_blob_url")
     if (not isinstance(token, str) or not token.strip()
-            or any(char in token for char in "\\r\\n?#")):
+            or any(char in token for char in "\r\n?#")):
         raise ValueError("planetary_computer_token_invalid")
     return urlunsplit((parts.scheme, parts.netloc, parts.path, token.strip().lstrip("?"), ""))
 
