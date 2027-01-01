@@ -62,6 +62,8 @@ def load_config(path):
     for key in ("max_out_of_range_fraction", "minimum_valid_pixel_fraction"):
         if not 0.0 <= quality_values[key] <= 1.0:
             raise ValueError("quality_" + key + "_must_be_0_to_1")
+        if key == "minimum_valid_pixel_fraction" and quality_values[key] == 0.0:
+            raise ValueError("quality_minimum_valid_pixel_fraction_must_be_positive")
     group = cfg.get("split_group")
     if not isinstance(group, str) or not group.strip():
         raise ValueError("split_group_required_and_must_be_nonempty")
@@ -168,7 +170,7 @@ def validate_reflectance_quality(cube, valid_mask, cfg):
     min_valid_fraction = float(cfg.get("minimum_valid_pixel_fraction", 0.25))
     if not all(math.isfinite(x) for x in (lower, upper, max_bad_fraction, min_valid_fraction)):
         raise ValueError("quality_thresholds_must_be_finite")
-    if lower >= upper or not 0 <= max_bad_fraction <= 1 or not 0 <= min_valid_fraction <= 1:
+    if lower >= upper or not 0 <= max_bad_fraction <= 1 or not 0 < min_valid_fraction <= 1:
         raise ValueError("quality_thresholds_invalid")
     height, width = mask.shape[1:]
     reports = []
@@ -409,6 +411,7 @@ SAFE_VALIDATION_CODES = {
     "quality_tensor_and_mask_shapes_incompatible",
     "quality_thresholds_must_be_finite",
     "quality_thresholds_invalid",
+    "quality_minimum_valid_pixel_fraction_must_be_positive",
 }
 
 
