@@ -117,8 +117,20 @@ def validate_sentinel2_metadata(row, base_dir):
                         errors.append("sentinel2_calibration_non_finite_" + band + "_" + field)
                     elif (field == "scale" and not 0 < value <= 1) or (field == "offset" and not -1 <= value <= 1):
                         errors.append("sentinel2_calibration_outside_plausible_range_" + band + "_" + field)
-                for source_key in ("scale_source", "offset_source"):
-                    if item.get(source_key) not in {"stac_raster_bands", "explicit_config_fallback"}:
+                allowed_sources = {
+                    "scale_source": {
+                        "stac_raster_bands",
+                        "product_metadata_boa_quantification",
+                        "explicit_config_fallback",
+                    },
+                    "offset_source": {
+                        "stac_raster_bands",
+                        "product_metadata_boa_add_offset",
+                        "explicit_config_fallback",
+                    },
+                }
+                for source_key, allowed in allowed_sources.items():
+                    if item.get(source_key) not in allowed:
                         errors.append("sentinel2_calibration_provenance_missing_" + band)
         try:
             valid_fraction = float(report["valid_pixel_fraction_of_patch"])
