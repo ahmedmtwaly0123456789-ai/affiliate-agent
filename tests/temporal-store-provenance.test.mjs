@@ -55,7 +55,7 @@ test("multimodal ledger persistence writes the complete payload and correct idem
   });
   assert.equal(sql.calls.length, 1);
   const { statement, values } = sql.calls[0];
-  assert.match(statement, /INSERT INTO satellite_research\\.observations/);
+  assert.match(statement, /INSERT INTO satellite_research\.observations/);
   assert.equal(values[0], 17);
   assert.equal(values[1], "multimodal_surface_evidence_ledger");
   assert.deepEqual(JSON.parse(values[2]), ledgerFixture);
