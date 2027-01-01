@@ -103,6 +103,20 @@ def parse_config(raw):
         raise ValueError("invalid_cloud_cover_limit")
     if not 1 <= max_items <= 100:
         raise ValueError("max_items_per_site_must_be_1_to_100")
+    for key, default in (("reflectance_min_value", -0.2), ("reflectance_max_value", 1.6),
+                         ("max_out_of_range_fraction", 0.05), ("minimum_valid_pixel_fraction", 0.25)):
+        try:
+            value = float(config.get(key, default))
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("quality_" + key + "_must_be_numeric")
+        if not math.isfinite(value):
+            raise ValueError("quality_" + key + "_must_be_finite")
+        config[key] = value
+    if config["reflectance_min_value"] >= config["reflectance_max_value"]:
+        raise ValueError("quality_reflectance_bounds_invalid")
+    for key in ("max_out_of_range_fraction", "minimum_valid_pixel_fraction"):
+        if not 0 <= config[key] <= 1:
+            raise ValueError("quality_" + key + "_must_be_0_to_1")
     for key in ("reflectance_scale_factor", "reflectance_offset"):
         if key in config:
             try:
@@ -173,7 +187,9 @@ def run_intake(raw_config, output_dir):
                     "split_group": group, "minimum_scenes": min_scenes,
                     "output_dir": str(output),
                 }
-                for calibration_key in ("reflectance_scale_factor", "reflectance_offset"):
+                for calibration_key in ("reflectance_scale_factor", "reflectance_offset",
+                                        "reflectance_min_value", "reflectance_max_value",
+                                        "max_out_of_range_fraction", "minimum_valid_pixel_fraction"):
                     if calibration_key in config:
                         ingestion_config[calibration_key] = float(config[calibration_key])
                 ingestion_path = Path(tmp) / ("ingestion-" + str(center_index) + ".json")
