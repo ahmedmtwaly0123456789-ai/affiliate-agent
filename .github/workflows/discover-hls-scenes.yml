@@ -2,14 +2,6 @@ name: Discover NASA HLS scenes for Prithvi
 on:
   workflow_dispatch:
     inputs:
-      center_lat:
-        description: "Study-area centre latitude (WGS84)"
-        required: true
-        type: string
-      center_lon:
-        description: "Study-area centre longitude (WGS84)"
-        required: true
-        type: string
       start_date:
         description: "Start date YYYY-MM-DD"
         required: true
@@ -34,12 +26,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Validate private AOI secrets
+        env:
+          CENTER_LAT: ${{ secrets.SATELLITE_AOI_CENTER_LAT }}
+          CENTER_LON: ${{ secrets.SATELLITE_AOI_CENTER_LON }}
+        run: test -n "$CENTER_LAT" && test -n "$CENTER_LON"
       - name: Discover HLS scenes
         run: |
-          python scripts/discover-hls-aoi.py --center-lat "${{ inputs.center_lat }}" --center-lon "${{ inputs.center_lon }}" --start-date "${{ inputs.start_date }}" --end-date "${{ inputs.end_date }}" --context-side-meters "${{ inputs.context_side_meters }}" --output hls-catalog.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: nasa-hls-catalog-discovery
-          path: hls-catalog.json
-          if-no-files-found: ignore
+          python scripts/discover-hls-aoi.py --center-lat "${{ secrets.SATELLITE_AOI_CENTER_LAT }}" --center-lon "${{ secrets.SATELLITE_AOI_CENTER_LON }}" --start-date "${{ inputs.start_date }}" --end-date "${{ inputs.end_date }}" --context-side-meters "${{ inputs.context_side_meters }}" --output hls-catalog.json
