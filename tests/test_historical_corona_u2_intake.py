@@ -102,11 +102,74 @@ class HistoricalIntakeTests(unittest.TestCase):
             result = module.inspect_geotiff_metadata(path, target)
         self.assertEqual(result["status"], "metadata_present_accuracy_unverified")
         self.assertEqual(result["crs"], "EPSG:4326")
-        self.assertGreaterEqual(result["target_non_nodata_grid_centres"], 9)
+        self.assertEqual(result["target_grid_pixel_centres"], 36)
+        self.assertEqual(result["target_non_nodata_grid_centres"], 36)
+        self.assertEqual(set(result["affine_transform"]), {"a", "b", "c", "d", "e", "f"})
         self.assertFalse(result["native_resolution_verified"])
         self.assertFalse(result["positional_accuracy_verified"])
         self.assertEqual(result["scientific_eligibility"],
                          "blocked_pending_independent_geolocation_calibration_and_registration_review")
+
+
+    def test_geotiff_metadata_blocks_missing_and_singular_affines_but_accepts_rotated(self):
+        import tempfile
+        import numpy as np
+        import rasterio
+        from rasterio.transform import Affine
+        with tempfile.TemporaryDirectory() as tmp:
+            target = box(30, 26, 32, 28)
+            missing = Path(tmp) / "missing.tif"
+            with rasterio.open(missing, "w", driver="GTiff", width=10, height=10, count=1,
+                               dtype="uint8", crs="EPSG:4326") as ds:
+                ds.write(np.ones((10, 10), dtype="uint8"), 1)
+            singular = Path(tmp) / "singular.tif"
+            with rasterio.open(singular, "w", driver="GTiff", width=10, height=10, count=1,
+                               dtype="uint8", crs="EPSG:4326",
+                               transform=Affine(0.00002, 0.00002, 30, 0.00002, 0.00002, 27)) as ds:
+                ds.write(np.ones((10, 10), dtype="uint8"), 1)
+            rotated = Path(tmp) / "rotated.tif"
+            with rasterio.open(rotated, "w", driver="GTiff", width=10, height=10, count=1,
+                               dtype="uint8", crs="EPSG:4326",
+                               transform=Affine(0, -0.00002, 31, 0.00002, 0, 27)) as ds:
+                ds.write(np.ones((10, 10), dtype="uint8"), 1)
+            self.assertEqual(module.inspect_geotiff_metadata(missing, target)["reason"],
+                             "missing_affine_georeferencing")
+            self.assertEqual(module.inspect_geotiff_metadata(singular, target)["reason"],
+                             "degenerate_affine_transform")
+            rotated_result = module.inspect_geotiff_metadata(rotated, target)
+            self.assertEqual(rotated_result["status"], "metadata_present_accuracy_unverified")
+            self.assertFalse(rotated_result["positional_accuracy_verified"])
+
+    def test_shared_corona_frame_keeps_distinct_target_subset_files(self):
+        from unittest.mock import patch
+        import tempfile
+        import requests
+        raw = json.dumps({"sites": [{"patch_centers": [
+            {"latitude": 27.0, "longitude": 31.0},
+            {"latitude": 27.002, "longitude": 31.002}],
+            "target_width_m": 10, "target_height_m": 10}]})
+        targets = module.targets_from_secret(raw)
+        catalogue = [("1046-1015Fore", (30.0, 26.0, 32.0, 28.0)),
+                     ("1046-1015df015", (30.0, 26.0, 32.0, 28.0))]
+        def write_tiff(session, url, path):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"II*\\x00fixture")
+            return True, {"bytes": 11, "sha256": "fixture"}
+        session = requests.Session()
+        with tempfile.TemporaryDirectory() as tmp, \\
+             patch.object(module, "corona_catalog", return_value=catalogue), \\
+             patch.object(module, "corona_layer_has_pixels",
+                          side_effect=lambda name, lon, lat, headers: (name, True, None)), \\
+             patch.object(module, "wcs_bounded_coverage_params",
+                          return_value={"service": "WCS", "subset": ["Lat(27,27.01)", "Long(31,31.01)"]}), \\
+             patch.object(module, "verified_tiff_download", side_effect=write_tiff), \\
+             patch.object(module, "inspect_geotiff_metadata",
+                          return_value={"status": "blocked", "scientific_eligibility": "blocked"}):
+            result = module.run_corona(session, targets, Path(tmp))
+        files = [r["artifact_relative_path"] for r in result["downloads"]]
+        self.assertEqual(len(files), 2)
+        self.assertEqual(len(set(files)), 2)
+        self.assertTrue(all(Path(tmp, "corona", Path(f).name).exists() for f in files))
 
     def test_json_decode_error_is_not_reported_as_network_error(self):
         exc = module.requests.exceptions.JSONDecodeError("bad json", "{", 0)
