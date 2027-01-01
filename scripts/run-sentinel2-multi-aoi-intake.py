@@ -117,6 +117,8 @@ def parse_config(raw):
     for key in ("max_out_of_range_fraction", "minimum_valid_pixel_fraction"):
         if not 0 <= config[key] <= 1:
             raise ValueError("quality_" + key + "_must_be_0_to_1")
+        if key == "minimum_valid_pixel_fraction" and config[key] == 0:
+            raise ValueError("quality_minimum_valid_pixel_fraction_must_be_positive")
     for key in ("reflectance_scale_factor", "reflectance_offset"):
         if key in config:
             try:
