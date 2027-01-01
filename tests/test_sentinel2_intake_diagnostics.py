@@ -113,6 +113,37 @@ class Sentinel2IntakeDiagnosticsTests(unittest.TestCase):
         self.assertIs(captured["token_session"], fake_session)
         self.assertIs(captured["metadata_session"], fake_session)
 
+    def test_target_footprint_counts_native_pixel_centres_inside_polygon(self):
+        mask = __import__("numpy").ones((2, 4, 4), dtype=bool)
+        corners = [[0, 0], [3, 0], [3, 3], [0, 3]]
+        self.assertEqual(
+            intake.INGESTION.count_valid_pixels_inside_target(mask, corners),
+            [9, 9],
+        )
+
+    def test_target_footprint_rejects_fewer_than_nine_valid_native_pixels(self):
+        np = __import__("numpy")
+        mask = np.ones((2, 4, 4), dtype=bool)
+        mask[:, 0, 0] = False
+        corners = [[0, 0], [3, 0], [3, 3], [0, 3]]
+        self.assertEqual(
+            intake.INGESTION.count_valid_pixels_inside_target(mask, corners),
+            [8, 8],
+        )
+        with self.assertRaisesRegex(
+            ValueError, "target_footprint_has_fewer_than_9_valid_native_pixels"
+        ):
+            intake.INGESTION.enforce_minimum_target_pixels(mask, corners, 9)
+
+    def test_target_footprint_does_not_count_context_pixels_outside_target(self):
+        np = __import__("numpy")
+        mask = np.ones((1, 5, 5), dtype=bool)
+        corners = [[1, 1], [3, 1], [3, 3], [1, 3]]
+        self.assertEqual(
+            intake.INGESTION.count_valid_pixels_inside_target(mask, corners),
+            [4],
+        )
+
     def test_catalogue_item_limit_allows_2000(self):
         config = {
             "max_items_per_site": 2000,
