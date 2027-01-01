@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors. Added a dedicated 2027 urban/residential evidence review covering Giza, the Egyptian Delta, Buto, residential tunnel PS-InSAR, and karst DInSAR; all surface-deformation and archaeological proxy evidence is explicitly not a deep-cavity label. Expanded with additional 2023–2024 residential/urban collapse, East Cairo and Port Said InSAR, urban SAR geometry/layover, WorldView-3 Egyptian archaeology and Greater Cairo thermal-confounder studies. These additions remain surface, archaeological-proxy or methodological evidence and do not validate satellite-only deep-cavity detection.",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors. Added a dedicated 2027 urban/residential evidence review covering Giza, the Egyptian Delta, Buto, residential tunnel PS-InSAR, and karst DInSAR; all surface-deformation and archaeological proxy evidence is explicitly not a deep-cavity label. Expanded with additional 2023–2024 residential/urban collapse, East Cairo and Port Said InSAR, urban SAR geometry/layover, WorldView-3 Egyptian archaeology and Greater Cairo thermal-confounder studies. These additions remain surface, archaeological-proxy or methodological evidence and do not validate satellite-only deep-cavity detection. Additional urban evidence tranche added 2027-01-01: downtown excavation multi-platform InSAR (spaceborne plus airborne, explicitly mixed), multi-decadal urban PS-InSAR and vulnerability integration in Rome/Bologna/Florence, and high-resolution InSAR building-layover geometry. These are urban surface-deformation/context and above-ground confounder references, not direct underground-cavity evidence.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -4452,6 +4452,182 @@
       "retrieved_full_text_into_repo": false,
       "citation_required": true,
       "operational_satellite_evidence": false
+    },
+    {
+      "id": "wnuk-2021-los-angeles-multiplatform-urban-excavation-insar",
+      "year": 2021,
+      "title": "Mapping Urban Excavation Induced Deformation in 3D via Multiplatform InSAR Time-Series",
+      "authors": [
+        "Kendall Wnuk",
+        "Wendy Zhou",
+        "Marte Gutierrez"
+      ],
+      "doi": "10.3390/rs13234748",
+      "platform": "mixed spaceborne and airborne SAR with ground-based settlement validation",
+      "sensor": "Sentinel-1 C-band; COSMO-SkyMed X-band; UAVSAR L-band (airborne); ground settlement points and GPS for validation",
+      "region": "Downtown Los Angeles, California, USA",
+      "target": "Surface deformation induced by subway station and rail crossover cavern excavation",
+      "evidence_class": "measured",
+      "result": "A multi-platform InSAR time-series combined C-, X- and L-band observations from different viewing geometries to estimate three-dimensional surface displacement above an urban excavation. The study reports maximum vertical and horizontal components of about 2.5 cm and 1.7 cm, respectively, and compares satellite/airborne estimates with ground settlement observations.",
+      "limitations": [
+        "Not a natural cavity discovery study; the excavation and its geometry were already known",
+        "Ground settlement points and GPS were used for validation and attribution, not as satellite-only inputs",
+        "UAVSAR is airborne and must not be described as a satellite sensor",
+        "Observed deformation is a surface response and does not establish that an unknown void can be detected or its depth inferred",
+        "Study deformation footprint was spatially much larger than the project's 100 m² target"
+      ],
+      "integration_tags": [
+        "urban",
+        "downtown",
+        "multiplatform_insar",
+        "sentinel1",
+        "cosmo_skymed",
+        "uavsar_airborne",
+        "viewing_geometry",
+        "3d_surface_deformation",
+        "tunnel_excavation",
+        "validation_separation"
+      ],
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs13234748",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "operational_satellite_evidence": false,
+      "use_in_system": [
+        "Use as a design reference for combining ascending/descending or otherwise complementary LOS geometries and keeping airborne versus spaceborne sources explicit",
+        "Use its known excavation chronology and independent settlement comparison as a validation-pattern reference only",
+        "Do not transfer its displacement magnitudes or 3D reconstruction performance to a 10×10 m unknown target"
+      ],
+      "abstract_summary": "Downtown Los Angeles subway excavation case combining Sentinel-1, COSMO-SkyMed and airborne UAVSAR time series to resolve surface displacement components, compared with ground settlement measurements. It demonstrates monitoring of a known urban excavation, not detection of an unknown deep cavity.",
+      "methodology": [
+        "Combined C-band Sentinel-1, X-band COSMO-SkyMed and airborne L-band UAVSAR InSAR time series with different LOS geometries",
+        "Used a Minimum-Acceleration approach to estimate 3D displacement components",
+        "Compared InSAR-derived displacement against ground surface settlement points and GPS context"
+      ],
+      "key_findings": [
+        "Complementary viewing geometries help constrain displacement components beyond a single LOS observation",
+        "Urban InSAR point density and cross-sensor overlap remain practical constraints",
+        "Ground reference measurements are needed to evaluate accuracy and attribute deformation"
+      ]
+    },
+    {
+      "id": "lenardon-2024-italian-cities-urban-vulnerability-psinsar",
+      "year": 2024,
+      "title": "Multi-Decadal Land Subsidence Risk Assessment at Major Italian Cities by Integrating PSInSAR with Urban Vulnerability",
+      "authors": [
+        "Michelle Lenardón Sánchez",
+        "Celina Anael Farías",
+        "Francesca Cigna"
+      ],
+      "doi": "10.3390/land13122103",
+      "platform": "spaceborne satellite multi-mission PS-InSAR with urban land-use/population context",
+      "sensor": "ERS-1/2; ENVISAT; COSMO-SkyMed; Sentinel-1 / EGMS; Copernicus Urban Atlas",
+      "region": "Rome, Bologna and Florence, Italy",
+      "target": "Long-term urban land subsidence and exposure/vulnerability of infrastructure",
+      "evidence_class": "measured",
+      "result": "Integrated multi-decadal PS-InSAR displacement histories with Urban Atlas land-use classes and population/infrastructure vulnerability indicators. It used ascending and descending Sentinel-1 geometry and historical SAR missions to characterize city-scale subsidence-related risk.",
+      "limitations": [
+        "Maps land subsidence and infrastructure risk, not underground cavities or their depth",
+        "Analysis uses city and urban-block scales; it does not establish performance for a 100 m² AOI",
+        "Urban Atlas minimum mapping units and the study's 50 m analysis grid are too coarse for the target footprint",
+        "Building-level structural attributes such as foundation type, height and maintenance status were incomplete",
+        "Groundwater, lithology, construction and natural processes can all cause subsidence; causal attribution requires contextual evidence"
+      ],
+      "integration_tags": [
+        "urban",
+        "rome",
+        "bologna",
+        "florence",
+        "ps_insar",
+        "sentinel1",
+        "ascending_descending",
+        "urban_atlas",
+        "land_use",
+        "population_exposure",
+        "infrastructure_vulnerability",
+        "multi_decadal"
+      ],
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/land13122103",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "operational_satellite_evidence": true,
+      "use_in_system": [
+        "Use as the principal reference for separating deformation hazard from exposure and vulnerability in urban reporting",
+        "Add urban land-use, population exposure and infrastructure-context layers at their actual source scales",
+        "Keep coarse city-risk products out of the 100 m² target-level evidence score",
+        "Add explicit scale-mismatch warnings and missing-building-attribute flags"
+      ],
+      "abstract_summary": "Three Italian cities were assessed by integrating multi-mission PS-InSAR displacement with Copernicus Urban Atlas land use and population/infrastructure vulnerability. This supports urban context and risk interpretation, not cavity detection.",
+      "methodology": [
+        "Combined historical ERS-1/2, ENVISAT, COSMO-SkyMed and Sentinel-1/EGMS PS-InSAR datasets over approximately 30 years",
+        "Compared ascending and descending Sentinel-1 geometry",
+        "Integrated Urban Atlas land-use classes and population/exposure-vulnerability indicators",
+        "Calculated angular distortion as a structural-hazard indicator"
+      ],
+      "key_findings": [
+        "Urban deformation must be interpreted with land use, infrastructure exposure and vulnerability context",
+        "Angular distortion provides a different structural-risk descriptor from simple mean displacement",
+        "The authors explicitly identify limitations from coarse 50 m grid and incomplete building attributes"
+      ]
+    },
+    {
+      "id": "dubois-2016-insar-urban-building-layover-phase",
+      "year": 2016,
+      "title": "Building Detection and Building Parameter Retrieval in InSAR Phase Images",
+      "authors": [
+        "Clémence Dubois",
+        "Antje Thiele",
+        "Stefan Hinz"
+      ],
+      "doi": "10.1016/j.isprsjprs.2016.02.009",
+      "platform": "spaceborne very-high-resolution SAR/InSAR",
+      "sensor": "High-resolution TerraSAR-X/TanDEM-X/COSMO-SkyMed-class SAR data and InSAR phase",
+      "region": "Urban built-up test datasets; isolated medium- to high-rise rectangular buildings",
+      "target": "Building layover and above-ground building geometry",
+      "evidence_class": "measured",
+      "result": "The study used InSAR phase geometry and complementary detectors to identify building layover segments and infer facade/building parameters. Reported completeness and correctness were approximately 70% and 90% for the tested datasets, with parameter accuracy dependent on the considered building forms.",
+      "limitations": [
+        "Targets are above-ground buildings, not subsurface objects",
+        "Performance applies to selected isolated medium/high-rise flat-roof rectangular buildings, not all dense residential morphology",
+        "Layover, double-bounce and shadow depend on incidence geometry, building material and surroundings",
+        "Reported building extraction accuracy must not be transferred to underground-target detection"
+      ],
+      "integration_tags": [
+        "urban",
+        "sar_geometry",
+        "layover",
+        "shadow",
+        "double_bounce",
+        "building_footprint",
+        "insar_phase",
+        "quality_mask",
+        "above_ground_confounder"
+      ],
+      "full_text_status": "publisher_abstract_and_metadata",
+      "full_text_url": "https://doi.org/10.1016/j.isprsjprs.2016.02.009",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "operational_satellite_evidence": true,
+      "use_in_system": [
+        "Use to justify explicit urban SAR layover/shadow/double-bounce masks and building-footprint context",
+        "Treat layover and strong building scattering as observability/contamination metadata, not evidence for a buried target",
+        "Do not interpret building-oriented TomoSAR or InSAR geometry as subsurface tomography"
+      ],
+      "abstract_summary": "High-resolution InSAR phase imagery can help identify building layover and derive selected building parameters, but urban scattering geometry creates confounding patterns. The method concerns above-ground buildings.",
+      "methodology": [
+        "Detected and segmented building layover in InSAR phase images using two complementary detectors",
+        "Combined detector outputs to create building hypotheses",
+        "Estimated building facade geometry and parameters for selected rectangular buildings"
+      ],
+      "key_findings": [
+        "Urban SAR geometry can generate layover, double-bounce and shadow that contaminate pixel interpretation",
+        "Phase-based geometry can help characterize above-ground building scattering",
+        "Urban building-scattering masks are essential before interpreting unusual SAR responses"
+      ]
     }
   ],
   "knowledge_policy": {
