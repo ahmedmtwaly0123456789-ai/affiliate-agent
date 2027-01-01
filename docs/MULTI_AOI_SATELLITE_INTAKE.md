@@ -72,11 +72,27 @@ secrets:
 - `SATELLITE_AOI_CENTER_LON`
 
 Set both under **Settings → Secrets and variables → Actions → New repository secret**.
-The workflows fail closed when either secret is missing. Do not put coordinates in workflow
-inputs, commit them to configuration files, or upload georeferenced rasters/metadata as
-public artifacts. Results continue through the configured database persistence steps; no
-public artifact is created by these AOI workflows.
+The catalog, single-period, multi-temporal, HLS discovery and Prithvi workflows fail closed
+when either centre secret is missing. The HyP3 result workflow can additionally read optional
+`SATELLITE_AOI_TARGET_BBOX` and `SATELLITE_AOI_CONTEXT_BBOX` secrets.
 
-The standalone `fetch-sentinel2-aoi` workflow was removed because it accepted coordinates
-as public dispatch inputs and uploaded georeferenced imagery and metadata. Its Python
-acquisition script remains available to the protected pipeline.
+Do not put coordinates or bounding boxes in workflow inputs, commit them to configuration
+files, or upload georeferenced rasters/metadata as public artifacts. The catalog, single-period
+and multi-temporal workflows persist their configured observations through the database
+steps. HLS, Prithvi and HyP3 workflow outputs are intentionally not uploaded as artifacts;
+they remain on the ephemeral runner until a private persistence destination is implemented.
+
+The standalone `fetch-sentinel2-aoi` workflow and generic `analyze-optical-raster` workflow
+were removed because they accepted precise AOI/raster details through public dispatch inputs
+and uploaded derived geospatial outputs. Their underlying analysis/acquisition scripts remain
+available to protected pipelines.
+
+
+### Additional private secrets for optional workflows
+
+- `SATELLITE_AOI_TARGET_BBOX`: optional WGS84 target bounds as `west,south,east,north`.
+- `SATELLITE_AOI_CONTEXT_BBOX`: optional WGS84 context bounds as `west,south,east,north`.
+
+The HLS and Prithvi workflows use the centre secrets above. The HyP3 workflow uses the two
+optional bbox secrets only when fetching a completed result. Do not place a job-specific
+bbox in the public `workflow_dispatch` form.
