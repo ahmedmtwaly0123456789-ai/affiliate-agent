@@ -85,6 +85,56 @@ class LearningFoundationTests(unittest.TestCase):
         errors = result["issues"][0]["errors"]
         self.assertIn("sentinel2_reflectance_quality_not_passed", errors)
 
+    def test_sentinel2_rejects_zero_minimum_valid_fraction(self):
+        row = self.row("a", "site-a")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sample.npz").touch()
+            calibration = {band: {"scale": 0.0001, "offset": 0.0,
+                                  "scale_source": "stac_raster_bands",
+                                  "offset_source": "stac_raster_bands"}
+                           for band in ("B02", "B03", "B04", "B08")}
+            band_stats = {band: {"out_of_range_pixel_count": 0,
+                                 "out_of_range_fraction_of_pre_quality_valid_pixels": 0.0,
+                                 "percentiles": {"p02": 0.1, "p50": 0.2, "p98": 0.3},
+                                 "minimum": 0.05, "maximum": 0.4}
+                          for band in ("B02", "B03", "B04", "B08")}
+            metadata = {"sample_id": "a", "scenes": [{"reflectance_calibration_by_band": calibration}],
+                        "reflectance_quality_control": {"status": "passed", "reflectance_bounds": [-0.2, 1.6],
+                        "maximum_out_of_range_fraction_per_band": 0.05,
+                        "minimum_valid_pixel_fraction_per_acquisition": 0.0,
+                        "scene_reports": [{"valid_pixel_fraction_of_patch": 1.0, "bands": band_stats}]}}
+            (root / row["metadata_path"]).write_text(json.dumps(metadata), encoding="utf-8")
+            manifest = root / "manifest.jsonl"
+            manifest.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+            result = validator.validate_manifest(manifest)
+        self.assertIn("sentinel2_quality_thresholds_invalid", result["issues"][0]["errors"])
+
+    def test_sentinel2_rejects_implausible_calibration_scale(self):
+        row = self.row("a", "site-a")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sample.npz").touch()
+            calibration = {band: {"scale": 0.0 if band == "B02" else 0.0001, "offset": 0.0,
+                                  "scale_source": "stac_raster_bands",
+                                  "offset_source": "stac_raster_bands"}
+                           for band in ("B02", "B03", "B04", "B08")}
+            band_stats = {band: {"out_of_range_pixel_count": 0,
+                                 "out_of_range_fraction_of_pre_quality_valid_pixels": 0.0,
+                                 "percentiles": {"p02": 0.1, "p50": 0.2, "p98": 0.3},
+                                 "minimum": 0.05, "maximum": 0.4}
+                          for band in ("B02", "B03", "B04", "B08")}
+            metadata = {"sample_id": "a", "scenes": [{"reflectance_calibration_by_band": calibration}],
+                        "reflectance_quality_control": {"status": "passed", "reflectance_bounds": [-0.2, 1.6],
+                        "maximum_out_of_range_fraction_per_band": 0.05,
+                        "minimum_valid_pixel_fraction_per_acquisition": 0.25,
+                        "scene_reports": [{"valid_pixel_fraction_of_patch": 1.0, "bands": band_stats}]}}
+            (root / row["metadata_path"]).write_text(json.dumps(metadata), encoding="utf-8")
+            manifest = root / "manifest.jsonl"
+            manifest.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+            result = validator.validate_manifest(manifest)
+        self.assertIn("sentinel2_calibration_outside_plausible_range_B02_scale", result["issues"][0]["errors"])
+
     def test_sentinel2_rejects_missing_calibration_provenance(self):
         row = self.row("a", "site-a")
         with tempfile.TemporaryDirectory() as tmp:
