@@ -30,6 +30,33 @@ INGESTION = load_module("sentinel2_ingestion", "ingest-sentinel2-cog-windows.py"
 GROUP_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
+
+def safe_discovery_error_code(exc):
+    """Expose bounded diagnostics without leaking request URLs or private configuration."""
+    if isinstance(exc, DISCOVERY.requests.RequestException):
+        return "catalogue_request_error"
+    if isinstance(exc, json.JSONDecodeError):
+        return "catalogue_json_response_invalid"
+    if isinstance(exc, ValueError):
+        message = str(exc)
+        allowed = {
+            "stac_redirects_are_not_followed",
+            "stac_response_missing_feature_collection",
+            "unsupported_stac_pagination_method",
+            "invalid_stac_pagination_port",
+            "stac_pagination_link_must_use_official_https_host",
+            "bbox_must_be_[west,south,east,north]",
+            "bbox_coordinates_must_be_finite",
+            "invalid_wgs84_bbox",
+            "start_date_must_not_follow_end_date",
+            "max_cloud_cover_percent_must_be_between_0_and_100",
+            "max_items_must_be_between_1_and_500",
+            "minimum_scenes_per_tile_must_be_between_1_and_50",
+        }
+        return message if message in allowed else "catalogue_validation_error"
+    return "catalogue_unexpected_error"
+
+
 def parse_config(raw):
     if not isinstance(raw, str) or not raw.strip():
         raise ValueError("SATELLITE_AOI_CONFIG_JSON_secret_missing")
@@ -171,8 +198,11 @@ def run_intake(raw_config, output_dir):
         group_hash = hashlib.sha256(group.encode("utf-8")).hexdigest()[:12]
         start = date.fromisoformat(site["start_date"]).isoformat()
         end = effective_date(site.get("end_date", "today"))
+        centers = site.get("patch_centers") or [site.get("center_wgs84")]
+        requested_patch_count = len(centers)
         if start > end:
-            results.append({"split_group": group, "status": "skipped", "reason": "start_date_after_end_date"})
+            results.append({"split_group": group, "status": "skipped", "reason": "start_date_after_end_date",
+                            "requested_patch_count": requested_patch_count, "sample_count": 0})
             continue
         discovery_config = {
             "bbox": site["bbox"], "start_date": start, "end_date": end,
@@ -187,7 +217,9 @@ def run_intake(raw_config, output_dir):
                 discovered = DISCOVERY.discover(discovery_path, candidate_path)
             except Exception as exc:
                 results.append({"split_group": group, "status": "discovery_failed",
-                                "error_type": type(exc).__name__, "sample_count": 0})
+                                "error_type": type(exc).__name__,
+                                "error_code": safe_discovery_error_code(exc),
+                                "requested_patch_count": requested_patch_count, "sample_count": 0})
                 continue
             scenes = discovered.get("scenes", [])
             if discovered.get("catalog_complete") is not True:
@@ -199,19 +231,19 @@ def run_intake(raw_config, output_dir):
                     "pagination_remaining": bool(discovered.get("pagination_remaining")),
                     "requested_item_limit_reached": bool(discovered.get("requested_item_limit_reached")),
                     "sample_count": 0,
+                    "requested_patch_count": requested_patch_count,
                 })
                 continue
             if len(scenes) < min_scenes:
                 results.append({"split_group": group, "status": "insufficient_scenes",
                                 "scene_count": len(scenes), "minimum_required": min_scenes,
-                                "sample_count": 0})
+                                "requested_patch_count": requested_patch_count, "sample_count": 0})
                 continue
             # Keep the newest bounded set; discovery output is chronological.
             discovered["scenes"] = scenes[-max_scenes:]
             discovered["selected_scene_count"] = len(discovered["scenes"])
             candidate_path.write_text(json.dumps(discovered, indent=2, ensure_ascii=False) + "\n",
                                       encoding="utf-8")
-            centers = site.get("patch_centers") or [site["center_wgs84"]]
             sample_results = []
             for center_index, center in enumerate(centers):
                 ingestion_config = {
@@ -238,7 +270,8 @@ def run_intake(raw_config, output_dir):
                                            "scene_count": ingested.get("scene_count")})
                 except Exception as exc:
                     sample_results.append({"status": "ingestion_failed",
-                                           "error_type": type(exc).__name__})
+                                           "error_type": type(exc).__name__,
+                                           "error_code": INGESTION.safe_error_code(exc)})
             success_count = sum(x["status"] in {"sample_ingested", "already_ingested"} for x in sample_results)
             results.append({
                 "split_group": group,
@@ -298,7 +331,7 @@ def main():
         report = run_intake(raw_config, args.output_dir)
         print(json.dumps({k: report[k] for k in (
             "status", "site_count", "successful_sample_count", "independent_group_count",
-            "total_patch_count_requested", "coordinates_written_to_log"
+            "total_patch_count_requested", "coordinates_written_to_log", "results"
         )}, ensure_ascii=False))
         return 0 if report["successful_sample_count"] else 2
     except json.JSONDecodeError as exc:
