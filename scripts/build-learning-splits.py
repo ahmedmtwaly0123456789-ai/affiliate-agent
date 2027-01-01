@@ -17,9 +17,12 @@ def group_split(group, seed, ratios=(0.70, 0.15, 0.15)):
 def build(input_path, output_path, seed=20270101):
     rows = [json.loads(x) for x in Path(input_path).read_text(encoding="utf-8").splitlines() if x.strip()]
     groups = sorted({r["split_group"] for r in rows})
-    assignment = {g: group_split(g, seed) for g in groups}
-    if len(groups) < 3 or set(assignment.values()) != {"train", "validation", "test"}:
-        return {"status": "insufficient_independent_groups", "group_count": len(groups), "assignment": assignment}
+    if len(groups) < 3:
+        return {"status": "insufficient_independent_groups", "group_count": len(groups), "assignment": {}}
+    ranked = sorted(groups, key=lambda g: hashlib.sha256((str(seed) + ":" + g).encode()).hexdigest())
+    assignment = {ranked[0]: "train", ranked[1]: "validation", ranked[2]: "test"}
+    for group in ranked[3:]:
+        assignment[group] = group_split(group, seed)
     output = []
     for row in rows:
         item = dict(row)
