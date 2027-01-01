@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Private CORONA and Brown U-2 historical imagery discovery and guarded download."""
+import hashlib, json, math, os, re, sys, xml.etree.ElementTree as ET
+from pathlib import Path
+from urllib.parse import urlencode
+import requests
+from shapely.geometry import box, shape
+
+CAPS="https://geoserve.cast.uark.edu/geoserver/gwc/service/wms?REQUEST=GetCapabilities&tiled=true"
+WMS="https://geoserve.cast.uark.edu/geoserver/corona/wms"
+WCS="https://geoserve.cast.uark.edu/geoserver/wcs"
+U2_INDEX="https://raw.githubusercontent.com/Brown-University-Library/u2/main/static/geolocated.geojson"
+BDR="https://repository.library.brown.edu/api/items/"
+TIMEOUT=(15,90)
+MAX_DOWNLOADS=20
+
+def targets_from_secret(raw):
+    if not raw: raise ValueError("SATELLITE_AOI_CONFIG_JSON_secret_missing")
+    try: cfg=json.loads(raw)
+    except json.JSONDecodeError: raise ValueError("SATELLITE_AOI_CONFIG_JSON_invalid") from None
+    sites=cfg.get("sites")
+    if not isinstance(sites,list) or not sites: raise ValueError("sites_missing_or_invalid")
+    out=[]
+    for si,site in enumerate(sites):
+        centers=site.get("patch_centers") or [site.get("center_wgs84")]
+        if not isinstance(centers,list) or not centers: raise ValueError("site_centers_missing")
+        w=float(site.get("target_width_m",cfg.get("target_width_m",10)))
+        h=float(site.get("target_height_m",cfg.get("target_height_m",10)))
+        if not (0<w<=10 and 0<h<=10): raise ValueError("target_dimensions_must_remain_at_most_10m")
+        for ci,c in enumerate(centers):
+            lat,lon=float(c["latitude"]),float(c["longitude"])
+            if not (math.isfinite(lat) and math.isfinite(lon) and -89.9<=lat<=89.9 and -180<=lon<=180):
+                raise ValueError("center_outside_supported_wgs84_bounds")
+            dy=h/2/111320; dx=w/2/(111320*math.cos(math.radians(lat)))
+            out.append({"site_index":si,"center_index":ci,"geom":box(lon-dx,lat-dy,lon+dx,lat+dy)})
+    return out
+
+def get(session,url,**kw):
+    r=session.get(url,timeout=TIMEOUT,**kw); r.raise_for_status(); return r
+
+def verified_tiff_download(session,url,path):
+    if not url.startswith("https://"): return False,"non_https_url"
+    r=get(session,url,stream=True); data=bytearray()
+    for chunk in r.iter_content(1024*1024):
+        if chunk:
+            data.extend(chunk)
+            if len(data)>2_000_000_000: return False,"download_over_2gb_limit"
+    if bytes(data[:4]) not in (b"II*\\x00",b"MM\\x00*",b"II+\\x00",b"MM\\x00+"):
+        return False,"response_not_verified_tiff"
+    path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(data)
+    return True,{"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),
+                 "content_type":r.headers.get("Content-Type","unknown").split(";")[0]}
+
+def parse_layer_bbox(layer):
+    for e in layer:
+        tag=e.tag.rsplit("}",1)[-1]; a=e.attrib
+        if tag=="LatLonBoundingBox" or (tag=="BoundingBox" and (a.get("SRS")=="EPSG:4326" or a.get("CRS")=="EPSG:4326")):
+            keys=("minx","miny","maxx","maxy")
+            try:
+                b=tuple(float(a[k]) for k in keys)
+                if all(map(math.isfinite,b)) and b[0]<b[2] and b[1]<b[3]: return b
+            except (KeyError,ValueError): pass
+    return None
+
+def corona_catalog(session):
+    root=ET.fromstring(get(session,CAPS).content); out=[]
+    for layer in root.iter():
+        if layer.tag.rsplit("}",1)[-1]!="Layer": continue
+        name=next((e.text for e in layer if e.tag.rsplit("}",1)[-1]=="Name" and e.text),None)
+        bbox=parse_layer_bbox(layer)
+        if name and name.startswith("corona:") and bbox: out.append((name.split(":",1)[1],bbox))
+    return out
+
+def corona_pixel_at_point(session,name,lon,lat):
+    d=.02
+    p={"service":"WMS","version":"1.1.1","request":"GetFeatureInfo","layers":"corona:"+name,
+       "query_layers":"corona:"+name,"info_format":"application/json","srs":"EPSG:4326",
+       "bbox":f"{lon-d},{lat-d},{lon+d},{lat+d}","width":11,"height":11,"x":5,"y":5,"feature_count":5}
+    features=get(session,WMS,params=p).json().get("features",[])
+    return any((f.get("properties") or {}).get("GRAY_INDEX",0) not in (0,None) for f in features)
+
+def run_corona(session,targets,outdir):
+    layers=corona_catalog(session); candidates=[]; downloaded=[]
+    for t in targets:
+        lon,lat=t["geom"].centroid.x,t["geom"].centroid.y
+        for name,b in layers:
+            if not box(*b).intersects(t["geom"]): continue
+            try: confirmed=corona_pixel_at_point(session,name,lon,lat)
+            except requests.RequestException: continue
+            if not confirmed: continue
+            rec={"layer_id":name,"historical_period":"1960-1972",
+                 "coverage_status":"nonzero_pixel_confirmed_at_target_center","download_status":"not_attempted"}
+            candidates.append(rec)
+            if len(downloaded)>=MAX_DOWNLOADS: continue
+            q={"service":"WCS","version":"2.0.1","request":"GetCoverage","coverageId":"corona__"+name,"format":"image/tiff"}
+            try:
+                ok,info=verified_tiff_download(session,WCS+"?"+urlencode(q),
+                    outdir/"corona"/(re.sub(r"[^A-Za-z0-9_.-]","_",name)+".tif"))
+                rec["download_status"]="downloaded_tiff" if ok else "rejected"
+                rec["download_info"]=info
+                if ok: downloaded.append(rec)
+            except requests.RequestException: rec["download_status"]="download_failed"
+    return {"catalogue_layer_count":len(layers),"bbox_candidates":sum(1 for t in targets for _,b in layers if box(*b).intersects(t["geom"])),
+            "pixel_confirmed_count":len(candidates),"confirmed":candidates,"downloads":downloaded}
+
+def run_u2(session,targets,outdir):
+    fc=get(session,U2_INDEX).json(); confirmed=[]; downloaded=[]; overlaps=0
+    for f in fc.get("features",[]):
+        if not f.get("geometry"): continue
+        footprint=shape(f["geometry"])
+        if not any(footprint.intersects(t["geom"]) for t in targets): continue
+        overlaps+=1; p=f.get("properties") or {}; pid=p.get("pid")
+        rec={"frame_id":p.get("Frame"),"canister":p.get("Canister"),"pid":pid,
+             "historical_period":"1959","coverage_status":"published_geolocated_footprint_intersects_target",
+             "download_status":"metadata_only"}
+        if not isinstance(pid,str) or not re.fullmatch(r"bdr:[A-Za-z0-9]+",pid):
+            rec["download_status"]="missing_public_pid"; confirmed.append(rec); continue
+        try: item=get(session,BDR+pid.split(":",1)[1]+"/").json()
+        except requests.RequestException: rec["download_status"]="bdr_metadata_unavailable"; confirmed.append(rec); continue
+        links=item.get("links") or {}; ds=links.get("content_datastreams") or item.get("content_datastreams") or {}
+        href=ds.get("highres") or ds.get("original")
+        kind=item.get("object_type") or item.get("rel_object_type_ssi")
+        if href and kind=="image" and len(downloaded)<MAX_DOWNLOADS:
+            try:
+                ok,info=verified_tiff_download(session,href,outdir/"u2"/(pid.replace(":","_")+".tif"))
+                rec["download_status"]="downloaded_tiff" if ok else "rejected"; rec["download_info"]=info
+                if ok: downloaded.append(rec)
+            except requests.RequestException: rec["download_status"]="download_failed"
+        else: rec["download_status"]="no_public_highres_datastream"
+        rec["public_item_metadata_resolved"]=bool(item.get("pid")); confirmed.append(rec)
+    return {"published_geolocated_frame_count":len(fc.get("features",[])),"footprint_intersection_count":overlaps,
+            "confirmed":confirmed,"downloads":downloaded}
+
+def main():
+    try:
+        targets=targets_from_secret(os.environ.get("SATELLITE_AOI_CONFIG_JSON",""))
+        out=Path(os.environ.get("HISTORICAL_OUTPUT_DIR","historical-imagery"))
+        s=requests.Session(); s.headers.update({"User-Agent":"Satellite-Research-Historical-Intake/1.0"})
+        corona=run_corona(s,targets,out); u2=run_u2(s,targets,out)
+        report={"schema_version":"1.0","status":"completed","classification":"historical_imagery_only",
+          "sources":{"CORONA_CAST":corona,"Brown_U2":u2},
+          "downloaded_file_count":len(corona["downloads"])+len(u2["downloads"]),
+          "separation_policy":"Historical images are excluded from modern sensor tables and current training releases.",
+          "limitations":["CORONA requires non-zero GetFeatureInfo pixels; WCS TIFF is retained only after TIFF signature validation.",
+          "U-2 requires an actual published geolocated image-footprint intersection, not a flight path or nearby site point.",
+          "TIFF signature alone does not establish orthorectification, positional accuracy, calibration, or native-pixel eligibility.",
+          "CORONA CAST notes original NITF/RPC products may be unorthorectified; WCS TIFF is not assumed to be the original master.",
+          "Historical imagery is not evidence of present-day subsurface conditions or depth."]}
+        out.mkdir(parents=True,exist_ok=True); (out/"historical-imagery-report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+        print(json.dumps({"status":"completed","target_count":len(targets),"corona_pixel_confirmed":corona["pixel_confirmed_count"],
+          "u2_geolocated_intersections":u2["footprint_intersection_count"],"downloaded_file_count":report["downloaded_file_count"],
+          "coordinates_written_to_logs":False,"report_path":str(out/"historical-imagery-report.json")}))
+        return 0
+    except Exception as e:
+        msg=str(e); allowed=("SATELLITE_AOI_CONFIG_JSON_secret_missing","SATELLITE_AOI_CONFIG_JSON_invalid","sites_missing_or_invalid","site_centers_missing","target_dimensions_must_remain_at_most_10m","center_outside_supported_wgs84_bounds")
+        code=msg if msg in allowed else "historical_intake_failed"
+        print(json.dumps({"status":"failed","error_code":code,"coordinates_written_to_logs":False}),file=sys.stderr); return 2
+
+if __name__=="__main__": raise SystemExit(main())
