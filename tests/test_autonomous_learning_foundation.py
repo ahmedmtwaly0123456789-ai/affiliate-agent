@@ -57,6 +57,18 @@ class LearningFoundationTests(unittest.TestCase):
         a = splitter.group_split("site-42", 17)
         self.assertEqual(a, splitter.group_split("site-42", 17))
 
+    def test_three_independent_groups_are_separated_without_pixel_leakage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "input.jsonl"
+            output = root / "output.jsonl"
+            rows = [self.row("sample-" + str(i), "site-" + str(i)) for i in range(3)]
+            source.write_text("".join(json.dumps(x) + "\\n" for x in rows), encoding="utf-8")
+            result = splitter.build(source, output, 20270101)
+            self.assertEqual(result["status"], "ready_for_split_review")
+            written = [json.loads(x) for x in output.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual({x["split"] for x in written}, {"train", "validation", "test"})
+
 
 if __name__ == "__main__":
     unittest.main()
