@@ -166,7 +166,7 @@ def main():
         result = analyze(args.before, args.after, mapping, before_metadata, after_metadata,
                          args.threshold, args.max_day_of_year_difference)
         rendered = json.dumps(result, indent=2, allow_nan=False)
-        Path(args.output).write_text(rendered + "\\n", encoding="utf-8")
+        Path(args.output).write_text(rendered + "\n", encoding="utf-8")
         print(rendered)
         return 0
     except Exception as exc:
