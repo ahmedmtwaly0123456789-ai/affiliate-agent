@@ -146,3 +146,7 @@ jobs:
             sentinel1-context.tif.json
             optical-indicators.json
             radar-indicators.json
+            urban-context-classes.tif
+            urban-context-summary.json
+            urban-sar-quality-mask.tif
+            urban-sar-quality-summary.json
