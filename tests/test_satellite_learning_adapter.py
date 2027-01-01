@@ -29,7 +29,7 @@ class SatelliteLearningAdapterTests(unittest.TestCase):
         scenes = [{"acquisition_date": f"2026-01-{10+i:02d}", "asset_path": p.name,
                    "source": f"ESA:scene-{i}", "scale_factor": 0.001} for i, p in enumerate(paths)]
         value = {"sample_id": "test-sample", "split_group": "site-1", "modality": "sentinel2",
-                 "center_wgs84": dict(zip(("latitude", "longitude"), transform("EPSG:32636", "EPSG:4326", [300100], [3099900]))),
+                 "center_wgs84": {"latitude": transform("EPSG:32636", "EPSG:4326", [300100], [3099900])[1][0], "longitude": transform("EPSG:32636", "EPSG:4326", [300100], [3099900])[0][0]},
                  "patch_width_pixels": 4, "patch_height_pixels": 4,
                  "band_names": ["B02", "B03"], "scenes": scenes}
         value.update(extra)
