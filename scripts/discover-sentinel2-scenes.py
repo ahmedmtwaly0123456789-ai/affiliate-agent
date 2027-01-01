@@ -109,7 +109,7 @@ def normalize_item(item):
         "platform": props.get("platform"),
         "processing_baseline": props.get("s2:processing_baseline"),
         "assets": {key: {"href": assets[key]["href"], "type": assets[key].get("type")}
-                   for key in REQUIRED_ASSETS},
+                   for key in REQUIRED_ASSETS + (("SCL",) if isinstance(assets.get("SCL"), dict) and isinstance(assets["SCL"].get("href"), str) else ())},
         "asset_urls_signed": False,
     }
 
@@ -148,7 +148,7 @@ def discover(config_path, output_path, session=None):
     for item in normalized:
         by_tile.setdefault(item["mgrs_tile"], []).append(item)
     for tile_items in by_tile.values():
-        tile_items.sort(key=lambda x: (x["acquisition_datetime"], -x["cloud_cover_percent"]), reverse=True)
+        tile_items.sort(key=lambda x: (x["acquisition_datetime"], x["cloud_cover_percent"]))
     ranked_tiles = sorted(
         by_tile.items(),
         key=lambda pair: (-len(pair[1]), sum(x["cloud_cover_percent"] for x in pair[1]) / len(pair[1]), pair[0])
