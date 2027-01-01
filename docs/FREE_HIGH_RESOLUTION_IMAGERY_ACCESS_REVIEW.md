@@ -90,8 +90,17 @@ Before download or database insertion, create a metadata-only discovery record c
 
 A scene failing registration, calibration, QA or the nine-centre gate remains rejected evidence, not a learning sample. High-resolution optical imagery measures the surface; it does not directly image a void 20–25 m underground or establish depth.
 
+## Programmatic free-archive discovery implementation
+
+SkyFi's Platform API documents authenticated archive search at POST /archives using the X-Skyfi-Api-Key header. It supports AOI WKT, date range, provider, product type, openData filter and minimum overlap ratio. The repository now includes:
+- scripts/discover-free-high-resolution-archives.py — builds the exact private target polygon from the AOI secret, sends that polygon to SkyFi's API for the requested catalogue search, searches only openData=true and SATELLOGIC, filters to reported GSD <=1.5 m and zero price, and writes a report without coordinates or footprints. The AOI is not printed in logs or stored in the report, but SkyFi necessarily receives it in the API request.
+- .github/workflows/private-free-high-resolution-discovery.yml — manual workflow_dispatch only; it performs metadata search and uploads a short-retention report. It contains no archive-order, tasking or download call.
+- tests/test_free_high_resolution_archive_discovery.py — checks coordinate sign handling, exact target geometry, and exclusion of paid/coarse/non-Satellogic results.
+
+Required repository secret: SKYFI_API_KEY. API keys are available to free SkyFi accounts. The user must create a free SkyFi account and add the key as a GitHub Actions secret; never paste it into chat or source code. Then run the manual workflow. This openData=true API search may still not expose the separately announced 50-scene sample entitlement. If no free archive appears, the next action is to request the announced non-commercial sample access from SkyFi, not to place a paid order.
+
 ## Current status and next operation
 
 Status: free_candidate_identified_exact_AOI_unverified.
 
-Next: check the private AOI against the Satellogic free sample archive, then Planet Basic if the first route has no coverage or unsuitable metadata. The SkyFi app's AOI-specific archive inventory was not exposed to public web retrieval during this audit; therefore no scene IDs or coverage claims are fabricated. Keep the AOI and nine-pixel gate unchanged. Do not buy imagery or request paid tasking without a separate explicit decision.
+Public research has identified a free high-resolution sample offer; exact AOI coverage remains unverified. The private API search has been implemented but cannot run until SKYFI_API_KEY is present in GitHub Secrets. Keep the AOI and nine-native-pixel gate unchanged. Do not buy imagery, place an archive order or request paid tasking without a separate explicit decision.
