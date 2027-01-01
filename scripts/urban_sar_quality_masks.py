@@ -18,6 +18,7 @@ def assess(vv,vh,coherence=None,dem=None,incidence=None,look_azimuth_deg=None,co
     if coherence is not None:
         if coherence.shape!=vv.shape:raise ValueError("Coherence must be co-registered with VV/VH.")
         coherent=np.isfinite(coherence)&(coherence>=coherence_min)
+    low_coherence=valid&~low_signal&~coherent
     geom_status="not_computed_missing_dem_incidence_or_look_azimuth"
     layover=np.zeros(vv.shape,bool);shadow=np.zeros(vv.shape,bool);local_incidence=None
     if dem is not None and incidence is not None and look_azimuth_deg is not None:
@@ -32,9 +33,9 @@ def assess(vv,vh,coherence=None,dem=None,incidence=None,look_azimuth_deg=None,co
         shadow=np.isfinite(local_incidence)&(local_incidence>=90)
         geom_status="approximate_dem_geometry_screen_not_full_radar_ray_tracing"
     accepted=valid&~low_signal&coherent&~layover&~shadow
-    return {"valid":valid,"low_signal":low_signal,"low_coherence":~coherent,"layover":layover,"shadow":shadow,"accepted":accepted,
+    return {"valid":valid,"low_signal":low_signal,"low_coherence":low_coherence,"layover":layover,"shadow":shadow,"accepted":accepted,
       "geometry_status":geom_status,"local_incidence_deg":local_incidence,
-      "counts":{"valid_backscatter":int(valid.sum()),"low_signal":int(low_signal.sum()),"low_coherence":int((valid&~coherent).sum()),"layover":int(layover.sum()),"shadow":int(shadow.sum()),"accepted":int(accepted.sum())}}
+      "counts":{"valid_backscatter":int(valid.sum()),"low_signal":int(low_signal.sum()),"low_coherence":int(low_coherence.sum()),"layover":int(layover.sum()),"shadow":int(shadow.sum()),"accepted":int(accepted.sum())}}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--input",required=True);p.add_argument("--vv-band",type=int,default=1);p.add_argument("--vh-band",type=int,default=2);p.add_argument("--coherence");p.add_argument("--coherence-band",type=int,default=1);p.add_argument("--coherence-min",type=float,default=.35);p.add_argument("--output-tif",default="urban-sar-quality-mask.tif");p.add_argument("--output-json",default="urban-sar-quality-summary.json");a=p.parse_args()
