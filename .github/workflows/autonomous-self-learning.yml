@@ -29,10 +29,11 @@ jobs:
           python-version: "3.12"
       - name: Install bounded research dependencies
         run: pip install -r requirements-research.txt
-      - name: Validate learning dataset when present
+      - name: Validate, freeze and split eligible real learning data
         id: dataset
         shell: bash
         run: |
+          set -euo pipefail
           if [ ! -f data/learning/dataset-manifest.jsonl ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo '{"status":"not_ready","reason":"dataset_manifest_not_yet_populated"}' > learning-cycle-status.json
@@ -40,30 +41,54 @@ jobs:
           fi
           set +e
           python scripts/validate-learning-dataset.py --manifest data/learning/dataset-manifest.jsonl --output learning-dataset-validation.json
-          code=$?
+          validation_code=$?
           set -e
-          if [ "$code" -eq 0 ]; then
-            set +e
-            python scripts/build-learning-splits.py --input data/learning/dataset-manifest.jsonl --output data/learning/dataset-split-manifest.jsonl > learning-split-report.json
-            split_code=$?
-            set -e
-            sample_count=$(wc -l < data/learning/dataset-split-manifest.jsonl 2>/dev/null || echo 0)
-            if [ "$split_code" -eq 0 ] && [ "$sample_count" -ge 12 ]; then
-              echo "ready=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "ready=false" >> "$GITHUB_OUTPUT"
-              echo '{"status":"not_ready","reason":"minimum_12_samples_and_3_independent_groups_required"}' > learning-cycle-status.json
-            fi
-          else
+          if [ "$validation_code" -ne 0 ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo '{"status":"not_ready","reason":"dataset_validation_failed"}' > learning-cycle-status.json
+            exit 0
           fi
-      - name: Run bounded CPU self-supervised pretraining
+          version="run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          set +e
+          python scripts/version-learning-dataset.py \
+            --manifest data/learning/dataset-manifest.jsonl \
+            --output-root data/learning/releases \
+            --version "$version" \
+            --max-total-bytes 250000000 > dataset-versioning-report.json
+          version_code=$?
+          set -e
+          if [ "$version_code" -ne 0 ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo '{"status":"not_ready","reason":"immutable_dataset_versioning_failed"}' > learning-cycle-status.json
+            exit 0
+          fi
+          release_dir=$(python -c 'import json; print(json.load(open("dataset-versioning-report.json"))["release_directory"])')
+          set +e
+          python scripts/build-learning-splits.py \
+            --input "$release_dir/dataset-manifest.jsonl" \
+            --output "$release_dir/dataset-split-manifest.jsonl" > learning-split-report.json
+          split_code=$?
+          set -e
+          sample_count=$(wc -l < "$release_dir/dataset-split-manifest.jsonl" 2>/dev/null || echo 0)
+          group_count=$(python -c 'import json; print(json.load(open("learning-split-report.json")).get("group_count", 0))' 2>/dev/null || echo 0)
+          if [ "$split_code" -eq 0 ] && [ "$sample_count" -ge 12 ] && [ "$group_count" -ge 3 ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "release_dir=$release_dir" >> "$GITHUB_OUTPUT"
+            echo '{"status":"ready_for_bounded_pretraining"}' > learning-cycle-status.json
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo '{"status":"not_ready","reason":"minimum_12_samples_and_3_independent_groups_required"}' > learning-cycle-status.json
+          fi
+      - name: Run bounded CPU self-supervised pretraining on frozen release
         if: steps.dataset.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.enable_cpu_pretraining == true)
+        env:
+          RELEASE_DIR: ${{ steps.dataset.outputs.release_dir }}
         run: |
           python -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
-          python scripts/train-self-supervised-encoder.py             --manifest data/learning/dataset-split-manifest.jsonl             --output-dir self-learning-output --epochs 3 --max-minutes 12 --max-samples 256
-      - name: Upload audit reports and optional model artifact
+          python scripts/train-self-supervised-encoder.py \
+            --manifest "$RELEASE_DIR/dataset-split-manifest.jsonl" \
+            --output-dir self-learning-output --epochs 3 --max-minutes 12 --max-samples 256
+      - name: Upload short-lived audit release and optional model artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -71,7 +96,9 @@ jobs:
           path: |
             learning-cycle-status.json
             learning-dataset-validation.json
+            dataset-versioning-report.json
             learning-split-report.json
+            data/learning/releases/
             self-learning-output/
           if-no-files-found: ignore
           retention-days: 7
