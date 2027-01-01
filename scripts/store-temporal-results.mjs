@@ -52,7 +52,7 @@ for(const period of report.period_results){
 const first=report.temporal_design.periods[0],last=report.temporal_design.periods[report.temporal_design.periods.length-1];
 await sql.query(
  "INSERT INTO satellite_research.observations (area_id,indicator_type,value,method_version,observation_key) VALUES ($1,'temporal_change_summary',$2::jsonb,$3,$4) ON CONFLICT(observation_key) DO UPDATE SET value=EXCLUDED.value,method_version=EXCLUDED.method_version,observed_at=NOW()",
- [areaId,JSON.stringify({temporal_design:report.temporal_design,between_period_changes:report.between_period_changes,quality_and_interpretation:report.quality_and_interpretation,temporal_evidence_quality:quality}),report.method_version,identity+":temporal-summary:"+first.start+":"+last.end]
+ [areaId,JSON.stringify({temporal_design:report.temporal_design,between_period_changes:report.between_period_changes,quality_and_interpretation:report.quality_and_interpretation,temporal_evidence_quality:quality}),report.method_version,identity+":temporal-summary:"+first.start_date+":"+last.end_date]
 );
 observationCount++;
 
@@ -71,7 +71,7 @@ if(ancillary.dem_metadata){
 if(ancillary.landsat_catalog){
  await sql.query(
   "INSERT INTO satellite_research.observations (area_id,indicator_type,value,method_version,observation_key) VALUES ($1,'landsat_catalog_discovery',$2::jsonb,'cdse-stac-landsat-discovery-v1',$3) ON CONFLICT(observation_key) DO UPDATE SET value=EXCLUDED.value,method_version=EXCLUDED.method_version,observed_at=NOW()",
-  [areaId,JSON.stringify(ancillary.landsat_catalog),identity+":landsat-catalog:"+report.temporal_design.periods[0].start+":"+report.temporal_design.periods[report.temporal_design.periods.length-1].end]
+  [areaId,JSON.stringify(ancillary.landsat_catalog),identity+":landsat-catalog:"+report.temporal_design.periods[0].start_date+":"+report.temporal_design.periods[report.temporal_design.periods.length-1].end_date]
  );
  observationCount++;
 }
