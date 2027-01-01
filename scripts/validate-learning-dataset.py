@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Validate provenance, labels and split isolation in a learning JSONL manifest."""
 import argparse, datetime as dt, json, math
+import numpy as np
+import zipfile
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -9,6 +11,36 @@ MODALITIES = {"sentinel1_slc", "sentinel1_grd", "sentinel2", "hls", "dem", "deri
 LABEL_TYPES = {"none", "synthetic", "independent_observation", "expert_annotation"}
 
 
+
+
+
+def target_footprint_pixel_mask(height, width, corners):
+    """Return native-grid pixel centres geometrically inside the target polygon."""
+    if not isinstance(corners, (list, tuple)) or len(corners) != 4:
+        raise ValueError("target_footprint_polygon_invalid")
+    points = [(float(point[0]), float(point[1])) for point in corners]
+    if not all(math.isfinite(value) for point in points for value in point):
+        raise ValueError("target_footprint_polygon_invalid")
+    rows, cols = np.indices((int(height), int(width)), dtype=np.float64)
+    px, py = cols + 0.5, rows + 0.5
+    inside = np.zeros((int(height), int(width)), dtype=bool)
+    for index in range(len(points)):
+        x1, y1 = points[index]
+        x2, y2 = points[(index + 1) % len(points)]
+        if y1 == y2:
+            continue
+        inside ^= ((y1 > py) != (y2 > py)) & (
+            px < (x2 - x1) * (py - y1) / (y2 - y1) + x1
+        )
+    return inside
+
+
+def count_valid_pixels_inside_target(valid_mask, corners):
+    mask = np.asarray(valid_mask, dtype=bool)
+    if mask.ndim != 3:
+        raise ValueError("target_footprint_valid_mask_shape_invalid")
+    footprint = target_footprint_pixel_mask(mask.shape[1], mask.shape[2], corners)
+    return [int(np.count_nonzero(scene_mask & footprint)) for scene_mask in mask]
 
 
 def validate_sentinel2_metadata(row, base_dir):
@@ -91,7 +123,21 @@ def validate_sentinel2_metadata(row, base_dir):
             if any(abs(a-b) > 1e-6 for a,b in zip(bounds, calculated_bounds)): raise ValueError
             if abs(span[0] - target_w / (meters_per_unit * native_values[0])) > 1e-4: raise ValueError
             if abs(span[1] - target_h / (meters_per_unit * native_values[1])) > 1e-4: raise ValueError
-        except (KeyError, TypeError, ValueError, OverflowError):
+            asset_candidate = Path(row.get("asset_path", ""))
+            if not asset_candidate.is_absolute():
+                asset_candidate = base_dir / asset_candidate
+            asset_path = asset_candidate.resolve()
+            asset_path.relative_to(base_dir.resolve())
+            with np.load(asset_path, allow_pickle=False) as sample_asset:
+                actual_counts = count_valid_pixels_inside_target(
+                    sample_asset["valid_mask"], corners
+                )
+            if len(actual_counts) != len(scenes) or any(count < 9 for count in actual_counts):
+                errors.append("sentinel2_target_has_fewer_than_9_valid_native_pixels")
+            recorded_counts = metadata.get("target_footprint_valid_native_pixel_count_by_date")
+            if recorded_counts != actual_counts or metadata.get("minimum_valid_native_pixels_inside_target_per_acquisition") != 9:
+                errors.append("sentinel2_target_pixel_count_provenance_mismatch")
+        except (KeyError, TypeError, ValueError, OverflowError, OSError, zipfile.BadZipFile):
             errors.append("sentinel2_target_context_geometry_invalid")
     expected_bands = ("B02", "B03", "B04", "B08")
     for index, (scene, report) in enumerate(zip(scenes, reports)):
