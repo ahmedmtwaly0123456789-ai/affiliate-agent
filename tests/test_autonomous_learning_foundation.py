@@ -106,7 +106,7 @@ class LearningFoundationTests(unittest.TestCase):
                         "scene_reports": [{"valid_pixel_fraction_of_patch": 1.0, "bands": band_stats}]}}
             (root / row["metadata_path"]).write_text(json.dumps(metadata), encoding="utf-8")
             manifest = root / "manifest.jsonl"
-            manifest.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+            manifest.write_text(json.dumps(row) + "\n", encoding="utf-8")
             result = validator.validate_manifest(manifest)
         self.assertIn("sentinel2_quality_thresholds_invalid", result["issues"][0]["errors"])
 
@@ -131,7 +131,7 @@ class LearningFoundationTests(unittest.TestCase):
                         "scene_reports": [{"valid_pixel_fraction_of_patch": 1.0, "bands": band_stats}]}}
             (root / row["metadata_path"]).write_text(json.dumps(metadata), encoding="utf-8")
             manifest = root / "manifest.jsonl"
-            manifest.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+            manifest.write_text(json.dumps(row) + "\n", encoding="utf-8")
             result = validator.validate_manifest(manifest)
         self.assertIn("sentinel2_calibration_outside_plausible_range_B02_scale", result["issues"][0]["errors"])
 
