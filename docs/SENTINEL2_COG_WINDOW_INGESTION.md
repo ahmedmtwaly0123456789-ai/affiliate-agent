@@ -41,13 +41,19 @@ small patches and a bounded scene count. The default cap is 24 acquisitions.
   cloud, cirrus, snow and unclassified classes are excluded.
 - Scene-level cloud percentage is retained as metadata but is not a substitute for SCL
   pixel QA.
-- Surface reflectance DN is multiplied by the configured scale factor (default 0.0001).
-  This factor must be checked against source asset metadata before interpreting values.
+- Per-asset STAC `raster:bands` scale and offset are applied as
+  `physical_value = stored_value * scale + offset`.
+- If STAC omits either value, ingestion requires the corresponding explicit private-config
+  fallback (`reflectance_scale_factor` or `reflectance_offset`); no silent default is used.
+  Example values 0.0001 and 0.0 are illustrative only and must be verified against the exact
+  asset metadata before use.
+- Calibration values and provenance are recorded per band and acquisition. The source is
+  recorded as `stac_raster_bands` or `explicit_config_fallback`; implausible values fail closed.
 
 ## Outputs
 
 - `*.npz`: `x=[T,C,H,W]` float32 and `valid_mask=[T,H,W]` boolean.
-- `*.metadata.json`: source item IDs, dates, tile, native grid, band order, scale,
+- `*.metadata.json`: source item IDs, dates, tile, native grid, band order, per-band scale/offset and provenance,
   SCL policy, valid pixel counts and token expiry timestamp (not token).
 - `dataset-manifest.jsonl`: one unlabelled real satellite sample with provenance.
 
