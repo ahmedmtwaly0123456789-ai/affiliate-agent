@@ -175,6 +175,17 @@ def run_intake(raw_config, output_dir):
                                 "error_type": type(exc).__name__, "sample_count": 0})
                 continue
             scenes = discovered.get("scenes", [])
+            if discovered.get("catalog_complete") is not True:
+                results.append({
+                    "split_group": group,
+                    "status": "catalog_incomplete",
+                    "scene_count": len(scenes),
+                    "pagination_truncated": bool(discovered.get("pagination_truncated")),
+                    "pagination_remaining": bool(discovered.get("pagination_remaining")),
+                    "requested_item_limit_reached": bool(discovered.get("requested_item_limit_reached")),
+                    "sample_count": 0,
+                })
+                continue
             if len(scenes) < min_scenes:
                 results.append({"split_group": group, "status": "insufficient_scenes",
                                 "scene_count": len(scenes), "minimum_required": min_scenes,
