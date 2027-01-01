@@ -264,8 +264,10 @@ def main():
         )}, ensure_ascii=False))
         return 0 if report["successful_sample_count"] else 2
     except Exception as exc:
+        message = str(exc)
+        safe_code = message if re.fullmatch(r"[a-z0-9_]{1,96}", message) else "configuration_or_intake_error"
         print(json.dumps({"status": "intake_not_run", "error_type": type(exc).__name__,
-                          "error_code": "configuration_or_intake_error",
+                          "error_code": safe_code,
                           "coordinates_written_to_log": False}, ensure_ascii=False))
         return 2
 
