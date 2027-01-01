@@ -27,3 +27,31 @@ No cavity or metal detection, probability, depth estimate or negative evidence i
 - Copernicus Sentinel Hub Time Series guide: https://documentation.v1.dataspace.copernicus.eu/APIs/SentinelHub/UserGuides/TimeSeries.html
 
 The official guide recommends searching Catalog for available scenes first and then issuing separate Process API requests for the selected acquisition times; a broad Process API time range alone returns a single mosaic.
+
+
+## Historical change provenance gates (schema 1.1)
+
+The historical comparison stage now requires a separate metadata JSON manifest for each input acquisition. Each manifest must include:
+- `source_id`: provenance of the acquisition/catalog source.
+- `product_id`: distinct source product identifier.
+- `acquisition_date`: ISO date (`YYYY-MM-DD`); the before date must precede the after date.
+- `processing_baseline`: source product processing baseline.
+- `reflectance_provenance`: documented assertion that the input values are surface reflectance and where the calibration was established.
+
+The metadata is an auditable assertion supplied with the input, not independent verification that the raster pixels were correctly calibrated. The tool records both baselines and explicitly flags that cross-baseline radiometric equivalence has not been independently verified.
+
+A circular day-of-year difference is calculated. By default, differences greater than 45 days disable use of the output as a change-screening signal. This 45-day window is an operational heuristic, not a universal seasonal equivalence rule; local phenology, crop cycles, rainfall, irrigation and acquisition conditions can require a narrower or different comparison design. The numerical change statistics remain visible for audit but are marked unusable for screening when the season window fails.
+
+CLI now requires `--before-metadata` and `--after-metadata`, each pointing to a JSON file with the fields above. Example:
+
+```json
+{
+  "source_id": "Copernicus Data Space Catalog",
+  "product_id": "exact Sentinel-2 product identifier",
+  "acquisition_date": "2024-05-10",
+  "processing_baseline": "04.00",
+  "reflectance_provenance": "documented L2A BOA calibration and product metadata"
+}
+```
+
+The date window does not prove radiometric comparability, and matching dates do not remove moisture, illumination, atmospheric correction, registration, mixed-pixel or land-management confounders. No output is interpreted as a buried cavity, metal object or depth estimate.
