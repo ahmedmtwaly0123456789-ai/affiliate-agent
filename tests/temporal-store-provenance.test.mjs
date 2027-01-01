@@ -6,7 +6,7 @@ const source = fs.readFileSync(new URL("../scripts/store-temporal-results.mjs", 
 
 test("temporal source assets do not store output grid spacing as native resolution", () => {
   assert.match(source, /bands,resolution_m,footprint_geojson,asset_metadata/);
-  assert.match(source, /VALUES ('Copernicus Sentinel Hub Process API',\$1,\$2,\$3,\$4::jsonb,NULL,\$5::jsonb,\$6::jsonb,'review_required'\)/);
+  assert.ok(source.includes("VALUES ('Copernicus Sentinel Hub Process API',$1,$2,$3,$4::jsonb,NULL,$5::jsonb,$6::jsonb,'review_required')"));
   assert.doesNotMatch(source, /bands,resolution_m,footprint_geojson,asset_metadata\) VALUES \([^\n]*,10,/);
 });
 
