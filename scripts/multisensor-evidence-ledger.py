@@ -188,6 +188,7 @@ def validate_record(record, target_bbox):
     if dependency_group is not None and (not isinstance(dependency_group, str) or not dependency_group.strip()):
         raise ValueError("dependency_group must be a non-empty string when supplied.")
     dependency_group = dependency_group or f"{sensor_family}:{dependency_key}"
+    urban_context = validate_urban_context(record.get("urban_context"))
     warnings = []
     if record["resampling_history"]:
         warnings.append("Resampling history is present; pixel spacing must not be interpreted as improved native or effective resolution.")
@@ -214,6 +215,7 @@ def validate_record(record, target_bbox):
         "pixel_spacing_m": spacing,
         "resampling_history": record["resampling_history"],
         "quality_flags": record["quality_flags"],
+        "urban_context": urban_context,
         "target_dimensions_approx_m": dimensions,
         "target_observability_screen": observability,
         "warnings": warnings,
