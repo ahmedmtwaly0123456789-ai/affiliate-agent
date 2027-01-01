@@ -11,3 +11,7 @@ The raster analyzer reads the acquisition JSON sidecar produced beside the GeoTI
 Raster grid spacing is reported separately from effective native ground resolution. Projected CRS pixel dimensions are converted to metres only when the CRS exposes known linear units. Geographic CRS spacing remains in degrees and is never labelled as metres. The sidecar's approximate IW GRD High Resolution range/azimuth resolution (about 20.3–20.5 m by 22.5–22.6 m, beam-dependent) is not replaced by the requested 10 m output-grid spacing.
 
 A count of nine output-grid samples is only an internal descriptive threshold. It does not prove nine independent native-resolution cells, adequate target resolution, or independent observations. Resampling, filtering, and dense output grids do not create new spatial information. These summaries remain surface backscatter context only and cannot establish a cavity, metal body, or depth.
+
+## Database resolution field
+
+Temporal source-asset persistence leaves the scalar `resolution_m` database column NULL for Sentinel-1 and Sentinel-2 Process API products. The requested output-grid spacing is not the same as effective native ground resolution, and the two sensors have different resolution semantics. Sensor-specific native-resolution ranges, per-band resolutions, requested spacing, calibration and acquisition metadata remain in the JSON `asset_metadata` field. A NULL scalar is intentional: it prevents a 10 m output grid from being misrepresented as a 10 m effective sensor resolution.
