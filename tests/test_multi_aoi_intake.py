@@ -47,6 +47,39 @@ class MultiAoiIntakeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "1_to_8"):
             orchestrator.parse_config(json.dumps(cfg))
 
+    def test_rejects_invalid_bbox_and_centers_outside_bbox(self):
+        cfg = self.config()
+        cfg["sites"][0]["bbox"] = [0.01, 0, 0, 0.01]
+        with self.assertRaisesRegex(ValueError, "bbox_must_be_ordered"):
+            orchestrator.parse_config(json.dumps(cfg))
+
+        cfg = self.config()
+        cfg["sites"][0]["center_wgs84"] = {"latitude": 0.02, "longitude": 0.005}
+        with self.assertRaisesRegex(ValueError, "patch_center_outside_site_bbox"):
+            orchestrator.parse_config(json.dumps(cfg))
+
+        cfg = self.config()
+        cfg["sites"][0]["bbox"] = [0, 0, float("nan"), 0.01]
+        with self.assertRaisesRegex(ValueError, "bbox_coordinates_must_be_finite"):
+            orchestrator.parse_config(json.dumps(cfg))
+
+    def test_rejects_duplicate_centers_and_invalid_patch_dimensions(self):
+        cfg = self.config()
+        center = self.site()["center_wgs84"]
+        cfg["sites"][0]["patch_centers"] = [center, dict(center)]
+        with self.assertRaisesRegex(ValueError, "duplicate_patch_centers"):
+            orchestrator.parse_config(json.dumps(cfg))
+
+        cfg = self.config()
+        cfg["sites"][0]["patch_width_pixels"] = 257
+        with self.assertRaisesRegex(ValueError, "patch_dimensions_must_be_2_to_256"):
+            orchestrator.parse_config(json.dumps(cfg))
+
+        cfg = self.config()
+        cfg["sites"][0]["patch_height_pixels"] = 1
+        with self.assertRaisesRegex(ValueError, "patch_dimensions_must_be_2_to_256"):
+            orchestrator.parse_config(json.dumps(cfg))
+
     def test_today_is_resolved_to_utc_calendar_date(self):
         self.assertRegex(orchestrator.effective_date("today"), r"^\d{4}-\d{2}-\d{2}$")
 
