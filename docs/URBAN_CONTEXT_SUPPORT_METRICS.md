@@ -1,26 +1,24 @@
-# Urban Context Support Metrics — Implementation Phase 2A
+# Urban Context Support Metrics — Phase 2A (reviewed implementation)
 
 ## Purpose
-This module adds a reproducible way to compare the supplied target AOI with its surrounding urban context. It measures how much of each region is covered by externally prepared building, road, impervious-surface, vegetation, water and construction-change masks.
+Compare the target AOI with its surrounding context using supplied building, road, impervious-surface, vegetation, water and construction-change masks.
 
-## Scientific rationale and boundaries
-Urban remote-sensing studies show that land use, building geometry, construction chronology and surface materials are essential competing explanations for observed satellite signals. The module therefore records contextual proportions separately from SAR/optical anomaly measurements.
+## Correctness and safety requirements
+- Every raster must have a CRS and explicit affine georeferencing. CRS metadata alone is insufficient; missing geotransforms are rejected.
+- All rasters must match exactly in CRS, affine transform, width and height. No reprojection or resampling occurs.
+- Target and context geometry masks must be fully observed and non-empty. Their regions must not overlap.
+- Thematic NoData is preserved independently from class membership. Coverage fractions use observed pixels only; observation coverage is reported separately. A contrast is null if either region has no valid observations.
+- The CLI refuses output paths that resolve to, or alias, any input raster, including symlinks and filesystem aliases.
+- Reports describe surface context only. They do not infer underground utilities, cavities, metals, depth, or causation.
 
-It does not create building/road maps itself, infer underground utilities, or claim that a surface mask proves an underground object. Mask quality, source date, native resolution, license and classification accuracy remain mandatory provenance supplied by the upstream data provider.
-
-## Inputs
-- Target mask and context mask: binary GeoTIFFs.
-- Optional aligned binary masks: building, road, impervious, vegetation, water, construction change.
-- Every input must have identical CRS, affine transform, width and height. The module rejects misalignment and never silently reprojects or resamples.
+## Inputs and provenance
+Binary GeoTIFF masks with exact matching grids. For each thematic layer, upstream provenance must record product, acquisition date, native resolution, classification method, license and accuracy. The utility does not generate or certify those masks.
 
 ## Outputs
-- Native grid metadata and source paths.
-- Pixel counts for target and context.
-- Per-layer positive pixel fractions in both regions and target-minus-context contrast.
-- Explicit surface-only interpretation and limitations.
+Native grid metadata; source paths; target/context pixel counts; per-layer class fractions and valid-observation coverage; explicit status for uncomputable contrasts; limitations.
 
-## Integration
-This is Phase 2A support infrastructure. It can be called after AOI mask generation and after open/licensed urban context layers are prepared. Its outputs should be stored as urban-context metadata in the evidence ledger, not as target detections or model labels.
+## Tests
+Tests cover fractions, NoData handling, null contrast under zero valid observations, overlapping/empty regions, grid mismatch, missing affine georeferencing, and protection against overwriting an input through a symlink.
 
-## Validation
-Unit tests cover region fractions, overlap rejection, empty AOI rejection and exact-grid mismatch rejection. No real AOI or external urban mask has been processed in this implementation.
+## Integration boundary
+This is support infrastructure for AOI/context metadata. Its output must remain separate from sensor anomaly evidence and cannot be used as a cavity/metal label or depth estimate. No real AOI or external urban masks have been processed in this implementation.
