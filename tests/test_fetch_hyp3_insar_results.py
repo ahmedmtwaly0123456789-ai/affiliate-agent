@@ -68,6 +68,30 @@ class FakeClient:
 
 
 class Hyp3ResultsTests(unittest.TestCase):
+    def test_classifies_documented_product_suffixes_without_conflating_phase_and_displacement(self):
+        phase = module.classify_product_raster("sample_unw_phase.tif")
+        los = module.classify_product_raster("sample_los_disp.tif")
+        coherence = module.classify_product_raster("sample_corr.tif")
+        self.assertEqual(phase["product_role"], "unwrapped_interferometric_phase")
+        self.assertEqual(phase["units"], "radian")
+        self.assertEqual(los["product_role"], "line_of_sight_displacement")
+        self.assertEqual(los["units"], "meter")
+        self.assertIn("positive toward sensor", los["sign_convention"])
+        self.assertEqual(coherence["product_role"], "normalized_coherence")
+
+    def test_extracts_reference_and_secondary_times_only_from_hyp3_metadata(self):
+        with tempfile.TemporaryDirectory() as temp:
+            metadata = pathlib.Path(temp) / "pair.txt"
+            metadata.write_text(
+                "Reference Granule S1_136231_IW2_20200604T022312_VV_7C85-BURST\\n"
+                "Secondary Granule S1_136231_IW2_20200616T022313_VV_5D11-BURST\\n",
+                encoding="utf-8"
+            )
+            pair = module.parse_pair_metadata([metadata])
+        self.assertEqual(pair["reference_acquisition_timestamps_utc"], ["2020-06-04T02:23:12Z"])
+        self.assertEqual(pair["secondary_acquisition_timestamps_utc"], ["2020-06-16T02:23:13Z"])
+        self.assertNotEqual(pair["reference_acquisition_timestamps_utc"], pair["secondary_acquisition_timestamps_utc"])
+
     def test_requires_download_confirmation_and_token(self):
         with self.assertRaisesRegex(ValueError, "Explicit download"):
             module.fetch("job-1", "token")
@@ -113,6 +137,7 @@ class Hyp3ResultsTests(unittest.TestCase):
             self.assertEqual(summary["raster_count"], 1)
             raster = summary["rasters"][0]
             self.assertEqual(raster["pixel_spacing_m"], [40, 40])
+            self.assertEqual(raster["product_role"], "normalized_coherence")
             self.assertAlmostEqual(raster["coherence_fraction_below_0_1"], 0.5)
             self.assertIn("do not image underground cavities", summary["interpretation"])
             self.assertNotIn("secret-token", str(result))
