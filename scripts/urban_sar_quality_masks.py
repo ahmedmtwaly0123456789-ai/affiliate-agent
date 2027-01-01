@@ -12,8 +12,19 @@ import rasterio
 
 def assess(vv,vh,coherence=None,dem=None,incidence=None,look_azimuth_deg=None,coherence_min=.35):
     if vv.shape!=vh.shape:raise ValueError("VV and VH shapes must match.")
+    try:
+        coherence_min=float(coherence_min)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("coherence_min must be finite and between 0 and 1.")
+    if not np.isfinite(coherence_min) or not 0 <= coherence_min <= 1:
+        raise ValueError("coherence_min must be finite and between 0 and 1.")
     valid=np.isfinite(vv)&np.isfinite(vh)&(vv>0)&(vh>0)
-    low_signal=valid&((10*np.log10(vv)<-30)|(10*np.log10(vh)<-35))
+    # Compute logarithms only on valid positive samples; avoid log10(0) warnings.
+    vv_db=np.full(vv.shape,np.nan,dtype=np.float64)
+    vh_db=np.full(vh.shape,np.nan,dtype=np.float64)
+    vv_db[valid]=10*np.log10(vv[valid])
+    vh_db[valid]=10*np.log10(vh[valid])
+    low_signal=valid&((vv_db < -30)|(vh_db < -35))
     coherent=np.ones(vv.shape,bool)
     if coherence is not None:
         if coherence.shape!=vv.shape:raise ValueError("Coherence must be co-registered with VV/VH.")
@@ -54,7 +65,7 @@ def main():
             with rasterio.open(a.output_tif,"w",**profile) as dst:dst.write(mask,1);dst.set_band_description(1,"urban_sar_quality_code")
             result={"schema_version":"1.0","module":"urban-sar-quality-masks-v1","input":a.input,"coherence_input":a.coherence,
               "codes":{"0":"invalid","1":"valid_backscatter_not_yet_accepted","2":"low_signal","3":"low_coherence","4":"layover_approximation","5":"shadow_approximation","6":"accepted_for_surface_analysis"},
-              "geometry_status":r["geometry_status"],"counts":r["counts"],"limitations":["VV/VH backscatter quality is not subsurface evidence.","GRD amplitude alone cannot generate InSAR coherence; supply a real co-registered coherence product.","Layover/shadow are not computed without DEM, incidence and look geometry; this CLI version deliberately reports them unavailable.","A future DEM geometry implementation must use acquisition-specific orbit/look geometry and be validated against processor masks.","Accepted means eligible for surface-scattering analysis only, not underground detection."]}
+              "geometry_status":r["geometry_status"],"counts":r["counts"],"screening_thresholds":{"VV_low_signal_db":"< -30 (heuristic; not universal)","VH_low_signal_db":"< -35 (heuristic; not universal)","coherence_min":float(a.coherence_min),"coherence_threshold_applied":a.coherence is not None},"interpretation":"Quality screening for surface-scattering analysis only; thresholds are not a validated urban detector.","limitations":["VV/VH backscatter quality is not subsurface evidence.","GRD amplitude alone cannot generate InSAR coherence; supply a real co-registered coherence product.","Layover/shadow are not computed without DEM, incidence and look geometry; this CLI version deliberately reports them unavailable.","A future DEM geometry implementation must use acquisition-specific orbit/look geometry and be validated against processor masks.","Accepted means eligible for surface-scattering analysis only, not underground detection."]}
             Path(a.output_json).write_text(json.dumps(result,indent=2,allow_nan=False)+"\n",encoding="utf-8");print(json.dumps(result,indent=2,allow_nan=False));return 0
     except Exception as e:print(json.dumps({"status":"invalid_input","error":str(e)}),file=sys.stderr);return 2
 if __name__=="__main__":raise SystemExit(main())
