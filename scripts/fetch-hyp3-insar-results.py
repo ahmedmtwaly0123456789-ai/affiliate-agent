@@ -103,7 +103,50 @@ def parse_pair_metadata(text_files):
                 if iso not in values:
                     values.append(iso)
         return values
+    def first_number(pattern, label):
+        regex = re.compile(pattern, re.IGNORECASE)
+        for path in text_files:
+            try:
+                content = Path(path).read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            for line in content.splitlines():
+                match = regex.match(line)
+                if match:
+                    try:
+                        value = float(match.group(1))
+                    except (TypeError, ValueError):
+                        continue
+                    if math.isfinite(value):
+                        return value
+        return None
+    def first_text(pattern):
+        regex = re.compile(pattern, re.IGNORECASE)
+        for path in text_files:
+            try:
+                content = Path(path).read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            for line in content.splitlines():
+                match = regex.match(line)
+                if match and match.group(1).strip():
+                    return match.group(1).strip().upper()
+        return None
+    reference_point = {
+        "latitude_wgs84": first_number(r"\\s*Latitude of the reference point \\(WGS84\\)\\s*[:=]\\s*([-+0-9.eE]+)", "lat"),
+        "longitude_wgs84": first_number(r"\\s*Longitude of the reference point \\(WGS84\\)\\s*[:=]\\s*([-+0-9.eE]+)", "lon"),
+        "x_projected_m": first_number(r"\\s*X coordinate of the reference point in the map projection\\s*[:=]\\s*([-+0-9.eE]+)", "x"),
+        "y_projected_m": first_number(r"\\s*Y coordinate of the reference point in the map projection\\s*[:=]\\s*([-+0-9.eE]+)", "y"),
+    }
+    orbit_metadata = {
+        "reference_pass_direction": first_text(r"\\s*Reference Pass Direction\\s*[:=]\\s*(.*?)\\s*$"),
+        "secondary_pass_direction": first_text(r"\\s*Secondary Pass Direction\\s*[:=]\\s*(.*?)\\s*$"),
+        "reference_orbit_number": first_number(r"\\s*Reference Orbit Number\\s*[:=]\\s*([0-9]+)", "reference orbit"),
+        "secondary_orbit_number": first_number(r"\\s*Secondary Orbit Number\\s*[:=]\\s*([0-9]+)", "secondary orbit"),
+    }
     return {
+        "reference_point": reference_point if any(v is not None for v in reference_point.values()) else None,
+        "orbit_metadata": orbit_metadata,
         "reference_granules_raw": reference_raw,
         "secondary_granules_raw": secondary_raw,
         "reference_acquisition_timestamps_utc": extract(reference_raw),
