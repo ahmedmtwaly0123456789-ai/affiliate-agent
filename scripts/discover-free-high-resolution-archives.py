@@ -34,13 +34,12 @@ def finite_positive(value, key):
 def target_polygon_wkt(center, width_m, height_m):
     if not isinstance(center, dict):
         raise ValueError("center_wgs84_must_be_object")
-    lat = finite_positive(abs(float(center.get("latitude", 0))), "latitude")
-    lon_raw = center.get("longitude")
     try:
-        lon = float(lon_raw)
+        lat = float(center.get("latitude"))
+        lon = float(center.get("longitude"))
     except (TypeError, ValueError, OverflowError):
-        raise ValueError("longitude_must_be_numeric") from None
-    if not math.isfinite(lon) or not -180 <= lon <= 180 or lat > 89.9:
+        raise ValueError("center_coordinates_must_be_numeric") from None
+    if not math.isfinite(lat) or not math.isfinite(lon) or not -89.9 <= lat <= 89.9 or not -180 <= lon <= 180:
         raise ValueError("center_outside_supported_wgs84_bounds")
     half_h = height_m / 2
     half_w = width_m / 2
@@ -189,7 +188,6 @@ def search_one_target(session, api_key, target, max_pages=MAX_PAGES):
                 "overlap_sqkm": item.get("overlapSqkm"),
                 "open_data": True,
                 "price_per_sqkm": price,
-                "footprint": item.get("footprint"),
             })
     return qualified, len(all_items)
 
@@ -261,9 +259,7 @@ def main():
             "site_centers_missing",
             "site_start_date_after_end_date",
             "center_wgs84_must_be_object",
-            "latitude_must_be_numeric",
-            "latitude_must_be_finite_positive",
-            "longitude_must_be_numeric",
+            "center_coordinates_must_be_numeric",
             "center_outside_supported_wgs84_bounds",
             "target_polygon_crosses_wgs84_boundary",
             "target_dimensions_must_remain_at_most_10m",
