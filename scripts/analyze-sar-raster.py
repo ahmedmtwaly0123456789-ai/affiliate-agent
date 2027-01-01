@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Summarize Sentinel-1 VV/VH backscatter in a context window and target AOI."""
+"""Summarize Sentinel-1 VV/VH backscatter with explicit raster and sensor provenance."""
 import argparse
 import json
 import math
+import os
 import sys
 
 import numpy as np
@@ -74,10 +75,74 @@ def compare(target, context):
     }
 
 
-def analyze(path, context_bbox, target_bbox, min_pixels=9):
+def load_provenance(metadata_path, src):
+    if not metadata_path or not os.path.isfile(metadata_path):
+        return {"status": "unverified", "reason": "No acquisition sidecar was supplied or found."}
+    with open(metadata_path, "r", encoding="utf-8") as handle:
+        metadata = json.load(handle)
+    if metadata.get("sensor") != "Sentinel-1 IW GRD":
+        raise ValueError("Sidecar sensor must identify Sentinel-1 IW GRD.")
+    if set(metadata.get("polarizations", [])) != {"VV", "VH"}:
+        raise ValueError("Sidecar must identify both VV and VH polarizations.")
+    if metadata.get("backscatter") != "Gamma0 ellipsoid, linear power":
+        raise ValueError("Sidecar backscatter convention is not the expected Gamma0 linear power.")
+    acquisition = metadata.get("acquisition_window")
+    if (not isinstance(acquisition, list) or len(acquisition) != 2
+            or not all(isinstance(v, str) and v for v in acquisition)):
+        raise ValueError("Sidecar acquisition_window must contain start and end dates.")
+    native = metadata.get("native_resolution_range_azimuth_m")
+    if not isinstance(native, dict) or native.get("beam_dependent") is not True:
+        raise ValueError("Sidecar must disclose beam-dependent native resolution.")
+    ranges = []
+    for key in ("range", "azimuth"):
+        pair = native.get(key)
+        if (not isinstance(pair, list) or len(pair) != 2
+                or not all(isinstance(v, (int, float)) and math.isfinite(v) and v > 0 for v in pair)
+                or pair[0] > pair[1]):
+            raise ValueError("Sidecar native resolution ranges are invalid.")
+        ranges.append(pair)
+    raster_info = metadata.get("raster", {})
+    if raster_info and (raster_info.get("width") != src.width or raster_info.get("height") != src.height):
+        raise ValueError("Sidecar raster dimensions do not match the input GeoTIFF.")
+    return {
+        "status": "validated_sidecar",
+        "metadata_file": os.path.basename(metadata_path),
+        "orbit_direction": metadata.get("orbit_direction"),
+        "acquisition_window": acquisition,
+        "polarizations": ["VV", "VH"],
+        "backscatter": metadata["backscatter"],
+        "requested_output_spacing_m": metadata.get("requested_output_spacing_m"),
+        "effective_native_resolution_range_azimuth_m": {
+            "range": ranges[0], "azimuth": ranges[1], "beam_dependent": True
+        },
+        "native_resolution_source": metadata.get("native_resolution_source"),
+        "warning": "Native resolution is a beam-dependent range; it is not the raster pixel spacing."
+    }
+
+
+def raster_grid_spacing(src):
+    x_size, y_size = abs(float(src.transform.a)), abs(float(src.transform.e))
+    result = {"x": x_size, "y": y_size, "units": "crs_units"}
+    if src.crs and src.crs.is_projected:
+        axes = src.crs.axis_info
+        if len(axes) >= 2 and all(axis.unit_conversion_factor for axis in axes[:2]):
+            result = {
+                "x": x_size * axes[0].unit_conversion_factor,
+                "y": y_size * axes[1].unit_conversion_factor,
+                "units": "metres",
+            }
+    elif src.crs and src.crs.is_geographic:
+        result["units"] = "degrees"
+        result["metres_reported"] = False
+    return result
+
+
+def analyze(path, context_bbox, target_bbox, min_pixels=9, metadata_path=None):
     with rasterio.open(path) as src:
         if src.crs is None:
             raise ValueError("Input raster has no CRS.")
+        provenance = load_provenance(metadata_path or path + ".json", src)
+        grid_spacing = raster_grid_spacing(src)
         cvv, cvh, cvalid, _, total = read_pair(src, context_bbox)
         tvv, tvh, tvalid, _, ttotal = read_pair(src, target_bbox)
         context = {
@@ -93,27 +158,30 @@ def analyze(path, context_bbox, target_bbox, min_pixels=9):
         n_context, n_target = int(cvalid.sum()), int(tvalid.sum())
         target_status = classify_target_sampling(n_target)
         return {
-            "sensor": "Sentinel-1 IW GRD",
-            "backscatter": "Gamma0 ellipsoid, linear power",
+            "sensor": "Sentinel-1 IW GRD" if provenance["status"] == "validated_sidecar" else "unverified",
+            "backscatter": provenance.get("backscatter", "unverified; positive values were treated as linear power"),
+            "raster_crs": src.crs.to_string(),
+            "raster_grid_spacing": grid_spacing,
+            "acquisition_provenance": provenance,
             "context_bbox_wgs84": context_bbox,
             "target_bbox_wgs84": target_bbox,
             "context_pixels_total": int(total),
             "target_pixels_total": int(ttotal),
             "valid_context_pixels": n_context,
             "valid_target_pixels": n_target,
-            "context_sampling_status": "adequate_for_summary" if n_context >= min_pixels else "insufficient_spatial_sampling",
             "target_sampling_status": target_status,
+            "sample_count_caveat": "Raster samples are not necessarily independent native-resolution cells. Nine output-grid samples do not establish nine independent observations or adequate effective resolution.",
+            "context_sampling_status": "adequate_for_summary" if n_context >= min_pixels else "insufficient_spatial_sampling",
             "context_stats": {key: stats(value) for key, value in context.items()} if n_context >= min_pixels else {},
             "target_stats": {key: stats(value) for key, value in target.items()} if n_target >= min_pixels else {},
             "target_vs_context": {key: compare(target[key], context[key]) for key in context} if n_context >= min_pixels and n_target >= min_pixels else {},
             "target_interpretation": (
-                "At least nine valid raster samples permit an internal surface summary only; effective native resolution and geolocation must still be checked."
+                "At least nine valid raster samples permit an internal surface summary only; sample count does not establish independent native-resolution support."
                 if n_target >= MIN_SUMMARY_PIXELS else
                 (f"Only {n_target} valid target sample(s) are retained as limited context evidence; no reliable within-target statistic or detection claim is made."
                  if n_target else "No valid raster sample intersects the target.")
             ),
             "interpretation": "Exploratory surface backscatter differences only; not a cavity detection or depth measurement.",
-            "native_resolution_warning": "A 10 m output grid is resampling, not native Sentinel-1 resolution. A 100 m² target may be sub-pixel.",
         }
 
 
@@ -122,13 +190,14 @@ def main():
     parser.add_argument("--input", required=True)
     parser.add_argument("--context-bbox", required=True)
     parser.add_argument("--target-bbox", required=True)
+    parser.add_argument("--metadata", help="Acquisition JSON sidecar; defaults to INPUT.json.")
     parser.add_argument("--min-pixels", type=int, default=9)
     parser.add_argument("--output")
     args = parser.parse_args()
     try:
         if args.min_pixels < 1:
             raise ValueError("min-pixels must be positive.")
-        result = analyze(args.input, parse_bbox(args.context_bbox), parse_bbox(args.target_bbox), args.min_pixels)
+        result = analyze(args.input, parse_bbox(args.context_bbox), parse_bbox(args.target_bbox), args.min_pixels, args.metadata)
         rendered = json.dumps(result, ensure_ascii=False, indent=2)
         if args.output:
             with open(args.output, "w", encoding="utf-8") as handle:
