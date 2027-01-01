@@ -33,6 +33,19 @@ complete temporal search.
 
 ## Run
 
+Validate the private configuration first, without contacting the catalogue, downloading
+rasters, or accessing the database:
+
+```bash
+python scripts/run-sentinel2-multi-aoi-intake.py --validate-only
+```
+
+The validation summary contains only safe counts and configured limits; it never prints
+coordinates or the secret. It validates the JSON structure, AOI geometry, patch centres,
+date bounds, scene limits and reflectance-quality thresholds.
+
+Then run the actual bounded discovery and ingestion:
+
 ```bash
 SATELLITE_AOI_CONFIG_JSON='{"sites":[...]}' \
   python scripts/run-sentinel2-multi-aoi-intake.py --output-dir data/learning

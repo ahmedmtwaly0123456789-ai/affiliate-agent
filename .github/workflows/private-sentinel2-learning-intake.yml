@@ -37,6 +37,10 @@ jobs:
         run: |
           test -n "$SATELLITE_AOI_CONFIG_JSON"
           test -n "$DATABASE_URL"
+      - name: Validate private AOI JSON before database or catalogue work
+        env:
+          SATELLITE_AOI_CONFIG_JSON: ${{ secrets.SATELLITE_AOI_CONFIG_JSON }}
+        run: python scripts/run-sentinel2-multi-aoi-intake.py --validate-only
       - name: Apply idempotent satellite schema
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}

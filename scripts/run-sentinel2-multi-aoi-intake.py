@@ -47,6 +47,21 @@ def parse_config(raw):
             raise ValueError("every_site_requires_safe_split_group_id")
         groups.append(group)
 
+        # Validate temporal bounds during preflight, before any network or database work.
+        start_value = site.get("start_date")
+        end_value = site.get("end_date", "today")
+        if not isinstance(start_value, str) or not start_value.strip():
+            raise ValueError("every_site_requires_start_date")
+        if not isinstance(end_value, str) or not end_value.strip():
+            raise ValueError("site_end_date_must_be_iso_date_or_today")
+        try:
+            start_day = date.fromisoformat(start_value)
+            end_day = date.today() if end_value == "today" else date.fromisoformat(end_value)
+        except ValueError:
+            raise ValueError("site_dates_must_be_iso_8601_calendar_dates")
+        if start_day > end_day:
+            raise ValueError("site_start_date_after_end_date")
+
         bbox = site.get("bbox")
         if not isinstance(bbox, list) or len(bbox) != 4:
             raise ValueError("bbox_must_be_west_south_east_north")
@@ -252,12 +267,35 @@ def run_intake(raw_config, output_dir):
     return report
 
 
+def validate_config_only(raw_config):
+    """Validate private JSON without discovery, downloads, or database access."""
+    config, max_scenes, min_scenes, max_cloud, max_items = parse_config(raw_config)
+    patch_count = sum(len(site.get("patch_centers") or [site.get("center_wgs84")])
+                      for site in config["sites"])
+    return {
+        "status": "configuration_valid",
+        "site_count": len(config["sites"]),
+        "requested_patch_count": patch_count,
+        "max_scenes_per_site": max_scenes,
+        "minimum_scenes": min_scenes,
+        "max_cloud_cover_percent": max_cloud,
+        "max_items_per_site": max_items,
+        "coordinates_written_to_log": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", default="data/learning")
+    parser.add_argument("--validate-only", action="store_true",
+                        help="validate private AOI JSON without contacting the catalogue or downloading data")
     args = parser.parse_args()
     try:
-        report = run_intake(os.environ.get("SATELLITE_AOI_CONFIG_JSON"), args.output_dir)
+        raw_config = os.environ.get("SATELLITE_AOI_CONFIG_JSON")
+        if args.validate_only:
+            print(json.dumps(validate_config_only(raw_config), ensure_ascii=False))
+            return 0
+        report = run_intake(raw_config, args.output_dir)
         print(json.dumps({k: report[k] for k in (
             "status", "site_count", "successful_sample_count", "independent_group_count",
             "total_patch_count_requested", "coordinates_written_to_log"
