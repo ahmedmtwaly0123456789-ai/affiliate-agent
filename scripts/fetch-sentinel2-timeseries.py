@@ -35,6 +35,21 @@ function evaluatePixel(s) { return [s.B02,s.B03,s.B04,s.B08,s.B11,s.SCL]; }
 BAND_MAP = {"B02": 1, "B03": 2, "B04": 3, "B08": 4, "B11": 5, "SCL": 6}
 
 
+
+def get_token(client_id, client_secret):
+    body = urllib.parse.urlencode({"grant_type": "client_credentials",
+        "client_id": client_id, "client_secret": client_secret}).encode()
+    request = urllib.request.Request(TOKEN_URL, data=body,
+        headers={"Content-Type": "application/x-www-form-urlencoded"}, method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=45) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"Copernicus OAuth failed with HTTP {exc.code}. Check the OAuth client secrets.") from None
+    if not payload.get("access_token"):
+        raise RuntimeError("Copernicus OAuth response did not contain an access token.")
+    return payload["access_token"]
+
 def parse_datetime(value):
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if parsed.tzinfo is None:
@@ -218,7 +233,6 @@ def main():
         client_id, client_secret = os.getenv("CDSE_CLIENT_ID"), os.getenv("CDSE_CLIENT_SECRET")
         if not client_id or not client_secret:
             raise ValueError("CDSE_CLIENT_ID and CDSE_CLIENT_SECRET GitHub secrets are required.")
-        from fetch_sentinel2_aoi import get_token
         token = get_token(client_id, client_secret)
         features = catalog_items(token, bbox, args.start_date, args.end_date)
         selected = select_temporal_items(features, args.start_date, args.end_date, args.max_scenes, args.max_cloud_cover)
