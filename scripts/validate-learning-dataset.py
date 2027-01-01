@@ -55,6 +55,30 @@ def validate_sentinel2_metadata(row, base_dir):
     if not isinstance(scenes, list) or not scenes or not isinstance(reports, list) or len(scenes) != len(reports):
         errors.append("sentinel2_quality_scene_count_mismatch")
         return errors
+    spatial = metadata.get("spatial_design")
+    if not isinstance(spatial, dict) or spatial.get("target_and_context_are_distinct") is not True:
+        errors.append("sentinel2_target_context_geometry_missing")
+    else:
+        target, context = spatial.get("target_footprint"), spatial.get("context_window")
+        try:
+            if not isinstance(target, dict) or not isinstance(context, dict):
+                raise ValueError
+            target_w, target_h = float(target["target_width_m"]), float(target["target_height_m"])
+            meters_per_unit = float(target["meters_per_projected_crs_unit"])
+            bounds = [float(x) for x in target["pixel_bounds_relative_to_context"]]
+            span = [float(x) for x in target["nominal_target_pixel_span"]]
+            cw, ch = int(context["width_pixels"]), int(context["height_pixels"])
+            shape = metadata.get("patch_shape_pixels")
+            if target.get("geometry_type") != "axis_aligned_metric_rectangle_in_projected_crs": raise ValueError
+            if context.get("role") != "surrounding spatial context; not the target footprint": raise ValueError
+            if len(bounds) != 4 or len(span) != 2: raise ValueError
+            if not all(math.isfinite(x) for x in [target_w, target_h, meters_per_unit] + bounds + span): raise ValueError
+            if min(target_w, target_h, meters_per_unit, cw, ch, *span) <= 0: raise ValueError
+            if bounds[0] < -1e-6 or bounds[1] < -1e-6 or bounds[2] > cw + 1e-6 or bounds[3] > ch + 1e-6: raise ValueError
+            if abs(bounds[2] - bounds[0] - span[0]) > 1e-6 or abs(bounds[3] - bounds[1] - span[1]) > 1e-6: raise ValueError
+            if not isinstance(shape, list) or len(shape) != 2 or int(shape[1]) != cw or int(shape[0]) != ch: raise ValueError
+        except (KeyError, TypeError, ValueError, OverflowError):
+            errors.append("sentinel2_target_context_geometry_invalid")
     expected_bands = ("B02", "B03", "B04", "B08")
     for index, (scene, report) in enumerate(zip(scenes, reports)):
         if not isinstance(scene, dict) or not isinstance(report, dict):
