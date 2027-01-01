@@ -86,6 +86,28 @@ class HistoricalIntakeTests(unittest.TestCase):
         self.assertLess(float(params["subset"][0].split("(")[1].split(",")[1].rstrip(")")) -
                         float(params["subset"][0].split("(")[1].split(",")[0]), 0.02)
 
+    def test_geotiff_metadata_inspection_reports_grid_but_never_eligibility(self):
+        import tempfile
+        import numpy as np
+        import rasterio
+        from rasterio.transform import from_origin
+        from shapely.geometry import box
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fixture.tif"
+            transform = from_origin(-0.0002, 0.0002, 0.00002, 0.00002)
+            with rasterio.open(path, "w", driver="GTiff", width=20, height=20, count=1,
+                               dtype="uint8", crs="EPSG:4326", transform=transform, nodata=0) as ds:
+                ds.write(np.ones((20, 20), dtype="uint8"), 1)
+            target = box(-0.00005, -0.00005, 0.00005, 0.00005)
+            result = module.inspect_geotiff_metadata(path, target)
+        self.assertEqual(result["status"], "metadata_present_accuracy_unverified")
+        self.assertEqual(result["crs"], "EPSG:4326")
+        self.assertGreaterEqual(result["target_non_nodata_grid_centres"], 9)
+        self.assertFalse(result["native_resolution_verified"])
+        self.assertFalse(result["positional_accuracy_verified"])
+        self.assertEqual(result["scientific_eligibility"],
+                         "blocked_pending_independent_geolocation_calibration_and_registration_review")
+
     def test_json_decode_error_is_not_reported_as_network_error(self):
         exc = module.requests.exceptions.JSONDecodeError("bad json", "{", 0)
         self.assertEqual(module.safe_failure_code("brown_u2", exc), "brown_u2_json_parse_error")
