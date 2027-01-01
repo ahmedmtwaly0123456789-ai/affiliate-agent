@@ -2,14 +2,6 @@ name: Run satellite optical and radar AOI pipeline
 on:
   workflow_dispatch:
     inputs:
-      center_lat:
-        description: "Centre latitude (WGS84)"
-        required: true
-        type: string
-      center_lon:
-        description: "Centre longitude (WGS84)"
-        required: true
-        type: string
       side_meters:
         description: "Target square side in metres (1–10 m; maximum 100 m²)"
         required: true
@@ -45,10 +37,15 @@ jobs:
           python-version: "3.12"
       - name: Install research dependencies
         run: pip install -r requirements-research.txt
+      - name: Validate private AOI secrets
+        env:
+          CENTER_LAT: ${{ secrets.SATELLITE_AOI_CENTER_LAT }}
+          CENTER_LON: ${{ secrets.SATELLITE_AOI_CENTER_LON }}
+        run: test -n "$CENTER_LAT" && test -n "$CENTER_LON"
       - name: Validate all AOI inputs before external requests
         env:
-          CENTER_LAT: ${{ inputs.center_lat }}
-          CENTER_LON: ${{ inputs.center_lon }}
+          CENTER_LAT: ${{ secrets.SATELLITE_AOI_CENTER_LAT }}
+          CENTER_LON: ${{ secrets.SATELLITE_AOI_CENTER_LON }}
           SIDE_METERS: ${{ inputs.side_meters }}
           BUFFER_METERS: ${{ inputs.buffer_meters }}
           START_DATE: ${{ inputs.start_date }}
@@ -67,8 +64,8 @@ jobs:
         env:
           CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
           CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
-          CENTER_LAT: ${{ inputs.center_lat }}
-          CENTER_LON: ${{ inputs.center_lon }}
+          CENTER_LAT: ${{ secrets.SATELLITE_AOI_CENTER_LAT }}
+          CENTER_LON: ${{ secrets.SATELLITE_AOI_CENTER_LON }}
           SIDE_METERS: ${{ inputs.side_meters }}
           BUFFER_METERS: ${{ inputs.buffer_meters }}
           START_DATE: ${{ inputs.start_date }}
@@ -82,8 +79,8 @@ jobs:
         env:
           CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
           CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
-          CENTER_LAT: ${{ inputs.center_lat }}
-          CENTER_LON: ${{ inputs.center_lon }}
+          CENTER_LAT: ${{ secrets.SATELLITE_AOI_CENTER_LAT }}
+          CENTER_LON: ${{ secrets.SATELLITE_AOI_CENTER_LON }}
           SIDE_METERS: ${{ inputs.side_meters }}
           BUFFER_METERS: ${{ inputs.buffer_meters }}
           START_DATE: ${{ inputs.start_date }}
@@ -98,8 +95,8 @@ jobs:
         env:
           CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
           CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
-          CENTER_LAT: ${{ inputs.center_lat }}
-          CENTER_LON: ${{ inputs.center_lon }}
+          CENTER_LAT: ${{ secrets.SATELLITE_AOI_CENTER_LAT }}
+          CENTER_LON: ${{ secrets.SATELLITE_AOI_CENTER_LON }}
           SIDE_METERS: ${{ inputs.side_meters }}
           BUFFER_METERS: ${{ inputs.buffer_meters }}
           START_DATE: ${{ inputs.start_date }}
@@ -187,26 +184,4 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           AREA_COUNTRY_CODE: ${{ inputs.country_code }}
         run: node scripts/store-aoi-results.mjs
-      - name: Upload reproducible AOI outputs
-        uses: actions/upload-artifact@v4
-        with:
-          name: satellite-optical-radar-aoi-results
-          retention-days: 14
-          if-no-files-found: error
-          path: |
-            sentinel2-context.tif
-            sentinel2-context.tif.json
-            sentinel1-context.tif
-            sentinel1-context.tif.json
-            optical-indicators.json
-            radar-indicators.json
-            urban-context-classes.tif
-            urban-context-summary.json
-            urban-sar-quality-mask.tif
-            urban-sar-quality-summary.json
-            sentinel2-timeseries/
-            sentinel1-slc-network.json
-            sentinel1-insar-network-plan.json
-            sentinel1-burst-pairs.json
-            sentinel1-burst-pairs-with-baselines.json
-            sentinel1-burst-insar-job-plan.json
+
