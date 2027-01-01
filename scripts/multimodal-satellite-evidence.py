@@ -60,6 +60,35 @@ def deep_summary(m):
       "validation_domain":m.get("validation_domain"),"validation_status":m.get("validation_status","not_independently_validated_for_project_target"),
       "interpretation":"Contextual representation only; not cavity detection or depth estimation."}
 
+def insar_processing_summary(records):
+    if records is None: records=[]
+    if not isinstance(records,list): raise ValueError("insar_processing_products must be an array.")
+    accepted=[]; rejected=[]
+    for i,item in enumerate(records):
+        if not isinstance(item,dict):
+            rejected.append({"index":i,"reason":"product_record_not_object"}); continue
+        summary=item.get("product_summary")
+        if item.get("method_version")!="hyp3-insar-results-v1":
+            rejected.append({"index":i,"reason":"unsupported_method_version"}); continue
+        if item.get("download_performed") is not True or not isinstance(item.get("job_id"),str) or not item["job_id"].strip():
+            rejected.append({"index":i,"reason":"missing_verified_download_or_job_id"}); continue
+        if not isinstance(summary,dict) or not isinstance(summary.get("rasters"),list):
+            rejected.append({"index":i,"reason":"missing_product_summary_or_rasters"}); continue
+        accepted.append({
+            "method_version":item["method_version"],"job_id":item["job_id"],
+            "job_status":item.get("job_status"),"download_performed":True,
+            "downloaded_file_count":item.get("downloaded_file_count"),
+            "downloaded_files":item.get("downloaded_files"),
+            "product_summary":summary,"scientific_guardrails":item.get("scientific_guardrails",[]),
+            "source_file":item.get("source_file"),
+            "interpretation":"Processing provenance only; not a measured LOS displacement observation, independent evidence vote, cavity label, or depth estimate."
+        })
+    return {"status":"provenance_available" if accepted else "not_provided",
+            "product_count":len(accepted),"products":accepted,"rejected_records":rejected,
+            "evidence_vote_count":0,
+            "interpretation":"HyP3 product inventory is retained separately. Raster inventory and coherence metadata are not converted into deformation measurements."}
+
+
 def build_ledger(payload):
     if not isinstance(payload,dict): raise ValueError("Input must be a JSON object.")
     observations=payload.get("observations",[])
@@ -131,8 +160,10 @@ def build_ledger(payload):
     except Exception as exc:
         comparisons.append({"status":"comparison_engine_unavailable","reason":str(exc)})
     available=[k for k,v in summary.items() if v["signal_available_observation_count"]>0]
+    insar_products=insar_processing_summary(payload.get("insar_processing_products",[]))
     return {"method_version":"multimodal-satellite-evidence-ledger-v1","aoi":payload.get("aoi"),
-      "scope":"Satellite-only surface evidence; InSAR deformation processing is not yet operational. No underground imaging or depth estimation.",
+      "scope":"Satellite-only surface evidence. HyP3 InSAR product provenance may be retained separately, but no LOS displacement signal is inferred by the ledger. No underground imaging or depth estimation.",
+      "insar_processing_products":insar_products,
       "integration_status":"multi_family_surface_evidence_available" if len(available)>=2 else "single_family_surface_evidence" if available else "insufficient_satellite_evidence",
       "evidence_family_count":len(available),"evidence_families":summary,"temporal_assessment":temporal_summary(payload.get("temporal_assessment")),
       "deep_learning":deep_summary(payload.get("deep_learning")),"cross_sensor_comparisons":comparisons,"rejected_observations":rejected,
