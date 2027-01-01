@@ -159,6 +159,14 @@ def validate_surface_confounders(value):
             raise ValueError("surface_confounders." + factor + ".evidence_ids must be non-empty strings.")
         if len(set(evidence_ids)) != len(evidence_ids):
             raise ValueError("Duplicate evidence IDs for surface confounder " + factor)
+        validation_evidence_ids = item.get("validation_evidence_ids", [])
+        if not isinstance(validation_evidence_ids, list) or any(
+            not isinstance(identifier, str) or not identifier.strip()
+            for identifier in validation_evidence_ids
+        ):
+            raise ValueError("surface_confounders." + factor + ".validation_evidence_ids must be non-empty strings.")
+        if len(set(validation_evidence_ids)) != len(validation_evidence_ids):
+            raise ValueError("Duplicate validation evidence IDs for surface confounder " + factor)
         method = item.get("assessment_method")
         validation = item.get("independent_validation")
         notes = item.get("notes")
@@ -170,6 +178,10 @@ def validate_surface_confounders(value):
         if status == "ruled_out_with_evidence":
             if not evidence_ids:
                 raise ValueError(f"{factor} cannot be ruled out without evidence_ids.")
+            if not validation_evidence_ids:
+                raise ValueError(f"{factor} ruled_out_with_evidence requires validation_evidence_ids.")
+            if set(evidence_ids) & set(validation_evidence_ids):
+                raise ValueError(f"{factor} validation_evidence_ids must be distinct from evidence_ids.")
             if not isinstance(validation, str) or not validation.strip():
                 raise ValueError(f"{factor} ruled_out_with_evidence requires independent_validation.")
         if method is not None and (not isinstance(method, str) or not method.strip()):
@@ -181,6 +193,7 @@ def validate_surface_confounders(value):
         normalized[factor] = {
             "status": status,
             "evidence_ids": evidence_ids,
+            "validation_evidence_ids": validation_evidence_ids,
             "assessment_method": method.strip() if isinstance(method, str) else None,
             "independent_validation": validation.strip() if isinstance(validation, str) else None,
             "notes": notes,
@@ -319,6 +332,14 @@ def build_report(target_bbox, records):
             unknown_ids = set(detail["evidence_ids"]) - evidence_id_set
             if unknown_ids:
                 raise ValueError(f"Unknown evidence IDs for surface confounder {factor}: " + ", ".join(sorted(unknown_ids)))
+            unknown_validation_ids = set(detail["validation_evidence_ids"]) - evidence_id_set
+            if unknown_validation_ids:
+                raise ValueError(
+                    f"Unknown validation evidence IDs for surface confounder {factor}: "
+                    + ", ".join(sorted(unknown_validation_ids))
+                )
+            if set(detail["evidence_ids"]) & set(detail["validation_evidence_ids"]):
+                raise ValueError(f"Validation evidence must be distinct for surface confounder {factor}.")
             confounder_status_counts[detail["status"]] += 1
     dynamic_times = [r["acquisition_time"] for r in normalized if r["acquisition_time"]]
     dynamic_times.extend(value for r in normalized for value in r["acquisition_times"])
