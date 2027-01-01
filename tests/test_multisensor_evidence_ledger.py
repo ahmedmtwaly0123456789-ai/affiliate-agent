@@ -154,6 +154,14 @@ class MultisensorEvidenceLedgerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "between 0 and 1"):
             MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
 
+
+    def test_validation_claim_requires_reference(self):
+        item = record("urban-validation", "sentinel2_optical", "optical_surface_reflectance",
+            urban_context={"source_id": "mask", "classification_status": "validation_documented",
+                "native_resolution_m": {"x": 10, "y": 10}, "layers": {}})
+        with self.assertRaisesRegex(ValueError, "validation_reference"):
+            MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
+
     def test_urban_context_requires_source_provenance(self):
         item = record("urban-no-source", "sentinel2_optical", "optical_surface_reflectance",
             urban_context={"classification_status": "screening_only",
