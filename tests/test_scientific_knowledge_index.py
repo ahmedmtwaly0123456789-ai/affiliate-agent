@@ -37,6 +37,20 @@ class ScientificKnowledgeIndexTests(unittest.TestCase):
             self.assertTrue(cairo["citation_required"])
             self.assertIn("Greater Cairo", cairo["text"])
 
+    def test_recent_urban_multisensor_references_are_retrieval_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "chunks.jsonl"
+            MODULE.build(output_path=output)
+            rows = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+            docs = {row["document_id"] for row in rows}
+            self.assertIn("hafner-2023-semisupervised-s1-s2-urban-change", docs)
+            self.assertIn("gruenhagen-2022-multitemporal-sentinel1-urban-change", docs)
+            for document_id in ("hafner-2023-semisupervised-s1-s2-urban-change", "gruenhagen-2022-multitemporal-sentinel1-urban-change"):
+                row = next(row for row in rows if row["document_id"] == document_id)
+                self.assertEqual(row["training_use"], "retrieval_only_no_direct_subsurface_supervised_labels")
+                self.assertTrue(row["citation_required"])
+                self.assertTrue(row["citation_url"])
+
     def test_non_satellite_studies_remain_context_not_ground_truth(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "chunks.jsonl"
