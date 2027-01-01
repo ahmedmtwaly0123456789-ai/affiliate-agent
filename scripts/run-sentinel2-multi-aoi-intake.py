@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run bounded Sentinel-2 discovery and COG ingestion for multiple independent AOIs.
+"""Run bounded Sentinel-2 discovery and COG ingestion for independent AOIs and patch centers.
 
 The JSON configuration is read from SATELLITE_AOI_CONFIG_JSON, allowing GitHub Actions
 to receive AOIs through a repository secret rather than committing coordinates to Git.
@@ -37,13 +37,31 @@ def parse_config(raw):
     if not isinstance(sites, list) or not 1 <= len(sites) <= 12:
         raise ValueError("sites_must_contain_1_to_12_independent_aois")
     groups = []
+    total_patches = 0
     for site in sites:
         group = site.get("split_group") if isinstance(site, dict) else None
         if not isinstance(group, str) or not GROUP_ID.fullmatch(group):
             raise ValueError("every_site_requires_safe_split_group_id")
         groups.append(group)
+        centers = site.get("patch_centers")
+        if centers is None:
+            centers = [site.get("center_wgs84")]
+        if not isinstance(centers, list) or not 1 <= len(centers) <= 8:
+            raise ValueError("each_site_requires_1_to_8_patch_centers")
+        for center in centers:
+            if not isinstance(center, dict):
+                raise ValueError("patch_center_must_be_object")
+            try:
+                lat, lon = float(center["latitude"]), float(center["longitude"])
+            except (KeyError, TypeError, ValueError):
+                raise ValueError("patch_center_requires_latitude_and_longitude")
+            if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+                raise ValueError("patch_center_outside_wgs84_bounds")
+        total_patches += len(centers)
     if len(groups) != len(set(groups)):
-        raise ValueError("split_group_ids_must_be_unique_across_aois")
+        raise ValueError("split_group_ids_must_be_unique_across_independent_aois")
+    if total_patches > 48:
+        raise ValueError("total_patch_count_exceeds_48")
     max_scenes = int(config.get("max_scenes_per_site", 6))
     min_scenes = int(config.get("minimum_scenes", 3))
     max_cloud = float(config.get("max_cloud_cover_percent", 25))
@@ -79,11 +97,8 @@ def run_intake(raw_config, output_dir):
             results.append({"split_group": group, "status": "skipped", "reason": "start_date_after_end_date"})
             continue
         discovery_config = {
-            "bbox": site["bbox"],
-            "start_date": start,
-            "end_date": end,
-            "max_cloud_cover_percent": max_cloud,
-            "max_items": max_items,
+            "bbox": site["bbox"], "start_date": start, "end_date": end,
+            "max_cloud_cover_percent": max_cloud, "max_items": max_items,
             "minimum_scenes_per_tile": min_scenes,
         }
         candidate_path = intake_dir / (group_hash + "-sentinel2-candidates.json")
@@ -94,47 +109,60 @@ def run_intake(raw_config, output_dir):
                 discovered = DISCOVERY.discover(discovery_path, candidate_path)
             except Exception as exc:
                 results.append({"split_group": group, "status": "discovery_failed",
-                                "error_type": type(exc).__name__})
+                                "error_type": type(exc).__name__, "sample_count": 0})
                 continue
             scenes = discovered.get("scenes", [])
             if len(scenes) < min_scenes:
                 results.append({"split_group": group, "status": "insufficient_scenes",
-                                "scene_count": len(scenes), "minimum_required": min_scenes})
+                                "scene_count": len(scenes), "minimum_required": min_scenes,
+                                "sample_count": 0})
                 continue
             # Keep the newest bounded set; discovery output is chronological.
             discovered["scenes"] = scenes[-max_scenes:]
             discovered["selected_scene_count"] = len(discovered["scenes"])
             candidate_path.write_text(json.dumps(discovered, indent=2, ensure_ascii=False) + "\n",
                                       encoding="utf-8")
-            ingestion_config = {
-                "candidate_report": str(candidate_path),
-                "center_wgs84": site["center_wgs84"],
-                "patch_width_pixels": int(site.get("patch_width_pixels", 32)),
-                "patch_height_pixels": int(site.get("patch_height_pixels", 32)),
+            centers = site.get("patch_centers") or [site["center_wgs84"]]
+            sample_results = []
+            for center_index, center in enumerate(centers):
+                ingestion_config = {
+                    "candidate_report": str(candidate_path),
+                    "center_wgs84": center,
+                    "patch_width_pixels": int(site.get("patch_width_pixels", 32)),
+                    "patch_height_pixels": int(site.get("patch_height_pixels", 32)),
+                    "split_group": group, "minimum_scenes": min_scenes,
+                    "reflectance_scale_factor": float(config.get("reflectance_scale_factor", 0.0001)),
+                    "output_dir": str(output),
+                }
+                ingestion_path = Path(tmp) / ("ingestion-" + str(center_index) + ".json")
+                ingestion_path.write_text(json.dumps(ingestion_config), encoding="utf-8")
+                try:
+                    ingested = INGESTION.ingest(ingestion_path)
+                    sample_results.append({"status": ingested["status"],
+                                           "sample_id": ingested.get("sample_id"),
+                                           "scene_count": ingested.get("scene_count")})
+                except Exception as exc:
+                    sample_results.append({"status": "ingestion_failed",
+                                           "error_type": type(exc).__name__})
+            success_count = sum(x["status"] in {"sample_ingested", "already_ingested"} for x in sample_results)
+            results.append({
                 "split_group": group,
-                "minimum_scenes": min_scenes,
-                "reflectance_scale_factor": float(config.get("reflectance_scale_factor", 0.0001)),
-                "output_dir": str(output),
-            }
-            ingestion_path = Path(tmp) / "ingestion.json"
-            ingestion_path.write_text(json.dumps(ingestion_config), encoding="utf-8")
-            try:
-                ingested = INGESTION.ingest(ingestion_path)
-                results.append({"split_group": group, "status": ingested["status"],
-                                "sample_id": ingested.get("sample_id"),
-                                "scene_count": ingested.get("scene_count")})
-            except Exception as exc:
-                results.append({"split_group": group, "status": "ingestion_failed",
-                                "error_type": type(exc).__name__})
-    successful = sum(item["status"] in {"sample_ingested", "already_ingested"} for item in results)
+                "status": "complete" if success_count == len(sample_results) else ("partial" if success_count else "no_samples"),
+                "sample_count": success_count,
+                "requested_patch_count": len(centers),
+                "samples": sample_results,
+            })
+    successful_groups = {x["split_group"] for x in results if x.get("sample_count", 0) > 0}
+    successful_samples = sum(x.get("sample_count", 0) for x in results)
     report = {
-        "schema_version": "1.0",
-        "status": "complete" if successful == len(results) else ("partial" if successful else "not_ready"),
+        "schema_version": "1.1",
+        "status": "complete" if successful_samples and all(x.get("status") == "complete" for x in results) else ("partial" if successful_samples else "not_ready"),
         "site_count": len(results),
-        "successful_site_count": successful,
-        "independent_group_count": len({x["split_group"] for x in results if x["status"] in {"sample_ingested", "already_ingested"}}),
+        "successful_sample_count": successful_samples,
+        "independent_group_count": len(successful_groups),
         "max_scenes_per_site": max_scenes,
         "minimum_scenes": min_scenes,
+        "total_patch_count_requested": sum(x.get("requested_patch_count", 0) for x in results),
         "results": results,
         "coordinates_written_to_log": False,
         "scientific_scope": "Unlabelled satellite surface reflectance intake only; no underground detection or depth inference.",
@@ -151,10 +179,10 @@ def main():
     try:
         report = run_intake(os.environ.get("SATELLITE_AOI_CONFIG_JSON"), args.output_dir)
         print(json.dumps({k: report[k] for k in (
-            "status", "site_count", "successful_site_count", "independent_group_count",
-            "coordinates_written_to_log"
+            "status", "site_count", "successful_sample_count", "independent_group_count",
+            "total_patch_count_requested", "coordinates_written_to_log"
         )}, ensure_ascii=False))
-        return 0 if report["successful_site_count"] else 2
+        return 0 if report["successful_sample_count"] else 2
     except Exception as exc:
         print(json.dumps({"status": "intake_not_run", "error_type": type(exc).__name__,
                           "error_code": str(exc).split(":")[0][:100],

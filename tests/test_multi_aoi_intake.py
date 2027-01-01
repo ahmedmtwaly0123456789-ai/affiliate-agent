@@ -1,8 +1,9 @@
 import importlib.util
 import json
+import tempfile
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("multi_aoi_intake", ROOT / "scripts/run-sentinel2-multi-aoi-intake.py")
@@ -11,13 +12,17 @@ SPEC.loader.exec_module(orchestrator)
 
 
 class MultiAoiIntakeTests(unittest.TestCase):
+    def site(self, group="site-a"):
+        return {
+            "split_group": group,
+            "bbox": [0, 0, 0.01, 0.01],
+            "center_wgs84": {"latitude": 0.005, "longitude": 0.005},
+            "start_date": "2024-01-01", "end_date": "today"
+        }
+
     def config(self, sites=None):
         return {
-            "sites": sites if sites is not None else [
-                {"split_group": "site-a", "bbox": [0, 0, 0.01, 0.01],
-                 "center_wgs84": {"latitude": 0.005, "longitude": 0.005},
-                 "start_date": "2024-01-01", "end_date": "today"}
-            ],
+            "sites": sites if sites is not None else [self.site()],
             "max_scenes_per_site": 6, "minimum_scenes": 3,
             "max_cloud_cover_percent": 25, "max_items_per_site": 100
         }
@@ -25,19 +30,21 @@ class MultiAoiIntakeTests(unittest.TestCase):
     def test_requires_secret_and_unique_independent_groups(self):
         with self.assertRaisesRegex(ValueError, "secret_missing"):
             orchestrator.parse_config("")
-        cfg = self.config([
-            {"split_group": "site-a"}, {"split_group": "site-a"}
-        ])
-        with self.assertRaisesRegex(ValueError, "must_be_unique"):
+        cfg = self.config([self.site("site-a"), self.site("site-a")])
+        with self.assertRaisesRegex(ValueError, "unique_across_independent"):
             orchestrator.parse_config(json.dumps(cfg))
 
-    def test_caps_sites_and_scenes(self):
-        cfg = self.config([{"split_group": "site-" + str(i)} for i in range(13)])
+    def test_caps_sites_scenes_and_patch_centers(self):
+        cfg = self.config([self.site("site-" + str(i)) for i in range(13)])
         with self.assertRaisesRegex(ValueError, "1_to_12"):
             orchestrator.parse_config(json.dumps(cfg))
         cfg = self.config()
         cfg["max_scenes_per_site"] = 24
         with self.assertRaisesRegex(ValueError, "scene_limits"):
+            orchestrator.parse_config(json.dumps(cfg))
+        cfg = self.config()
+        cfg["sites"][0]["patch_centers"] = [self.site()["center_wgs84"]] * 9
+        with self.assertRaisesRegex(ValueError, "1_to_8"):
             orchestrator.parse_config(json.dumps(cfg))
 
     def test_today_is_resolved_to_utc_calendar_date(self):
@@ -51,13 +58,34 @@ class MultiAoiIntakeTests(unittest.TestCase):
             }):
                 report = orchestrator.run_intake(json.dumps(cfg), tmp)
             self.assertEqual(report["status"], "not_ready")
-            self.assertEqual(report["successful_site_count"], 0)
+            self.assertEqual(report["successful_sample_count"], 0)
             self.assertFalse(report["coordinates_written_to_log"])
             stored = json.loads((Path(tmp) / "intake-run-report.json").read_text())
             self.assertNotIn("center_wgs84", json.dumps(stored))
 
-
-import tempfile
+    def test_multiple_patches_from_one_site_keep_one_geographic_group(self):
+        cfg = self.config()
+        cfg["sites"][0]["patch_centers"] = [
+            {"latitude": 0.001 + i * 0.001, "longitude": 0.005} for i in range(4)
+        ]
+        scenes = [
+            {"item_id": "a", "acquisition_date": "2026-01-01"},
+            {"item_id": "b", "acquisition_date": "2026-02-01"},
+            {"item_id": "c", "acquisition_date": "2026-03-01"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(orchestrator.DISCOVERY, "discover", return_value={
+                "status": "scene_candidates_found", "scenes": scenes, "selected_mgrs_tile": "36RXX"
+            }):
+                with patch.object(orchestrator.INGESTION, "ingest",
+                                  side_effect=lambda path: {"status": "sample_ingested",
+                                                            "sample_id": Path(path).stem,
+                                                            "scene_count": 3}) as ingest_mock:
+                    report = orchestrator.run_intake(json.dumps(cfg), tmp)
+            self.assertEqual(report["successful_sample_count"], 4)
+            self.assertEqual(report["independent_group_count"], 1)
+            self.assertEqual(ingest_mock.call_count, 4)
+            self.assertEqual(report["results"][0]["sample_count"], 4)
 
 
 if __name__ == "__main__":
