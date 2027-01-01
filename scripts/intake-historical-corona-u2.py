@@ -45,7 +45,7 @@ def verified_tiff_download(session,url,path):
         if chunk:
             data.extend(chunk)
             if len(data)>2_000_000_000: return False,"download_over_2gb_limit"
-    if bytes(data[:4]) not in (b"II*\\x00",b"MM\\x00*",b"II+\\x00",b"MM\\x00+"):
+    if bytes(data[:4]) not in (b"II*\x00",b"MM\x00*",b"II+\x00",b"MM\x00+"):
         return False,"response_not_verified_tiff"
     path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(data)
     return True,{"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),
