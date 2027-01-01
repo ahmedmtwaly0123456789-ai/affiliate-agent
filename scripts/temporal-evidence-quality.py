@@ -13,6 +13,8 @@ from collections import Counter
 
 OPTICAL_KEYS = ("NDVI", "NDWI", "NDBI", "BSI")
 RADAR_KEYS = ("VV_dB", "VH_dB", "VH_VV_ratio")
+MIN_VALID_TARGET_PIXELS = 9
+UPSTREAM_ADEQUATE_TARGET_STATUS = "adequate_for_internal_summary_only"
 
 
 def finite_number(value):
@@ -23,7 +25,11 @@ def metric_value(period, sensor, key):
     section = period.get("optical" if sensor == "optical" else "radar", {})
     status_key = "target_sampling_status"
     status = section.get(status_key)
-    if status != "adequate_for_within_target_summary":
+    if status != UPSTREAM_ADEQUATE_TARGET_STATUS:
+        return None, "insufficient_target_sampling"
+    valid_pixels = section.get("valid_target_pixels")
+    if (not isinstance(valid_pixels, int) or isinstance(valid_pixels, bool)
+            or valid_pixels < MIN_VALID_TARGET_PIXELS):
         return None, "insufficient_target_sampling"
     value = section.get("target_vs_context", {}).get(key, {}).get("robust_z")
     if not finite_number(value):
