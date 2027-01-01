@@ -43,8 +43,16 @@ jobs:
           code=$?
           set -e
           if [ "$code" -eq 0 ]; then
+            set +e
             python scripts/build-learning-splits.py --input data/learning/dataset-manifest.jsonl --output data/learning/dataset-split-manifest.jsonl > learning-split-report.json
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+            split_code=$?
+            set -e
+            if [ "$split_code" -eq 0 ]; then
+              echo "ready=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+              echo '{"status":"not_ready","reason":"insufficient_independent_groups_or_split_failure"}' > learning-cycle-status.json
+            fi
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo '{"status":"not_ready","reason":"dataset_validation_failed"}' > learning-cycle-status.json
