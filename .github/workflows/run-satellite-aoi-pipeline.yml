@@ -146,12 +146,17 @@ jobs:
           python scripts/discover-sentinel1-burst-pairs.py \
             --bbox "$CONTEXT_BBOX" --start-date "$START_DATE" --end-date "$END_DATE" \
             --output sentinel1-burst-pairs.json
+      - name: Resolve parent SLC scenes and retrieve baseline screening metadata
+        run: |
+          python scripts/fetch-sentinel1-burst-parent-baselines.py \
+            --input sentinel1-burst-pairs.json \
+            --output sentinel1-burst-pairs-with-baselines.json
       - name: Prepare one non-submitting HyP3 Burst InSAR plan
         env:
           SIDE_METERS: ${{ inputs.side_meters }}
         run: |
           python scripts/plan-sentinel1-burst-insar-jobs.py \
-            --input sentinel1-burst-pairs.json --target-side-m "$SIDE_METERS" \
+            --input sentinel1-burst-pairs-with-baselines.json --target-side-m "$SIDE_METERS" \
             --max-jobs 1 --looks 5x1 --output sentinel1-burst-insar-job-plan.json
       - name: Analyze optical surface indicators
         env:
@@ -203,4 +208,5 @@ jobs:
             sentinel1-slc-network.json
             sentinel1-insar-network-plan.json
             sentinel1-burst-pairs.json
+            sentinel1-burst-pairs-with-baselines.json
             sentinel1-burst-insar-job-plan.json
