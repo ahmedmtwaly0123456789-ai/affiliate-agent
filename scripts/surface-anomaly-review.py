@@ -7,6 +7,7 @@ import sys
 REVIEWABLE = "surface_anomaly_reviewable_not_subsurface_detection"
 BLOCKED = "blocked_insufficient_or_confounded_surface_evidence"
 EXPECTED_CONFOUNDERS = {"building_geometry", "layover", "radar_shadow", "double_bounce", "vegetation_or_phenology", "surface_moisture_or_water", "construction_or_demolition", "road_or_traffic_activity", "atmospheric_or_radiometric_effect", "co_registration_error", "illumination_or_view_geometry", "topographic_effect"}
+LEDGER_FAMILY_BY_TEMPORAL_FAMILY = {"optical": "sentinel-2", "radar": "sentinel-1"}
 
 
 def review_candidates(evidence_report, temporal_report, candidates):
@@ -48,6 +49,9 @@ def review_candidates(evidence_report, temporal_report, candidates):
             raise ValueError(f"{candidate_id}: sensor_family and indicator are required.")
         row = indicators.get((family, indicator))
         reasons = []
+        expected_ledger_family = LEDGER_FAMILY_BY_TEMPORAL_FAMILY.get(family)
+        if expected_ledger_family is None:
+            reasons.append("unsupported_temporal_sensor_family:" + family)
         if row is None:
             reasons.append("indicator_not_present_in_temporal_report")
         elif row.get("assessment_status") != "assessable":
@@ -67,6 +71,8 @@ def review_candidates(evidence_report, temporal_report, candidates):
                 reasons.append("unknown_evidence_id:" + evidence_id)
                 continue
             linked.append(item)
+            if expected_ledger_family and item.get("sensor_family") != expected_ledger_family:
+                reasons.append("candidate_sensor_family_mismatch:" + evidence_id)
             if item.get("target_observability_screen") != "geometric_support_only_not_detection":
                 reasons.append("target_sampling_or_effective_resolution_gate_failed:" + evidence_id)
             audit = item.get("surface_confounders")
