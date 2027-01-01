@@ -12,7 +12,7 @@ permissions:
   contents: read
 concurrency:
   group: private-historical-imagery-intake
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   discover-and-download:
     runs-on: ubuntu-latest
