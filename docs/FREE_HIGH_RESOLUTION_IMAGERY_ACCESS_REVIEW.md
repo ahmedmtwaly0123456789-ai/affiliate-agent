@@ -93,7 +93,7 @@ A scene failing registration, calibration, QA or the nine-centre gate remains re
 ## Programmatic free-archive discovery implementation
 
 SkyFi's Platform API documents authenticated archive search at POST /archives using the X-Skyfi-Api-Key header. It supports AOI WKT, date range, provider, product type, openData filter and minimum overlap ratio. The repository now includes:
-- scripts/discover-free-high-resolution-archives.py — builds the exact private target polygon from the AOI secret, searches only openData=true and SATELLOGIC, filters to reported GSD <=1.5 m and zero price, and writes a report without coordinates or footprints.
+- scripts/discover-free-high-resolution-archives.py — builds the exact private target polygon from the AOI secret, sends that polygon to SkyFi's API for the requested catalogue search, searches only openData=true and SATELLOGIC, filters to reported GSD <=1.5 m and zero price, and writes a report without coordinates or footprints. The AOI is not printed in logs or stored in the report, but SkyFi necessarily receives it in the API request.
 - .github/workflows/private-free-high-resolution-discovery.yml — manual workflow_dispatch only; it performs metadata search and uploads a short-retention report. It contains no archive-order, tasking or download call.
 - tests/test_free_high_resolution_archive_discovery.py — checks coordinate sign handling, exact target geometry, and exclusion of paid/coarse/non-Satellogic results.
 
