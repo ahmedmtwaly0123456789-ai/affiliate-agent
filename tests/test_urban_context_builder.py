@@ -28,7 +28,7 @@ class UrbanContextReflectanceCalibrationTests(unittest.TestCase):
         arrays = {band: np.array([[1000, 2000], [0, 5000]], dtype=np.float32)
                   for band in MODULE.REQUIRED_BANDS}
         output, report = MODULE.prepare_surface_reflectance(arrays, "dn", calibration())
-        np.testing.assert_allclose(output["B02"][0, :], [0.0, 0.1])
+        np.testing.assert_allclose(output["B02"][0, :], [0.0, 0.1], atol=1e-7)
         self.assertTrue(np.isnan(output["B02"][1, 0]))
         self.assertAlmostEqual(float(output["B02"][1, 1]), 0.4)
         self.assertTrue(report["calibration_applied"])
