@@ -96,6 +96,9 @@ jobs:
           if [ -f hyp3-insar-results.json ]; then
             insar_args+=(--insar-results hyp3-insar-results.json)
           fi
+          if [ -f insar-los-stack-validation.json ]; then
+            insar_args+=(--insar-stack-validation insar-los-stack-validation.json)
+          fi
           python scripts/prepare-multimodal-evidence.py --report temporal-report.json --quality temporal-evidence-quality.json "${insar_args[@]}" --output multimodal-evidence-input.json
           python scripts/multimodal-satellite-evidence.py --input multimodal-evidence-input.json --output multimodal-evidence-ledger.json
       - name: Discover Sentinel-1 SLC InSAR pair candidates
