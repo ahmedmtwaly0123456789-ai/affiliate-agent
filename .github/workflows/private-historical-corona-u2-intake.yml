@@ -1,6 +1,11 @@
 name: Private historical CORONA and U-2 imagery intake
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/intake-historical-corona-u2.py"
+      - ".github/workflows/private-historical-corona-u2-intake.yml"
   schedule:
     - cron: '17 2 1 * *'
 permissions:
