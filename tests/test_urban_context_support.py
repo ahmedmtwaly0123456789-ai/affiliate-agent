@@ -30,7 +30,7 @@ class UrbanContextSupportTests(unittest.TestCase):
    with self.assertRaisesRegex(ValueError,"exactly match"): module._assert_same_grid(ma,mb,"test")
  def test_rotated_grid_spacing_uses_both_affine_basis_vectors(self):
   tr=Affine(0,-10,100,10,0,200)
-  result=module.summarize(np.array([[1]],bool),np.array([[0,1]],bool),{},{"transform":list(tr),"pixel_spacing_crs_units":[10,10]})
+  result=module.summarize(np.array([[1,0]],bool),np.array([[0,1]],bool),{},{"transform":list(tr),"pixel_spacing_crs_units":[10,10]})
   self.assertEqual(result["grid"]["pixel_spacing_crs_units"],[10.0,10.0])
  def test_missing_affine_rejected(self):
   with tempfile.TemporaryDirectory() as d:
