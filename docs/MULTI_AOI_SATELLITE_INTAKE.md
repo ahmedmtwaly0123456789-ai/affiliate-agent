@@ -59,3 +59,24 @@ cannot serve as its own geographic holdout.
 - Target footprint geometry and context-window geometry are recorded separately. The surrounding context is not evidence that the small target itself is observable.
 - Successful intake or self-supervised reconstruction is not evidence of underground
   detectability.
+
+
+## Private AOI handling in GitHub Actions
+
+For the public repository, precise study-centre coordinates must not be supplied as
+`workflow_dispatch` inputs or included in public workflow artifacts. The catalog,
+single-period, and multi-temporal workflows now read the centre only from these repository
+secrets:
+
+- `SATELLITE_AOI_CENTER_LAT`
+- `SATELLITE_AOI_CENTER_LON`
+
+Set both under **Settings → Secrets and variables → Actions → New repository secret**.
+The workflows fail closed when either secret is missing. Do not put coordinates in workflow
+inputs, commit them to configuration files, or upload georeferenced rasters/metadata as
+public artifacts. Results continue through the configured database persistence steps; no
+public artifact is created by these AOI workflows.
+
+The standalone `fetch-sentinel2-aoi` workflow was removed because it accepted coordinates
+as public dispatch inputs and uploaded georeferenced imagery and metadata. Its Python
+acquisition script remains available to the protected pipeline.
