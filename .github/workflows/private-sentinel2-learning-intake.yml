@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/private-sentinel2-learning-intake.yml"
+      - "scripts/run-sentinel2-multi-aoi-intake.py"
 permissions:
   contents: read
 concurrency:
