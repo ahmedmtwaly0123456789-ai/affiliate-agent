@@ -62,8 +62,34 @@ def parse_layer_bbox(layer):
             except (KeyError,ValueError): pass
     return None
 
+def fetch_corona_capabilities(session):
+    # The CAST GWC endpoint may return an HTML proxy/error page with HTTP 200.
+    # Try the documented workspace WMS endpoint and root GeoServer WMS as fallbacks.
+    endpoints = [
+        (CAPS, None),
+        (WMS, {"service": "WMS", "request": "GetCapabilities", "version": "1.1.1"}),
+        ("https://geoserve.cast.uark.edu/geoserver/wms",
+         {"service": "WMS", "request": "GetCapabilities", "version": "1.1.1"}),
+    ]
+    last_error = None
+    for url, params in endpoints:
+        try:
+            response = get(session, url, **({"params": params} if params else {}))
+            root = ET.fromstring(response.content)
+            root_name = root.tag.rsplit("}", 1)[-1].lower()
+            if root_name not in ("wmt_ms_capabilities", "wms_capabilities"):
+                raise ValueError("unexpected_wms_capabilities_document")
+            return root
+        except (requests.RequestException, ET.ParseError, ValueError) as exc:
+            last_error = exc
+    if last_error is not None:
+        raise last_error
+    raise ValueError("wms_capabilities_unavailable")
+
+
 def corona_catalog(session):
-    root=ET.fromstring(get(session,CAPS).content); out=[]
+    root = fetch_corona_capabilities(session)
+    out=[]
     for layer in root.iter():
         if layer.tag.rsplit("}",1)[-1]!="Layer": continue
         name=next((e.text for e in layer if e.tag.rsplit("}",1)[-1]=="Name" and e.text),None)
