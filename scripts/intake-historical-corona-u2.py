@@ -69,11 +69,11 @@ def parse_gwc_capabilities(content):
     else:
         text = str(content)
     layers = {}
-    for match in re.findall(r"<TileSet\\s*>(.*?)</TileSet\\s*>", text, re.DOTALL):
+    for match in re.findall(r"<TileSet\s*>(.*?)</TileSet\s*>", text, re.DOTALL):
         if "EPSG:4326" not in match:
             continue
-        name_match = re.search(r"<Layers>\\s*(corona:[^<]+?)\\s*</Layers>", match)
-        bbox_match = re.search(r"<BoundingBox\\b([^>]*)/?>", match)
+        name_match = re.search(r"<Layers>\s*(corona:[^<]+?)\s*</Layers>", match)
+        bbox_match = re.search(r"<BoundingBox\b([^>]*)/?>", match)
         if not (name_match and bbox_match):
             continue
         attrs = dict(re.findall(r'([A-Za-z_]+)="([^"]*)"', bbox_match.group(1)))
