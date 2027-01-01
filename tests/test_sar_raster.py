@@ -69,7 +69,7 @@ class SarRasterTests(unittest.TestCase):
             sidecar = path + ".json"
             with rasterio.open(path, "w", driver="GTiff", height=20, width=20, count=2,
                                dtype="float32", crs="EPSG:32636",
-                               transform=from_origin(500000, 1000000, 10, 10)) as dst:
+                               transform=from_origin(500000, 200, 10, 10)) as dst:
                 dst.write(np.ones((2, 20, 20), dtype=np.float32))
             metadata = {
                 "sensor": "Sentinel-1 IW GRD",
@@ -85,8 +85,8 @@ class SarRasterTests(unittest.TestCase):
             }
             with open(sidecar, "w", encoding="utf-8") as handle:
                 json.dump(metadata, handle)
-            result = MODULE.analyze(path, [15.0, 0.0, 15.0018, 0.0018],
-                                    [15.0008, 0.0008, 15.0009, 0.0009], metadata_path=sidecar)
+            result = MODULE.analyze(path, [33.0, 0.0, 33.0018, 0.0018],
+                                    [33.0008, 0.0008, 33.0009, 0.0009], metadata_path=sidecar)
             self.assertEqual(result["raster_grid_spacing"]["units"], "metres")
             self.assertAlmostEqual(result["raster_grid_spacing"]["x"], 10.0)
             self.assertEqual(result["acquisition_provenance"]["status"], "validated_sidecar")
