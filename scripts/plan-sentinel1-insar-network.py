@@ -59,8 +59,6 @@ def validate_pair(pair):
         return False, "invalid_acquisition_datetime"
     if t1 >= t2:
         return False, "reference_not_older_than_secondary"
-    if first.split("_")[0] != second.split("_")[0]:
-        return False, "platform_mismatch"
     if first.split("_")[4] != second.split("_")[4]:
         return False, "mode_or_polarization_code_mismatch"
     return True, None
