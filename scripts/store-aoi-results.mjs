@@ -42,6 +42,8 @@ async function main() {
   const s1meta = readJson("sentinel1-context.tif.json");
   const optical = readJson("optical-indicators.json");
   const radar = readJson("radar-indicators.json");
+  const urbanContext = readJson("urban-context-summary.json");
+  const urbanSarQuality = readJson("urban-sar-quality-summary.json");
   const targetBbox = s2meta.target_bbox_wgs84;
   const contextBbox = s2meta.context_bbox_wgs84;
   if (!Array.isArray(targetBbox) || targetBbox.length !== 4 || !Array.isArray(contextBbox)) {
@@ -97,11 +99,20 @@ async function main() {
     type: "sar_backscatter_context", value: radar, methodVersion: "sar-backscatter-context-v1"
   });
 
+  await upsertObservation(sql, {
+    areaId, assetId: opticalAssetId, key: `${areaHash}:urban-context:${startDate}:${endDate}`,
+    type: "urban_surface_context_classes", value: urbanContext, methodVersion: "urban-context-builder-v1"
+  });
+  await upsertObservation(sql, {
+    areaId, assetId: radarAssetId, key: `${areaHash}:urban-sar-quality:${startDate}:${endDate}`,
+    type: "urban_sar_surface_quality", value: urbanSarQuality, methodVersion: "urban-sar-quality-masks-v1"
+  });
+
   console.log(JSON.stringify({
     ok: true, area_id: areaId, area_key: areaName,
-    source_assets_upserted: 2, observations_upserted: 2,
-    stored: ["optical_surface_indices", "sar_backscatter_context"],
-    note: "Surface observations only; no cavity confirmation or depth estimate."
+    source_assets_upserted: 2, observations_upserted: 4,
+    stored: ["optical_surface_indices", "sar_backscatter_context", "urban_surface_context_classes", "urban_sar_surface_quality"],
+    note: "Surface observations and quality metadata only; no cavity confirmation or depth estimate."
   }));
 }
 
