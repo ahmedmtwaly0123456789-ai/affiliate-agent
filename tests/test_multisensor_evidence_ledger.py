@@ -125,6 +125,50 @@ class MultisensorEvidenceLedgerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unique"):
             MODULE.build_report([31.0, 27.0, 31.0001, 27.0001], [item, item])
 
+
+    def test_urban_context_metadata_is_preserved_without_detection_score(self):
+        item = record("urban-1", "sentinel2_optical", "optical_surface_reflectance",
+            urban_context={
+                "source_id": "urban-mask-set-2026-01",
+                "classification_status": "screening_only",
+                "native_resolution_m": {"x": 10, "y": 10},
+                "layers": {
+                    "building": {"target_fraction": 0.4, "context_fraction": 0.2,
+                                 "target_valid_coverage": 1.0, "context_valid_coverage": 0.9}
+                },
+                "confounder_flags": ["building_scattering", "construction_change"]
+            })
+        report = MODULE.build_report([31.0, 27.0, 31.0001, 27.0001], [item])
+        context = report["evidence"][0]["urban_context"]
+        self.assertEqual(report["urban_context_evidence_count"], 1)
+        self.assertEqual(context["layers"]["building"]["target_fraction"], 0.4)
+        self.assertIn("building_scattering", context["confounder_flags"])
+        self.assertIsNone(report["detection_probability"])
+        self.assertEqual(report["fusion_status"], "not_performed")
+
+    def test_urban_context_rejects_fraction_outside_unit_interval(self):
+        item = record("urban-bad", "sentinel2_optical", "optical_surface_reflectance",
+            urban_context={"source_id": "mask", "classification_status": "screening_only",
+                "native_resolution_m": {"x": 10, "y": 10},
+                "layers": {"building": {"target_fraction": 1.2}}})
+        with self.assertRaisesRegex(ValueError, "between 0 and 1"):
+            MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
+
+
+    def test_validation_claim_requires_reference(self):
+        item = record("urban-validation", "sentinel2_optical", "optical_surface_reflectance",
+            urban_context={"source_id": "mask", "classification_status": "validation_documented",
+                "native_resolution_m": {"x": 10, "y": 10}, "layers": {}})
+        with self.assertRaisesRegex(ValueError, "validation_reference"):
+            MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
+
+    def test_urban_context_requires_source_provenance(self):
+        item = record("urban-no-source", "sentinel2_optical", "optical_surface_reflectance",
+            urban_context={"classification_status": "screening_only",
+                "native_resolution_m": {"x": 10, "y": 10}, "layers": {}})
+        with self.assertRaisesRegex(ValueError, "source_id"):
+            MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
+
     def test_rejects_wrong_sensor_evidence_type(self):
         item = record("bad", "sentinel1_insar", "sar_backscatter")
         with self.assertRaisesRegex(ValueError, "evidence_type"):

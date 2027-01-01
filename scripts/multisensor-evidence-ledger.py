@@ -63,6 +63,58 @@ def parse_acquisition_time(value):
     return parsed.astimezone(dt.timezone.utc)
 
 
+
+URBAN_CONTEXT_CLASSES = {"building", "road", "impervious", "vegetation", "water", "construction_change"}
+URBAN_CONFOUNDER_FLAGS = {"building_scattering", "layover", "shadow", "road_traffic",
+    "construction_change", "vegetation", "water", "surface_moisture", "thermal_material", "unknown"}
+
+
+def validate_urban_context(value):
+    """Validate descriptive surface-context metadata; never turn it into a target score."""
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise ValueError("urban_context must be an object.")
+    source_id = value.get("source_id")
+    if not isinstance(source_id, str) or not source_id.strip():
+        raise ValueError("urban_context.source_id is required for provenance.")
+    status = value.get("classification_status")
+    if status not in {"screening_only", "validation_documented", "unavailable"}:
+        raise ValueError("urban_context.classification_status is unsupported.")
+    validation_reference = value.get("validation_reference")
+    if status == "validation_documented" and (not isinstance(validation_reference, str) or not validation_reference.strip()):
+        raise ValueError("urban_context.validation_reference is required when validation is documented.")
+    resolution = _positive_pair(value.get("native_resolution_m"), "urban_context.native_resolution_m")
+    layers = value.get("layers", {})
+    if not isinstance(layers, dict):
+        raise ValueError("urban_context.layers must be an object.")
+    normalized = {}
+    for name, item in layers.items():
+        if name not in URBAN_CONTEXT_CLASSES:
+            raise ValueError(f"Unsupported urban context class: {name}")
+        if not isinstance(item, dict):
+            raise ValueError(f"urban_context.layers.{name} must be an object.")
+        row = {}
+        for key in ("target_fraction", "context_fraction", "target_valid_coverage", "context_valid_coverage"):
+            number = item.get(key)
+            if number is not None:
+                number = float(number)
+                if not math.isfinite(number) or not 0 <= number <= 1:
+                    raise ValueError(f"urban_context.layers.{name}.{key} must be between 0 and 1.")
+            row[key] = number
+        normalized[name] = row
+    flags = value.get("confounder_flags", [])
+    if not isinstance(flags, list) or any(flag not in URBAN_CONFOUNDER_FLAGS for flag in flags):
+        raise ValueError("urban_context.confounder_flags contains an unsupported flag.")
+    return {
+        "source_id": source_id.strip(),
+        "classification_status": status,
+        "native_resolution_m": resolution,
+        "layers": normalized,
+        "confounder_flags": sorted(set(flags)),
+        "interpretation": "Surface-context metadata only; not evidence of a buried target or depth."
+    }
+
 def validate_record(record, target_bbox):
     if not isinstance(record, dict):
         raise ValueError("Each evidence record must be an object.")
@@ -136,6 +188,7 @@ def validate_record(record, target_bbox):
     if dependency_group is not None and (not isinstance(dependency_group, str) or not dependency_group.strip()):
         raise ValueError("dependency_group must be a non-empty string when supplied.")
     dependency_group = dependency_group or f"{sensor_family}:{dependency_key}"
+    urban_context = validate_urban_context(record.get("urban_context"))
     warnings = []
     if record["resampling_history"]:
         warnings.append("Resampling history is present; pixel spacing must not be interpreted as improved native or effective resolution.")
@@ -162,6 +215,7 @@ def validate_record(record, target_bbox):
         "pixel_spacing_m": spacing,
         "resampling_history": record["resampling_history"],
         "quality_flags": record["quality_flags"],
+        "urban_context": urban_context,
         "target_dimensions_approx_m": dimensions,
         "target_observability_screen": observability,
         "warnings": warnings,
@@ -195,6 +249,7 @@ def build_report(target_bbox, records):
         "target_bbox_wgs84": target,
         "target_dimensions_approx_m": target_dimensions_m(target),
         "evidence_count": len(normalized),
+        "urban_context_evidence_count": sum(item["urban_context"] is not None for item in normalized),
         "evidence_roles_present": roles,
         "dependency_groups": dependency_groups,
         "sensor_family_membership": family_groups,
