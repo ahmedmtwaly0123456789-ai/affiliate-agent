@@ -69,6 +69,44 @@ class PrepareMultimodalEvidenceTests(unittest.TestCase):
         self.assertEqual(result["observations"], [])
         self.assertIn("no deformation signal", result["adapter_notes"][3].lower())
 
+    def test_preserves_insar_stack_validation_without_creating_observation(self):
+        import tempfile, json, os
+        report = {
+            "method_version": "hyp3-insar-los-stack-validation-v1",
+            "status": "eligible_for_context_time_series_only",
+            "pair_count": 3, "rejected_pair_count": 0, "unique_acquisition_count": 4,
+            "network_connected": True, "effective_resolution_m": 40,
+            "target_scale_observable": False, "pass_direction": "ASCENDING",
+            "reference_point": {"x_projected_m": 500000, "y_projected_m": 900},
+            "time_series_inversion_performed": False,
+            "scientific_guardrails": ["No inversion performed."]
+        }
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", encoding="utf-8", delete=False) as handle:
+            json.dump(report, handle)
+            path = handle.name
+        try:
+            result = module.build({"aoi": {"target_side_meters": 10}, "period_results": []}, {},
+                                  insar_stack_validation=path)
+        finally:
+            os.unlink(path)
+        self.assertEqual(result["insar_los_stack_validation"]["status"], "eligible_for_context_time_series_only")
+        self.assertFalse(result["insar_los_stack_validation"]["target_scale_observable"])
+        self.assertEqual(result["insar_los_stack_validation"]["evidence_vote_count"], 0)
+        self.assertEqual(result["observations"], [])
+
+    def test_rejects_stack_report_that_claims_inversion_was_performed(self):
+        import tempfile, json, os
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", encoding="utf-8", delete=False) as handle:
+            json.dump({"method_version": "hyp3-insar-los-stack-validation-v1",
+                       "status": "eligible_for_context_time_series_only",
+                       "time_series_inversion_performed": True}, handle)
+            path = handle.name
+        try:
+            with self.assertRaisesRegex(ValueError, "Only validation-only"):
+                module.build({"period_results": []}, {}, insar_stack_validation=path)
+        finally:
+            os.unlink(path)
+
     def test_rejects_hyp3_job_that_was_not_downloaded(self):
         import tempfile, json, os
         product = {"method_version": "hyp3-insar-results-v1", "status": "job_not_complete",

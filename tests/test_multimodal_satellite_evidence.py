@@ -188,6 +188,33 @@ class MultimodalEvidenceTests(unittest.TestCase):
         self.assertEqual(result["insar_processing_products"]["rejected_records"][0]["reason"],
                          "missing_verified_download_or_job_id")
 
+    def test_stack_validation_is_persisted_as_zero_vote_metadata(self):
+        report = {
+            "method_version": "hyp3-insar-los-stack-validation-v1",
+            "status": "eligible_for_context_time_series_only",
+            "pair_count": 2, "rejected_pair_count": 0, "unique_acquisition_count": 3,
+            "network_connected": True, "effective_resolution_m": 40,
+            "target_scale_observable": False, "pass_direction": "ASCENDING",
+            "reference_point": {"x_projected_m": 500000, "y_projected_m": 900},
+            "time_series_inversion_performed": False
+        }
+        result = module.build_ledger({"observations": [], "insar_los_stack_validation": report})
+        stack = result["insar_los_stack_validation"]
+        self.assertEqual(stack["status"], "eligible_for_context_time_series_only")
+        self.assertEqual(stack["evidence_vote_count"], 0)
+        self.assertFalse(stack["time_series_inversion_performed"])
+        self.assertEqual(result["evidence_family_count"], 0)
+        self.assertIsNone(result["fusion_policy"]["cavity_probability"])
+        self.assertIsNone(result["fusion_policy"]["depth_estimate_m"])
+
+    def test_invalid_stack_validation_method_is_not_trusted(self):
+        result = module.build_ledger({"observations": [], "insar_los_stack_validation": {
+            "method_version": "unknown", "status": "eligible_for_target_and_context_time_series",
+            "time_series_inversion_performed": False
+        }})
+        self.assertEqual(result["insar_los_stack_validation"]["status"], "rejected_invalid_report")
+        self.assertEqual(result["insar_los_stack_validation"]["evidence_vote_count"], 0)
+
     def test_unknown_family_is_rejected(self):
         result = module.build_ledger({"observations": [{"family": "thermal_uav"}]})
         self.assertEqual(result["rejected_observations"][0]["reason"], "unsupported_or_missing_family")
