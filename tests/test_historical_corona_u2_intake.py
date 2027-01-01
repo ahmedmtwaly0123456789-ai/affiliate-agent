@@ -164,6 +164,31 @@ class HistoricalIntakeTests(unittest.TestCase):
         self.assertNotIn("unrelateddf001", queried)
 
 
+    def test_geotiff_inspection_blocks_identity_affine_with_gcps_or_rpcs(self):
+        from unittest.mock import MagicMock, patch
+        import rasterio
+        from rasterio.crs import CRS
+        from rasterio.transform import Affine
+
+        for georef_kind in ("gcps", "rpcs"):
+            with self.subTest(georef_kind=georef_kind):
+                dataset = MagicMock()
+                dataset.__enter__.return_value = dataset
+                dataset.__exit__.return_value = None
+                dataset.crs = CRS.from_epsg(4326)
+                dataset.transform = Affine.identity()
+                dataset.gcps = ([object()], CRS.from_epsg(4326)) if georef_kind == "gcps" else ([], None)
+                dataset.rpcs = {"LINE_OFF": "1"} if georef_kind == "rpcs" else None
+
+                with patch("rasterio.open", return_value=dataset):
+                    result = module.inspect_geotiff_metadata("unused.tif", box(30, 26, 32, 28))
+
+                self.assertEqual(result["status"], "blocked")
+                self.assertEqual(result["reason"], "missing_affine_georeferencing")
+                self.assertNotIn("target_grid_pixel_centres", result)
+                self.assertNotIn("grid_spacing_m_approx", result)
+                self.assertEqual(result["scientific_eligibility"], "blocked")
+
     def test_geotiff_inspection_rejects_singular_affine_transform(self):
         import tempfile
         import numpy as np
