@@ -128,7 +128,8 @@ def build(report, quality, insar_results=None, insar_stack_validation=None):
     return {
         "aoi": report.get("aoi"),
         "observations": observations,
-        "insar_processing_products": products,\n        "insar_los_stack_validation": stack_validation,
+        "insar_processing_products": products,
+        "insar_los_stack_validation": stack_validation,
         "temporal_assessment": quality,
         "deep_learning": None,
         "temporal_window_hours": 72,
@@ -146,7 +147,8 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--report",default="temporal-report.json")
     p.add_argument("--quality",default="temporal-evidence-quality.json")
-    p.add_argument("--insar-results",action="append",default=[],help="Optional completed hyp3-insar-results.json; may be repeated.")\n    p.add_argument("--insar-stack-validation",help="Optional validation-only report from validate-hyp3-los-stack.py.")
+    p.add_argument("--insar-results",action="append",default=[],help="Optional completed hyp3-insar-results.json; may be repeated.")
+    p.add_argument("--insar-stack-validation",help="Optional validation-only report from validate-hyp3-los-stack.py.")
     p.add_argument("--output",default="multimodal-evidence-input.json")
     a=p.parse_args()
     try:
