@@ -47,6 +47,21 @@ def parse_config(raw):
             raise ValueError("every_site_requires_safe_split_group_id")
         groups.append(group)
 
+        # Validate temporal bounds during preflight, before any network or database work.
+        start_value = site.get("start_date")
+        end_value = site.get("end_date", "today")
+        if not isinstance(start_value, str) or not start_value.strip():
+            raise ValueError("every_site_requires_start_date")
+        if not isinstance(end_value, str) or not end_value.strip():
+            raise ValueError("site_end_date_must_be_iso_date_or_today")
+        try:
+            start_day = date.fromisoformat(start_value)
+            end_day = date.today() if end_value == "today" else date.fromisoformat(end_value)
+        except ValueError:
+            raise ValueError("site_dates_must_be_iso_8601_calendar_dates")
+        if start_day > end_day:
+            raise ValueError("site_start_date_after_end_date")
+
         bbox = site.get("bbox")
         if not isinstance(bbox, list) or len(bbox) != 4:
             raise ValueError("bbox_must_be_west_south_east_north")
