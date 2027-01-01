@@ -36,10 +36,15 @@ def _load_scene(row, root):
         x = data["x"].astype(np.float64)
         valid = data["valid_mask"].astype(bool)
         labels = data["surface_class"].astype(np.int64)
+        if "confounder_masks" not in data:
+            raise ValueError("urban_confounder_masks_required")
+        confounders = data["confounder_masks"].astype(bool)
     if x.ndim != 4 or valid.shape != (x.shape[0], x.shape[2], x.shape[3]):
         raise ValueError("synthetic_tensor_shape_invalid")
     if labels.shape != x.shape[2:] or not np.isfinite(x).all():
         raise ValueError("synthetic_tensor_or_label_invalid")
+    if confounders.shape != (x.shape[0], 7, x.shape[2], x.shape[3]):
+        raise ValueError("synthetic_confounder_mask_shape_invalid")
     if not set(np.unique(labels)).issubset(set(CLASSES)):
         raise ValueError("unknown_surface_class")
     # Per-pixel temporal mean; invalid acquisitions are excluded, not treated as zero.
@@ -49,7 +54,7 @@ def _load_scene(row, root):
         features += x[t].transpose(1, 2, 0) * valid[t][..., None]
     np.divide(features, counts[..., None], out=features, where=counts[..., None] > 0)
     usable = counts > 0
-    return features[usable], labels[usable]
+    return features[usable], labels[usable], confounders.any(axis=0)[:, usable].T
 
 
 def evaluate(manifest_path, output_path=None):
@@ -71,11 +76,11 @@ def evaluate(manifest_path, output_path=None):
         raise ValueError("group_leakage_across_splits")
     if set(split for row in rows for split in [row["split"]]) != {"train", "validation", "test"}:
         raise ValueError("train_validation_test_splits_required")
-    train_features, train_labels, test_features, test_labels = [], [], [], []
+    train_features, train_labels, test_features, test_labels, test_confounders = [], [], [], [], []
     scene_counts = {name: 0 for name in ("train", "validation", "test")}
     asset_hashes = []
     for row in rows:
-        features, labels = _load_scene(row, root)
+        features, labels, confounders = _load_scene(row, root)
         scene_counts[row["split"]] += 1
         asset_hashes.append((row["sample_id"], hashlib.sha256((root / row["asset_path"]).read_bytes()).hexdigest()))
         if row["split"] == "train":
@@ -84,6 +89,7 @@ def evaluate(manifest_path, output_path=None):
         elif row["split"] == "test":
             test_features.append(features)
             test_labels.append(labels)
+            test_confounders.append(confounders)
     if not train_features or not test_features:
         raise ValueError("train_and_test_samples_required")
     x_train, y_train = np.concatenate(train_features), np.concatenate(train_labels)
@@ -113,6 +119,30 @@ def evaluate(manifest_path, output_path=None):
             "recall": recall,
             "f1": f1,
         }
+    confounder_names = [
+        "vegetation_phenology", "surface_moisture", "construction_disturbance",
+        "road_traffic", "building_shadow_proxy", "radiometric_drift",
+        "coregistration_shift",
+    ]
+    masks = np.concatenate(test_confounders, axis=0)
+    confounder_slices = {}
+    for index, name in enumerate(confounder_names):
+        selected = masks[:, index]
+        count = int(selected.sum())
+        confounder_slices[name] = {
+            "affected_test_pixels": count,
+            "accuracy": float((predictions[selected] == y_test[selected]).mean()) if count else None,
+            "error_rate": float((predictions[selected] != y_test[selected]).mean()) if count else None,
+            "overlap_note": "Slices overlap; this is descriptive stratification, not causal attribution.",
+        }
+    control = ~masks.any(axis=1)
+    control_count = int(control.sum())
+    confounder_slices["no_recorded_confounder"] = {
+        "affected_test_pixels": control_count,
+        "accuracy": float((predictions[control] == y_test[control]).mean()) if control_count else None,
+        "error_rate": float((predictions[control] != y_test[control]).mean()) if control_count else None,
+        "overlap_note": "Generator-defined control slice; not equivalent to a real-world clean scene.",
+    }
     report = {
         "status": "synthetic_surface_benchmark_completed",
         "benchmark_scope": "surface_classification_only",
@@ -125,6 +155,7 @@ def evaluate(manifest_path, output_path=None):
         "accuracy": float((predictions == y_test).mean()),
         "macro_f1": float(np.mean(f1_values)),
         "classes": per_class,
+        "confounder_slice_metrics": confounder_slices,
         "confusion_matrix_rows_actual_columns_predicted": confusion,
         "class_order": [CLASS_NAMES[c] for c in CLASSES],
         "asset_sha256": dict(sorted(asset_hashes)),

@@ -103,3 +103,14 @@ radiative-transfer, topographic, point-spread-function, soil-propagation, cavity
 or metal simulation. A mask indicates where the generator applied a nuisance,
 not where a real satellite would necessarily observe that effect. Do not use
 these outputs to claim detection performance in residential areas or at depth.
+
+
+## Confounder-stratified benchmark reporting (v1.3)
+
+The evaluator now reports test-set accuracy and error rate for pixels marked by
+each of the seven synthetic nuisance masks, plus a generator-defined
+`no_recorded_confounder` control slice. These are descriptive, potentially
+overlapping slices: they are not causal effects, independent samples, or
+estimates of real-world confounder impact. Pixel counts accompany every score;
+empty slices are reported as null rather than zero. The global test metrics
+remain the primary summary.
