@@ -52,6 +52,40 @@ class HistoricalIntakeTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertEqual(reason, "response_not_verified_tiff")
 
+    def test_wcs_axis_labels_are_discovered_case_sensitively(self):
+        xml = b'''<wcs:CoverageDescriptions xmlns:wcs="http://www.opengis.net/wcs/2.0"
+          xmlns:gml="http://www.opengis.net/gml/3.2">
+          <gml:Envelope srsName="urn:ogc:def:crs:EPSG::4326" axisLabels="Lat Long">
+            <gml:lowerCorner>26 30</gml:lowerCorner>
+            <gml:upperCorner>28 32</gml:upperCorner>
+          </gml:Envelope></wcs:CoverageDescriptions>'''
+        self.assertEqual(module.parse_wcs_axis_labels(xml), ("Lat", "Long"))
+
+    def test_wcs_axis_labels_reject_unknown_axes(self):
+        xml = b'''<gml:Envelope xmlns:gml="http://www.opengis.net/gml/3.2"
+          axisLabels="northing easting"><gml:lowerCorner>0 0</gml:lowerCorner>
+          <gml:upperCorner>1 1</gml:upperCorner></gml:Envelope>'''
+        with self.assertRaisesRegex(ValueError, "wcs_lat_lon_axis_labels_unavailable"):
+            module.parse_wcs_axis_labels(xml)
+
+    def test_wcs_subset_uses_described_axis_labels_and_small_buffer(self):
+        from unittest.mock import patch
+        from shapely.geometry import box
+        xml = b'''<gml:Envelope xmlns:gml="http://www.opengis.net/gml/3.2"
+          axisLabels="Lat Long"><gml:lowerCorner>26 30</gml:lowerCorner>
+          <gml:upperCorner>28 32</gml:upperCorner></gml:Envelope>'''
+        class Response:
+            content = xml
+            def raise_for_status(self): return None
+        class Session:
+            def get(self, *args, **kwargs): return Response()
+        params = module.wcs_bounded_coverage_params(Session(), "fixture", box(31, 27, 31.0001, 27.0001))
+        self.assertEqual(params["coverageId"], "corona__fixture")
+        self.assertEqual(params["subset"][0].split("(")[0], "Lat")
+        self.assertEqual(params["subset"][1].split("(")[0], "Long")
+        self.assertLess(float(params["subset"][0].split("(")[1].split(",")[1].rstrip(")")) -
+                        float(params["subset"][0].split("(")[1].split(",")[0]), 0.02)
+
     def test_json_decode_error_is_not_reported_as_network_error(self):
         exc = module.requests.exceptions.JSONDecodeError("bad json", "{", 0)
         self.assertEqual(module.safe_failure_code("brown_u2", exc), "brown_u2_json_parse_error")
@@ -150,6 +184,7 @@ class HistoricalIntakeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, \
              patch.object(module, "corona_catalog", return_value=catalogue), \
              patch.object(module, "corona_layer_has_pixels", side_effect=lambda name, lon, lat, headers: (name, True, None)) as pixel_check, \
+             patch.object(module, "wcs_bounded_coverage_params", return_value={"service": "WCS", "subset": ["Lat(27,27.01)", "Long(31,31.01)"]}), \
              patch.object(module, "verified_tiff_download", return_value=(True, {"bytes": 100, "sha256": "fixture"})):
             result = module.run_corona(session, targets, Path(tmp))
         self.assertEqual(result["candidate_pass_count"], 2)
