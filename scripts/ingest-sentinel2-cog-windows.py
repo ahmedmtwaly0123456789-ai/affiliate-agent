@@ -39,6 +39,15 @@ def load_config(path):
     width, height = int(cfg.get("patch_width_pixels", 32)), int(cfg.get("patch_height_pixels", 32))
     if not 2 <= width <= 256 or not 2 <= height <= 256:
         raise ValueError("patch_dimensions_must_be_2_to_256_pixels")
+    for key in ("reflectance_scale_factor", "reflectance_offset"):
+        if key in cfg:
+            try:
+                value = float(cfg[key])
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError(key + "_must_be_numeric")
+            valid = math.isfinite(value) and (0.0 < value <= 1.0 if key == "reflectance_scale_factor" else -1.0 <= value <= 1.0)
+            if not valid:
+                raise ValueError(key + "_outside_plausible_range")
     group = cfg.get("split_group")
     if not isinstance(group, str) or not group.strip():
         raise ValueError("split_group_required_and_must_be_nonempty")
@@ -103,6 +112,34 @@ def scene_id(item):
     return item.get("item_id") or item.get("id")
 
 
+def resolve_reflectance_calibration(asset, cfg, band):
+    """Use STAC raster:bands calibration or an explicit private-config fallback."""
+    raster_bands = asset.get("raster:bands")
+    metadata = raster_bands[0] if isinstance(raster_bands, list) and raster_bands and isinstance(raster_bands[0], dict) else {}
+    result = {}
+    for field, config_key, low, high in (
+        ("scale", "reflectance_scale_factor", 0.0, 1.0),
+        ("offset", "reflectance_offset", -1.0, 1.0),
+    ):
+        raw = metadata.get(field)
+        source = "stac_raster_bands"
+        if raw is None:
+            if config_key not in cfg:
+                raise ValueError("reflectance_" + field + "_missing_for_" + band)
+            raw = cfg[config_key]
+            source = "explicit_config_fallback"
+        try:
+            value = float(raw)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("reflectance_" + field + "_invalid_for_" + band)
+        valid = math.isfinite(value) and (low < value <= high if field == "scale" else low <= value <= high)
+        if not valid:
+            raise ValueError("reflectance_" + field + "_outside_plausible_range_for_" + band)
+        result[field] = value
+        result[field + "_source"] = source
+    return result
+
+
 def ingest(config_path, session=None):
     config_path, cfg, lat, lon, patch_w, patch_h, group, candidate_path, output = load_config(config_path)
     candidates = json.loads(candidate_path.read_text(encoding="utf-8"))
@@ -134,6 +171,7 @@ def ingest(config_path, session=None):
             raise ValueError("candidate_missing_SCL_cloud_quality_asset")
         bands = []
         band_masks = []
+        band_calibrations = {}
         current_grid = None
         current_window = None
         for band in BANDS:
@@ -152,8 +190,9 @@ def ingest(config_path, session=None):
                     raise ValueError("spectral_bands_do_not_share_identical_native_grid")
                 values = src.read(1, window=current_window, masked=True)
                 data = np.asarray(values.filled(0), dtype=np.float32)
-                # Sentinel-2 L2A integer surface reflectance is scaled to unit reflectance.
-                data *= float(cfg.get("reflectance_scale_factor", 0.0001))
+                calibration = resolve_reflectance_calibration(item_assets[band], cfg, band)
+                band_calibrations[band] = calibration
+                data = data * calibration["scale"] + calibration["offset"]
                 mask = ~np.ma.getmaskarray(values) & np.isfinite(data)
                 bands.append(np.where(mask, data, 0.0))
                 band_masks.append(mask)
@@ -183,7 +222,7 @@ def ingest(config_path, session=None):
             "cloud_cover_percent_scene_level": item.get("cloud_cover_percent"),
             "source": "Microsoft Planetary Computer Sentinel-2 L2A STAC",
             "band_order": list(BANDS),
-            "reflectance_scale_factor_applied": float(cfg.get("reflectance_scale_factor", 0.0001)),
+            "reflectance_calibration_by_band": band_calibrations,
             "pixel_cloud_mask": scl_info,
             "valid_pixel_count": int(pixel_valid.sum()),
         })
@@ -256,6 +295,18 @@ SAFE_VALIDATION_CODES = {
     "scene_count_exceeds_24_scene_safety_cap",
     "candidate_missing_required_10m_band",
     "candidate_missing_SCL_cloud_quality_asset",
+    "reflectance_scale_missing_for_B02", "reflectance_scale_missing_for_B03",
+    "reflectance_scale_missing_for_B04", "reflectance_scale_missing_for_B08",
+    "reflectance_offset_missing_for_B02", "reflectance_offset_missing_for_B03",
+    "reflectance_offset_missing_for_B04", "reflectance_offset_missing_for_B08",
+    "reflectance_scale_invalid_for_B02", "reflectance_scale_invalid_for_B03",
+    "reflectance_scale_invalid_for_B04", "reflectance_scale_invalid_for_B08",
+    "reflectance_offset_invalid_for_B02", "reflectance_offset_invalid_for_B03",
+    "reflectance_offset_invalid_for_B04", "reflectance_offset_invalid_for_B08",
+    "reflectance_scale_outside_plausible_range_for_B02", "reflectance_scale_outside_plausible_range_for_B03",
+    "reflectance_scale_outside_plausible_range_for_B04", "reflectance_scale_outside_plausible_range_for_B08",
+    "reflectance_offset_outside_plausible_range_for_B02", "reflectance_offset_outside_plausible_range_for_B03",
+    "reflectance_offset_outside_plausible_range_for_B04", "reflectance_offset_outside_plausible_range_for_B08",
     "spectral_asset_missing_crs_or_band",
     "requested_patch_outside_source_scene",
     "spectral_bands_do_not_share_identical_native_grid",
