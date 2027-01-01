@@ -12,6 +12,7 @@ import json
 import math
 import os
 import tempfile
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote, urlsplit, urlunsplit
@@ -183,22 +184,94 @@ def scene_id(item):
     return item.get("item_id") or item.get("id")
 
 
-def resolve_reflectance_calibration(asset, cfg, band):
-    """Use STAC raster:bands calibration or an explicit private-config fallback."""
+BAND_ID_BY_NAME = {"B02": "1", "B03": "2", "B04": "3", "B08": "7"}
+
+
+def parse_product_reflectance_calibration(xml_text, processing_baseline):
+    """Read authoritative BOA quantification and per-band offsets from product metadata."""
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError as exc:
+        raise ValueError("product_metadata_xml_invalid") from exc
+
+    def local_name(element):
+        return element.tag.rsplit("}", 1)[-1]
+
+    quantification = None
+    offsets = {}
+    for element in root.iter():
+        name = local_name(element)
+        if name == "BOA_QUANTIFICATION_VALUE" and element.text:
+            quantification = element.text.strip()
+        elif name == "BOA_ADD_OFFSET" and element.text:
+            band_id = element.attrib.get("band_id")
+            if band_id is not None:
+                offsets[str(band_id)] = element.text.strip()
+
+    try:
+        quantification = float(quantification)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("product_metadata_boa_quantification_missing")
+    if not math.isfinite(quantification) or quantification <= 0:
+        raise ValueError("product_metadata_boa_quantification_invalid")
+
+    try:
+        baseline = float(str(processing_baseline).replace("_", "."))
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("product_metadata_processing_baseline_missing")
+    if not math.isfinite(baseline) or baseline <= 0:
+        raise ValueError("product_metadata_processing_baseline_invalid")
+    if baseline >= 4.0 and not offsets:
+        raise ValueError("product_metadata_boa_offsets_missing")
+
+    calibration = {}
+    for band, band_id in BAND_ID_BY_NAME.items():
+        raw_offset = offsets.get(band_id, "0")
+        try:
+            offset_dn = float(raw_offset)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("product_metadata_boa_offset_invalid")
+        if not math.isfinite(offset_dn):
+            raise ValueError("product_metadata_boa_offset_invalid")
+        calibration[band] = {
+            "scale": 1.0 / quantification,
+            "offset": offset_dn / quantification,
+            "scale_source": "product_metadata_boa_quantification",
+            "offset_source": "product_metadata_boa_add_offset",
+        }
+    return calibration
+
+
+def fetch_product_reflectance_calibration(item, token, session):
+    """Fetch the unsigned product-metadata asset through the in-memory Planetary Computer SAS."""
+    metadata_asset = item.get("product_metadata")
+    if not isinstance(metadata_asset, dict) or not isinstance(metadata_asset.get("href"), str):
+        raise ValueError("candidate_missing_product_metadata_asset")
+    response = session.get(signed_href(metadata_asset["href"], token), timeout=30)
+    response.raise_for_status()
+    return parse_product_reflectance_calibration(
+        response.text, item.get("processing_baseline")
+    )
+
+
+def resolve_reflectance_calibration(asset, cfg, band, product_calibration=None):
+    """Prefer complete STAC calibration, then ESA product metadata, then explicit private config."""
     raster_bands = asset.get("raster:bands")
     metadata = raster_bands[0] if isinstance(raster_bands, list) and raster_bands and isinstance(raster_bands[0], dict) else {}
     result = {}
+    complete_stac = metadata.get("scale") is not None and metadata.get("offset") is not None
     for field, config_key, low, high in (
         ("scale", "reflectance_scale_factor", 0.0, 1.0),
         ("offset", "reflectance_offset", -1.0, 1.0),
     ):
-        raw = metadata.get(field)
-        source = "stac_raster_bands"
-        if raw is None:
+        if complete_stac:
+            raw, source = metadata[field], "stac_raster_bands"
+        elif product_calibration and band in product_calibration:
+            raw, source = product_calibration[band][field], product_calibration[band][field + "_source"]
+        else:
             if config_key not in cfg:
                 raise ValueError("reflectance_" + field + "_missing_for_" + band)
-            raw = cfg[config_key]
-            source = "explicit_config_fallback"
+            raw, source = cfg[config_key], "explicit_config_fallback"
         try:
             value = float(raw)
         except (TypeError, ValueError, OverflowError):
@@ -345,6 +418,7 @@ def ingest(config_path, session=None):
             raise ValueError("candidate_missing_required_10m_band")
         if not isinstance(item_assets.get("SCL"), dict) or not item_assets["SCL"].get("href"):
             raise ValueError("candidate_missing_SCL_cloud_quality_asset")
+        product_calibration = fetch_product_reflectance_calibration(item, token, session)
         bands = []
         band_masks = []
         band_calibrations = {}
@@ -369,7 +443,7 @@ def ingest(config_path, session=None):
                         raise ValueError("spectral_bands_do_not_share_identical_native_grid")
                     values = src.read(1, window=current_window, masked=True)
                     data = np.asarray(values.filled(0), dtype=np.float32)
-                    calibration = resolve_reflectance_calibration(item_assets[band], cfg, band)
+                    calibration = resolve_reflectance_calibration(item_assets[band], cfg, band, product_calibration)
                     band_calibrations[band] = calibration
                     data = data * calibration["scale"] + calibration["offset"]
                     mask = ~np.ma.getmaskarray(values) & np.isfinite(data)
@@ -500,6 +574,10 @@ SAFE_VALIDATION_CODES = {
     "scene_count_exceeds_24_scene_safety_cap",
     "candidate_missing_required_10m_band",
     "candidate_missing_SCL_cloud_quality_asset",
+    "product_metadata_xml_invalid", "product_metadata_boa_quantification_missing",
+    "product_metadata_boa_quantification_invalid", "product_metadata_processing_baseline_missing",
+    "product_metadata_processing_baseline_invalid", "product_metadata_boa_offsets_missing",
+    "product_metadata_boa_offset_invalid", "candidate_missing_product_metadata_asset",
     "reflectance_scale_missing_for_B02", "reflectance_scale_missing_for_B03",
     "reflectance_scale_missing_for_B04", "reflectance_scale_missing_for_B08",
     "reflectance_offset_missing_for_B02", "reflectance_offset_missing_for_B03",

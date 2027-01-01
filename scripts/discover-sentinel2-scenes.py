@@ -124,6 +124,10 @@ def normalize_item(item):
         return [{key: band[key] for key in allowed if key in band}
                 for band in raster_bands if isinstance(band, dict)]
 
+    product_metadata = assets.get("product-metadata") or assets.get("product_metadata")
+    if not isinstance(product_metadata, dict) or not isinstance(product_metadata.get("href"), str):
+        product_metadata = None
+
     return {
         "item_id": item.get("id"),
         "collection": COLLECTION,
@@ -138,6 +142,7 @@ def normalize_item(item):
             "type": assets[key].get("type"),
             "raster:bands": asset_metadata(assets[key]),
         } for key in REQUIRED_ASSETS + (("SCL",) if isinstance(assets.get("SCL"), dict) and isinstance(assets["SCL"].get("href"), str) else ())},
+        "product_metadata": {"href": product_metadata["href"]} if product_metadata else None,
         "asset_urls_signed": False,
     }
 
