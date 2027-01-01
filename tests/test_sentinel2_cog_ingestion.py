@@ -9,17 +9,30 @@ SPEC.loader.exec_module(ingest)
 
 
 class Sentinel2CogIngestionTests(unittest.TestCase):
-    def test_signs_https_url_without_replacing_existing_query(self):
-        signed = ingest.signed_href("https://example.test/band.tif?foo=bar", "sv=token")
-        self.assertEqual(signed, "https://example.test/band.tif?foo=bar&sv=token")
+    def test_signs_only_unsigned_official_sentinel2_blob_asset(self):
+        href = "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/path/B02.tif"
+        signed = ingest.signed_href(href, "sv=token")
+        self.assertEqual(signed, href + "?sv=token")
 
-    def test_signs_https_url_without_query(self):
-        signed = ingest.signed_href("https://example.test/band.tif", "sv=token")
-        self.assertEqual(signed, "https://example.test/band.tif?sv=token")
+    def test_rejects_untrusted_asset_host(self):
+        with self.assertRaisesRegex(ValueError, "unsigned_sentinel2_blob_url"):
+            ingest.signed_href("https://example.test/band.tif", "sv=token")
 
     def test_rejects_non_https_asset_url(self):
-        with self.assertRaisesRegex(ValueError, "must_be_https"):
-            ingest.signed_href("http://example.test/band.tif", "sv=token")
+        with self.assertRaisesRegex(ValueError, "unsigned_sentinel2_blob_url"):
+            ingest.signed_href("http://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/B02.tif", "sv=token")
+
+    def test_rejects_pre_signed_or_query_bearing_asset_url(self):
+        href = "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/B02.tif?sig=attacker"
+        with self.assertRaisesRegex(ValueError, "unsigned_sentinel2_blob_url"):
+            ingest.signed_href(href, "sv=token")
+
+    def test_rejects_token_control_or_url_delimiters(self):
+        href = "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/B02.tif"
+        for token in ("", "sv=x\\nInjected: true", "sv=x#fragment"):
+            with self.subTest(token=token):
+                with self.assertRaisesRegex(ValueError, "planetary_computer_token_invalid"):
+                    ingest.signed_href(href, token)
 
     def test_scl_validity_classes_are_explicit_and_exclude_clouds(self):
         self.assertEqual(ingest.VALID_SCL_CLASSES, (2, 4, 5, 6))
