@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import rasterio
 from rasterio.transform import from_origin
+from rasterio.warp import transform
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("satellite_learning_adapter", ROOT / "scripts/build-satellite-learning-sample.py")
@@ -28,7 +29,7 @@ class SatelliteLearningAdapterTests(unittest.TestCase):
         scenes = [{"acquisition_date": f"2026-01-{10+i:02d}", "asset_path": p.name,
                    "source": f"ESA:scene-{i}", "scale_factor": 0.001} for i, p in enumerate(paths)]
         value = {"sample_id": "test-sample", "split_group": "site-1", "modality": "sentinel2",
-                 "center_wgs84": {"latitude": 27.9, "longitude": 32.0},
+                 "center_wgs84": dict(zip(("latitude", "longitude"), transform("EPSG:32636", "EPSG:4326", [300100], [3099900]))),
                  "patch_width_pixels": 4, "patch_height_pixels": 4,
                  "band_names": ["B02", "B03"], "scenes": scenes}
         value.update(extra)
