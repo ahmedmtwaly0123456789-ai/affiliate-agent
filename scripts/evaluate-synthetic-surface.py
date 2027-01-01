@@ -76,7 +76,7 @@ def evaluate(manifest_path, output_path=None):
         raise ValueError("group_leakage_across_splits")
     if set(split for row in rows for split in [row["split"]]) != {"train", "validation", "test"}:
         raise ValueError("train_validation_test_splits_required")
-    train_features, train_labels, test_features, test_labels, test_confounders = [], [], [], [], []
+    train_features, train_labels, test_features, test_labels, test_confounders, test_scenarios = [], [], [], [], [], []
     scene_counts = {name: 0 for name in ("train", "validation", "test")}
     asset_hashes = []
     for row in rows:
@@ -89,7 +89,7 @@ def evaluate(manifest_path, output_path=None):
         elif row["split"] == "test":
             test_features.append(features)
             test_labels.append(labels)
-            test_confounders.append(confounders)
+            test_confounders.append(confounders)\n            test_scenarios.extend([row.get("scenario", "legacy_combined")] * len(labels))
     if not train_features or not test_features:
         raise ValueError("train_and_test_samples_required")
     x_train, y_train = np.concatenate(train_features), np.concatenate(train_labels)
@@ -118,6 +118,16 @@ def evaluate(manifest_path, output_path=None):
             "precision": precision,
             "recall": recall,
             "f1": f1,
+        }
+    scenario_metrics = {}
+    scenario_array = np.asarray(test_scenarios, dtype=str)
+    for scenario in sorted(set(test_scenarios)):
+        selected = scenario_array == scenario
+        scenario_metrics[scenario] = {
+            "pixel_support": int(selected.sum()),
+            "accuracy": float((predictions[selected] == y_test[selected]).mean()) if selected.any() else None,
+            "error_rate": float((predictions[selected] != y_test[selected]).mean()) if selected.any() else None,
+            "interpretation": "Paired synthetic scenario comparison only; not a causal effect or real-world estimate.",
         }
     confounder_names = [
         "vegetation_phenology", "surface_moisture", "construction_disturbance",
@@ -148,8 +158,8 @@ def evaluate(manifest_path, output_path=None):
         "benchmark_scope": "surface_classification_only",
         "synthetic_only": True,
         "model": "nearest_training_class_mean_euclidean",
-        "split_unit": "independent_scene_group",
-        "scene_counts": scene_counts,
+        "split_unit": "independent_base_scene_group_all_scenario_variants_kept_together",
+        "scene_counts": scene_counts,\n        "base_scene_counts": {name: len({row.get("split_group") for row in rows if row["split"] == name}) for name in ("train", "validation", "test")},\n        "scenario_metrics": scenario_metrics,
         "train_pixel_count": int(len(y_train)),
         "test_pixel_count": int(len(y_test)),
         "accuracy": float((predictions == y_test).mean()),
