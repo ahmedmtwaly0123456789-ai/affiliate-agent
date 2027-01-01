@@ -14,7 +14,7 @@ import os
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 import numpy as np
 import rasterio
@@ -104,9 +104,19 @@ def signed_href(href, token):
         port = parts.port
     except ValueError as exc:
         raise ValueError("asset_href_invalid_port") from exc
+    decoded_path = parts.path
+    # Decode repeatedly so encoded dot-segments and encoded separators cannot bypass
+    # the container boundary before GDAL/libcurl normalizes the request path.
+    for _ in range(5):
+        next_path = unquote(decoded_path)
+        if next_path == decoded_path:
+            break
+        decoded_path = next_path
+    path_segments = decoded_path.replace("\\\\", "/").split("/")
     if (parts.scheme != "https" or parts.hostname != "sentinel2l2a01.blob.core.windows.net"
             or port not in (None, 443) or parts.username or parts.password
-            or parts.query or parts.fragment or not parts.path.startswith("/sentinel2-l2/")):
+            or parts.query or parts.fragment or not parts.path.startswith("/sentinel2-l2/")
+            or "\\\\" in decoded_path or any(segment in (".", "..") for segment in path_segments)):
         raise ValueError("asset_href_must_be_unsigned_sentinel2_blob_url")
     if (not isinstance(token, str) or not token.strip()
             or any(char in token for char in "\r\n?#")):
@@ -445,6 +455,9 @@ SAFE_VALIDATION_CODES = {
     "candidate_report_missing",
     "planetary_computer_token_response_invalid",
     "asset_href_must_be_https",
+    "asset_href_must_be_unsigned_sentinel2_blob_url",
+    "asset_href_invalid_port",
+    "planetary_computer_token_invalid",
     "scl_asset_missing_grid",
     "scl_window_empty",
     "candidate_report_has_no_selected_tile_scenes",
