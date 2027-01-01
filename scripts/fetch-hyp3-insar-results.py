@@ -57,6 +57,62 @@ def parse_effective_resolution(text_files):
     return None
 
 
+def classify_product_raster(path):
+    """Classify only ASF-documented filename suffixes; never infer displacement from phase."""
+    name = Path(path).name.lower()
+    roles = (
+        ("_corr.tif", "normalized_coherence", "dimensionless", "0 to 1; higher means greater phase coherence"),
+        ("_unw_phase.tif", "unwrapped_interferometric_phase", "radian", "negative toward sensor; positive away from sensor"),
+        ("_wrapped_phase.tif", "wrapped_interferometric_phase", "radian", "wrapped between -pi and +pi; not displacement"),
+        ("_los_disp.tif", "line_of_sight_displacement", "meter", "positive toward sensor; negative away from sensor"),
+        ("_vert_disp.tif", "vertical_displacement", "meter", "positive uplift; negative subsidence; assumes purely vertical motion"),
+        ("_lv_theta.tif", "look_vector_elevation_angle", "radian", "look-vector elevation angle"),
+        ("_lv_phi.tif", "look_vector_orientation_angle", "radian", "orientation angle measured from east toward north"),
+        ("_water_mask.tif", "water_mask", "categorical", "1 land; 0 water"),
+        ("_dem.tif", "digital_elevation_model", "meter", "terrain elevation"),
+        ("_amp.tif", "amplitude", None, None),
+    )
+    for suffix, role, units, sign in roles:
+        if name.endswith(suffix):
+            return {"product_role": role, "units": units, "sign_convention": sign}
+    return {"product_role": "unclassified_raster", "units": None, "sign_convention": None}
+
+
+def parse_pair_metadata(text_files):
+    reference_raw = []
+    secondary_raw = []
+    timestamp_pattern = re.compile(r"(?<!\\d)(\\d{8})T(\\d{6})(?!\\d)")
+    for path in text_files:
+        try:
+            content = Path(path).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for line in content.splitlines():
+            match = re.match(r"\\s*Reference Granule\\s*[:=]\\s*(.*?)\\s*$", line, re.IGNORECASE)
+            if match and match.group(1):
+                reference_raw.append(match.group(1))
+            match = re.match(r"\\s*Secondary Granule\\s*[:=]\\s*(.*?)\\s*$", line, re.IGNORECASE)
+            if match and match.group(1):
+                secondary_raw.append(match.group(1))
+    def extract(raw_values):
+        values = []
+        for raw in raw_values:
+            for match in timestamp_pattern.finditer(raw):
+                token = match.group(1) + "T" + match.group(2)
+                iso = f"{token[:4]}-{token[4:6]}-{token[6:8]}T{token[9:11]}:{token[11:13]}:{token[13:15]}Z"
+                if iso not in values:
+                    values.append(iso)
+        return values
+    return {
+        "reference_granules_raw": reference_raw,
+        "secondary_granules_raw": secondary_raw,
+        "reference_acquisition_timestamps_utc": extract(reference_raw),
+        "secondary_acquisition_timestamps_utc": extract(secondary_raw),
+        "timestamp_source": "HyP3 parameter text Reference Granule / Secondary Granule fields",
+        "timestamp_note": "Pair timestamps identify the two acquisitions; they are not a single acquisition timestamp."
+    }
+
+
 def parse_bbox(value):
     values = [float(part) for part in value.split(",")]
     if len(values) != 4:
@@ -136,6 +192,7 @@ def summarize_raster(path, target_bbox=None, context_bbox=None,
         pixel_y = abs(float(transform.e)) if projected_metre_grid else None
         result = {
             "file": Path(path).name,
+            **classify_product_raster(path),
             "width": ds.width,
             "height": ds.height,
             "crs": str(ds.crs) if ds.crs else None,
@@ -205,6 +262,7 @@ def inspect_products(downloaded_files, target_side_m, target_bbox=None, context_
             extracted.append(str(Path(file_path).resolve()))
     text_files = [p for p in extracted if p.lower().endswith((".txt", ".md"))]
     effective_resolution = parse_effective_resolution(text_files)
+    pair_metadata = parse_pair_metadata(text_files)
     rasters = []
     for file_path in extracted:
         if file_path.lower().endswith((".tif", ".tiff")):
@@ -219,6 +277,7 @@ def inspect_products(downloaded_files, target_side_m, target_bbox=None, context_
         observability = "context_scale_only_requires_independent_review"
     return {
         "effective_resolution_m": effective_resolution,
+        "pair_metadata": pair_metadata,
         "target_side_m": target_side_m,
         "target_bbox_wgs84": target_bbox,
         "context_bbox_wgs84": context_bbox,
