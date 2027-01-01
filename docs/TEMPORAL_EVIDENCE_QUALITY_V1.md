@@ -7,6 +7,7 @@ This module adds a conservative recurrence and sampling-quality summary to the e
 ## Method and provenance
 
 - Requires at least four temporal periods by default. This is an engineering precondition for the current recurrence screen, not a literature-validated cavity threshold.
+- Requires unique period IDs and unique, non-overlapping ISO-8601 date intervals in chronological order. Repeated composites or duplicated date windows cannot inflate recurrence counts.
 - Requires at least three valid same-direction observations by default. This is an operational recurrence rule, not a validated cavity criterion.
 - Uses an explicitly configurable descriptive threshold (default absolute robust z >= 2). The value is a screening heuristic, not a statistical significance test and not a cavity threshold.
 - Uses context median and median absolute deviation (MAD) through the upstream processors. Robust statistics reduce sensitivity to outliers but do not remove sensor, sampling, or spatial-support bias.
