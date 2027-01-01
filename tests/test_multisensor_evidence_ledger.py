@@ -30,6 +30,22 @@ def record(evidence_id, sensor, evidence_type, footprint=None, **extra):
     return base
 
 
+def surface_confounder_assessment(evidence_id="opt-1"):
+    factors = {
+        name: {"status": "not_assessed", "evidence_ids": []}
+        for name in MODULE.SURFACE_CONFOUNDER_FACTORS
+    }
+    factors["building_geometry"] = {
+        "status": "possible", "evidence_ids": [evidence_id],
+        "assessment_method": "Reviewed building footprint overlay",
+    }
+    factors["surface_moisture_or_water"] = {
+        "status": "ruled_out_with_evidence", "evidence_ids": [evidence_id],
+        "independent_validation": "Independent date-matched water/moisture reference reviewed",
+    }
+    return {"assessment_id": "confounder-audit-001", "factors": factors}
+
+
 class MultisensorEvidenceLedgerTests(unittest.TestCase):
     def test_roles_remain_distinct_and_no_detection_score_is_created(self):
         records = [
@@ -168,6 +184,43 @@ class MultisensorEvidenceLedgerTests(unittest.TestCase):
                 "native_resolution_m": {"x": 10, "y": 10}, "layers": {}})
         with self.assertRaisesRegex(ValueError, "source_id"):
             MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
+
+    def test_surface_confounder_audit_requires_explicit_status_for_each_factor(self):
+        item = record("opt-1", "sentinel2_optical", "optical_surface_reflectance",
+                      surface_confounders=surface_confounder_assessment())
+        report = MODULE.build_report([31.0, 27.0, 31.0001, 27.0001], [item])
+        audit = report["evidence"][0]["surface_confounders"]
+        self.assertEqual(report["surface_confounder_assessment_count"], 1)
+        self.assertEqual(report["surface_confounder_status_counts"]["possible"], 1)
+        self.assertEqual(report["surface_confounder_status_counts"]["ruled_out_with_evidence"], 1)
+        self.assertEqual(report["surface_confounder_status_counts"]["not_assessed"], len(MODULE.SURFACE_CONFOUNDER_FACTORS)-2)
+        self.assertIn("not a buried-target score", audit["interpretation"])
+        self.assertEqual(report["fusion_status"], "not_performed")
+        self.assertIsNone(report["detection_probability"])
+
+    def test_surface_confounder_cannot_be_ruled_out_without_independent_validation(self):
+        assessment = surface_confounder_assessment()
+        assessment["factors"]["surface_moisture_or_water"]["independent_validation"] = ""
+        with self.assertRaisesRegex(ValueError, "requires independent_validation"):
+            MODULE.validate_surface_confounders(assessment)
+
+    def test_surface_confounder_possible_requires_linked_evidence_and_method(self):
+        assessment = surface_confounder_assessment()
+        assessment["factors"]["building_geometry"]["evidence_ids"] = []
+        with self.assertRaisesRegex(ValueError, "requires evidence_ids"):
+            MODULE.validate_surface_confounders(assessment)
+
+    def test_surface_confounder_audit_rejects_missing_factor_status(self):
+        assessment = surface_confounder_assessment()
+        del assessment["factors"]["radar_shadow"]
+        with self.assertRaisesRegex(ValueError, "missing explicit factor statuses"):
+            MODULE.validate_surface_confounders(assessment)
+
+    def test_surface_confounder_audit_rejects_unlinked_evidence_id(self):
+        item = record("opt-1", "sentinel2_optical", "optical_surface_reflectance",
+                      surface_confounders=surface_confounder_assessment("missing-source"))
+        with self.assertRaisesRegex(ValueError, "Unknown evidence IDs"):
+            MODULE.build_report([31.0, 27.0, 31.0001, 27.0001], [item])
 
     def test_rejects_wrong_sensor_evidence_type(self):
         item = record("bad", "sentinel1_insar", "sar_backscatter")
