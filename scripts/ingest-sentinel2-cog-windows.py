@@ -243,6 +243,20 @@ def ingest(config_path, session=None):
             "scientific_limit": "Surface reflectance sample only; no underground detection or depth inference."}
 
 
+def safe_error_code(exc):
+    """Return a bounded diagnostic code without echoing provider or signed-URL text."""
+    message = str(exc).strip()
+    if message and len(message) <= 100 and message.replace("_", "").isalnum() and message[0].isalpha():
+        return message
+    if isinstance(exc, requests.RequestException):
+        return "provider_request_error"
+    if isinstance(exc, (OSError, rasterio.errors.RasterioError)):
+        return "remote_raster_io_error"
+    if isinstance(exc, ValueError):
+        return "validation_error"
+    return "unexpected_error"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
@@ -252,9 +266,9 @@ def main():
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except Exception as exc:
-        # Avoid printing exception messages: a remote URL could contain an ephemeral SAS token.
+        # Never echo arbitrary exception text: GDAL/HTTP errors can embed signed asset URLs.
         print(json.dumps({"status": "ingestion_failed", "error_type": type(exc).__name__,
-                          "error_code": str(exc).split(":")[0][:100],
+                          "error_code": safe_error_code(exc),
                           "sensitive_urls_redacted": True}, ensure_ascii=False))
         return 2
 
