@@ -81,6 +81,14 @@ class SurfaceAnomalyReviewTests(unittest.TestCase):
         self.assertEqual(result["results"][0]["status"], MODULE.BLOCKED)
         self.assertIn("surface_confounder_factor_set_incomplete_or_invalid:primary", result["results"][0]["blocking_reasons"])
 
+    def test_candidate_sensor_family_must_match_linked_ledger_evidence(self):
+        evidence, temporal, candidates = fixture()
+        evidence["evidence"][0]["sensor_family"] = "sentinel-1"
+        result = MODULE.review_candidates(evidence, temporal, candidates)
+        self.assertEqual(result["results"][0]["status"], MODULE.BLOCKED)
+        self.assertIn("candidate_sensor_family_mismatch:primary",
+                      result["results"][0]["blocking_reasons"])
+
     def test_duplicate_candidate_ids_rejected(self):
         evidence, temporal, candidates = fixture()
         candidates.append(dict(candidates[0]))
