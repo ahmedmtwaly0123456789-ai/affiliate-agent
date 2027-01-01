@@ -50,8 +50,10 @@ class DatasetVersioningTests(unittest.TestCase):
 
     def test_rejects_path_traversal(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp) / "dataset"
+            root.mkdir()
             manifest, row = self.fixture(root)
+            np.savez_compressed(Path(tmp) / "outside.npz", x=np.ones((2, 3, 8, 8)), valid_mask=np.ones((2, 8, 8), dtype=bool))
             row["asset_path"] = "../outside.npz"
             manifest.write_text(json.dumps(row) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "escapes_manifest_directory"):
