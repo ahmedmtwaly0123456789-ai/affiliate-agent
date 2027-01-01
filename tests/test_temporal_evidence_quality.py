@@ -14,9 +14,18 @@ spec.loader.exec_module(module)
 
 def period(pid, optical_z=2.5, radar_z=-2.4, adequate=True):
     status = "adequate_for_within_target_summary" if adequate else "insufficient_spatial_sampling"
+    labels = {"jan-mar": 0, "apr-jun": 1, "jul-sep": 2, "oct-dec": 3}
+    try:
+        index = int(pid)
+    except (TypeError, ValueError):
+        index = labels.get(pid, ord(str(pid)[0].lower()) - ord("a"))
+    start_month = (index % 4) * 3 + 1
+    start = f"2024-{start_month:02d}-01"
+    end_month = start_month + 2
+    end_day = 31 if end_month in (3, 12) else 30
     return {
         "period_id": pid,
-        "period": {"start": "2024-01-01", "end": "2024-03-31"},
+        "period": {"start": start, "end": f"2024-{end_month:02d}-{end_day:02d}"},
         "optical": {
             "target_sampling_status": status,
             "target_vs_context": {k: {"robust_z": optical_z} for k in module.OPTICAL_KEYS},
@@ -57,6 +66,34 @@ class TemporalEvidenceQualityTests(unittest.TestCase):
         self.assertEqual(first["assessment_status"], "not_observable")
         self.assertIsNone(first["recurrent_surface_contrast"])
         self.assertEqual(result["status"], "not_observable")
+
+    def test_duplicate_period_ids_are_rejected(self):
+        values = [period("same"), period("same"), period("c"), period("d")]
+        with self.assertRaisesRegex(ValueError, "Duplicate period_id"):
+            module.assess({"period_results": values})
+
+    def test_duplicate_date_ranges_are_rejected(self):
+        values = [period("a"), period("b"), period("c"), period("d")]
+        values[1]["period"] = dict(values[0]["period"])
+        with self.assertRaisesRegex(ValueError, "Duplicate date ranges"):
+            module.assess({"period_results": values})
+
+    def test_overlapping_periods_are_rejected(self):
+        values = [period("a"), period("b"), period("c"), period("d")]
+        values[1]["period"]["start"] = "2024-03-15"
+        with self.assertRaisesRegex(ValueError, "must not overlap"):
+            module.assess({"period_results": values})
+
+    def test_non_chronological_periods_are_rejected(self):
+        values = [period("b"), period("a"), period("c"), period("d")]
+        with self.assertRaisesRegex(ValueError, "chronological order"):
+            module.assess({"period_results": values})
+
+    def test_invalid_period_dates_are_rejected(self):
+        values = [period(str(i)) for i in range(4)]
+        values[0]["period"]["start"] = "not-a-date"
+        with self.assertRaisesRegex(ValueError, "ISO-8601"):
+            module.assess({"period_results": values})
 
     def test_requires_minimum_period_count(self):
         with self.assertRaises(ValueError):
