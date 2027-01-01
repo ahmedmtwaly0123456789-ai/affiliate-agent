@@ -141,7 +141,7 @@ CREATE INDEX IF NOT EXISTS reference_samples_verified_depth_idx
 
 
 -- Private storage for bounded, unlabelled real Sentinel-2 learning samples.
--- The database is accessed only through DATABASE_URL; public workflow artifacts are disabled.
+-- The database is accessed only through DATABASE_URL and public workflow artifacts are disabled.
 CREATE TABLE IF NOT EXISTS satellite_research.learning_samples (
   sample_id TEXT PRIMARY KEY,
   split_group TEXT NOT NULL,
