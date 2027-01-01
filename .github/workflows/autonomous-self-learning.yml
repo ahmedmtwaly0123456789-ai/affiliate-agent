@@ -29,6 +29,28 @@ jobs:
           python-version: "3.12"
       - name: Install bounded research dependencies
         run: pip install -r requirements-research.txt
+      - name: Optional private multi-AOI Sentinel-2 intake
+        env:
+          SATELLITE_AOI_CONFIG_JSON: ${{ secrets.SATELLITE_AOI_CONFIG_JSON }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${SATELLITE_AOI_CONFIG_JSON:-}" ]; then
+            echo '{"status":"skipped","reason":"SATELLITE_AOI_CONFIG_JSON_secret_not_configured"}' > learning-intake-status.json
+            exit 0
+          fi
+          set +e
+          python scripts/run-sentinel2-multi-aoi-intake.py --output-dir data/learning > learning-intake-cli-summary.json
+          intake_code=$?
+          set -e
+          if [ -f data/learning/intake-run-report.json ]; then
+            cp data/learning/intake-run-report.json learning-intake-status.json
+          else
+            echo '{"status":"intake_failed","reason":"no_report_created","coordinates_written_to_log":false}' > learning-intake-status.json
+          fi
+          if [ "$intake_code" -ne 0 ]; then
+            echo "Satellite intake did not produce an eligible sample; downstream validation will decide readiness."
+          fi
       - name: Validate, freeze and split eligible real learning data
         id: dataset
         shell: bash
@@ -95,6 +117,8 @@ jobs:
           name: autonomous-self-learning-${{ github.run_id }}
           path: |
             learning-cycle-status.json
+            learning-intake-status.json
+            learning-intake-cli-summary.json
             learning-dataset-validation.json
             dataset-versioning-report.json
             learning-split-report.json
