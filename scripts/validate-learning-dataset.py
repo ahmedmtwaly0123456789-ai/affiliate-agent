@@ -77,6 +77,20 @@ def validate_sentinel2_metadata(row, base_dir):
             if bounds[0] < -1e-6 or bounds[1] < -1e-6 or bounds[2] > cw + 1e-6 or bounds[3] > ch + 1e-6: raise ValueError
             if abs(bounds[2] - bounds[0] - span[0]) > 1e-6 or abs(bounds[3] - bounds[1] - span[1]) > 1e-6: raise ValueError
             if not isinstance(shape, list) or len(shape) != 2 or int(shape[1]) != cw or int(shape[0]) != ch: raise ValueError
+            corners = target.get("corner_pixel_coordinates_relative_to_context")
+            native_size = context.get("native_pixel_size_crs_units")
+            if not isinstance(corners, list) or len(corners) != 4: raise ValueError
+            if any(not isinstance(point, list) or len(point) != 2 for point in corners): raise ValueError
+            corner_values = [float(value) for point in corners for value in point]
+            if not all(math.isfinite(value) for value in corner_values): raise ValueError
+            if not isinstance(native_size, list) or len(native_size) != 2: raise ValueError
+            native_values = [float(value) for value in native_size]
+            if not all(math.isfinite(value) and value > 0 for value in native_values): raise ValueError
+            calculated_bounds = [min(point[0] for point in corners), min(point[1] for point in corners),
+                                 max(point[0] for point in corners), max(point[1] for point in corners)]
+            if any(abs(a-b) > 1e-6 for a,b in zip(bounds, calculated_bounds)): raise ValueError
+            if abs(span[0] - target_w / (meters_per_unit * native_values[0])) > 1e-4: raise ValueError
+            if abs(span[1] - target_h / (meters_per_unit * native_values[1])) > 1e-4: raise ValueError
         except (KeyError, TypeError, ValueError, OverflowError):
             errors.append("sentinel2_target_context_geometry_invalid")
     expected_bands = ("B02", "B03", "B04", "B08")
