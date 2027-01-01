@@ -38,6 +38,27 @@ class SyntheticSurfaceBenchmarkTests(unittest.TestCase):
             self.assertEqual(json.loads(output.read_text())["benchmark_scope"], "surface_classification_only")
             self.assertFalse(any("depth" in key or "cavity" in key for key in report))
 
+    def test_paired_variants_share_identical_surface_labels_and_all_classes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            generator.generate(root, seed=99, scenes=3, height=16, width=16,
+                               scenarios=["baseline", "vegetation_phenology_only", "combined"])
+            rows = [json.loads(line) for line in (root / "synthetic-manifest.jsonl").read_text().splitlines()]
+            grouped = {}
+            for row in rows:
+                with __import__("numpy").load(root / row["asset_path"], allow_pickle=False) as data:
+                    labels = data["surface_class"].copy()
+                grouped.setdefault(row["base_scene_id"], []).append(labels)
+                self.assertEqual(set(__import__("numpy").unique(labels)), {0, 1, 2, 3})
+            for variants in grouped.values():
+                for labels in variants[1:]:
+                    self.assertTrue(__import__("numpy").array_equal(variants[0], labels))
+
+    def test_empty_scenario_selection_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "invalid_or_duplicate_confounder_scenario"):
+                generator.generate(tmp, scenes=3, height=16, width=16, scenarios=[])
+
     def test_rejects_group_leakage(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
