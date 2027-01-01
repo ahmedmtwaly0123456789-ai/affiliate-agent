@@ -115,6 +115,79 @@ def validate_urban_context(value):
         "interpretation": "Surface-context metadata only; not evidence of a buried target or depth."
     }
 
+
+SURFACE_CONFOUNDER_FACTORS = {
+    "building_geometry", "layover", "radar_shadow", "double_bounce",
+    "vegetation_or_phenology", "surface_moisture_or_water",
+    "construction_or_demolition", "road_or_traffic_activity",
+    "atmospheric_or_radiometric_effect", "co_registration_error",
+    "illumination_or_view_geometry", "topographic_effect",
+}
+
+
+def validate_surface_confounders(value):
+    """Validate an evidence-linked alternative-explanation audit, never a target score."""
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise ValueError("surface_confounders must be an object.")
+    assessment_id = value.get("assessment_id")
+    if not isinstance(assessment_id, str) or not assessment_id.strip():
+        raise ValueError("surface_confounders.assessment_id is required.")
+    factors = value.get("factors")
+    if not isinstance(factors, dict):
+        raise ValueError("surface_confounders.factors must be an object.")
+    missing = SURFACE_CONFOUNDER_FACTORS - set(factors)
+    extra = set(factors) - SURFACE_CONFOUNDER_FACTORS
+    if missing:
+        raise ValueError("surface_confounders missing explicit factor statuses: " + ", ".join(sorted(missing)))
+    if extra:
+        raise ValueError("Unsupported surface confounder factors: " + ", ".join(sorted(extra)))
+    normalized = {}
+    allowed_statuses = {"not_assessed", "possible", "observed", "ruled_out_with_evidence"}
+    for factor in sorted(SURFACE_CONFOUNDER_FACTORS):
+        item = factors[factor]
+        if not isinstance(item, dict):
+            raise ValueError("surface_confounders." + factor + " must be an object.")
+        status = item.get("status")
+        if status not in allowed_statuses:
+            raise ValueError("Unsupported status for surface confounder " + factor)
+        evidence_ids = item.get("evidence_ids", [])
+        if not isinstance(evidence_ids, list) or any(
+            not isinstance(identifier, str) or not identifier.strip() for identifier in evidence_ids
+        ):
+            raise ValueError("surface_confounders." + factor + ".evidence_ids must be non-empty strings.")
+        if len(set(evidence_ids)) != len(evidence_ids):
+            raise ValueError("Duplicate evidence IDs for surface confounder " + factor)
+        method = item.get("assessment_method")
+        validation = item.get("independent_validation")
+        notes = item.get("notes")
+        if status in {"possible", "observed"}:
+            if not evidence_ids:
+                raise ValueError(f"{factor} status {status} requires evidence_ids.")
+            if not isinstance(method, str) or not method.strip():
+                raise ValueError(f"{factor} status {status} requires assessment_method.")
+        if status == "ruled_out_with_evidence":
+            if not evidence_ids:
+                raise ValueError(f"{factor} cannot be ruled out without evidence_ids.")
+            if not isinstance(validation, str) or not validation.strip():
+                raise ValueError(f"{factor} ruled_out_with_evidence requires independent_validation.")
+        if method is not None and (not isinstance(method, str) or not method.strip()):
+            raise ValueError("assessment_method must be a non-empty string when supplied.")
+        if validation is not None and (not isinstance(validation, str) or not validation.strip()):
+            raise ValueError("independent_validation must be a non-empty string when supplied.")
+        if notes is not None and not isinstance(notes, str):
+            raise ValueError("notes must be a string when supplied.")
+        normalized[factor] = {
+            "status": status,
+            "evidence_ids": evidence_ids,
+            "assessment_method": method.strip() if isinstance(method, str) else None,
+            "independent_validation": validation.strip() if isinstance(validation, str) else None,
+            "notes": notes,
+        }
+    return {"assessment_id": assessment_id.strip(), "factors": normalized,
+            "interpretation": "Alternative surface explanations audit only; not a buried-target score or probability."}
+
 def validate_record(record, target_bbox):
     if not isinstance(record, dict):
         raise ValueError("Each evidence record must be an object.")
@@ -189,6 +262,7 @@ def validate_record(record, target_bbox):
         raise ValueError("dependency_group must be a non-empty string when supplied.")
     dependency_group = dependency_group or f"{sensor_family}:{dependency_key}"
     urban_context = validate_urban_context(record.get("urban_context"))
+    surface_confounders = validate_surface_confounders(record.get("surface_confounders"))
     warnings = []
     if record["resampling_history"]:
         warnings.append("Resampling history is present; pixel spacing must not be interpreted as improved native or effective resolution.")
@@ -216,6 +290,7 @@ def validate_record(record, target_bbox):
         "resampling_history": record["resampling_history"],
         "quality_flags": record["quality_flags"],
         "urban_context": urban_context,
+        "surface_confounders": surface_confounders,
         "target_dimensions_approx_m": dimensions,
         "target_observability_screen": observability,
         "warnings": warnings,
@@ -230,6 +305,21 @@ def build_report(target_bbox, records):
     if len(ids) != len(records) or len(set(ids)) != len(ids):
         raise ValueError("Evidence IDs must be present and unique.")
     normalized = [validate_record(record, target) for record in records]
+    evidence_id_set = set(ids)
+    assessment_ids = set()
+    confounder_status_counts = {"not_assessed": 0, "possible": 0, "observed": 0, "ruled_out_with_evidence": 0}
+    for item in normalized:
+        assessment = item["surface_confounders"]
+        if assessment is None:
+            continue
+        if assessment["assessment_id"] in assessment_ids:
+            raise ValueError("surface_confounder assessment IDs must be unique.")
+        assessment_ids.add(assessment["assessment_id"])
+        for factor, detail in assessment["factors"].items():
+            unknown_ids = set(detail["evidence_ids"]) - evidence_id_set
+            if unknown_ids:
+                raise ValueError(f"Unknown evidence IDs for surface confounder {factor}: " + ", ".join(sorted(unknown_ids)))
+            confounder_status_counts[detail["status"]] += 1
     dynamic_times = [r["acquisition_time"] for r in normalized if r["acquisition_time"]]
     dynamic_times.extend(value for r in normalized for value in r["acquisition_times"])
     roles = sorted({r["evidence_role"] for r in normalized})
@@ -250,6 +340,9 @@ def build_report(target_bbox, records):
         "target_dimensions_approx_m": target_dimensions_m(target),
         "evidence_count": len(normalized),
         "urban_context_evidence_count": sum(item["urban_context"] is not None for item in normalized),
+        "surface_confounder_assessment_count": sum(item["surface_confounders"] is not None for item in normalized),
+        "surface_confounder_status_counts": confounder_status_counts,
+        "surface_confounder_policy": "Not-assessed factors remain unknown; possible/observed factors require linked evidence; ruling out a confounder requires linked evidence and an independent validation statement. No score or target probability is computed.",
         "evidence_roles_present": roles,
         "dependency_groups": dependency_groups,
         "sensor_family_membership": family_groups,
