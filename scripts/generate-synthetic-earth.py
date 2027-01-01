@@ -23,7 +23,7 @@ FACTOR_INDEX = {name: index for index, name in enumerate(CONFOUNDER_NAMES)}
 
 def make_surface(height, width, rng):
     yy, xx = np.mgrid[0:height, 0:width]
-    centers = [(rng.uniform(0, height), rng.uniform(0, width), int(rng.integers(0, 4)) for _ in range(8)]
+    centers = [(rng.uniform(0, height), rng.uniform(0, width), int(rng.integers(0, 4))) for _ in range(8)]
     distances = np.stack([(yy - cy) ** 2 + (xx - cx) ** 2 for cy, cx, _ in centers])
     nearest = distances.argmin(axis=0)
     return np.asarray([centers[index][2] for index in nearest.flat], dtype=np.uint8).reshape(height, width)
