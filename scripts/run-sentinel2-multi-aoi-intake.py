@@ -28,6 +28,8 @@ def load_module(name, filename):
 DISCOVERY = load_module("sentinel2_discovery", "discover-sentinel2-scenes.py")
 INGESTION = load_module("sentinel2_ingestion", "ingest-sentinel2-cog-windows.py")
 GROUP_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+SENTINEL2_NATIVE_10M_PIXEL_SIZE_M = 10.0
+MINIMUM_VALID_NATIVE_PIXELS_INSIDE_TARGET = 9
 
 
 def safe_discovery_error_code(exc):
@@ -109,6 +111,7 @@ def parse_config(raw):
             raise ValueError("patch_dimensions_must_be_integers")
         if not 2 <= patch_width <= 256 or not 2 <= patch_height <= 256:
             raise ValueError("patch_dimensions_must_be_2_to_256_pixels")
+        target_dimensions = {}
         for target_key in ("target_width_m", "target_height_m"):
             try:
                 target_value = float(site.get(target_key, config.get(target_key, 10.0)))
@@ -116,6 +119,17 @@ def parse_config(raw):
                 raise ValueError(target_key + "_must_be_numeric")
             if not math.isfinite(target_value) or not 1.0 <= target_value <= 1000.0:
                 raise ValueError(target_key + "_must_be_between_1_and_1000")
+            target_dimensions[target_key] = target_value
+        # Optimistic upper bound on native 10 m pixel centres that can fit inside
+        # an axis-aligned target. If even this upper bound is below nine, fail
+        # before catalogue calls/downloads; the exact grid-aligned polygon gate
+        # remains authoritative during ingestion.
+        max_possible_native_centres = (
+            math.ceil(target_dimensions["target_width_m"] / SENTINEL2_NATIVE_10M_PIXEL_SIZE_M)
+            * math.ceil(target_dimensions["target_height_m"] / SENTINEL2_NATIVE_10M_PIXEL_SIZE_M)
+        )
+        if max_possible_native_centres < MINIMUM_VALID_NATIVE_PIXELS_INSIDE_TARGET:
+            raise ValueError("target_footprint_cannot_contain_9_native_sentinel2_pixels")
 
         centers = site.get("patch_centers")
         if centers is None:
