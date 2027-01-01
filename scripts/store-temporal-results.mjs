@@ -1,9 +1,11 @@
 import { neon } from "@neondatabase/serverless";
 import fs from "node:fs";
 import { makeAreaIdentity, bboxPolygon } from "../lib/aoi-identity.js";
+import { persistMultimodalEvidenceLedger } from "../lib/multimodal-ledger-persistence.mjs";
 
 const report=JSON.parse(fs.readFileSync("temporal-report.json","utf8"));
 const quality=JSON.parse(fs.readFileSync("temporal-evidence-quality.json","utf8"));
+const evidenceLedger=JSON.parse(fs.readFileSync("multimodal-evidence-ledger.json","utf8"));
 if(!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
 if(!report.aoi?.target_bbox_wgs84||!Array.isArray(report.period_results)||!report.period_results.length) throw new Error("Temporal report is incomplete.");
 const country=(process.env.AREA_COUNTRY_CODE||"EG").toUpperCase();
@@ -50,7 +52,7 @@ for(const period of report.period_results){
 const first=report.temporal_design.periods[0],last=report.temporal_design.periods[report.temporal_design.periods.length-1];
 await sql.query(
  "INSERT INTO satellite_research.observations (area_id,indicator_type,value,method_version,observation_key) VALUES ($1,'temporal_change_summary',$2::jsonb,$3,$4) ON CONFLICT(observation_key) DO UPDATE SET value=EXCLUDED.value,method_version=EXCLUDED.method_version,observed_at=NOW()",
- [areaId,JSON.stringify({temporal_design:report.temporal_design,between_period_changes:report.between_period_changes,quality_and_interpretation:report.quality_and_interpretation,temporal_evidence_quality:quality}),report.method_version,identity+":temporal-summary:"+first.start+":"+last.end]
+ [areaId,JSON.stringify({temporal_design:report.temporal_design,between_period_changes:report.between_period_changes,quality_and_interpretation:report.quality_and_interpretation,temporal_evidence_quality:quality}),report.method_version,identity+":temporal-summary:"+first.start_date+":"+last.end_date]
 );
 observationCount++;
 
@@ -69,9 +71,11 @@ if(ancillary.dem_metadata){
 if(ancillary.landsat_catalog){
  await sql.query(
   "INSERT INTO satellite_research.observations (area_id,indicator_type,value,method_version,observation_key) VALUES ($1,'landsat_catalog_discovery',$2::jsonb,'cdse-stac-landsat-discovery-v1',$3) ON CONFLICT(observation_key) DO UPDATE SET value=EXCLUDED.value,method_version=EXCLUDED.method_version,observed_at=NOW()",
-  [areaId,JSON.stringify(ancillary.landsat_catalog),identity+":landsat-catalog:"+report.temporal_design.periods[0].start+":"+report.temporal_design.periods[report.temporal_design.periods.length-1].end]
+  [areaId,JSON.stringify(ancillary.landsat_catalog),identity+":landsat-catalog:"+report.temporal_design.periods[0].start_date+":"+report.temporal_design.periods[report.temporal_design.periods.length-1].end_date]
  );
  observationCount++;
 }
 
-console.log(JSON.stringify({ok:true,area_id:areaId,periods:report.period_results.length,source_assets_upserted:assetCount,observations_upserted:observationCount,interpretation:"surface indicators only; no cavity detection or depth estimate"}));
+await persistMultimodalEvidenceLedger(sql, { areaId, identity, report, evidenceLedger });
+observationCount++;
+console.log(JSON.stringify({ok:true,area_id:areaId,periods:report.period_results.length,source_assets_upserted:assetCount,observations_upserted:observationCount,multimodal_ledger_persisted:true,interpretation:"surface indicators only; no cavity detection or depth estimate"}));

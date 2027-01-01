@@ -40,7 +40,7 @@ This pipeline currently detects and organizes *surface indicators*: Sentinel-2 m
 9. Produce a candidate surface-anomaly dossier with citations, uncertainty, confounders and rejected evidence. Human scientific review is required.
 
 ## Current implementation boundary (important)
-The workflow now automatically converts each temporal Sentinel-1/2 report into a multimodal evidence input and writes a family-level evidence ledger as a GitHub Actions artifact. The current adapter deliberately records exact acquisition time, co-registration error, product-specific registration tolerance, and bounded uncertainty as unavailable because the current Process API workflow does not emit them. Such observations are retained with explicit quality gaps and are not eligible for cross-sensor comparison.
+The workflow now automatically converts each temporal Sentinel-1/2 report into a multimodal evidence input and writes a family-level evidence ledger as a GitHub Actions artifact, and persists the versioned ledger JSON in the existing `satellite_research.observations` table using an idempotent observation key. The current adapter deliberately records exact acquisition time, co-registration error, product-specific registration tolerance, and bounded uncertainty as unavailable because the current Process API workflow does not emit them. Such observations are retained with explicit quality gaps and are not eligible for cross-sensor comparison.
 
 Operationally integrated today:
 - Sentinel-2 multispectral indices and Sentinel-1 IW GRD VV/VH backscatter.
@@ -102,3 +102,7 @@ The bibliography/RAG registry contains further studies and limitations. Metadata
 ## Tests
 Run: `python -m unittest discover -s tests -p 'test_*.py' -v`
 Synthetic fixtures validate software contracts only. They are not training data, labelled ground truth, or detection-performance evidence.
+
+
+## Evidence-ledger persistence
+The temporal persistence step validates the ledger method version and requires the numeric fusion score, cavity probability and depth estimate to remain explicitly null. It then stores the complete ledger JSON as `multimodal_surface_evidence_ledger` in the existing observations table. No duplicate table or migration is needed. The stable key includes the AOI identity and temporal range so reruns update the same ledger record rather than creating duplicate evidence. This stores provenance and quality states; it does not imply that a real AOI acquisition or analysis has already been executed.
