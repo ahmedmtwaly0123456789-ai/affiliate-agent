@@ -29,7 +29,7 @@ class Sentinel2CogIngestionTests(unittest.TestCase):
 
     def test_rejects_token_control_or_url_delimiters(self):
         href = "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/B02.tif"
-        for token in ("", "sv=x\\nInjected: true", "sv=x#fragment"):
+        for token in ("", "sv=x\nInjected: true", "sv=x#fragment"):
             with self.subTest(token=token):
                 with self.assertRaisesRegex(ValueError, "planetary_computer_token_invalid"):
                     ingest.signed_href(href, token)
