@@ -9,6 +9,112 @@ MODALITIES = {"sentinel1_slc", "sentinel1_grd", "sentinel2", "hls", "dem", "deri
 LABEL_TYPES = {"none", "synthetic", "independent_observation", "expert_annotation"}
 
 
+
+
+def validate_sentinel2_metadata(row, base_dir):
+    errors = []
+    relative = row.get("metadata_path")
+    if not isinstance(relative, str) or not relative.strip():
+        return ["sentinel2_metadata_path_required"]
+    candidate = Path(relative)
+    if candidate.is_absolute():
+        return ["sentinel2_metadata_path_must_be_relative"]
+    metadata_path = (base_dir / candidate).resolve()
+    try:
+        metadata_path.relative_to(base_dir.resolve())
+    except ValueError:
+        return ["sentinel2_metadata_path_escapes_manifest_directory"]
+    if not metadata_path.is_file():
+        return ["sentinel2_metadata_file_missing"]
+    try:
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return ["sentinel2_metadata_invalid_json"]
+    if not isinstance(metadata, dict) or metadata.get("sample_id") != row.get("sample_id"):
+        return ["sentinel2_metadata_sample_id_mismatch"]
+    quality = metadata.get("reflectance_quality_control")
+    if not isinstance(quality, dict) or quality.get("status") != "passed":
+        errors.append("sentinel2_reflectance_quality_not_passed")
+        return errors
+    bounds = quality.get("reflectance_bounds")
+    if not isinstance(bounds, list) or len(bounds) != 2:
+        errors.append("sentinel2_quality_reflectance_bounds_missing")
+        return errors
+    try:
+        lower, upper = float(bounds[0]), float(bounds[1])
+        max_bad = float(quality["maximum_out_of_range_fraction_per_band"])
+        min_valid = float(quality["minimum_valid_pixel_fraction_per_acquisition"])
+    except (KeyError, TypeError, ValueError, OverflowError):
+        errors.append("sentinel2_quality_thresholds_invalid")
+        return errors
+    if not all(math.isfinite(x) for x in (lower, upper, max_bad, min_valid)) or lower >= upper or not 0 <= max_bad <= 1 or not 0 <= min_valid <= 1:
+        errors.append("sentinel2_quality_thresholds_invalid")
+        return errors
+    scenes = metadata.get("scenes")
+    reports = quality.get("scene_reports")
+    if not isinstance(scenes, list) or not scenes or not isinstance(reports, list) or len(scenes) != len(reports):
+        errors.append("sentinel2_quality_scene_count_mismatch")
+        return errors
+    expected_bands = ("B02", "B03", "B04", "B08")
+    for index, (scene, report) in enumerate(zip(scenes, reports)):
+        if not isinstance(scene, dict) or not isinstance(report, dict):
+            errors.append("sentinel2_quality_scene_record_invalid")
+            continue
+        calibration = scene.get("reflectance_calibration_by_band")
+        if not isinstance(calibration, dict):
+            errors.append("sentinel2_band_calibration_missing")
+        else:
+            for band in expected_bands:
+                item = calibration.get(band)
+                if not isinstance(item, dict):
+                    errors.append("sentinel2_calibration_missing_" + band)
+                    continue
+                for field in ("scale", "offset"):
+                    try:
+                        value = float(item[field])
+                    except (KeyError, TypeError, ValueError, OverflowError):
+                        errors.append("sentinel2_calibration_invalid_" + band + "_" + field)
+                        continue
+                    if not math.isfinite(value):
+                        errors.append("sentinel2_calibration_non_finite_" + band + "_" + field)
+                for source_key in ("scale_source", "offset_source"):
+                    if item.get(source_key) not in {"stac_raster_bands", "explicit_config_fallback"}:
+                        errors.append("sentinel2_calibration_provenance_missing_" + band)
+        try:
+            valid_fraction = float(report["valid_pixel_fraction_of_patch"])
+        except (KeyError, TypeError, ValueError, OverflowError):
+            errors.append("sentinel2_valid_pixel_fraction_missing")
+            continue
+        if not math.isfinite(valid_fraction) or not min_valid <= valid_fraction <= 1:
+            errors.append("sentinel2_valid_pixel_fraction_outside_accepted_range")
+        band_stats = report.get("bands")
+        if not isinstance(band_stats, dict):
+            errors.append("sentinel2_band_quality_statistics_missing")
+            continue
+        for band in expected_bands:
+            stats = band_stats.get(band)
+            if not isinstance(stats, dict) or not isinstance(stats.get("percentiles"), dict):
+                errors.append("sentinel2_quality_percentiles_missing_" + band)
+                continue
+            try:
+                values = [float(stats["percentiles"][key]) for key in ("p02", "p50", "p98")]
+                minimum, maximum = float(stats["minimum"]), float(stats["maximum"])
+                bad_fraction = float(stats["out_of_range_fraction_of_pre_quality_valid_pixels"])
+            except (KeyError, TypeError, ValueError, OverflowError):
+                errors.append("sentinel2_quality_statistics_invalid_" + band)
+                continue
+            if not all(math.isfinite(x) for x in values + [minimum, maximum, bad_fraction]):
+                errors.append("sentinel2_quality_statistics_non_finite_" + band)
+            elif minimum > values[0] or values[0] > values[1] or values[1] > values[2] or values[2] > maximum or minimum < lower or maximum > upper or bad_fraction > max_bad:
+                errors.append("sentinel2_quality_statistics_outside_accepted_range_" + band)
+    row_quality = row.get("quality")
+    if not isinstance(row_quality, dict) or row_quality.get("reflectance_quality_status") != "passed":
+        errors.append("sentinel2_manifest_quality_status_missing_or_failed")
+    elif not isinstance(row_quality.get("valid_pixel_fraction"), (int, float)) or not math.isfinite(row_quality["valid_pixel_fraction"]) or row_quality["valid_pixel_fraction"] < min_valid:
+        errors.append("sentinel2_manifest_valid_pixel_fraction_invalid")
+    return errors
+
+
 def validate_record(row, base_dir):
     errors = []
     if not isinstance(row, dict):
@@ -48,6 +154,8 @@ def validate_record(row, base_dir):
             asset = base_dir / asset
         if not asset.exists():
             errors.append("asset_file_missing")
+    if row.get("modality") == "sentinel2":
+        errors.extend(validate_sentinel2_metadata(row, base_dir))
     quality = row.get("quality")
     if quality is not None:
         if not isinstance(quality, dict):
