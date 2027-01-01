@@ -184,6 +184,7 @@ class HistoricalIntakeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, \
              patch.object(module, "corona_catalog", return_value=catalogue), \
              patch.object(module, "corona_layer_has_pixels", side_effect=lambda name, lon, lat, headers: (name, True, None)) as pixel_check, \
+             patch.object(module, "wcs_bounded_coverage_params", return_value={"service": "WCS", "subset": ["Lat(27,27.01)", "Long(31,31.01)"]}), \
              patch.object(module, "verified_tiff_download", return_value=(True, {"bytes": 100, "sha256": "fixture"})):
             result = module.run_corona(session, targets, Path(tmp))
         self.assertEqual(result["candidate_pass_count"], 2)
