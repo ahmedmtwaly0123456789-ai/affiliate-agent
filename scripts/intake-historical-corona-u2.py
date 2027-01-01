@@ -169,6 +169,46 @@ def pass_frames(pass_name, all_layer_names):
         return []
     return sorted(name for name in all_layer_names if name.startswith(prefix + frame_tag))
 
+def parse_wcs_axis_labels(content):
+    """Read axis labels from a WCS 2.0.1 DescribeCoverage response."""
+    root = ET.fromstring(content)
+    for element in root.iter():
+        if element.tag.rsplit("}", 1)[-1] in ("Envelope", "EnvelopeWithTimePeriod"):
+            labels = element.attrib.get("axisLabels", "").split()
+            normalized = {label.lower(): label for label in labels}
+            lat = next((label for key, label in normalized.items()
+                        if key in ("lat", "latitude") or key.startswith("lat_")), None)
+            lon = next((label for key, label in normalized.items()
+                        if key in ("long", "longitude", "lon") or key.startswith(("long_", "lon_"))), None)
+            if lat and lon and lat != lon:
+                return lat, lon
+    raise ValueError("wcs_lat_lon_axis_labels_unavailable")
+
+
+def wcs_bounded_coverage_params(session, frame_name, target_geom):
+    """Describe a coverage first, then request a small buffered geographic subset."""
+    coverage_id = "corona__" + frame_name
+    described = get(session, WCS, params={
+        "service": "WCS", "version": "2.0.1", "request": "DescribeCoverage",
+        "coverageId": coverage_id
+    }).content
+    lat_axis, lon_axis = parse_wcs_axis_labels(described)
+    minx, miny, maxx, maxy = target_geom.bounds
+    # A 500 m context buffer helps retain nearby registration features; it is
+    # a browse subset only and does not change target dimensions or eligibility.
+    lat_buffer = 500.0 / 111320.0
+    mid_lat = (miny + maxy) / 2.0
+    lon_buffer = 500.0 / (111320.0 * max(0.01, math.cos(math.radians(mid_lat))))
+    min_lat, max_lat = max(-89.9, miny - lat_buffer), min(89.9, maxy + lat_buffer)
+    min_lon, max_lon = max(-180.0, minx - lon_buffer), min(180.0, maxx + lon_buffer)
+    return {
+        "service": "WCS", "version": "2.0.1", "request": "GetCoverage",
+        "coverageId": coverage_id, "format": "image/tiff",
+        "subset": [f"{lat_axis}({min_lat:.8f},{max_lat:.8f})",
+                   f"{lon_axis}({min_lon:.8f},{max_lon:.8f})"]
+    }
+
+
 def run_corona(session,targets,outdir,state=None):
     state = state if state is not None else {"confirmed": [], "downloads": []}
     confirmed_frames = state["confirmed"]
@@ -228,17 +268,17 @@ def run_corona(session,targets,outdir,state=None):
         if len(downloaded) >= MAX_DOWNLOADS:
             rec["download_status"] = "download_limit_reached"
             continue
-        q = {"service": "WCS", "version": "2.0.1", "request": "GetCoverage",
-             "coverageId": "corona__" + frame_name, "format": "image/tiff"}
         try:
-            ok, info = verified_tiff_download(session, WCS + "?" + urlencode(q),
+            q = wcs_bounded_coverage_params(session, frame_name, targets[target_index]["geom"])
+            ok, info = verified_tiff_download(session, WCS + "?" + urlencode(q, doseq=True),
                 outdir / "corona" / (re.sub(r"[^A-Za-z0-9_.-]", "_", frame_name) + ".tif"))
             rec["download_status"] = "downloaded_tiff" if ok else "rejected"
             rec["download_info"] = info
             if ok:
                 downloaded.append(rec)
-        except requests.RequestException:
+        except Exception as exc:
             rec["download_status"] = "download_failed"
+            rec["download_error_code"] = safe_failure_code("corona_wcs_download", exc)
     return {"catalogue_layer_count": len(layers), "candidate_pass_count": len(pass_candidates),
             "pass_pixel_confirmed_count": len(pass_confirmed),
             "frame_candidate_count": len(frame_candidates),
@@ -337,7 +377,8 @@ def main():
           "sources": {"CORONA_CAST": corona, "Brown_U2": u2},
           "downloaded_file_count": downloaded_count,
           "separation_policy": "Historical images are excluded from modern sensor tables and current training releases.",
-          "limitations": ["CORONA requires non-zero GetFeatureInfo pixels; WCS TIFF is retained only after TIFF signature validation.",
+          "limitations": ["CORONA requires non-zero GetFeatureInfo pixels; WCS downloads are bounded to a 500 m context subset after DescribeCoverage axis discovery.",
+          "TIFF signature validation alone is not geospatial validation; downloaded historical TIFFs remain non-eligible until CRS, transform, native resolution, calibration, and registration are independently checked.",
           "U-2 requires an actual published geolocated image-footprint intersection, not a flight path or nearby site point.",
           "TIFF signature alone does not establish orthorectification, positional accuracy, calibration, or native-pixel eligibility.",
           "CORONA CAST notes original NITF/RPC products may be unorthorectified; WCS TIFF is not assumed to be the original master.",
