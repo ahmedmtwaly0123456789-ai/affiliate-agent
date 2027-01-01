@@ -53,6 +53,69 @@ def verified_tiff_download(session,url,path):
     return True,{"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),
                  "content_type":r.headers.get("Content-Type","unknown").split(";")[0]}
 
+def inspect_geotiff_metadata(path, target_geom):
+    """Inspect WCS TIFF geospatial metadata without claiming native accuracy or eligibility."""
+    try:
+        import numpy as np
+        import rasterio
+    except ImportError:
+        return {"status": "blocked", "reason": "rasterio_or_numpy_unavailable",
+                "scientific_eligibility": "blocked"}
+    try:
+        with rasterio.open(path) as ds:
+            if ds.crs is None or ds.crs.to_epsg() != 4326:
+                return {"status": "blocked", "reason": "missing_or_non_wgs84_crs",
+                        "scientific_eligibility": "blocked"}
+            tr = ds.transform
+            if not all(math.isfinite(v) for v in (tr.a, tr.b, tr.c, tr.d, tr.e, tr.f)):
+                return {"status": "blocked", "reason": "non_finite_affine_transform",
+                        "scientific_eligibility": "blocked"}
+            if abs(tr.a) < 1e-12 or abs(tr.e) < 1e-12 or (abs(tr.a) < 1e-12 and abs(tr.e) < 1e-12):
+                return {"status": "blocked", "reason": "degenerate_affine_transform",
+                        "scientific_eligibility": "blocked"}
+            if ds.width <= 0 or ds.height <= 0 or ds.count < 1:
+                return {"status": "blocked", "reason": "invalid_raster_dimensions",
+                        "scientific_eligibility": "blocked"}
+            values = ds.read(1, masked=True)
+            rows, cols = np.indices((ds.height, ds.width))
+            xs = tr.a * (cols + 0.5) + tr.b * (rows + 0.5) + tr.c
+            ys = tr.d * (cols + 0.5) + tr.e * (rows + 0.5) + tr.f
+            minx, miny, maxx, maxy = target_geom.bounds
+            inside = ((xs >= minx) & (xs <= maxx) & (ys >= miny) & (ys <= maxy))
+            valid = inside & ~np.ma.getmaskarray(values)
+            nodata = ds.nodata
+            if nodata is not None:
+                valid &= values.data != nodata
+            target_centres = int(inside.sum())
+            valid_centres = int(valid.sum())
+            mid_lat = target_geom.centroid.y
+            spacing_lon_m = math.hypot(tr.a, tr.d) * 111320.0 * max(0.01, math.cos(math.radians(mid_lat)))
+            spacing_lat_m = math.hypot(tr.b, tr.e) * 111320.0
+            gcps, _ = ds.gcps
+            return {
+                "status": "metadata_present_accuracy_unverified",
+                "crs": ds.crs.to_string(),
+                "width": int(ds.width), "height": int(ds.height),
+                "band_count": int(ds.count), "dtype": ds.dtypes[0],
+                "grid_spacing_m_approx": {
+                    "longitude_direction": round(spacing_lon_m, 3),
+                    "latitude_direction": round(spacing_lat_m, 3)
+                },
+                "target_grid_pixel_centres": target_centres,
+                "target_non_nodata_grid_centres": valid_centres,
+                "gcps_present": bool(gcps),
+                "rpcs_present": bool(ds.rpcs),
+                "orthorectification_verified": False,
+                "positional_accuracy_verified": False,
+                "native_resolution_verified": False,
+                "radiometric_calibration_verified": False,
+                "scientific_eligibility": "blocked_pending_independent_geolocation_calibration_and_registration_review"
+            }
+    except Exception as exc:
+        return {"status": "blocked", "reason": safe_failure_code("geotiff_metadata", exc),
+                "scientific_eligibility": "blocked"}
+
+
 def parse_layer_bbox(layer):
     for e in layer:
         tag=e.tag.rsplit("}",1)[-1]; a=e.attrib
@@ -270,11 +333,12 @@ def run_corona(session,targets,outdir,state=None):
             continue
         try:
             q = wcs_bounded_coverage_params(session, frame_name, targets[target_index]["geom"])
-            ok, info = verified_tiff_download(session, WCS + "?" + urlencode(q, doseq=True),
-                outdir / "corona" / (re.sub(r"[^A-Za-z0-9_.-]", "_", frame_name) + ".tif"))
+            output_path = outdir / "corona" / (re.sub(r"[^A-Za-z0-9_.-]", "_", frame_name) + ".tif")
+            ok, info = verified_tiff_download(session, WCS + "?" + urlencode(q, doseq=True), output_path)
             rec["download_status"] = "downloaded_tiff" if ok else "rejected"
             rec["download_info"] = info
             if ok:
+                rec["geospatial_metadata"] = inspect_geotiff_metadata(output_path, targets[target_index]["geom"])
                 downloaded.append(rec)
         except Exception as exc:
             rec["download_status"] = "download_failed"
@@ -378,7 +442,7 @@ def main():
           "downloaded_file_count": downloaded_count,
           "separation_policy": "Historical images are excluded from modern sensor tables and current training releases.",
           "limitations": ["CORONA requires non-zero GetFeatureInfo pixels; WCS downloads are bounded to a 500 m context subset after DescribeCoverage axis discovery.",
-          "TIFF signature validation alone is not geospatial validation; downloaded historical TIFFs remain non-eligible until CRS, transform, native resolution, calibration, and registration are independently checked.",
+          "Downloaded WCS TIFFs receive a metadata-only CRS/affine/grid inspection; positional accuracy, orthorectification, native source resolution, calibration, and registration remain unverified and all historical TIFFs remain blocked from training and scientific eligibility.",
           "U-2 requires an actual published geolocated image-footprint intersection, not a flight path or nearby site point.",
           "TIFF signature alone does not establish orthorectification, positional accuracy, calibration, or native-pixel eligibility.",
           "CORONA CAST notes original NITF/RPC products may be unorthorectified; WCS TIFF is not assumed to be the original master.",
