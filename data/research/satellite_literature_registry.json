@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors. Added a dedicated 2027 urban/residential evidence review covering Giza, the Egyptian Delta, Buto, residential tunnel PS-InSAR, and karst DInSAR; all surface-deformation and archaeological proxy evidence is explicitly not a deep-cavity label. Expanded with additional 2023–2024 residential/urban collapse, East Cairo and Port Said InSAR, urban SAR geometry/layover, WorldView-3 Egyptian archaeology and Greater Cairo thermal-confounder studies. These additions remain surface, archaeological-proxy or methodological evidence and do not validate satellite-only deep-cavity detection. Additional urban evidence tranche added 2027-01-01: downtown excavation multi-platform InSAR (spaceborne plus airborne, explicitly mixed), multi-decadal urban PS-InSAR and vulnerability integration in Rome/Bologna/Florence, and high-resolution InSAR building-layover geometry. These are urban surface-deformation/context and above-ground confounder references, not direct underground-cavity evidence.",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors. Added a dedicated 2027 urban/residential evidence review covering Giza, the Egyptian Delta, Buto, residential tunnel PS-InSAR, and karst DInSAR; all surface-deformation and archaeological proxy evidence is explicitly not a deep-cavity label. Expanded with additional 2023–2024 residential/urban collapse, East Cairo and Port Said InSAR, urban SAR geometry/layover, WorldView-3 Egyptian archaeology and Greater Cairo thermal-confounder studies. These additions remain surface, archaeological-proxy or methodological evidence and do not validate satellite-only deep-cavity detection. Additional urban evidence tranche added 2027-01-01: downtown excavation multi-platform InSAR (spaceborne plus airborne, explicitly mixed), multi-decadal urban PS-InSAR and vulnerability integration in Rome/Bologna/Florence, and high-resolution InSAR building-layover geometry. These are urban surface-deformation/context and above-ground confounder references, not direct underground-cavity evidence. Added 2022-2023 peer-reviewed Sentinel-1/Sentinel-2 urban change studies to guide surface-only multimodal modelling, label-scarcity handling and independent urban-change validation; these do not provide evidence for deep subsurface detection.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -4809,6 +4809,120 @@
         "Vegetation and water have different coherence behavior from built-up areas",
         "Seasonal agricultural activity can mimic change in coherence time series",
         "A time-series context helps distinguish event-related changes from general temporal variability"
+      ]
+    },
+    {
+      "id": "hafner-2023-semisupervised-s1-s2-urban-change",
+      "year": 2023,
+      "title": "Semi-Supervised Urban Change Detection Using Multi-Modal Sentinel-1 SAR and Sentinel-2 MSI Data",
+      "authors": [
+        "Sebastian Hafner",
+        "Yifang Ban",
+        "Andrea Nascetti"
+      ],
+      "doi": "10.3390/rs15215135",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 SAR and Sentinel-2 MSI",
+      "region": "SpaceNet 7 multi-region urban sites",
+      "target": "Urban building change detection and built-up area segmentation",
+      "evidence_class": "measured",
+      "result": "A semi-supervised multimodal Siamese method used bitemporal Sentinel-1 and Sentinel-2 inputs with cross-modal consistency regularization. The reported change-detection F1 was 0.491 with 10% of the labelled training data and 0.555 with all labelled training data in the study's SpaceNet 7 experiment.",
+      "limitations": [
+        "Targets mapped urban building/land-cover change, not underground cavities, metals or depth",
+        "Reported metrics are specific to SpaceNet 7, the study's splits, preprocessing and label definitions",
+        "The method uses bitemporal pairs; dense time-series integration was identified as future work",
+        "The study does not establish observability of a 10×10 m target with Sentinel-1 effective resolution"
+      ],
+      "integration_tags": [
+        "urban",
+        "residential_context",
+        "sentinel1",
+        "sentinel2",
+        "multimodal",
+        "semi_supervised",
+        "change_detection",
+        "label_scarcity",
+        "surface_only"
+      ],
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs15215135",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_subsurface_supervised_labels",
+      "citation_required": true,
+      "operational_satellite_evidence": true,
+      "use_in_system": [
+        "Use as a methodological reference for Sentinel-1/Sentinel-2 multimodal surface-change modelling and label-scarce learning",
+        "Require radiometric and spatial comparability before cross-modal learning",
+        "Keep building-change labels separate from any subsurface target labels",
+        "Do not transfer its F1 scores to the project's target, scale or scientific objective"
+      ],
+      "abstract_summary": "Semi-supervised multimodal urban change detection combining bitemporal Sentinel-1 SAR and Sentinel-2 MSI over SpaceNet 7, using consistency regularization to reduce dependence on labelled training data.",
+      "methodology": [
+        "Prepared bitemporal Sentinel-1 SAR and Sentinel-2 MSI inputs over SpaceNet 7 sites",
+        "Used a multimodal Siamese network for urban change detection and built-up segmentation",
+        "Applied consistency loss between modality-specific outputs on unlabelled data",
+        "Evaluated test performance under multiple labelled-data fractions"
+      ],
+      "key_findings": [
+        "Multimodal consistency regularization improved change-detection performance under label scarcity in the study setting",
+        "Preprocessing and spatial/radiometric comparability are prerequisites for meaningful multimodal change analysis",
+        "Reported F1 values apply to urban surface-change labels, not subsurface targets"
+      ]
+    },
+    {
+      "id": "gruenhagen-2022-multitemporal-sentinel1-urban-change",
+      "year": 2022,
+      "title": "Multitemporal Change Detection Analysis in an Urbanized Environment Based upon Sentinel-1 Data",
+      "authors": [
+        "Lars Gruenhagen",
+        "Carsten Juergens"
+      ],
+      "doi": "10.3390/rs14041043",
+      "platform": "spaceborne",
+      "sensor": "Sentinel-1 SAR",
+      "region": "Bochum, Ruhr area, Germany",
+      "target": "Urban building demolition and new construction / land-cover change",
+      "evidence_class": "measured",
+      "result": "The study applied a multitemporal difference-adjusted dispersion threshold approach to three Sentinel-1 observations and identified building demolition and new construction at 21 locations in Bochum, with comparisons against building footprints, terrain data, orthophotos and global settlement datasets.",
+      "limitations": [
+        "Detects urban surface and building change, not subsurface objects or cavity depth",
+        "The three-date study design and thresholds are specific to its urban setting",
+        "Reference datasets were used for validation; the method does not remove all ambiguity in surface-change attribution",
+        "Medium-resolution SAR may not resolve very small local changes reliably"
+      ],
+      "integration_tags": [
+        "urban",
+        "built_environment",
+        "sentinel1",
+        "multitemporal",
+        "building_change",
+        "demolition",
+        "construction",
+        "surface_only",
+        "validation"
+      ],
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs14041043",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_subsurface_supervised_labels",
+      "citation_required": true,
+      "operational_satellite_evidence": true,
+      "use_in_system": [
+        "Use as a Sentinel-1 urban temporal-change reference and source of validation design ideas",
+        "Represent demolition and new construction as explicit surface confounders",
+        "Require independent building-footprint, orthophoto or equivalent evidence before attributing change",
+        "Do not treat an urban change detection result as evidence of a buried void"
+      ],
+      "abstract_summary": "Multitemporal Sentinel-1 SAR analysis in highly urbanized Bochum, Germany, used three acquisitions to map building demolition and new construction, with validation against national and global reference datasets.",
+      "methodology": [
+        "Analysed three Sentinel-1 acquisitions using Google Earth Engine",
+        "Applied a multitemporal difference-adjusted dispersion threshold approach",
+        "Compared detected changes with building contours, normalized digital terrain models, orthophotos and settlement datasets"
+      ],
+      "key_findings": [
+        "Urban demolition and new construction can create persistent SAR temporal-change signatures",
+        "Independent reference layers are necessary to validate detected urban changes",
+        "The study identified 21 change locations in Bochum, not underground anomalies"
       ]
     }
   ],
