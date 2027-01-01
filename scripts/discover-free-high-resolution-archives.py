@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""Metadata-only discovery of free high-resolution SkyFi archive scenes.
+
+This script searches only SkyFi's open-data catalogue (openData=true). It never
+places orders, initiates tasking, downloads imagery, or logs private AOI geometry.
+"""
+import argparse
+import json
+import math
+import os
+import sys
+from datetime import date, datetime, timezone
+from pathlib import Path
+from urllib.parse import urlencode
+
+import requests
+
+API_ROOT = "https://app.skyfi.com/platform-api"
+MAX_PAGES = 10
+MAX_RESULTS_PER_PAGE = 100
+TARGET_MAX_GSD_M = 1.5
+
+
+def finite_positive(value, key):
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError(key + "_must_be_numeric") from None
+    if not math.isfinite(number) or number <= 0:
+        raise ValueError(key + "_must_be_finite_positive")
+    return number
+
+
+def target_polygon_wkt(center, width_m, height_m):
+    if not isinstance(center, dict):
+        raise ValueError("center_wgs84_must_be_object")
+    lat = finite_positive(abs(float(center.get("latitude", 0))), "latitude")
+    lon_raw = center.get("longitude")
+    try:
+        lon = float(lon_raw)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("longitude_must_be_numeric") from None
+    if not math.isfinite(lon) or not -180 <= lon <= 180 or lat > 89.9:
+        raise ValueError("center_outside_supported_wgs84_bounds")
+    half_h = height_m / 2
+    half_w = width_m / 2
+    dlat = half_h / 111320.0
+    dlon = half_w / (111320.0 * math.cos(math.radians(lat)))
+    west, east = lon - dlon, lon + dlon
+    south, north = lat - dlat, lat + dlat
+    if west < -180 or east > 180 or south < -90 or north > 90:
+        raise ValueError("target_polygon_crosses_wgs84_boundary")
+    return (
+        f"POLYGON (({west:.10f} {south:.10f}, {east:.10f} {south:.10f}, "
+        f"{east:.10f} {north:.10f}, {west:.10f} {north:.10f}, "
+        f"{west:.10f} {south:.10f}))"
+    )
+
+
+def iso_utc_day(value, default_today=False):
+    if value in (None, "", "today") and default_today:
+        value = date.today().isoformat()
+    try:
+        parsed = date.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise ValueError("site_date_must_be_iso_calendar_date") from None
+    return parsed.isoformat() + "T00:00:00+00:00"
+
+
+def load_targets(raw):
+    if not raw:
+        raise ValueError("SATELLITE_AOI_CONFIG_JSON_secret_missing")
+    try:
+        config = json.loads(raw)
+    except json.JSONDecodeError:
+        raise ValueError("SATELLITE_AOI_CONFIG_JSON_invalid") from None
+    sites = config.get("sites")
+    if not isinstance(sites, list) or not sites:
+        raise ValueError("sites_missing_or_invalid")
+    targets = []
+    for site_index, site in enumerate(sites):
+        if not isinstance(site, dict):
+            raise ValueError("site_entry_invalid")
+        width = finite_positive(site.get("target_width_m", config.get("target_width_m", 10)), "target_width_m")
+        height = finite_positive(site.get("target_height_m", config.get("target_height_m", 10)), "target_height_m")
+        if width > 10 or height > 10:
+            raise ValueError("target_dimensions_must_remain_at_most_10m")
+        centers = site.get("patch_centers") or [site.get("center_wgs84")]
+        if not isinstance(centers, list) or not centers:
+            raise ValueError("site_centers_missing")
+        start = iso_utc_day(site.get("start_date", config.get("start_date")))
+        end = iso_utc_day(site.get("end_date", config.get("end_date", "today")), default_today=True)
+        if start > end:
+            raise ValueError("site_start_date_after_end_date")
+        for center_index, center in enumerate(centers):
+            targets.append({
+                "site_index": site_index,
+                "center_index": center_index,
+                "wkt": target_polygon_wkt(center, width, height),
+                "from_date": start,
+                "to_date": end,
+                "target_width_m": width,
+                "target_height_m": height,
+            })
+    return targets
+
+
+def extract_archives(payload):
+    if isinstance(payload, list):
+        return payload, None
+    if not isinstance(payload, dict):
+        raise ValueError("skyfi_response_invalid")
+    archives = payload.get("archives")
+    if archives is None:
+        archives = payload.get("items", [])
+    if not isinstance(archives, list):
+        raise ValueError("skyfi_archive_list_invalid")
+    return archives, payload.get("nextPage") or payload.get("next_page")
+
+
+def search_one_target(session, api_key, target, max_pages=MAX_PAGES):
+    body = {
+        "aoi": target["wkt"],
+        "fromDate": target["from_date"],
+        "toDate": target["to_date"],
+        "providers": ["SATELLOGIC"],
+        "productTypes": ["DAY", "MULTISPECTRAL"],
+        "openData": True,
+        "maxCloudCoveragePercent": 100,
+        "maxOffNadirAngle": 45,
+        "minOverlapRatio": 0.95,
+        "pageSize": MAX_RESULTS_PER_PAGE,
+    }
+    headers = {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "X-Skyfi-Api-Key": api_key,
+    }
+    url = API_ROOT + "/archives"
+    all_items = []
+    for page_number in range(max_pages):
+        response = session.post(url, headers=headers, json=body, timeout=(10, 45)) if page_number == 0 else session.get(
+            API_ROOT + "/archives?" + urlencode({"page": next_page}), headers=headers, timeout=(10, 45)
+        )
+        if response.status_code == 401:
+            raise RuntimeError("skyfi_authentication_failed")
+        if response.status_code == 429:
+            raise RuntimeError("skyfi_rate_limit_exceeded")
+        if response.status_code != 200:
+            raise RuntimeError("skyfi_http_" + str(response.status_code))
+        try:
+            payload = response.json()
+            items, next_page = extract_archives(payload)
+        except (ValueError, json.JSONDecodeError):
+            raise RuntimeError("skyfi_response_parse_failed") from None
+        all_items.extend(items)
+        if not next_page:
+            break
+    else:
+        next_page = next_page
+    # Keep only provider-confirmed free products and sufficiently fine GSD.
+    qualified = []
+    for item in all_items:
+        if not isinstance(item, dict):
+            continue
+        try:
+            gsd = float(item.get("gsd"))
+            price = float(item.get("priceForOneSquareKm"))
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if (
+            item.get("provider") == "SATELLOGIC"
+            and item.get("openData") is True
+            and price == 0
+            and math.isfinite(gsd)
+            and 0 < gsd <= TARGET_MAX_GSD_M
+        ):
+            qualified.append({
+                "archive_id": item.get("archiveId"),
+                "identifier": item.get("identifier"),
+                "provider": item.get("provider"),
+                "constellation": item.get("constellation"),
+                "product_type": item.get("productType"),
+                "capture_timestamp": item.get("captureTimestamp"),
+                "native_gsd_m_reported": gsd,
+                "cloud_coverage_percent": item.get("cloudCoveragePercent"),
+                "off_nadir_angle_deg": item.get("offNadirAngle"),
+                "overlap_ratio": item.get("overlapRatio"),
+                "overlap_sqkm": item.get("overlapSqkm"),
+                "open_data": True,
+                "price_per_sqkm": price,
+                "footprint": item.get("footprint"),
+            })
+    return qualified, len(all_items)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", default="data/high-resolution/free-archive-discovery.json")
+    parser.add_argument("--max-pages", type=int, default=MAX_PAGES)
+    args = parser.parse_args()
+    api_key = os.environ.get("SKYFI_API_KEY", "").strip()
+    if not api_key:
+        print(json.dumps({"status": "blocked", "error_code": "SKYFI_API_KEY_secret_missing"}))
+        return 2
+    if not 1 <= args.max_pages <= MAX_PAGES:
+        print(json.dumps({"status": "blocked", "error_code": "max_pages_out_of_range"}))
+        return 2
+    try:
+        targets = load_targets(os.environ.get("SATELLITE_AOI_CONFIG_JSON", ""))
+        session = requests.Session()
+        results = []
+        total_catalogue_items = 0
+        for target in targets:
+            matches, found_count = search_one_target(session, api_key, target, args.max_pages)
+            total_catalogue_items += found_count
+            results.append({
+                "site_index": target["site_index"],
+                "center_index": target["center_index"],
+                "search_result_count": found_count,
+                "free_suitable_candidates": matches,
+            })
+        report = {
+            "schema_version": "1.0",
+            "status": "completed",
+            "source": "SkyFi API archive search; openData=true; provider=SATELLOGIC",
+            "search_only_no_orders": True,
+            "target_count": len(targets),
+            "catalogue_item_count": total_catalogue_items,
+            "free_suitable_candidate_count": sum(len(x["free_suitable_candidates"]) for x in results),
+            "native_gsd_filter_m_max": TARGET_MAX_GSD_M,
+            "results": results,
+            "limitations": [
+                "No image was ordered or downloaded.",
+                "Open-data catalogue results may not include the separately announced 50-scene sample entitlement.",
+                "Reported GSD is not geolocation accuracy; product-specific registration must be checked.",
+                "No scene is training-eligible until native-grid pixel, QA, calibration, licence and geolocation gates pass."
+            ],
+        }
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(report, indent=2, sort_keys=True), encoding="utf-8")
+        print(json.dumps({
+            "status": "completed",
+            "target_count": len(targets),
+            "catalogue_item_count": total_catalogue_items,
+            "free_suitable_candidate_count": report["free_suitable_candidate_count"],
+            "report_path": str(output),
+            "coordinates_written_to_log": False,
+            "orders_placed": 0,
+            "downloads_started": 0,
+        }, sort_keys=True))
+        return 0
+    except (ValueError, RuntimeError, requests.RequestException) as exc:
+        message = str(exc)
+        allowed = {
+            "SATELLITE_AOI_CONFIG_JSON_secret_missing",
+            "SATELLITE_AOI_CONFIG_JSON_invalid",
+            "sites_missing_or_invalid",
+            "site_entry_invalid",
+            "site_centers_missing",
+            "site_start_date_after_end_date",
+            "center_wgs84_must_be_object",
+            "latitude_must_be_numeric",
+            "latitude_must_be_finite_positive",
+            "longitude_must_be_numeric",
+            "center_outside_supported_wgs84_bounds",
+            "target_polygon_crosses_wgs84_boundary",
+            "target_dimensions_must_remain_at_most_10m",
+            "site_date_must_be_iso_calendar_date",
+            "target_width_m_must_be_numeric",
+            "target_height_m_must_be_numeric",
+            "target_width_m_must_be_finite_positive",
+            "target_height_m_must_be_finite_positive",
+            "skyfi_authentication_failed",
+            "skyfi_rate_limit_exceeded",
+            "skyfi_response_invalid",
+            "skyfi_archive_list_invalid",
+            "skyfi_response_parse_failed",
+        }
+        safe_code = message if message in allowed or message.startswith("skyfi_http_") else "free_archive_discovery_failed"
+        print(json.dumps({
+            "status": "failed",
+            "error_code": safe_code,
+            "coordinates_written_to_log": False,
+            "api_key_written_to_log": False,
+            "orders_placed": 0,
+            "downloads_started": 0,
+        }), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
