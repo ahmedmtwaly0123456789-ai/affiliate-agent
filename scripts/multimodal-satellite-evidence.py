@@ -184,7 +184,8 @@ def build_ledger(payload):
     except Exception as exc:
         comparisons.append({"status":"comparison_engine_unavailable","reason":str(exc)})
     available=[k for k,v in summary.items() if v["signal_available_observation_count"]>0]
-    insar_products=insar_processing_summary(payload.get("insar_processing_products",[]))\n    insar_stack=insar_stack_validation_summary(payload.get("insar_los_stack_validation"))
+    insar_products=insar_processing_summary(payload.get("insar_processing_products",[]))
+    insar_stack=insar_stack_validation_summary(payload.get("insar_los_stack_validation"))
     return {"method_version":"multimodal-satellite-evidence-ledger-v1","aoi":payload.get("aoi"),
       "scope":"Satellite-only surface evidence. HyP3 InSAR product provenance may be retained separately, but no LOS displacement signal is inferred by the ledger. No underground imaging or depth estimation.",
       "insar_processing_products":insar_products,"insar_los_stack_validation":insar_stack,
