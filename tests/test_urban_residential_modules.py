@@ -72,4 +72,14 @@ class UrbanResidentialModulesTests(unittest.TestCase):
         self.assertEqual(result["counts"]["low_coherence"],2)
         self.assertEqual(result["counts"]["accepted"],2)
 
+    def test_sar_quality_codes_do_not_relabel_invalid_or_low_signal_pixels(self):
+        vv=np.array([[.1,.1,0.0]])
+        vh=np.array([[.02,.00001,.02]])
+        coherence=np.array([[.1,.1,.1]])
+        result=sar.assess(vv,vh,coherence=coherence,coherence_min=.35)
+        self.assertFalse(result["low_coherence"][0,2])
+        self.assertFalse(result["low_coherence"][0,1])
+        self.assertTrue(result["low_coherence"][0,0])
+        self.assertTrue(result["low_signal"][0,1])
+
 if __name__=="__main__": unittest.main()
