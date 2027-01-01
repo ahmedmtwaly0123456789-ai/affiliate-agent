@@ -85,6 +85,35 @@ class MultisensorEvidenceLedgerTests(unittest.TestCase):
         self.assertEqual(len(result["acquisition_times"]), 4)
         self.assertEqual(result["temporal_role"], "multi_temporal_embedding")
 
+    def test_same_acquisition_indicators_share_dependency_group(self):
+        records = [
+            record("ndvi", "sentinel2_optical", "optical_surface_reflectance"),
+            record("ndwi", "sentinel2_optical", "optical_surface_reflectance"),
+        ]
+        report = MODULE.build_report([31.0, 27.0, 31.0001, 27.0001], records)
+        self.assertEqual(report["evidence"][0]["dependency_group"], report["evidence"][1]["dependency_group"])
+        self.assertEqual(len(report["dependency_groups"]), 1)
+        self.assertEqual(report["independence_policy"]["within_dependency_group"].split(";")[0], "dependent")
+
+    def test_sentinel1_grd_and_insar_share_sensor_family(self):
+        records = [
+            record("grd", "sentinel1_sar_backscatter", "sar_backscatter"),
+            record("insar", "sentinel1_insar", "insar_surface_displacement_or_coherence"),
+        ]
+        report = MODULE.build_report([31.0, 27.0, 31.0001, 27.0001], records)
+        self.assertEqual(report["evidence"][0]["sensor_family"], "sentinel-1")
+        self.assertEqual(report["evidence"][1]["sensor_family"], "sentinel-1")
+        self.assertEqual(report["sensor_family_membership"]["sentinel-1"], ["grd", "insar"])
+
+    def test_prithvi_rejects_duplicate_acquisition_times(self):
+        item = record(
+            "prithvi-duplicate", "prithvi_embedding", "pretrained_contextual_embedding",
+            temporal_role="multi_temporal_embedding", acquisition_time=None,
+            acquisition_times=["2025-01-01T00:00:00Z", "2025-01-01T00:00:00Z"]
+        )
+        with self.assertRaisesRegex(ValueError, "must be unique"):
+            MODULE.validate_record(item, [31.0, 27.0, 31.0001, 27.0001])
+
     def test_dynamic_acquisition_time_requires_timezone(self):
         item = record("opt-time", "sentinel2_optical", "optical_surface_reflectance",
                       acquisition_time="2026-06-01T10:00:00")

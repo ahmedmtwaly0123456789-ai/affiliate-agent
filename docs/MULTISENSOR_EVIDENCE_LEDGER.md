@@ -24,6 +24,12 @@ Missing effective resolution is not silently replaced with native resolution or 
 | DEM | Surface topography context | Elevation, slope and regional relief |
 | Prithvi | Contextual EO embedding | General Earth-observation representation |
 
+## Evidence dependence and non-independence
+
+Every record receives a sensor-family label and a dependency group. Records from the same sensor family and acquisition event share a group by default. This prevents multiple indices or polarizations from one acquisition from being counted as separate confirmations. Sentinel-1 GRD backscatter and Sentinel-1 InSAR remain distinct measurement roles but share the Sentinel-1 family; agreement between them is not automatically independent corroboration. Different sensor families are not automatically statistically independent either, because rainfall, construction, vegetation and other common surface processes can affect multiple sensors.
+
+Prithvi multi-temporal acquisition timestamps must be unique and chronological. Duplicate timestamps are rejected rather than treated as additional temporal evidence.
+
 ## Usage
 Provide a JSON manifest containing `target_bbox_wgs84` and an `evidence` array, then run:
 
