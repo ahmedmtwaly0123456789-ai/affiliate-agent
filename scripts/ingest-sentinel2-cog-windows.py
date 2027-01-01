@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Read bounded native-grid Sentinel-2 COG windows into traceable NPZ learning samples.
+
+SAS credentials are requested at runtime and kept only in memory. They are never written to
+reports, logs, manifests, model artifacts or Git. Spectral bands remain at native 10 m;
+the 20 m SCL categorical QA layer is nearest-neighbour mapped only to construct a validity
+mask, never treated as 10 m spectral information.
+"""
+import argparse
+import hashlib
+import json
+import math
+import os
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
+
+import numpy as np
+import rasterio
+import requests
+from rasterio.enums import Resampling
+from rasterio.windows import Window, bounds as window_bounds, from_bounds
+from rasterio.warp import transform, transform_bounds
+
+COLLECTION = "sentinel-2-l2a"
+TOKEN_URL = "https://planetarycomputer.microsoft.com/api/sas/v1/token/" + COLLECTION
+BANDS = ("B02", "B03", "B04", "B08")
+VALID_SCL_CLASSES = (2, 4, 5, 6)
+
+
+def load_config(path):
+    config_path = Path(path).resolve()
+    cfg = json.loads(config_path.read_text(encoding="utf-8"))
+    center = cfg.get("center_wgs84", {})
+    lat, lon = float(center["latitude"]), float(center["longitude"])
+    if not math.isfinite(lat) or not -90 <= lat <= 90 or not math.isfinite(lon) or not -180 <= lon <= 180:
+        raise ValueError("invalid_wgs84_center")
+    width, height = int(cfg.get("patch_width_pixels", 32)), int(cfg.get("patch_height_pixels", 32))
+    if not 2 <= width <= 256 or not 2 <= height <= 256:
+        raise ValueError("patch_dimensions_must_be_2_to_256_pixels")
+    group = cfg.get("split_group")
+    if not isinstance(group, str) or not group.strip():
+        raise ValueError("split_group_required_and_must_be_nonempty")
+    candidates = Path(cfg["candidate_report"])
+    if not candidates.is_absolute():
+        candidates = config_path.parent / candidates
+    if not candidates.is_file():
+        raise ValueError("candidate_report_missing")
+    output = Path(cfg.get("output_dir", "samples"))
+    if not output.is_absolute():
+        output = config_path.parent / output
+    return config_path, cfg, lat, lon, width, height, group, candidates.resolve(), output.resolve()
+
+
+def request_sas_token(session=None):
+    session = session or requests.Session()
+    response = session.get(TOKEN_URL, timeout=30)
+    response.raise_for_status()
+    payload = response.json()
+    token = payload.get("token")
+    if not isinstance(token, str) or not token.strip():
+        raise ValueError("planetary_computer_token_response_invalid")
+    return token.lstrip("?"), payload.get("msft:expiry")
+
+
+def signed_href(href, token):
+    parts = urlsplit(href)
+    if parts.scheme != "https" or not parts.netloc:
+        raise ValueError("asset_href_must_be_https")
+    if parts.query:
+        return href + "&" + token
+    return href + "?" + token
+
+
+def read_scl_validity(href, token, source_crs, source_transform, window, out_height, out_width):
+    signed = signed_href(href, token)
+    with rasterio.open(signed) as src:
+        if src.count < 1 or src.crs is None:
+            raise ValueError("scl_asset_missing_grid")
+        left, bottom, right, top = window_bounds(window, source_transform)
+        bounds = transform_bounds(source_crs, src.crs, left, bottom, right, top, densify_pts=11)
+        qa_window = from_bounds(*bounds, transform=src.transform).round_offsets().round_lengths()
+        if qa_window.width < 1 or qa_window.height < 1:
+            raise ValueError("scl_window_empty")
+        values = src.read(
+            1, window=qa_window,
+            out_shape=(out_height, out_width),
+            resampling=Resampling.nearest,
+            masked=True,
+        )
+        raw = np.asarray(values.filled(0))
+        valid = ~np.ma.getmaskarray(values) & np.isin(raw, VALID_SCL_CLASSES)
+        return valid, {
+            "asset_native_resolution": [abs(float(x)) for x in src.res],
+            "resampling": "nearest_neighbor_for_categorical_QA_mask_only",
+            "valid_scl_classes": list(VALID_SCL_CLASSES),
+            "excluded_scl_classes": "all others including no-data, saturated, cloud-shadow, cloud, cirrus and snow",
+        }
+
+
+def scene_id(item):
+    return item.get("item_id") or item.get("id")
+
+
+def ingest(config_path, session=None):
+    config_path, cfg, lat, lon, patch_w, patch_h, group, candidate_path, output = load_config(config_path)
+    candidates = json.loads(candidate_path.read_text(encoding="utf-8"))
+    scenes = candidates.get("scenes")
+    tile = candidates.get("selected_mgrs_tile")
+    if not isinstance(scenes, list) or not scenes or not tile:
+        raise ValueError("candidate_report_has_no_selected_tile_scenes")
+    if len(scenes) > 24:
+        raise ValueError("scene_count_exceeds_24_scene_safety_cap")
+    token, expiry = request_sas_token(session)
+    output.mkdir(parents=True, exist_ok=True)
+    manifest = output / "dataset-manifest.jsonl"
+    existing = set()
+    if manifest.exists():
+        for line in manifest.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                existing.add(json.loads(line).get("sample_id"))
+    cube_scenes, validity, lineage = [], [], []
+    grid = None
+    reference_window = None
+    reference_crs = None
+    reference_transform = None
+    reference_resolution = None
+    for item in scenes:
+        item_assets = item.get("assets", {})
+        if any(not isinstance(item_assets.get(name), dict) or not item_assets[name].get("href") for name in BANDS):
+            raise ValueError("candidate_missing_required_10m_band")
+        if not isinstance(item_assets.get("SCL"), dict) or not item_assets["SCL"].get("href"):
+            raise ValueError("candidate_missing_SCL_cloud_quality_asset")
+        bands = []
+        band_masks = []
+        current_grid = None
+        current_window = None
+        for band in BANDS:
+            href = signed_href(item_assets[band]["href"], token)
+            with rasterio.open(href) as src:
+                if src.crs is None or src.count < 1:
+                    raise ValueError("spectral_asset_missing_crs_or_band")
+                if current_grid is None:
+                    current_grid = (src.width, src.height, str(src.crs), tuple(src.transform), tuple(src.res))
+                    xs, ys = transform("EPSG:4326", src.crs, [lon], [lat])
+                    row, col = rasterio.transform.rowcol(src.transform, xs[0], ys[0])
+                    current_window = Window(int(col) - patch_w // 2, int(row) - patch_h // 2, patch_w, patch_h)
+                    if current_window.col_off < 0 or current_window.row_off < 0 or current_window.col_off + patch_w > src.width or current_window.row_off + patch_h > src.height:
+                        raise ValueError("requested_patch_outside_source_scene")
+                elif current_grid != (src.width, src.height, str(src.crs), tuple(src.transform), tuple(src.res)):
+                    raise ValueError("spectral_bands_do_not_share_identical_native_grid")
+                values = src.read(1, window=current_window, masked=True)
+                data = np.asarray(values.filled(0), dtype=np.float32)
+                # Sentinel-2 L2A integer surface reflectance is scaled to unit reflectance.
+                data *= float(cfg.get("reflectance_scale_factor", 0.0001))
+                mask = ~np.ma.getmaskarray(values) & np.isfinite(data)
+                bands.append(np.where(mask, data, 0.0))
+                band_masks.append(mask)
+        if grid is None:
+            grid = current_grid
+            reference_window = current_window
+            reference_crs = str(current_grid[2])
+            reference_transform = rasterio.Affine(*current_grid[3][:6])
+            reference_resolution = current_grid[4]
+        elif current_grid != grid or current_window != reference_window:
+            raise ValueError("acquisitions_do_not_share_exact_native_grid_and_pixel_window")
+        spectral_valid = np.logical_and.reduce(band_masks)
+        scl_valid, scl_info = read_scl_validity(
+            item_assets["SCL"]["href"], token, current_grid[2], reference_transform,
+            current_window, patch_h, patch_w
+        )
+        pixel_valid = spectral_valid & scl_valid
+        stack = np.stack(bands, axis=0)
+        stack[:, ~pixel_valid] = 0.0
+        cube_scenes.append(stack)
+        validity.append(pixel_valid)
+        lineage.append({
+            "item_id": scene_id(item),
+            "acquisition_date": item.get("acquisition_date"),
+            "acquisition_datetime": item.get("acquisition_datetime"),
+            "mgrs_tile": item.get("mgrs_tile"),
+            "cloud_cover_percent_scene_level": item.get("cloud_cover_percent"),
+            "source": "Microsoft Planetary Computer Sentinel-2 L2A STAC",
+            "band_order": list(BANDS),
+            "reflectance_scale_factor_applied": float(cfg.get("reflectance_scale_factor", 0.0001)),
+            "pixel_cloud_mask": scl_info,
+            "valid_pixel_count": int(pixel_valid.sum()),
+        })
+    if len(cube_scenes) < int(cfg.get("minimum_scenes", 3)):
+        raise ValueError("insufficient_acquisitions_for_temporal_sample")
+    dates = [str(x["acquisition_date"]) for x in lineage]
+    if any(not x or x == "None" for x in dates) or dates != sorted(set(dates)):
+        raise ValueError("scene_dates_must_be_unique_and_chronological")
+    cube = np.stack(cube_scenes, axis=0).astype(np.float32)
+    mask = np.stack(validity, axis=0).astype(bool)
+    if not mask.any():
+        raise ValueError("no_valid_pixels_after_spectral_and_SCL_masks")
+    sample_id = hashlib.sha256((group + "|" + tile + "|" + "|".join(dates) + "|" +
+                                f"{lat:.7f},{lon:.7f}|{patch_w}x{patch_h}").encode()).hexdigest()[:24]
+    if sample_id in existing:
+        return {"status": "already_ingested", "sample_id": sample_id}
+    asset_name = sample_id + ".npz"
+    metadata_name = sample_id + ".metadata.json"
+    metadata = {
+        "schema_version": "1.1", "sample_id": sample_id, "split_group": group,
+        "modality": "sentinel2", "synthetic": False,
+        "center_wgs84": {"latitude": lat, "longitude": lon},
+        "mgrs_tile": tile, "patch_shape_pixels": [patch_h, patch_w],
+        "native_crs": reference_crs,
+        "native_pixel_size_crs_units": [abs(float(reference_resolution[0])), abs(float(reference_resolution[1]))],
+        "source_affine_transform": list(reference_transform),
+        "band_order": list(BANDS), "tensor_shape": list(cube.shape),
+        "valid_pixel_count_by_date": [int(x.sum()) for x in mask],
+        "scenes": lineage,
+        "sas_token_expiry_utc": expiry,
+        "sas_token_persisted": False,
+        "qa_resampling_notice": "Only the categorical 20 m SCL quality mask is nearest-neighbour mapped to the 10 m spectral pixel window; no spectral band is resampled.",
+        "scientific_scope": "Satellite surface reflectance sample only; no subsurface target, metal, cavity or depth inference."
+    }
+    row = {
+        "sample_id": sample_id, "split_group": group, "modality": "sentinel2",
+        "acquisition_date": dates[-1], "asset_path": asset_name,
+        "source": "ESA:Sentinel-2-L2A via Microsoft Planetary Computer",
+        "label": {"type": "none"}, "metadata_path": metadata_name,
+        "native_crs": reference_crs,
+        "native_pixel_size_crs_units": metadata["native_pixel_size_crs_units"],
+        "band_order": list(BANDS), "synthetic": False,
+        "quality": {"scene_count": len(dates), "valid_pixel_fraction": float(mask.mean())}
+    }
+    with tempfile.TemporaryDirectory(dir=output) as temp_dir:
+        temp = Path(temp_dir)
+        np.savez_compressed(temp / asset_name, x=cube, valid_mask=mask)
+        (temp / metadata_name).write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        # Atomic asset moves; append manifest only after both files exist.
+        os.replace(temp / asset_name, output / asset_name)
+        os.replace(temp / metadata_name, output / metadata_name)
+    with manifest.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return {"status": "sample_ingested", "sample_id": sample_id, "scene_count": len(dates),
+            "tensor_shape": list(cube.shape), "valid_pixel_count_by_date": [int(x.sum()) for x in mask],
+            "manifest": str(manifest), "sas_token_persisted": False,
+            "scientific_limit": "Surface reflectance sample only; no underground detection or depth inference."}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", required=True)
+    args = parser.parse_args()
+    try:
+        result = ingest(args.config)
+        print(json.dumps(result, ensure_ascii=False))
+        return 0
+    except Exception as exc:
+        # Avoid printing exception messages: a remote URL could contain an ephemeral SAS token.
+        print(json.dumps({"status": "ingestion_failed", "error_type": type(exc).__name__,
+                          "error_code": str(exc).split(":")[0][:100],
+                          "sensitive_urls_redacted": True}, ensure_ascii=False))
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

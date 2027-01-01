@@ -17,7 +17,7 @@ def feature(item_id, tile="36RXX", day="2026-05-01", cloud=10):
         "properties": {"datetime": day + "T08:00:00Z", "s2:mgrs_tile": tile,
                        "eo:cloud_cover": cloud, "platform": "sentinel-2a"},
         "assets": {key: {"href": "https://example.test/" + item_id + "/" + key + ".tif"}
-                   for key in discovery.REQUIRED_ASSETS},
+                   for key in discovery.REQUIRED_ASSETS + ("SCL",)},
     }
 
 
@@ -50,9 +50,11 @@ class Sentinel2DiscoveryTests(unittest.TestCase):
             self.assertEqual(output["selected_mgrs_tile"], "36RXX")
             self.assertEqual(output["selected_scene_count"], 2)
             self.assertTrue(output["minimum_temporal_coverage_met"])
+            self.assertEqual(output["scenes"][0]["acquisition_date"], "2026-04-01")
+            self.assertIn("SCL", output["scenes"][0]["assets"])
             self.assertFalse(output["scenes"][0]["asset_urls_signed"])
             self.assertEqual(output["scenes"][0]["assets"]["B02"]["href"],
-                             "https://example.test/a/B02.tif")
+                             "https://example.test/b/B02.tif")
 
     def test_rejects_invalid_bbox(self):
         with tempfile.TemporaryDirectory() as tmp:
