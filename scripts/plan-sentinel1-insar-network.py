@@ -151,6 +151,8 @@ def build_network(payload, target_side_m=None, max_pairs=50):
             tree = DisjointSet(component_nodes)
             selected, selected_ids = [], set()
             for edge in ordered_edges:
+                if len(selected) >= max_pairs:
+                    break
                 if tree.union(edge["master_id"], edge["slave_id"]):
                     selected.append(edge)
                     selected_ids.add(edge["edge_id"])
