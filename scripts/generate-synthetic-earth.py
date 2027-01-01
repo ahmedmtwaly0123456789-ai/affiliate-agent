@@ -27,7 +27,14 @@ def make_surface(height, width, rng):
     centers.extend((rng.uniform(0, height), rng.uniform(0, width), int(rng.integers(0, 4))) for _ in range(4))
     distances = np.stack([(yy - cy) ** 2 + (xx - cx) ** 2 for cy, cx, _ in centers])
     nearest = distances.argmin(axis=0)
-    return np.asarray([centers[index][2] for index in nearest.flat], dtype=np.uint8).reshape(height, width)
+    labels = np.asarray([centers[index][2] for index in nearest.flat], dtype=np.uint8).reshape(height, width)
+    # Reserve a tiny seed patch for each class so every generated scene has
+    # all four surface labels, independent of random extra-region placement.
+    labels[:2, :2] = 0
+    labels[:2, -2:] = 1
+    labels[-2:, :2] = 2
+    labels[-2:, -2:] = 3
+    return labels
 
 
 def _active_factors(scenario):
