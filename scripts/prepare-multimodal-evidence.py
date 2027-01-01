@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Adapt the current multi-temporal Sentinel report to the multimodal evidence ledger.
+"""Adapt temporal reports and optional completed HyP3 summaries to the evidence ledger.
 
-The current acquisition workflow records date windows, not exact scene acquisition
-timestamps or co-registration error. The adapter deliberately preserves those gaps.
+HyP3 product inventories are retained as processing provenance only. This adapter
+does not infer LOS displacement, acquisition timestamps, or calibrated signals.
 """
 import argparse, json, sys
 
@@ -14,7 +14,36 @@ def band_resolution(metadata, band):
     return None
 
 
-def build(report, quality):
+def load_insar_product(path):
+    with open(path, encoding="utf-8") as handle:
+        result = json.load(handle)
+    if not isinstance(result, dict):
+        raise ValueError("InSAR results must be a JSON object: " + path)
+    if result.get("method_version") != "hyp3-insar-results-v1":
+        raise ValueError("Unsupported InSAR result method_version: " + path)
+    if result.get("status") != "downloaded_and_summarized" or result.get("download_performed") is not True:
+        raise ValueError("Only explicitly downloaded and summarized HyP3 products can be inventoried: " + path)
+    if not isinstance(result.get("job_id"), str) or not result["job_id"].strip():
+        raise ValueError("HyP3 result is missing job_id: " + path)
+    summary = result.get("product_summary")
+    if not isinstance(summary, dict) or not isinstance(summary.get("rasters"), list):
+        raise ValueError("HyP3 result is missing product_summary.rasters: " + path)
+    # Keep source summary intact. A product inventory is not a measured deformation signal.
+    return {
+        "method_version": result["method_version"],
+        "job_id": result["job_id"],
+        "job_status": result.get("job_status"),
+        "download_performed": True,
+        "downloaded_file_count": result.get("downloaded_file_count"),
+        "downloaded_files": result.get("downloaded_files"),
+        "product_summary": summary,
+        "scientific_guardrails": result.get("scientific_guardrails", []),
+        "source_file": path,
+        "interpretation": "Processing provenance only; no LOS displacement value, exact acquisition timestamp, cavity label, or depth is inferred."
+    }
+
+
+def build(report, quality, insar_results=None):
     observations = []
     for period in report.get("period_results", []):
         optical = period.get("optical", {})
@@ -62,9 +91,11 @@ def build(report, quality):
                 "normalized_signal": metric.get("robust_z"), "source_product": period.get("period_id"),
                 "source_uri": None
             })
+    products = [load_insar_product(path) for path in (insar_results or [])]
     return {
         "aoi": report.get("aoi"),
         "observations": observations,
+        "insar_processing_products": products,
         "temporal_assessment": quality,
         "deep_learning": None,
         "temporal_window_hours": 72,
@@ -72,7 +103,8 @@ def build(report, quality):
             "Exact scene acquisition timestamps are not present in the current temporal report; acquisition windows are retained but not substituted for timestamps.",
             "Co-registration error and product-specific tolerance are not yet measured by the current pipeline.",
             "Processing/radiometric consistency and bounded uncertainty remain unverified unless supplied by a future upstream processor.",
-            "This adapter does not create InSAR deformation observations; current operational radar output is Sentinel-1 IW GRD backscatter."
+            "HyP3 InSAR products are retained separately as processing provenance; no deformation signal or exact acquisition time is inferred from raster filenames or job IDs.",
+            "InSAR processing provenance is not counted as a separate evidence vote and is not a cavity or depth observation."
         ]
     }
 
@@ -81,14 +113,15 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--report",default="temporal-report.json")
     p.add_argument("--quality",default="temporal-evidence-quality.json")
+    p.add_argument("--insar-results",action="append",default=[],help="Optional completed hyp3-insar-results.json; may be repeated.")
     p.add_argument("--output",default="multimodal-evidence-input.json")
     a=p.parse_args()
     try:
         with open(a.report,encoding="utf-8") as f: report=json.load(f)
         with open(a.quality,encoding="utf-8") as f: quality=json.load(f)
-        result=build(report,quality)
+        result=build(report,quality,a.insar_results)
         with open(a.output,"w",encoding="utf-8") as f: json.dump(result,f,ensure_ascii=False,indent=2,allow_nan=False); f.write("\n")
-        print(json.dumps({"ok":True,"observations":len(result["observations"]),"output":a.output}))
+        print(json.dumps({"ok":True,"observations":len(result["observations"]),"insar_processing_products":len(result["insar_processing_products"]),"output":a.output}))
         return 0
     except Exception as e:
         print(json.dumps({"ok":False,"error":str(e)},ensure_ascii=False),file=sys.stderr); return 2
