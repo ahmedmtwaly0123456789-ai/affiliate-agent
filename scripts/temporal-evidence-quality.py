@@ -23,7 +23,7 @@ def metric_value(period, sensor, key):
     section = period.get("optical" if sensor == "optical" else "radar", {})
     status_key = "target_sampling_status"
     status = section.get(status_key)
-    if status != "adequate_for_within_target_summary":
+    if status not in ("adequate_for_internal_summary_only", "adequate_for_within_target_summary"):
         return None, "insufficient_target_sampling"
     value = section.get("target_vs_context", {}).get(key, {}).get("robust_z")
     if not finite_number(value):
@@ -151,6 +151,7 @@ def assess(report, min_periods=4, min_recurrent_periods=3, threshold=2.0):
              "periods": x["positive_contrast_periods"] if x["recurrence_direction"] == "higher_than_context" else x["negative_contrast_periods"]}
             for x in recurring
         ],
+        "sampling_caveat": "Accepted sampling status permits an internal descriptive surface summary only. Raster samples may be correlated or oversampled and do not establish independent native-resolution cells or target-scale observability.",
         "scientific_guardrails": [
             "A recurring surface contrast is not evidence that a cavity exists.",
             "No cavity probability, depth, size, or subsurface geometry is estimated.",
