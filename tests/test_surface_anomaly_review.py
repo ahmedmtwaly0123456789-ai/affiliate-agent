@@ -28,7 +28,7 @@ def fixture(status="ruled_out_with_evidence", observable="geometric_support_only
     evidence = [
         {"evidence_id": "primary", "dependency_group": "sentinel2:2026-06-01",
          "target_observability_screen": observable,
-         "surface_confounders": {"factors": factors}},
+         "surface_confounders": {"assessment_id": "audit-1", "factors": factors}},
         {"evidence_id": "validation", "dependency_group": "reference:2026-06-01",
          "target_observability_screen": "geometric_support_only_not_detection"},
     ]
