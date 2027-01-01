@@ -58,7 +58,7 @@ class Sentinel1InsarNetworkTests(unittest.TestCase):
         self.assertEqual(result["network_count"], 0)
 
     def test_tree_is_not_marked_redundant(self):
-        ids = [granule(f"2025010{i}T060000", f"{i:04X}") for i in (1, 7, 13)]
+        ids = [granule(f"202501{i:02d}T060000", f"{i:04X}") for i in (1, 7, 13)]
         result = build_network({"pairs": [
             pair(ids[0], ids[1], (1, 7)), pair(ids[1], ids[2], (7, 13))
         ]})
