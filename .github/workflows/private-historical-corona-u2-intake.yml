@@ -11,12 +11,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: private-historical-imagery-intake
+  group: private-historical-imagery-intake-v2
   cancel-in-progress: true
 jobs:
   discover-and-download:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     env:
       SATELLITE_AOI_CONFIG_JSON: ${{ secrets.SATELLITE_AOI_CONFIG_JSON }}
       HISTORICAL_OUTPUT_DIR: historical-imagery
