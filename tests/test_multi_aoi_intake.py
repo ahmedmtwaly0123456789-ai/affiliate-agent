@@ -127,7 +127,7 @@ class MultiAoiIntakeTests(unittest.TestCase):
         cfg = self.config()
         with tempfile.TemporaryDirectory() as tmp:
             with patch.object(orchestrator.DISCOVERY, "discover", return_value={
-                "status": "scene_candidates_found", "scenes": [{"item_id": "one"}]
+                "status": "scene_candidates_found", "catalog_complete": True, "scenes": [{"item_id": "one"}]
             }):
                 report = orchestrator.run_intake(json.dumps(cfg), tmp)
             self.assertEqual(report["status"], "not_ready")
