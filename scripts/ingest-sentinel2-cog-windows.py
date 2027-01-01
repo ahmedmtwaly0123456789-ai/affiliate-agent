@@ -39,6 +39,14 @@ def load_config(path):
     width, height = int(cfg.get("patch_width_pixels", 32)), int(cfg.get("patch_height_pixels", 32))
     if not 2 <= width <= 256 or not 2 <= height <= 256:
         raise ValueError("patch_dimensions_must_be_2_to_256_pixels")
+    for key in ("target_width_m", "target_height_m"):
+        try:
+            value = float(cfg.get(key, 10.0))
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError(key + "_must_be_numeric")
+        if not math.isfinite(value) or not 1.0 <= value <= 1000.0:
+            raise ValueError(key + "_must_be_between_1_and_1000")
+        cfg[key] = value
     for key in ("reflectance_scale_factor", "reflectance_offset"):
         if key in cfg:
             try:
@@ -223,6 +231,44 @@ def validate_reflectance_quality(cube, valid_mask, cfg):
     }
 
 
+def build_target_context_geometry(center_x, center_y, crs, affine, window,
+                                  patch_width, patch_height, target_width_m, target_height_m):
+    """Describe a metric target footprint inside a larger native-pixel context window.
+
+    Geometry bookkeeping only; it does not create a target label or imply subsurface visibility.
+    """
+    if not crs.is_projected:
+        raise ValueError("target_geometry_requires_projected_crs")
+    try:
+        unit_name, meters_per_unit = crs.linear_units_factor
+        meters_per_unit = float(meters_per_unit)
+    except (AttributeError, TypeError, ValueError, OverflowError):
+        raise ValueError("target_geometry_projected_unit_unavailable")
+    if not math.isfinite(meters_per_unit) or meters_per_unit <= 0:
+        raise ValueError("target_geometry_projected_unit_invalid")
+    half_x = float(target_width_m) / (2.0 * meters_per_unit)
+    half_y = float(target_height_m) / (2.0 * meters_per_unit)
+    corners = [(center_x-half_x, center_y-half_y), (center_x+half_x, center_y-half_y),
+               (center_x+half_x, center_y+half_y), (center_x-half_x, center_y+half_y)]
+    inverse = ~affine
+    relative = [[float((inverse * point)[0] - window.col_off),
+                 float((inverse * point)[1] - window.row_off)] for point in corners]
+    cols, rows = [v[0] for v in relative], [v[1] for v in relative]
+    bounds = [min(cols), min(rows), max(cols), max(rows)]
+    tolerance = 1e-7
+    if bounds[0] < -tolerance or bounds[1] < -tolerance or bounds[2] > patch_width+tolerance or bounds[3] > patch_height+tolerance:
+        raise ValueError("target_footprint_outside_context_window")
+    return {"geometry_type": "axis_aligned_metric_rectangle_in_projected_crs",
+            "center_projected_crs_units": [float(center_x), float(center_y)],
+            "projected_crs_linear_unit": unit_name, "meters_per_projected_crs_unit": meters_per_unit,
+            "target_width_m": float(target_width_m), "target_height_m": float(target_height_m),
+            "bounds_projected_crs_units": [float(center_x-half_x), float(center_y-half_y),
+                                           float(center_x+half_x), float(center_y+half_y)],
+            "corner_pixel_coordinates_relative_to_context": relative,
+            "pixel_bounds_relative_to_context": bounds,
+            "nominal_target_pixel_span": [bounds[2]-bounds[0], bounds[3]-bounds[1]],
+            "interpretation": "Geometry only; not a resolved target, detection, or depth estimate."}
+
 def ingest(config_path, session=None):
     config_path, cfg, lat, lon, patch_w, patch_h, group, candidate_path, output = load_config(config_path)
     candidates = json.loads(candidate_path.read_text(encoding="utf-8"))
@@ -316,6 +362,11 @@ def ingest(config_path, session=None):
         raise ValueError("scene_dates_must_be_unique_and_chronological")
     cube = np.stack(cube_scenes, axis=0).astype(np.float32)
     mask = np.stack(validity, axis=0).astype(bool)
+    center_x_values, center_y_values = transform("EPSG:4326", reference_crs, [lon], [lat])
+    target_context_geometry = build_target_context_geometry(
+        center_x_values[0], center_y_values[0], rasterio.crs.CRS.from_string(reference_crs),
+        reference_transform, reference_window, patch_w, patch_h,
+        cfg["target_width_m"], cfg["target_height_m"])
     mask, quality_report = validate_reflectance_quality(cube, mask, cfg)
     for time_index in range(cube.shape[0]):
         cube[time_index, :, ~mask[time_index]] = 0.0
@@ -325,7 +376,7 @@ def ingest(config_path, session=None):
     if not mask.any():
         raise ValueError("no_valid_pixels_after_spectral_and_SCL_masks")
     sample_id = hashlib.sha256((group + "|" + tile + "|" + "|".join(dates) + "|" +
-                                f"{lat:.7f},{lon:.7f}|{patch_w}x{patch_h}").encode()).hexdigest()[:24]
+                                f"{lat:.7f},{lon:.7f}|{patch_w}x{patch_h}|{cfg['target_width_m']}x{cfg['target_height_m']}").encode()).hexdigest()[:24]
     if sample_id in existing:
         return {"status": "already_ingested", "sample_id": sample_id}
     asset_name = sample_id + ".npz"
@@ -335,6 +386,11 @@ def ingest(config_path, session=None):
         "modality": "sentinel2", "synthetic": False,
         "center_wgs84": {"latitude": lat, "longitude": lon},
         "mgrs_tile": tile, "patch_shape_pixels": [patch_h, patch_w],
+        "spatial_design": {"target_footprint": target_context_geometry,
+            "context_window": {"width_pixels": patch_w, "height_pixels": patch_h,
+                "native_pixel_size_crs_units": [abs(float(reference_resolution[0])), abs(float(reference_resolution[1]))],
+                "role": "surrounding spatial context; not the target footprint"},
+            "target_and_context_are_distinct": True},
         "native_crs": reference_crs,
         "native_pixel_size_crs_units": [abs(float(reference_resolution[0])), abs(float(reference_resolution[1]))],
         "source_affine_transform": list(reference_transform),
