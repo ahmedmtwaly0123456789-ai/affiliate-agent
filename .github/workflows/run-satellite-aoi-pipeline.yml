@@ -78,6 +78,22 @@ jobs:
             --center-lat "$CENTER_LAT" --center-lon "$CENTER_LON" \
             --side-meters "$SIDE_METERS" --buffer-meters "$BUFFER_METERS" \
             --start-date "$START_DATE" --end-date "$END_DATE"
+      - name: Acquire distinct Sentinel-2 dates and analyze urban surface change
+        env:
+          CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
+          CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
+          CENTER_LAT: ${{ inputs.center_lat }}
+          CENTER_LON: ${{ inputs.center_lon }}
+          SIDE_METERS: ${{ inputs.side_meters }}
+          BUFFER_METERS: ${{ inputs.buffer_meters }}
+          START_DATE: ${{ inputs.start_date }}
+          END_DATE: ${{ inputs.end_date }}
+        run: |
+          python scripts/fetch-sentinel2-timeseries.py \
+            --center-lat "$CENTER_LAT" --center-lon "$CENTER_LON" \
+            --side-meters "$SIDE_METERS" --buffer-meters "$BUFFER_METERS" \
+            --start-date "$START_DATE" --end-date "$END_DATE" \
+            --output-dir sentinel2-timeseries
       - name: Acquire Sentinel-1 radar data
         env:
           CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
@@ -150,3 +166,4 @@ jobs:
             urban-context-summary.json
             urban-sar-quality-mask.tif
             urban-sar-quality-summary.json
+            sentinel2-timeseries/
