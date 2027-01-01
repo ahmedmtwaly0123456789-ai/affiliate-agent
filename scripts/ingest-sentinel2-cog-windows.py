@@ -27,6 +27,32 @@ COLLECTION = "sentinel-2-l2a"
 TOKEN_URL = "https://planetarycomputer.microsoft.com/api/sas/v1/token/" + COLLECTION
 BANDS = ("B02", "B03", "B04", "B08")
 VALID_SCL_CLASSES = (2, 4, 5, 6)
+MAX_COG_WINDOW_PIXELS = 256 * 256
+REMOTE_GDAL_OPTIONS = {
+    "GDAL_HTTP_TIMEOUT": "30",
+    "GDAL_HTTP_MAX_RETRY": "2",
+    "GDAL_HTTP_RETRY_DELAY": "1",
+    "GDAL_HTTP_MAX_TOTAL_CONNECTIONS": "4",
+    "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR",
+}
+
+
+def validate_qa_read_window(window, source_width, source_height, out_height, out_width):
+    """Fail closed on malformed or unexpectedly large SCL source windows."""
+    values = (window.col_off, window.row_off, window.width, window.height)
+    if not all(math.isfinite(float(value)) for value in values):
+        raise ValueError("scl_window_geometry_invalid")
+    if window.width < 1 or window.height < 1:
+        raise ValueError("scl_window_empty")
+    if (window.col_off < 0 or window.row_off < 0
+            or window.col_off + window.width > source_width
+            or window.row_off + window.height > source_height):
+        raise ValueError("scl_window_outside_source_bounds")
+    # Permit generous projection/rounding differences while bounding remote reads.
+    if (window.width > out_width * 4 or window.height > out_height * 4
+            or window.width * window.height > out_height * out_width * 16):
+        raise ValueError("scl_window_exceeds_safe_read_limit")
+    return True
 
 
 def load_config(path):
@@ -126,28 +152,31 @@ def signed_href(href, token):
 
 def read_scl_validity(href, token, source_crs, source_transform, window, out_height, out_width):
     signed = signed_href(href, token)
-    with rasterio.open(signed) as src:
-        if src.count < 1 or src.crs is None:
-            raise ValueError("scl_asset_missing_grid")
-        left, bottom, right, top = window_bounds(window, source_transform)
-        bounds = transform_bounds(source_crs, src.crs, left, bottom, right, top, densify_pts=11)
-        qa_window = from_bounds(*bounds, transform=src.transform).round_offsets().round_lengths()
-        if qa_window.width < 1 or qa_window.height < 1:
-            raise ValueError("scl_window_empty")
-        values = src.read(
-            1, window=qa_window,
-            out_shape=(out_height, out_width),
-            resampling=Resampling.nearest,
-            masked=True,
-        )
-        raw = np.asarray(values.filled(0))
-        valid = ~np.ma.getmaskarray(values) & np.isin(raw, VALID_SCL_CLASSES)
-        return valid, {
-            "asset_native_resolution": [abs(float(x)) for x in src.res],
-            "resampling": "nearest_neighbor_for_categorical_QA_mask_only",
-            "valid_scl_classes": list(VALID_SCL_CLASSES),
-            "excluded_scl_classes": "all others including no-data, saturated, cloud-shadow, cloud, cirrus and snow",
-        }
+    with rasterio.Env(**REMOTE_GDAL_OPTIONS):
+        with rasterio.open(signed) as src:
+            if src.count < 1 or src.crs is None:
+                raise ValueError("scl_asset_missing_grid")
+            left, bottom, right, top = window_bounds(window, source_transform)
+            bounds = transform_bounds(source_crs, src.crs, left, bottom, right, top, densify_pts=11)
+            if not all(math.isfinite(float(value)) for value in bounds):
+                raise ValueError("scl_window_geometry_invalid")
+            qa_window = from_bounds(*bounds, transform=src.transform).round_offsets().round_lengths()
+            validate_qa_read_window(qa_window, src.width, src.height, out_height, out_width)
+            values = src.read(
+                1, window=qa_window,
+                out_shape=(out_height, out_width),
+                resampling=Resampling.nearest,
+                masked=True,
+            )
+            raw = np.asarray(values.filled(0))
+            valid = ~np.ma.getmaskarray(values) & np.isin(raw, VALID_SCL_CLASSES)
+            return valid, {
+                "asset_native_resolution": [abs(float(x)) for x in src.res],
+                "source_window_pixels": [int(qa_window.width), int(qa_window.height)],
+                "resampling": "nearest_neighbor_for_categorical_QA_mask_only",
+                "valid_scl_classes": list(VALID_SCL_CLASSES),
+                "excluded_scl_classes": "all others including no-data, saturated, cloud-shadow, cloud, cirrus and snow",
+            }
 
 
 def scene_id(item):
@@ -323,26 +352,29 @@ def ingest(config_path, session=None):
         current_window = None
         for band in BANDS:
             href = signed_href(item_assets[band]["href"], token)
-            with rasterio.open(href) as src:
-                if src.crs is None or src.count < 1:
-                    raise ValueError("spectral_asset_missing_crs_or_band")
-                if current_grid is None:
-                    current_grid = (src.width, src.height, str(src.crs), tuple(src.transform), tuple(src.res))
-                    xs, ys = transform("EPSG:4326", src.crs, [lon], [lat])
-                    row, col = rasterio.transform.rowcol(src.transform, xs[0], ys[0])
-                    current_window = Window(int(col) - patch_w // 2, int(row) - patch_h // 2, patch_w, patch_h)
-                    if current_window.col_off < 0 or current_window.row_off < 0 or current_window.col_off + patch_w > src.width or current_window.row_off + patch_h > src.height:
-                        raise ValueError("requested_patch_outside_source_scene")
-                elif current_grid != (src.width, src.height, str(src.crs), tuple(src.transform), tuple(src.res)):
-                    raise ValueError("spectral_bands_do_not_share_identical_native_grid")
-                values = src.read(1, window=current_window, masked=True)
-                data = np.asarray(values.filled(0), dtype=np.float32)
-                calibration = resolve_reflectance_calibration(item_assets[band], cfg, band)
-                band_calibrations[band] = calibration
-                data = data * calibration["scale"] + calibration["offset"]
-                mask = ~np.ma.getmaskarray(values) & np.isfinite(data)
-                bands.append(np.where(mask, data, 0.0))
-                band_masks.append(mask)
+            with rasterio.Env(**REMOTE_GDAL_OPTIONS):
+                with rasterio.open(href) as src:
+                    if src.crs is None or src.count < 1:
+                        raise ValueError("spectral_asset_missing_crs_or_band")
+                    if current_grid is None:
+                        current_grid = (src.width, src.height, str(src.crs), tuple(src.transform), tuple(src.res))
+                        xs, ys = transform("EPSG:4326", src.crs, [lon], [lat])
+                        row, col = rasterio.transform.rowcol(src.transform, xs[0], ys[0])
+                        current_window = Window(int(col) - patch_w // 2, int(row) - patch_h // 2, patch_w, patch_h)
+                        if current_window.col_off < 0 or current_window.row_off < 0 or current_window.col_off + patch_w > src.width or current_window.row_off + patch_h > src.height:
+                            raise ValueError("requested_patch_outside_source_scene")
+                        if current_window.width * current_window.height > MAX_COG_WINDOW_PIXELS:
+                            raise ValueError("spectral_window_exceeds_safe_read_limit")
+                    elif current_grid != (src.width, src.height, str(src.crs), tuple(src.transform), tuple(src.res)):
+                        raise ValueError("spectral_bands_do_not_share_identical_native_grid")
+                    values = src.read(1, window=current_window, masked=True)
+                    data = np.asarray(values.filled(0), dtype=np.float32)
+                    calibration = resolve_reflectance_calibration(item_assets[band], cfg, band)
+                    band_calibrations[band] = calibration
+                    data = data * calibration["scale"] + calibration["offset"]
+                    mask = ~np.ma.getmaskarray(values) & np.isfinite(data)
+                    bands.append(np.where(mask, data, 0.0))
+                    band_masks.append(mask)
         if grid is None:
             grid = current_grid
             reference_window = current_window
@@ -460,6 +492,10 @@ SAFE_VALIDATION_CODES = {
     "planetary_computer_token_invalid",
     "scl_asset_missing_grid",
     "scl_window_empty",
+    "scl_window_geometry_invalid",
+    "scl_window_outside_source_bounds",
+    "scl_window_exceeds_safe_read_limit",
+    "spectral_window_exceeds_safe_read_limit",
     "candidate_report_has_no_selected_tile_scenes",
     "scene_count_exceeds_24_scene_safety_cap",
     "candidate_missing_required_10m_band",
