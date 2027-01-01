@@ -165,8 +165,9 @@ def discover(config_path, output_path, session=None):
         raw_items.extend(page["features"])
         pages_read += 1
         next_request = _next_request(page)
+    pagination_remaining = next_request is not None
     pagination_truncated = bool(
-        next_request and len(raw_items) < cfg["max_items"]
+        pagination_remaining and len(raw_items) < cfg["max_items"]
         and pages_read >= MAX_PAGINATION_PAGES
     )
     normalized = []
@@ -200,6 +201,8 @@ def discover(config_path, output_path, session=None):
         "minimum_temporal_coverage_met": enough,
         "pages_read": pages_read,
         "pagination_truncated": pagination_truncated,
+        "pagination_remaining": pagination_remaining,
+        "catalog_complete": not pagination_remaining,
         "requested_item_limit_reached": len(raw_items) >= cfg["max_items"],
         "tile_summaries": [
             {"mgrs_tile": tile, "scene_count": len(items),
