@@ -151,8 +151,8 @@ def parse_config(raw):
         raise ValueError("scene_limits_must_satisfy_3_le_min_le_max_le_12")
     if not 0 <= max_cloud <= 100:
         raise ValueError("invalid_cloud_cover_limit")
-    if not 1 <= max_items <= 100:
-        raise ValueError("max_items_per_site_must_be_1_to_100")
+    if not 1 <= max_items <= 500:
+        raise ValueError("max_items_per_site_must_be_1_to_500")
     for key, default in (("reflectance_min_value", -0.2), ("reflectance_max_value", 1.6),
                          ("max_out_of_range_fraction", 0.05), ("minimum_valid_pixel_fraction", 0.25)):
         try:
