@@ -23,7 +23,8 @@ FACTOR_INDEX = {name: index for index, name in enumerate(CONFOUNDER_NAMES)}
 
 def make_surface(height, width, rng):
     yy, xx = np.mgrid[0:height, 0:width]
-    centers = [(rng.uniform(0, height), rng.uniform(0, width), class_id) for class_id in range(4)]\n    centers.extend((rng.uniform(0, height), rng.uniform(0, width), int(rng.integers(0, 4))) for _ in range(4))
+    centers = [(height * 0.25, width * 0.25, 0), (height * 0.25, width * 0.75, 1), (height * 0.75, width * 0.25, 2), (height * 0.75, width * 0.75, 3)]
+    centers.extend((rng.uniform(0, height), rng.uniform(0, width), int(rng.integers(0, 4))) for _ in range(4))
     distances = np.stack([(yy - cy) ** 2 + (xx - cx) ** 2 for cy, cx, _ in centers])
     nearest = distances.argmin(axis=0)
     return np.asarray([centers[index][2] for index in nearest.flat], dtype=np.uint8).reshape(height, width)
@@ -114,7 +115,7 @@ def generate(output_dir, seed=20270101, scenes=12, height=64, width=64, scenario
         raise ValueError("at_least_three_scenes_required_for_independent_splits")
     if height < 16 or width < 16:
         raise ValueError("scene_dimensions_must_be_at_least_16_pixels")
-    scenarios = tuple(scenarios or SCENARIOS)
+    scenarios = tuple(SCENARIOS if scenarios is None else scenarios)
     if not scenarios or len(set(scenarios)) != len(scenarios) or any(s not in SCENARIOS for s in scenarios):
         raise ValueError("invalid_or_duplicate_confounder_scenario")
     output = Path(output_dir)
