@@ -94,6 +94,17 @@ class MultiAoiIntakeTests(unittest.TestCase):
         with self.assertRaises(json.JSONDecodeError):
             orchestrator.validate_config_only('{"sites": [}')
 
+    def test_preflight_rejects_invalid_or_reversed_site_dates(self):
+        cfg = self.config()
+        cfg["sites"][0]["start_date"] = "2024-13-40"
+        with self.assertRaisesRegex(ValueError, "site_dates_must_be_iso_8601"):
+            orchestrator.validate_config_only(json.dumps(cfg))
+        cfg = self.config()
+        cfg["sites"][0]["start_date"] = "2026-12-31"
+        cfg["sites"][0]["end_date"] = "2026-01-01"
+        with self.assertRaisesRegex(ValueError, "site_start_date_after_end_date"):
+            orchestrator.validate_config_only(json.dumps(cfg))
+
     def test_today_is_resolved_to_utc_calendar_date(self):
         self.assertRegex(orchestrator.effective_date("today"), r"^\d{4}-\d{2}-\d{2}$")
 
