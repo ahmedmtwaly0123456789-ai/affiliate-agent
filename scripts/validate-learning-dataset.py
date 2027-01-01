@@ -47,7 +47,7 @@ def validate_sentinel2_metadata(row, base_dir):
     except (KeyError, TypeError, ValueError, OverflowError):
         errors.append("sentinel2_quality_thresholds_invalid")
         return errors
-    if not all(math.isfinite(x) for x in (lower, upper, max_bad, min_valid)) or lower >= upper or not 0 <= max_bad <= 1 or not 0 <= min_valid <= 1:
+    if not all(math.isfinite(x) for x in (lower, upper, max_bad, min_valid)) or lower >= upper or not 0 <= max_bad <= 1 or not 0 < min_valid <= 1:
         errors.append("sentinel2_quality_thresholds_invalid")
         return errors
     scenes = metadata.get("scenes")
@@ -77,6 +77,8 @@ def validate_sentinel2_metadata(row, base_dir):
                         continue
                     if not math.isfinite(value):
                         errors.append("sentinel2_calibration_non_finite_" + band + "_" + field)
+                    elif (field == "scale" and not 0 < value <= 1) or (field == "offset" and not -1 <= value <= 1):
+                        errors.append("sentinel2_calibration_outside_plausible_range_" + band + "_" + field)
                 for source_key in ("scale_source", "offset_source"):
                     if item.get(source_key) not in {"stac_raster_bands", "explicit_config_fallback"}:
                         errors.append("sentinel2_calibration_provenance_missing_" + band)
