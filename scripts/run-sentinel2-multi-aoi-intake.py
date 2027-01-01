@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Run bounded Sentinel-2 discovery and COG ingestion for multiple independent AOIs.
+
+The JSON configuration is read from SATELLITE_AOI_CONFIG_JSON, allowing GitHub Actions
+to receive AOIs through a repository secret rather than committing coordinates to Git.
+"""
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import tempfile
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_module(name, filename):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / filename)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+DISCOVERY = load_module("sentinel2_discovery", "discover-sentinel2-scenes.py")
+INGESTION = load_module("sentinel2_ingestion", "ingest-sentinel2-cog-windows.py")
+GROUP_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+
+
+def parse_config(raw):
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("SATELLITE_AOI_CONFIG_JSON_secret_missing")
+    config = json.loads(raw)
+    sites = config.get("sites")
+    if not isinstance(sites, list) or not 1 <= len(sites) <= 12:
+        raise ValueError("sites_must_contain_1_to_12_independent_aois")
+    groups = []
+    for site in sites:
+        group = site.get("split_group") if isinstance(site, dict) else None
+        if not isinstance(group, str) or not GROUP_ID.fullmatch(group):
+            raise ValueError("every_site_requires_safe_split_group_id")
+        groups.append(group)
+    if len(groups) != len(set(groups)):
+        raise ValueError("split_group_ids_must_be_unique_across_aois")
+    max_scenes = int(config.get("max_scenes_per_site", 6))
+    min_scenes = int(config.get("minimum_scenes", 3))
+    max_cloud = float(config.get("max_cloud_cover_percent", 25))
+    max_items = int(config.get("max_items_per_site", 100))
+    if not 3 <= min_scenes <= max_scenes <= 12:
+        raise ValueError("scene_limits_must_satisfy_3_le_min_le_max_le_12")
+    if not 0 <= max_cloud <= 100:
+        raise ValueError("invalid_cloud_cover_limit")
+    if not 1 <= max_items <= 100:
+        raise ValueError("max_items_per_site_must_be_1_to_100")
+    return config, max_scenes, min_scenes, max_cloud, max_items
+
+
+def effective_date(value):
+    if value == "today":
+        return datetime.now(timezone.utc).date().isoformat()
+    return date.fromisoformat(value).isoformat()
+
+
+def run_intake(raw_config, output_dir):
+    config, max_scenes, min_scenes, max_cloud, max_items = parse_config(raw_config)
+    output = Path(output_dir).resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    intake_dir = output / "intake"
+    intake_dir.mkdir(parents=True, exist_ok=True)
+    results = []
+    for site in config["sites"]:
+        group = site["split_group"]
+        group_hash = hashlib.sha256(group.encode("utf-8")).hexdigest()[:12]
+        start = date.fromisoformat(site["start_date"]).isoformat()
+        end = effective_date(site.get("end_date", "today"))
+        if start > end:
+            results.append({"split_group": group, "status": "skipped", "reason": "start_date_after_end_date"})
+            continue
+        discovery_config = {
+            "bbox": site["bbox"],
+            "start_date": start,
+            "end_date": end,
+            "max_cloud_cover_percent": max_cloud,
+            "max_items": max_items,
+            "minimum_scenes_per_tile": min_scenes,
+        }
+        candidate_path = intake_dir / (group_hash + "-sentinel2-candidates.json")
+        with tempfile.TemporaryDirectory(prefix="satellite-intake-") as tmp:
+            discovery_path = Path(tmp) / "discovery.json"
+            discovery_path.write_text(json.dumps(discovery_config), encoding="utf-8")
+            try:
+                discovered = DISCOVERY.discover(discovery_path, candidate_path)
+            except Exception as exc:
+                results.append({"split_group": group, "status": "discovery_failed",
+                                "error_type": type(exc).__name__})
+                continue
+            scenes = discovered.get("scenes", [])
+            if len(scenes) < min_scenes:
+                results.append({"split_group": group, "status": "insufficient_scenes",
+                                "scene_count": len(scenes), "minimum_required": min_scenes})
+                continue
+            # Keep the newest bounded set; discovery output is chronological.
+            discovered["scenes"] = scenes[-max_scenes:]
+            discovered["selected_scene_count"] = len(discovered["scenes"])
+            candidate_path.write_text(json.dumps(discovered, indent=2, ensure_ascii=False) + "\n",
+                                      encoding="utf-8")
+            ingestion_config = {
+                "candidate_report": str(candidate_path),
+                "center_wgs84": site["center_wgs84"],
+                "patch_width_pixels": int(site.get("patch_width_pixels", 32)),
+                "patch_height_pixels": int(site.get("patch_height_pixels", 32)),
+                "split_group": group,
+                "minimum_scenes": min_scenes,
+                "reflectance_scale_factor": float(config.get("reflectance_scale_factor", 0.0001)),
+                "output_dir": str(output),
+            }
+            ingestion_path = Path(tmp) / "ingestion.json"
+            ingestion_path.write_text(json.dumps(ingestion_config), encoding="utf-8")
+            try:
+                ingested = INGESTION.ingest(ingestion_path)
+                results.append({"split_group": group, "status": ingested["status"],
+                                "sample_id": ingested.get("sample_id"),
+                                "scene_count": ingested.get("scene_count")})
+            except Exception as exc:
+                results.append({"split_group": group, "status": "ingestion_failed",
+                                "error_type": type(exc).__name__})
+    successful = sum(item["status"] in {"sample_ingested", "already_ingested"} for item in results)
+    report = {
+        "schema_version": "1.0",
+        "status": "complete" if successful == len(results) else ("partial" if successful else "not_ready"),
+        "site_count": len(results),
+        "successful_site_count": successful,
+        "independent_group_count": len({x["split_group"] for x in results if x["status"] in {"sample_ingested", "already_ingested"}}),
+        "max_scenes_per_site": max_scenes,
+        "minimum_scenes": min_scenes,
+        "results": results,
+        "coordinates_written_to_log": False,
+        "scientific_scope": "Unlabelled satellite surface reflectance intake only; no underground detection or depth inference.",
+    }
+    report_path = output / "intake-run-report.json"
+    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", default="data/learning")
+    args = parser.parse_args()
+    try:
+        report = run_intake(os.environ.get("SATELLITE_AOI_CONFIG_JSON"), args.output_dir)
+        print(json.dumps({k: report[k] for k in (
+            "status", "site_count", "successful_site_count", "independent_group_count",
+            "coordinates_written_to_log"
+        )}, ensure_ascii=False))
+        return 0 if report["successful_site_count"] else 2
+    except Exception as exc:
+        print(json.dumps({"status": "intake_not_run", "error_type": type(exc).__name__,
+                          "error_code": str(exc).split(":")[0][:100],
+                          "coordinates_written_to_log": False}, ensure_ascii=False))
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
