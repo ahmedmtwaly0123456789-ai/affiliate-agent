@@ -1,0 +1,39 @@
+name: Private free high-resolution archive discovery
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: private-free-high-resolution-discovery
+  cancel-in-progress: false
+jobs:
+  discover-free-archives:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install research dependencies
+        run: python -m pip install -r requirements-research.txt
+      - name: Check private credentials are present
+        env:
+          SKYFI_API_KEY: ${{ secrets.SKYFI_API_KEY }}
+          SATELLITE_AOI_CONFIG_JSON: ${{ secrets.SATELLITE_AOI_CONFIG_JSON }}
+        run: |
+          test -n "$SKYFI_API_KEY"
+          test -n "$SATELLITE_AOI_CONFIG_JSON"
+      - name: Search free Satellogic archive metadata only
+        env:
+          SKYFI_API_KEY: ${{ secrets.SKYFI_API_KEY }}
+          SATELLITE_AOI_CONFIG_JSON: ${{ secrets.SATELLITE_AOI_CONFIG_JSON }}
+        run: |
+          python scripts/discover-free-high-resolution-archives.py --output data/high-resolution/free-archive-discovery.json
+      - name: Upload private discovery report
+        uses: actions/upload-artifact@v4
+        with:
+          name: free-high-resolution-archive-discovery-${{ github.run_id }}
+          path: data/high-resolution/free-archive-discovery.json
+          if-no-files-found: error
+          retention-days: 7
