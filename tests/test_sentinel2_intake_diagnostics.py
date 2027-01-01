@@ -29,5 +29,31 @@ class Sentinel2IntakeDiagnosticsTests(unittest.TestCase):
         self.assertEqual(intake.safe_discovery_error_code(exc), 'stac_redirects_are_not_followed')
 
 
+    def test_catalogue_item_limit_allows_500(self):
+        config = {
+            "max_items_per_site": 500,
+            "sites": [{
+                "split_group": "test-aoi",
+                "start_date": "2017-01-01",
+                "bbox": [-1, -1, 1, 1],
+                "center_wgs84": {"latitude": 0, "longitude": 0},
+            }],
+        }
+        self.assertEqual(intake.parse_config(__import__("json").dumps(config))[4], 500)
+
+    def test_catalogue_item_limit_rejects_above_500(self):
+        config = {
+            "max_items_per_site": 501,
+            "sites": [{
+                "split_group": "test-aoi",
+                "start_date": "2017-01-01",
+                "bbox": [-1, -1, 1, 1],
+                "center_wgs84": {"latitude": 0, "longitude": 0},
+            }],
+        }
+        with self.assertRaisesRegex(ValueError, "max_items_per_site_must_be_1_to_500"):
+            intake.parse_config(__import__("json").dumps(config))
+
+
 if __name__ == '__main__':
     unittest.main()
