@@ -6,6 +6,7 @@ import sys
 
 REVIEWABLE = "surface_anomaly_reviewable_not_subsurface_detection"
 BLOCKED = "blocked_insufficient_or_confounded_surface_evidence"
+EXPECTED_CONFOUNDERS = {"building_geometry", "layover", "radar_shadow", "double_bounce", "vegetation_or_phenology", "surface_moisture_or_water", "construction_or_demolition", "road_or_traffic_activity", "atmospheric_or_radiometric_effect", "co_registration_error", "illumination_or_view_geometry", "topographic_effect"}
 
 
 def review_candidates(evidence_report, temporal_report, candidates):
@@ -76,6 +77,11 @@ def review_candidates(evidence_report, temporal_report, candidates):
             if not isinstance(factors, dict):
                 reasons.append("surface_confounder_factors_missing:" + evidence_id)
                 continue
+            if set(factors) != EXPECTED_CONFOUNDERS:
+                reasons.append("surface_confounder_factor_set_incomplete_or_invalid:" + evidence_id)
+                continue
+            if not isinstance(audit.get("assessment_id"), str) or not audit["assessment_id"].strip():
+                reasons.append("surface_confounder_assessment_id_missing:" + evidence_id)
             for factor, detail in factors.items():
                 status = detail.get("status") if isinstance(detail, dict) else None
                 if status != "ruled_out_with_evidence":
