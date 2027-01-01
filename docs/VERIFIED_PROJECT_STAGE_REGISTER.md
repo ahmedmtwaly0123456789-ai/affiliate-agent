@@ -33,8 +33,8 @@ Sentinel-2 is therefore one input in a multi-sensor research design, not the pri
 |---|---|---|---|
 | 1. Scientific literature and RAG | Registry and chunk corpus exist; retrieval is lexical token/synonym ranking | Current registry contains 107 records and 472 chunks; 45 records are metadata/abstract-only | `partially_verified` |
 | 2. Spatial observability and evidence gates | Observability, cross-sensor comparability, surface anomaly and evidence-gate scripts/docs exist | CI checks software; no target-specific real-product evidence yet | `partially_verified` |
-| 3. Sentinel-2 private intake | STAC/COG intake, manifest validation, immutable versioning and Neon persistence steps exist | Latest run 53181136384 failed at the new preflight; JSONDecodeError at line 5, column 16. No scene discovery, COG read, manifest validation, dataset freeze or sample persistence occurred | `blocked` |
-| 4. Neon schema/connectivity | Idempotent migration and private sample storage scripts exist | Prior run 53179512618 passed the DB access and schema steps, but failed before scene discovery; no sample rows were inserted by that run | `partially_verified` |
+| 3. Sentinel-2 private intake | STAC/COG intake, manifest validation, immutable versioning, Neon persistence, exact native-pixel footprint gate and early spatial feasibility preflight exist; PR #195 and #196 merged | Run 53192983673 validated private configuration/DB access, then correctly rejected the 10 m × 10 m target before schema/catalogue/download/freeze/persistence because it cannot contain nine native 10 m pixel centres | `blocked` |
+| 4. Neon schema/connectivity | Idempotent migration and private sample storage scripts exist | Run 53191708492 previously inserted one unlabelled sample row; that sample is not eligible for training under the subsequently enforced nine-native-pixel gate. Run 53192983673 stopped before migration or insertion | `partially_verified` |
 | 5. Sentinel-1 SAR / InSAR | Acquisition, SLC discovery, burst planning, quality masks and LOS validation modules/workflows exist | Repository evidence describes plans/candidates; no verified completed target-specific InSAR product or submitted HyP3 processing job is established here | `partially_verified` |
 | 6. HLS, Landsat, DEM and other mission context | Discovery/preparation scripts and product-specific documentation exist | No verified end-to-end acquisition and persistence for this AOI established in this audit | `not_run` |
 | 7. Synthetic Earth laboratory | Synthetic scene generation and evaluation code exist | No verified benchmark run with archived report and reproducible outputs established here; synthetic labels remain simulation-only | `partially_verified` |
@@ -52,6 +52,18 @@ Sentinel-2 is therefore one input in a multi-sensor research design, not the pri
 - Safe diagnostic: `JSONDecodeError`, `invalid_json_syntax`, line 5, column 16; no coordinates were written to logs.
 - Downstream steps were skipped: schema migration, scene discovery/COG ingestion, manifest validation, immutable release, and Neon sample persistence.
 - A green CI result confirms software checks only. It does not establish data acquisition, scientific observability, subsurface penetration, or detection performance.
+
+## Higher-resolution free imagery investigation (2027-01-01)
+
+A separate evidence review was added at `docs/FREE_HIGH_RESOLUTION_IMAGERY_ACCESS_REVIEW.md`.
+
+- Best free candidate found: Satellogic archive sample through SkyFi, publicly announced as 99 cm native GSD with up to 50 free scenes for non-commercial use. Exact private-AOI coverage and licence/download eligibility are not yet verified.
+- Secondary candidate: Planet Education & Research Basic, free by application for university-affiliated users. PlanetScope native GSD is approximately 3.7–4.2 m; a 3 m delivered grid is not native resolution, so nine-centre feasibility depends on exact native grid alignment and QA.
+- Brown University U-2 Egypt imagery is a historical 1959 contextual candidate only; exact AOI coverage is unverified.
+- NASA CSDA commercial data is authorization/EULA-controlled and is not presumed open to a researcher without qualifying funding.
+- No high-resolution scene has been downloaded or inserted into Neon. The current status is `free_candidate_identified_exact_AOI_unverified`.
+- Critical extra gate: high native GSD does not guarantee positional accuracy. Product-specific geolocation and co-registration must be evaluated; some Satellogic distributor specifications report about 10 m CE90, comparable to the target width.
+- The AOI dimensions and nine-native-pixel gate remain unchanged. No paid order/tasking is authorized.
 
 ## Mandatory gates before advancing
 
