@@ -124,12 +124,16 @@ def raster_grid_spacing(src):
     x_size, y_size = abs(float(src.transform.a)), abs(float(src.transform.e))
     result = {"x": x_size, "y": y_size, "units": "crs_units"}
     if src.crs and src.crs.is_projected:
-        axes = src.crs.axis_info
-        if len(axes) >= 2 and all(axis.unit_conversion_factor for axis in axes[:2]):
+        try:
+            unit_name, metres_per_unit = src.crs.linear_units_factor
+        except (AttributeError, TypeError, ValueError):
+            metres_per_unit = None
+        if isinstance(metres_per_unit, (int, float)) and math.isfinite(metres_per_unit) and metres_per_unit > 0:
             result = {
-                "x": x_size * axes[0].unit_conversion_factor,
-                "y": y_size * axes[1].unit_conversion_factor,
+                "x": x_size * metres_per_unit,
+                "y": y_size * metres_per_unit,
                 "units": "metres",
+                "source_linear_unit": src.crs.linear_units,
             }
     elif src.crs and src.crs.is_geographic:
         result["units"] = "degrees"
