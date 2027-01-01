@@ -149,5 +149,61 @@ class Sentinel2DiscoveryTests(unittest.TestCase):
         self.assertEqual(normalized["assets"]["B03"]["raster:bands"], [])
 
 
+
+    def test_catalog_incomplete_when_fetched_items_exceed_cap_without_next_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = self.config(root)
+            cfg = json.loads(config.read_text())
+            cfg["max_items"] = 150
+            config.write_text(json.dumps(cfg))
+            first = Mock()
+            first.raise_for_status = Mock()
+            first.status_code = 200
+            first.json.return_value = {
+                "features": [feature(f"first-{i}") for i in range(100)],
+                "links": [{"rel": "next", "href": "https://planetarycomputer.microsoft.com/api/stac/v1/search?page=2", "method": "GET"}]
+            }
+            second = Mock()
+            second.raise_for_status = Mock()
+            second.status_code = 200
+            second.json.return_value = {"features": [feature(f"second-{i}") for i in range(100)], "links": []}
+            session = Mock()
+            session.post.return_value = first
+            session.get.return_value = second
+            output = discovery.discover(config, root / "out.json", session)
+            self.assertEqual(output["pages_read"], 2)
+            self.assertTrue(output["requested_item_limit_reached"])
+            self.assertFalse(output["pagination_remaining"])
+            self.assertFalse(output["catalog_complete"])
+            self.assertEqual(len(output["scenes"]), 150)
+
+    def test_catalog_complete_when_fetched_item_count_exactly_matches_cap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = self.config(root)
+            cfg = json.loads(config.read_text())
+            cfg["max_items"] = 150
+            config.write_text(json.dumps(cfg))
+            first = Mock()
+            first.raise_for_status = Mock()
+            first.status_code = 200
+            first.json.return_value = {
+                "features": [feature(f"first-{i}") for i in range(100)],
+                "links": [{"rel": "next", "href": "https://planetarycomputer.microsoft.com/api/stac/v1/search?page=2", "method": "GET"}]
+            }
+            second = Mock()
+            second.raise_for_status = Mock()
+            second.status_code = 200
+            second.json.return_value = {"features": [feature(f"second-{i}") for i in range(50)], "links": []}
+            session = Mock()
+            session.post.return_value = first
+            session.get.return_value = second
+            output = discovery.discover(config, root / "out.json", session)
+            self.assertEqual(output["pages_read"], 2)
+            self.assertFalse(output["pagination_remaining"])
+            self.assertTrue(output["catalog_complete"])
+            self.assertEqual(len(output["scenes"]), 150)
+
 if __name__ == "__main__":
     unittest.main()
