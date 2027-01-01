@@ -192,7 +192,7 @@ def main():
     try:
         manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
         result = validate(manifest)
-        Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)+"\\n", encoding="utf-8")
+        Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)+"\n", encoding="utf-8")
         print(json.dumps({"status": result["status"], "pair_count": result["pair_count"],
                           "rejected_pair_count": result["rejected_pair_count"], "output": args.output}))
         return 0
