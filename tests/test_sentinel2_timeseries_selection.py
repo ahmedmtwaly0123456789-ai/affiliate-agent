@@ -1,6 +1,12 @@
+import importlib.util
+import pathlib
 import unittest
-from datetime import date
-from scripts.fetch_sentinel2_timeseries import select_temporal_items
+
+MODULE_PATH = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "fetch-sentinel2-timeseries.py"
+SPEC = importlib.util.spec_from_file_location("fetch_sentinel2_timeseries", MODULE_PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+select_temporal_items = MODULE.select_temporal_items
 
 
 def feature(item_id, stamp, tile, cloud):
