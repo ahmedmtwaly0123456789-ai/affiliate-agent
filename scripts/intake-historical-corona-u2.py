@@ -62,9 +62,57 @@ def parse_layer_bbox(layer):
             except (KeyError,ValueError): pass
     return None
 
-def fetch_corona_capabilities(session):
-    # The CAST GWC endpoint may return an HTML proxy/error page with HTTP 200.
-    # Try the documented workspace WMS endpoint and root GeoServer WMS as fallbacks.
+def parse_gwc_capabilities(content):
+    """Parse CAST GeoWebCache TileSet records, which are not WMS Layer records."""
+    if isinstance(content, bytes):
+        text = content.decode("utf-8-sig", errors="replace")
+    else:
+        text = str(content)
+    layers = {}
+    for match in re.findall(r"<TileSet\\s*>(.*?)</TileSet\\s*>", text, re.DOTALL):
+        if "EPSG:4326" not in match:
+            continue
+        name_match = re.search(r"<Layers>\\s*(corona:[^<]+?)\\s*</Layers>", match)
+        bbox_match = re.search(r"<BoundingBox\\b([^>]*)/?>", match)
+        if not (name_match and bbox_match):
+            continue
+        attrs = dict(re.findall(r'([A-Za-z_]+)="([^"]*)"', bbox_match.group(1)))
+        if attrs.get("SRS") != "EPSG:4326":
+            continue
+        try:
+            bbox = tuple(float(attrs[k]) for k in ("minx", "miny", "maxx", "maxy"))
+        except (KeyError, ValueError):
+            continue
+        if not (all(map(math.isfinite, bbox)) and bbox[0] < bbox[2] and bbox[1] < bbox[3]):
+            continue
+        name = name_match.group(1).split(":", 1)[1]
+        area = (bbox[2] - bbox[0]) * (bbox[3] - bbox[1])
+        if name not in layers or area < layers[name][0]:
+            layers[name] = (area, bbox)
+    return [(name, value[1]) for name, value in sorted(layers.items())]
+
+
+def parse_standard_wms_capabilities(content):
+    """Fallback for standard WMS Capabilities documents."""
+    root = ET.fromstring(content)
+    root_name = root.tag.rsplit("}", 1)[-1].lower()
+    if root_name not in ("wmt_ms_capabilities", "wms_capabilities"):
+        raise ValueError("unexpected_wms_capabilities_document")
+    out = []
+    for layer in root.iter():
+        if layer.tag.rsplit("}", 1)[-1] != "Layer":
+            continue
+        name = next((e.text for e in layer if e.tag.rsplit("}", 1)[-1] == "Name" and e.text), None)
+        bbox = parse_layer_bbox(layer)
+        if name and name.startswith("corona:") and bbox:
+            out.append((name.split(":", 1)[1], bbox))
+    return out
+
+
+def corona_catalog(session):
+    # CAST's GWC index exposes TileSet records; it is distinct from standard
+    # WMS Layer records. Some edge/proxy responses are malformed HTML, so try
+    # alternate WMS endpoints only if no usable GWC layers are extracted.
     endpoints = [
         (CAPS, None),
         (WMS, {"service": "WMS", "request": "GetCapabilities", "version": "1.1.1"}),
@@ -75,27 +123,21 @@ def fetch_corona_capabilities(session):
     for url, params in endpoints:
         try:
             response = get(session, url, **({"params": params} if params else {}))
-            root = ET.fromstring(response.content)
-            root_name = root.tag.rsplit("}", 1)[-1].lower()
-            if root_name not in ("wmt_ms_capabilities", "wms_capabilities"):
-                raise ValueError("unexpected_wms_capabilities_document")
-            return root
+            layers = parse_gwc_capabilities(response.content)
+            if layers:
+                return layers
+            try:
+                layers = parse_standard_wms_capabilities(response.content)
+                if layers:
+                    return layers
+            except (ET.ParseError, ValueError):
+                pass
+            last_error = ValueError("no_usable_corona_layers_in_capabilities")
         except (requests.RequestException, ET.ParseError, ValueError) as exc:
             last_error = exc
     if last_error is not None:
         raise last_error
     raise ValueError("wms_capabilities_unavailable")
-
-
-def corona_catalog(session):
-    root = fetch_corona_capabilities(session)
-    out=[]
-    for layer in root.iter():
-        if layer.tag.rsplit("}",1)[-1]!="Layer": continue
-        name=next((e.text for e in layer if e.tag.rsplit("}",1)[-1]=="Name" and e.text),None)
-        bbox=parse_layer_bbox(layer)
-        if name and name.startswith("corona:") and bbox: out.append((name.split(":",1)[1],bbox))
-    return out
 
 def corona_pixel_at_point(session,name,lon,lat):
     d=.02
