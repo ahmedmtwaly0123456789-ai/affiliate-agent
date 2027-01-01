@@ -181,7 +181,7 @@ def search_one_target(session, api_key, target, max_pages=MAX_PAGES):
                 "constellation": item.get("constellation"),
                 "product_type": item.get("productType"),
                 "capture_timestamp": item.get("captureTimestamp"),
-                "native_gsd_m_reported": gsd,
+                "gsd_m_reported_by_catalogue": gsd,
                 "cloud_coverage_percent": item.get("cloudCoveragePercent"),
                 "off_nadir_angle_deg": item.get("offNadirAngle"),
                 "overlap_ratio": item.get("overlapRatio"),
