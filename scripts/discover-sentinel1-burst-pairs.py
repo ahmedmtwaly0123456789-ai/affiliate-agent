@@ -130,6 +130,8 @@ def build_pairs(features, start_date, end_date, min_days=6, max_days=48):
                         "secondary_datetime": second["datetime"],
                         "temporal_baseline_days": round(days, 3),
                         "full_burst_id": full_id,
+                        "reference_group_id": first.get("group_id"),
+                        "secondary_group_id": second.get("group_id"),
                         "polarization": pol,
                         "flight_direction": direction,
                         "perpendicular_baseline_m": None,
