@@ -34,6 +34,7 @@ def period(pid, optical_z=2.5, radar_z=-2.4, adequate=True):
         },
         "radar": {
             "target_sampling_status": status,
+            "valid_target_pixels": 9 if adequate else 8,
             "target_vs_context": {k: {"robust_z": radar_z} for k in module.RADAR_KEYS},
         },
     }
