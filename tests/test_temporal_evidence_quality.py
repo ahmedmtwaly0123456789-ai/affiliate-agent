@@ -13,7 +13,7 @@ spec.loader.exec_module(module)
 
 
 def period(pid, optical_z=2.5, radar_z=-2.4, adequate=True):
-    status = "adequate_for_within_target_summary" if adequate else "insufficient_spatial_sampling"
+    status = "adequate_for_internal_summary_only" if adequate else "sparse_native_sampling_context_only"
     labels = {"jan-mar": 0, "apr-jun": 1, "jul-sep": 2, "oct-dec": 3}
     try:
         index = int(pid)
@@ -29,6 +29,7 @@ def period(pid, optical_z=2.5, radar_z=-2.4, adequate=True):
         "period": {"start": start, "end": f"{year}-{end_month:02d}-{end_day:02d}"},
         "optical": {
             "target_sampling_status": status,
+            "valid_target_pixels": 9 if adequate else 8,
             "target_vs_context": {k: {"robust_z": optical_z} for k in module.OPTICAL_KEYS},
         },
         "radar": {
@@ -39,6 +40,31 @@ def period(pid, optical_z=2.5, radar_z=-2.4, adequate=True):
 
 
 class TemporalEvidenceQualityTests(unittest.TestCase):
+
+    def test_accepts_exact_upstream_analyzer_status_with_nine_valid_pixels(self):
+        values = [period(str(i)) for i in range(4)]
+        result = module.assess({"period_results": values})
+        self.assertEqual(result["assessable_indicator_count"], 7)
+        self.assertEqual(result["indicator_assessments"][0]["valid_periods"], 4)
+
+    def test_status_without_nine_valid_pixels_is_rejected(self):
+        values = [period(str(i)) for i in range(4)]
+        for item in values:
+            item["optical"]["valid_target_pixels"] = 8
+            item["radar"]["valid_target_pixels"] = 8
+        result = module.assess({"period_results": values})
+        self.assertEqual(result["assessable_indicator_count"], 0)
+        self.assertEqual(result["indicator_assessments"][0]["excluded_period_reasons"],
+                         {"insufficient_target_sampling": 4})
+
+    def test_legacy_non_upstream_status_is_not_treated_as_adequate(self):
+        values = [period(str(i)) for i in range(4)]
+        for item in values:
+            item["optical"]["target_sampling_status"] = "adequate_for_within_target_summary"
+            item["radar"]["target_sampling_status"] = "adequate_for_within_target_summary"
+        result = module.assess({"period_results": values})
+        self.assertEqual(result["assessable_indicator_count"], 0)
+
     def test_recurrent_same_direction_surface_contrast(self):
         result = module.assess({"period_results": [period(str(i)) for i in range(4)]})
         self.assertEqual(result["recurring_surface_contrasts_count"], 7)
