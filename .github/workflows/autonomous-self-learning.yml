@@ -1,0 +1,77 @@
+name: Autonomous self-learning research cycle
+
+on:
+  workflow_dispatch:
+    inputs:
+      enable_cpu_pretraining:
+        description: "Run bounded CPU self-supervised pretraining when an eligible dataset exists"
+        required: true
+        default: false
+        type: boolean
+  schedule:
+    - cron: "23 2 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autonomous-self-learning
+  cancel-in-progress: false
+
+jobs:
+  validate-and-learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install bounded research dependencies
+        run: pip install -r requirements-research.txt
+      - name: Validate learning dataset when present
+        id: dataset
+        shell: bash
+        run: |
+          if [ ! -f data/learning/dataset-manifest.jsonl ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo '{"status":"not_ready","reason":"dataset_manifest_not_yet_populated"}' > learning-cycle-status.json
+            exit 0
+          fi
+          set +e
+          python scripts/validate-learning-dataset.py --manifest data/learning/dataset-manifest.jsonl --output learning-dataset-validation.json
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
+            set +e
+            python scripts/build-learning-splits.py --input data/learning/dataset-manifest.jsonl --output data/learning/dataset-split-manifest.jsonl > learning-split-report.json
+            split_code=$?
+            set -e
+            sample_count=$(wc -l < data/learning/dataset-split-manifest.jsonl 2>/dev/null || echo 0)
+            if [ "$split_code" -eq 0 ] && [ "$sample_count" -ge 12 ]; then
+              echo "ready=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+              echo '{"status":"not_ready","reason":"minimum_12_samples_and_3_independent_groups_required"}' > learning-cycle-status.json
+            fi
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo '{"status":"not_ready","reason":"dataset_validation_failed"}' > learning-cycle-status.json
+          fi
+      - name: Run bounded CPU self-supervised pretraining
+        if: steps.dataset.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.enable_cpu_pretraining == true)
+        run: |
+          python -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+          python scripts/train-self-supervised-encoder.py             --manifest data/learning/dataset-split-manifest.jsonl             --output-dir self-learning-output --epochs 3 --max-minutes 12 --max-samples 256
+      - name: Upload audit reports and optional model artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autonomous-self-learning-${{ github.run_id }}
+          path: |
+            learning-cycle-status.json
+            learning-dataset-validation.json
+            learning-split-report.json
+            self-learning-output/
+          if-no-files-found: ignore
+          retention-days: 7
