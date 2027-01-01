@@ -6,5 +6,7 @@
   "split_group": "replace-with-independent-site-id",
   "minimum_scenes": 3,
   "reflectance_scale_factor": 0.0001,
-  "output_dir": "../data/learning"
+  "reflectance_offset": 0.0,
+  "output_dir": "../data/learning",
+  "_calibration_note": "Illustrative fallback only; verify against the exact asset metadata. Omit fallback keys when STAC provides both values."
 }
