@@ -138,3 +138,28 @@ ALTER TABLE satellite_research.evaluations
 CREATE INDEX IF NOT EXISTS reference_samples_verified_depth_idx
   ON satellite_research.reference_samples(depth_verified, depth_m)
   WHERE depth_verified = TRUE;
+
+
+-- Private storage for bounded, unlabelled real Sentinel-2 learning samples.
+-- The database is accessed only through DATABASE_URL and public workflow artifacts are disabled.
+CREATE TABLE IF NOT EXISTS satellite_research.learning_samples (
+  sample_id TEXT PRIMARY KEY,
+  split_group TEXT NOT NULL,
+  modality TEXT NOT NULL CHECK (modality IN ('sentinel2')),
+  acquisition_date DATE,
+  source TEXT NOT NULL,
+  label JSONB NOT NULL DEFAULT '{"type":"none"}'::jsonb,
+  sample_metadata JSONB NOT NULL,
+  asset_npz BYTEA NOT NULL,
+  asset_sha256 CHAR(64) NOT NULL CHECK (asset_sha256 ~ '^[0-9a-f]{64}$'),
+  asset_size_bytes BIGINT NOT NULL CHECK (asset_size_bytes > 0 AND asset_size_bytes <= 2097152),
+  manifest_record JSONB NOT NULL,
+  synthetic BOOLEAN NOT NULL DEFAULT FALSE CHECK (synthetic = FALSE),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CHECK (label->>'type' = 'none')
+);
+
+CREATE INDEX IF NOT EXISTS learning_samples_split_group_idx
+  ON satellite_research.learning_samples(split_group);
+CREATE INDEX IF NOT EXISTS learning_samples_acquisition_date_idx
+  ON satellite_research.learning_samples(acquisition_date DESC);
