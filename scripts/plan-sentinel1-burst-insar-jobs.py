@@ -37,8 +37,9 @@ def plan(payload, target_side_m=None, max_jobs=1, looks="5x1"):
         if not isinstance(sec, str) or not BURST_ID_RE.fullmatch(sec):
             rejected.append({"index": index, "reason": "invalid_secondary_burst_id"})
             continue
-        if ref == sec or ref.split("_")[1:4] != sec.split("_")[1:4]:
-            rejected.append({"index": index, "reason": "burst_id_or_swath_mismatch"})
+        ref_match, sec_match = BURST_ID_RE.fullmatch(ref), BURST_ID_RE.fullmatch(sec)
+        if ref == sec or ref_match.group(1).upper() != sec_match.group(1).upper():
+            rejected.append({"index": index, "reason": "identical_burst_or_polarization_mismatch"})
             continue
         if pair.get("full_burst_id") is None or not isinstance(pair.get("full_burst_id"), str):
             rejected.append({"index": index, "reason": "full_burst_id_missing"})
@@ -48,6 +49,16 @@ def plan(payload, target_side_m=None, max_jobs=1, looks="5x1"):
             continue
         if pair.get("flight_direction") not in ("ASCENDING", "DESCENDING"):
             rejected.append({"index": index, "reason": "orbit_direction_missing"})
+            continue
+        try:
+            temporal_days = float(pair.get("temporal_baseline_days"))
+        except (TypeError, ValueError):
+            temporal_days = math.nan
+        if not math.isfinite(temporal_days) or temporal_days <= 0:
+            rejected.append({"index": index, "reason": "temporal_baseline_missing_or_invalid"})
+            continue
+        if pair["polarization"] != ref_match.group(1).upper():
+            rejected.append({"index": index, "reason": "polarization_does_not_match_burst_ids"})
             continue
         valid.append(pair)
     valid.sort(key=lambda x: (float(x.get("temporal_baseline_days", 1e9)), x.get("reference_datetime", ""), x.get("pair_id", "")))
