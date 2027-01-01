@@ -75,3 +75,31 @@ simulator, does not test underground-target observability, and cannot support a
 cavity/metal/depth claim. The validation split is reserved but this baseline does
 not tune hyperparameters, so no model-selection claim is made. Results are
 conditional on this generator and must not be presented as real-world accuracy.
+
+
+## Urban nuisance stressors (v1.2)
+
+Generator v1.1 adds seven time-indexed, pixel-level stress masks alongside the
+surface-class labels:
+
+- vegetation phenology proxy;
+- surface-moisture perturbation proxy;
+- localized construction disturbance;
+- road/traffic-like linear disturbance;
+- building-shadow proxy;
+- scene-wide radiometric drift proxy;
+- deliberate one-pixel inter-acquisition translation (co-registration stress).
+
+The NPZ field `confounder_masks` has shape
+`[time, confounder, height, width]`; the ordered names are recorded in each
+metadata sidecar. The translation invalidates wrapped edge pixels. Scene labels
+remain reference surface labels and are not reinterpreted as subsurface truth.
+
+**Critical limitation:** these are controlled nuisance perturbations for testing
+mask handling, temporal robustness, and false-alarm sensitivity. They are not
+validated optical or SAR forward models. In particular, the shadow and moisture
+effects are abstract, and there is no layover, double-bounce, atmospheric
+radiative-transfer, topographic, point-spread-function, soil-propagation, cavity,
+or metal simulation. A mask indicates where the generator applied a nuisance,
+not where a real satellite would necessarily observe that effect. Do not use
+these outputs to claim detection performance in residential areas or at depth.

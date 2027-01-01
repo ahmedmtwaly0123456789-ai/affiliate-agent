@@ -33,9 +33,13 @@ class SyntheticEarthTests(unittest.TestCase):
                 self.assertEqual(data["valid_mask"].shape, (3, 24, 24))
                 self.assertEqual(data["surface_class"].shape, (24, 24))
                 self.assertEqual(data["surface_class"].dtype, np.uint8)
+                self.assertEqual(data["confounder_masks"].shape, (3, 7, 24, 24))
+                self.assertEqual(data["confounder_masks"].dtype, np.bool_)
             metadata = json.loads((first / rows_a[0]["metadata_path"]).read_text())
             self.assertTrue(metadata["synthetic"])
             self.assertFalse(metadata["subsurface_labels"])
+            self.assertEqual(len(metadata["confounder_names"]), 7)
+            self.assertIn("abstract_stress_masks", metadata["confounder_semantics"])
 
     def test_requires_three_independent_scenes(self):
         with tempfile.TemporaryDirectory() as tmp:
