@@ -47,3 +47,38 @@ and public artifacts.
 
 Database persistence makes the data durable, not scientifically validated. These samples
 remain unlabelled surface reflectance; they cannot be used as cavity/metal/depth ground truth.
+
+
+### Secret configuration example
+
+Create the GitHub repository secret `SATELLITE_AOI_CONFIG_JSON` with a JSON value shaped
+like the following. Replace the placeholder coordinates and bounds inside GitHub Secrets;
+do not commit the completed file.
+
+```json
+{
+  "max_scenes_per_site": 6,
+  "minimum_scenes": 3,
+  "max_cloud_cover_percent": 25,
+  "max_items_per_site": 100,
+  "sites": [
+    {
+      "split_group": "urban-site-01",
+      "bbox": [0.0000, 0.0000, 0.0010, 0.0010],
+      "center_wgs84": { "latitude": 0.0005, "longitude": 0.0005 },
+      "patch_width_pixels": 32,
+      "patch_height_pixels": 32,
+      "target_width_m": 10,
+      "target_height_m": 10,
+      "start_date": "2025-01-01",
+      "end_date": "today"
+    }
+  ]
+}
+```
+
+The numeric values above are placeholders only, not a real study location. The AOI intake
+workflow validates the configuration, performs the bounded read, validates the dataset
+manifest, freezes an immutable release, and then persists its sample bytes and metadata to
+Neon. It does not upload artifacts. No run has been started and no imagery has been fetched
+by adding this workflow.
