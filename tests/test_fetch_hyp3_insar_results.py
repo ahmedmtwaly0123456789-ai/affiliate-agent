@@ -92,6 +92,28 @@ class Hyp3ResultsTests(unittest.TestCase):
         self.assertEqual(pair["secondary_acquisition_timestamps_utc"], ["2020-06-16T02:23:13Z"])
         self.assertNotEqual(pair["reference_acquisition_timestamps_utc"], pair["secondary_acquisition_timestamps_utc"])
 
+    def test_extracts_reference_point_and_orbit_metadata(self):
+        with tempfile.TemporaryDirectory() as temp:
+            metadata = pathlib.Path(temp) / "pair.txt"
+            metadata.write_text(
+                "Reference Granule: S1A_IW_SLC__1SDV_20200116T032559_20200116T032627_030820_038928_F5DC\n"
+                "Secondary Granule: S1B_IW_SLC__1SDV_20200128T032559_20200128T032627_030995_038F51_7D4F\n"
+                "Reference Pass Direction: ASCENDING\n"
+                "Secondary Pass Direction: ASCENDING\n"
+                "Reference Orbit Number: 30741\n"
+                "Secondary Orbit Number: 31091\n"
+                "X coordinate of the reference point in the map projection: 589307.6248\n"
+                "Y coordinate of the reference point in the map projection: 4112453.3223\n"
+                "Latitude of the reference point (WGS84): 37.1542125\n"
+                "Longitude of the reference point (WGS84): 40.00574707\n",
+                encoding="utf-8"
+            )
+            pair = module.parse_pair_metadata([metadata])
+        self.assertAlmostEqual(pair["reference_point"]["x_projected_m"], 589307.6248)
+        self.assertAlmostEqual(pair["reference_point"]["y_projected_m"], 4112453.3223)
+        self.assertEqual(pair["orbit_metadata"]["reference_pass_direction"], "ASCENDING")
+        self.assertEqual(pair["orbit_metadata"]["secondary_orbit_number"], 31091)
+
     def test_requires_download_confirmation_and_token(self):
         with self.assertRaisesRegex(ValueError, "Explicit download"):
             module.fetch("job-1", "token")
