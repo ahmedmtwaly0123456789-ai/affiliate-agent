@@ -351,6 +351,45 @@ def validate_reflectance_quality(cube, valid_mask, cfg):
     }
 
 
+
+def target_footprint_pixel_mask(height, width, corners):
+    """Return native-grid pixel centres geometrically inside the target polygon."""
+    if not isinstance(corners, (list, tuple)) or len(corners) != 4:
+        raise ValueError("target_footprint_polygon_invalid")
+    points = [(float(point[0]), float(point[1])) for point in corners]
+    if not all(math.isfinite(value) for point in points for value in point):
+        raise ValueError("target_footprint_polygon_invalid")
+    rows, cols = np.indices((int(height), int(width)), dtype=np.float64)
+    px, py = cols + 0.5, rows + 0.5
+    inside = np.zeros((int(height), int(width)), dtype=bool)
+    for index in range(len(points)):
+        x1, y1 = points[index]
+        x2, y2 = points[(index + 1) % len(points)]
+        if y1 == y2:
+            continue
+        crossing = ((y1 > py) != (y2 > py)) & (
+            px < (x2 - x1) * (py - y1) / (y2 - y1) + x1
+        )
+        inside ^= crossing
+    return inside
+
+
+def count_valid_pixels_inside_target(valid_mask, corners):
+    """Count valid native-resolution pixel centres inside target for each acquisition."""
+    mask = np.asarray(valid_mask, dtype=bool)
+    if mask.ndim != 3:
+        raise ValueError("target_footprint_valid_mask_shape_invalid")
+    footprint = target_footprint_pixel_mask(mask.shape[1], mask.shape[2], corners)
+    return [int(np.count_nonzero(scene_mask & footprint)) for scene_mask in mask]
+
+
+def enforce_minimum_target_pixels(valid_mask, corners, minimum=9):
+    counts = count_valid_pixels_inside_target(valid_mask, corners)
+    if not counts or any(count < int(minimum) for count in counts):
+        raise ValueError("target_footprint_has_fewer_than_9_valid_native_pixels")
+    return counts
+
+
 def build_target_context_geometry(center_x, center_y, crs, affine, window,
                                   patch_width, patch_height, target_width_m, target_height_m):
     """Describe a metric target footprint inside a larger native-pixel context window.
@@ -495,6 +534,9 @@ def ingest(config_path, session=None):
         reference_transform, reference_window, patch_w, patch_h,
         cfg["target_width_m"], cfg["target_height_m"])
     mask, quality_report = validate_reflectance_quality(cube, mask, cfg)
+    target_valid_pixel_counts = enforce_minimum_target_pixels(
+        mask, target_context_geometry["corner_pixel_coordinates_relative_to_context"], 9
+    )
     for time_index in range(cube.shape[0]):
         cube[time_index, :, ~mask[time_index]] = 0.0
         lineage[time_index]["valid_pixel_count_before_reflectance_gate"] = quality_report["scene_reports"][time_index]["valid_pixel_count_before_reflectance_gate"]
@@ -523,6 +565,8 @@ def ingest(config_path, session=None):
         "source_affine_transform": list(reference_transform),
         "band_order": list(BANDS), "tensor_shape": list(cube.shape),
         "valid_pixel_count_by_date": [int(x.sum()) for x in mask],
+        "target_footprint_valid_native_pixel_count_by_date": target_valid_pixel_counts,
+        "minimum_valid_native_pixels_inside_target_per_acquisition": 9,
         "scenes": lineage,
         "reflectance_quality_control": quality_report,
         "sas_token_expiry_utc": expiry,
@@ -602,6 +646,9 @@ SAFE_VALIDATION_CODES = {
     "no_valid_pixels_after_spectral_and_SCL_masks",
     "reflectance_out_of_range_fraction_exceeds_limit",
     "valid_pixel_fraction_below_minimum",
+    "target_footprint_polygon_invalid",
+    "target_footprint_valid_mask_shape_invalid",
+    "target_footprint_has_fewer_than_9_valid_native_pixels",
     "quality_tensor_and_mask_shapes_incompatible",
     "quality_thresholds_must_be_finite",
     "quality_thresholds_invalid",
