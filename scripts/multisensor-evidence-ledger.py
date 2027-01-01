@@ -81,7 +81,10 @@ def validate_urban_context(value):
     status = value.get("classification_status")
     if status not in {"screening_only", "validation_documented", "unavailable"}:
         raise ValueError("urban_context.classification_status is unsupported.")
-    validation_reference = value.get("validation_reference")\n    if status == "validation_documented" and (not isinstance(validation_reference, str) or not validation_reference.strip()):\n        raise ValueError("urban_context.validation_reference is required when validation is documented.")\n    resolution = _positive_pair(value.get("native_resolution_m"), "urban_context.native_resolution_m")
+    validation_reference = value.get("validation_reference")
+    if status == "validation_documented" and (not isinstance(validation_reference, str) or not validation_reference.strip()):
+        raise ValueError("urban_context.validation_reference is required when validation is documented.")
+    resolution = _positive_pair(value.get("native_resolution_m"), "urban_context.native_resolution_m")
     layers = value.get("layers", {})
     if not isinstance(layers, dict):
         raise ValueError("urban_context.layers must be an object.")
