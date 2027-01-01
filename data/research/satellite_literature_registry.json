@@ -4628,6 +4628,188 @@
         "Phase-based geometry can help characterize above-ground building scattering",
         "Urban building-scattering masks are essential before interpreting unusual SAR responses"
       ]
+    },
+    {
+      "id": "delgado-blasco-2020-greater-cairo-urban-pol-sar-double-bounce",
+      "year": 2020,
+      "title": "Effects on the Double Bounce Detection in Urban Areas Based on SAR Polarimetric Characteristics",
+      "authors": [
+        "José Manuel Delgado Blasco",
+        "Magdalena Fitrzyk",
+        "Jolanda Patruno",
+        "Antonio Miguel Ruiz-Armenteros",
+        "Mattia Marconcini"
+      ],
+      "doi": "10.3390/rs12071187",
+      "platform": "spaceborne satellite",
+      "sensor": "ALOS PALSAR-1 full-polarimetric L-band SAR",
+      "region": "Seven global cities including Greater Cairo, Egypt",
+      "target": "Urban surface scattering mechanisms and built-up area characterization",
+      "evidence_class": "measured",
+      "result": "A multi-city full-polarimetric ALOS PALSAR-1 analysis used four-component Yamaguchi decomposition. For its Greater Cairo urban mask and acquisition, the reported urban-pixel scattering proportions were 98.86% single bounce, 0.15% double bounce, 0.99% volume/random scattering and 0.00% helix scattering. The authors relate Cairo's distinctive pattern to dense buildings, narrow streets and many flat roofs; street orientation also affects apparent scattering.",
+      "limitations": [
+        "This is an urban surface-scattering study, not subsurface detection",
+        "Greater Cairo result is specific to the study's 2006 ALOS PALSAR acquisition, urban mask, resolution and processing; it is not a universal statistic for all Cairo or Assiut neighborhoods",
+        "City-scale observations cannot validate a 100 m² AOI",
+        "Full-polarimetric ALOS PALSAR measurements cannot be directly replicated with Sentinel-1 dual-polarization GRD",
+        "The reported proportions must not be used as thresholds or cavity evidence"
+      ],
+      "integration_tags": [
+        "urban",
+        "egypt",
+        "greater_cairo",
+        "residential",
+        "alos_palsar",
+        "full_polarimetry",
+        "yamaguchi_decomposition",
+        "single_bounce",
+        "double_bounce",
+        "building_density",
+        "street_width",
+        "building_orientation",
+        "surface_confounder"
+      ],
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs12071187",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "operational_satellite_evidence": true,
+      "use_in_system": [
+        "Use as a directly relevant Egyptian urban SAR confounder reference; do not assume double-bounce dominates every urban scene",
+        "Use building density, street width, flat-roof prevalence and street/building orientation as mandatory contextual explanations when interpreting urban SAR anomalies",
+        "Treat the Greater Cairo proportions as study-specific descriptive measurements only, not universal classifier thresholds",
+        "Do not transfer ALOS full-polarimetric city-scale findings to Sentinel-1 GRD or a 10×10 m target"
+      ],
+      "abstract_summary": "The study analyzes full-polarimetric ALOS PALSAR-1 scattering mechanisms in seven cities, including Greater Cairo. It demonstrates that urban scattering is strongly dependent on morphology and viewing geometry; Greater Cairo's study sample was dominated by single-bounce scattering rather than the commonly assumed double-bounce response.",
+      "methodology": [
+        "Applied four-component Yamaguchi polarimetric decomposition to ALOS PALSAR-1 full-polarimetric data",
+        "Used year-matched World Settlement Footprint Evolution masks to isolate urban pixels",
+        "Compared predominant single, double, volume/random and helix scattering across seven cities"
+      ],
+      "key_findings": [
+        "Greater Cairo study pixels were reported as 98.86% single bounce and 0.15% double bounce",
+        "Urban scattering mechanisms differ across cities and are affected by street/building orientation, street width, building density and roof structure",
+        "The theoretical assumption that double bounce always dominates urban areas is not supported across the tested cities"
+      ]
+    },
+    {
+      "id": "olteanu-raimond-2020-urban-landuse-change-validation-vgi",
+      "year": 2020,
+      "title": "Use of Automated Change Detection and VGI Sources for Identifying and Validating Urban Land Use Change",
+      "authors": [
+        "A.-M. Olteanu-Raimond et al."
+      ],
+      "doi": "10.3390/rs12071186",
+      "platform": "spaceborne satellite with volunteered geographic information validation",
+      "sensor": "Sentinel-2 multispectral optical imagery",
+      "region": "Toulouse and other French urban test areas; image co-registration example in Innsbruck, Austria",
+      "target": "Urban construction-site and land-use change detection",
+      "evidence_class": "measured",
+      "result": "The study developed an automated urban construction-site change-detection workflow and evaluated changes using volunteered geographic information from 105 contributors producing 2,778 observations. Reported change identification accuracy was 85% for residential land-use changes, while infrastructure and industrial changes were less accurate. The paper illustrates pseudo-change caused by image misregistration and discusses atmospheric correction and validation before authoritative map updates.",
+      "limitations": [
+        "The 85% result is specific to the study's algorithm, areas, classes and VGI validation design; it is not transferable to buried targets",
+        "The method detects above-ground land-use/construction change, not subsurface cavities or metal",
+        "Co-registration and cloud availability constrain change timing and reliability",
+        "Crowdsourced validation is not equivalent to independent geophysical ground truth"
+      ],
+      "integration_tags": [
+        "urban",
+        "sentinel2",
+        "optical",
+        "change_detection",
+        "construction_sites",
+        "residential",
+        "validation",
+        "vgi",
+        "co_registration",
+        "pseudo_change",
+        "atmospheric_correction",
+        "surface_confounder"
+      ],
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs12071186",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "operational_satellite_evidence": true,
+      "use_in_system": [
+        "Use to justify strict image-to-image co-registration checks and an explicit co-registration-error confounder",
+        "Use construction/demolition as an alternative explanation for optical changes",
+        "Require independent reference validation before accepting urban change labels",
+        "Do not reuse the reported 85% as an expected accuracy for this project's AOI or subsurface task"
+      ],
+      "abstract_summary": "An automated optical change-detection method for urban construction sites was validated using 2,778 VGI observations from 105 contributors. The study reports class-dependent accuracy and demonstrates that image misregistration can create pseudo-change.",
+      "methodology": [
+        "Applied atmospheric correction to Sentinel-2 imagery to produce Level-2A bottom-of-atmosphere reflectance",
+        "Detected urban construction-site changes from multi-temporal optical imagery",
+        "Used mapathon/VGI observations from multiple contributor profiles to validate detected changes"
+      ],
+      "key_findings": [
+        "Reported residential land-use change identification accuracy was 85% in the study setting",
+        "Image misregistration produced pseudo-change in an illustrated Sentinel-2 comparison",
+        "Detected changes require validation before authoritative land-use database updates"
+      ]
+    },
+    {
+      "id": "washaya-2018-sentinel1-urban-coherence-change-confounders",
+      "year": 2018,
+      "title": "Coherence Change-Detection with Sentinel-1 for Natural and Anthropogenic Disaster Monitoring in Urban Areas",
+      "authors": [
+        "Prosper Washaya",
+        "Timo Balz",
+        "Bahaa Mohamadi"
+      ],
+      "doi": "10.3390/rs10071026",
+      "platform": "spaceborne satellite",
+      "sensor": "Sentinel-1 C-band SAR coherence time series",
+      "region": "Six urban disaster case studies in Syria, Puerto Rico, California and Iran",
+      "target": "Urban surface change associated with natural and anthropogenic disasters",
+      "evidence_class": "measured",
+      "result": "The study generated Sentinel-1 coherence maps over six urban disaster case studies and analyzed coherence variation by street block and land-use class. It reports that vegetation and water can produce false positives in coherence change analysis, and that seasonal agricultural activity can explain apparent change outside built-up areas.",
+      "limitations": [
+        "The study concerns disaster-related surface change, not unknown cavities or their depth",
+        "Coherence change is sensitive to temporal decorrelation and land-cover dynamics",
+        "The results are based on street-block and disaster-scale analysis, not a 100 m² target",
+        "A coherence drop alone cannot identify the physical cause of change"
+      ],
+      "integration_tags": [
+        "urban",
+        "sentinel1",
+        "sar",
+        "insar",
+        "coherence",
+        "temporal_decorrelation",
+        "vegetation",
+        "water",
+        "seasonality",
+        "agriculture",
+        "disaster_monitoring",
+        "false_positive",
+        "surface_confounder"
+      ],
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs10071026",
+      "retrieved_full_text_into_repo": false,
+      "training_use": "retrieval_only_no_direct_supervised_labels",
+      "citation_required": true,
+      "operational_satellite_evidence": true,
+      "use_in_system": [
+        "Use to justify explicit vegetation, water/moisture and seasonal-change confounders in Sentinel-1 time-series interpretation",
+        "Do not interpret coherence loss as a buried target or deformation without independent evidence",
+        "Use land-use-stratified temporal variability as a diagnostic context, not a universal threshold"
+      ],
+      "abstract_summary": "Sentinel-1 coherence change detection was evaluated across six urban disaster case studies. The study demonstrates class-dependent coherence behavior and identifies vegetation, water and seasonal land-use changes as important false-positive explanations.",
+      "methodology": [
+        "Generated Sentinel-1 coherence maps from multi-temporal SAR image pairs",
+        "Calculated coherence variation and standard deviation at street-block level",
+        "Compared built-up, vegetation and bare-soil land-use responses across disaster events"
+      ],
+      "key_findings": [
+        "Vegetation and water have different coherence behavior from built-up areas",
+        "Seasonal agricultural activity can mimic change in coherence time series",
+        "A time-series context helps distinguish event-related changes from general temporal variability"
+      ]
     }
   ],
   "knowledge_policy": {

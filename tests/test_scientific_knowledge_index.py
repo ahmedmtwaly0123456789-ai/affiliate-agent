@@ -23,6 +23,20 @@ class ScientificKnowledgeIndexTests(unittest.TestCase):
             self.assertTrue(any(row["document_id"] == "mansour-2024-farafra" for row in rows))
             self.assertTrue(any(row["document_id"] == "zhu-2023-kufra-ml" and row["section"] == "limitations" for row in rows))
 
+    def test_urban_confuser_references_are_included_with_retrieval_only_policy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "chunks.jsonl"
+            result = MODULE.build(output_path=output)
+            rows = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+            docs = {row["document_id"] for row in rows}
+            self.assertIn("delgado-blasco-2020-greater-cairo-urban-pol-sar-double-bounce", docs)
+            self.assertIn("olteanu-raimond-2020-urban-landuse-change-validation-vgi", docs)
+            self.assertIn("washaya-2018-sentinel1-urban-coherence-change-confounders", docs)
+            cairo = next(row for row in rows if row["document_id"] == "delgado-blasco-2020-greater-cairo-urban-pol-sar-double-bounce")
+            self.assertEqual(cairo["training_use"], "retrieval_only_no_direct_supervised_labels")
+            self.assertTrue(cairo["citation_required"])
+            self.assertIn("Greater Cairo", cairo["text"])
+
     def test_non_satellite_studies_remain_context_not_ground_truth(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "chunks.jsonl"
