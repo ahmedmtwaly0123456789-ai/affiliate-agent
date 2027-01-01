@@ -29,7 +29,7 @@ class PatchDataset(Dataset):
 
     def __getitem__(self, index):
         row = self.rows[index]
-        with np.load(row["asset_path"], allow_pickle=False) as data:
+        asset_path = row.get("_asset_path_resolved", row["asset_path"])\n        with np.load(asset_path, allow_pickle=False) as data:
             x = np.asarray(data["x"], dtype=np.float32)
             mask = np.asarray(data["valid_mask"], dtype=bool) if "valid_mask" in data else np.ones((x.shape[0], x.shape[2], x.shape[3]), dtype=bool)
         if x.ndim != 4 or mask.shape != (x.shape[0], x.shape[2], x.shape[3]):
@@ -57,7 +57,7 @@ class SmallEncoder(nn.Module):
 
 def load_rows(path, split):
     rows = [json.loads(x) for x in Path(path).read_text(encoding="utf-8").splitlines() if x.strip()]
-    return [r for r in rows if r.get("split") == split]
+    return [dict(r, _asset_path_resolved=str((Path(path).resolve().parent / r["asset_path"]).resolve()))\n            for r in rows if r.get("split") == split]
 
 
 def run(args):
