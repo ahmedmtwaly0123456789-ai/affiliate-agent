@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import re
 import tempfile
@@ -39,15 +40,39 @@ def parse_config(raw):
     groups = []
     total_patches = 0
     for site in sites:
-        group = site.get("split_group") if isinstance(site, dict) else None
+        if not isinstance(site, dict):
+            raise ValueError("every_site_must_be_an_object")
+        group = site.get("split_group")
         if not isinstance(group, str) or not GROUP_ID.fullmatch(group):
             raise ValueError("every_site_requires_safe_split_group_id")
         groups.append(group)
+
+        bbox = site.get("bbox")
+        if not isinstance(bbox, list) or len(bbox) != 4:
+            raise ValueError("bbox_must_be_west_south_east_north")
+        try:
+            west, south, east, north = (float(value) for value in bbox)
+        except (TypeError, ValueError):
+            raise ValueError("bbox_coordinates_must_be_numeric")
+        if not all(math.isfinite(value) for value in (west, south, east, north)):
+            raise ValueError("bbox_coordinates_must_be_finite")
+        if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
+            raise ValueError("bbox_must_be_ordered_and_within_wgs84_bounds")
+
+        try:
+            patch_width = int(site.get("patch_width_pixels", 32))
+            patch_height = int(site.get("patch_height_pixels", 32))
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("patch_dimensions_must_be_integers")
+        if not 2 <= patch_width <= 256 or not 2 <= patch_height <= 256:
+            raise ValueError("patch_dimensions_must_be_2_to_256_pixels")
+
         centers = site.get("patch_centers")
         if centers is None:
             centers = [site.get("center_wgs84")]
         if not isinstance(centers, list) or not 1 <= len(centers) <= 8:
             raise ValueError("each_site_requires_1_to_8_patch_centers")
+        seen_centers = set()
         for center in centers:
             if not isinstance(center, dict):
                 raise ValueError("patch_center_must_be_object")
@@ -55,8 +80,14 @@ def parse_config(raw):
                 lat, lon = float(center["latitude"]), float(center["longitude"])
             except (KeyError, TypeError, ValueError):
                 raise ValueError("patch_center_requires_latitude_and_longitude")
-            if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            if not math.isfinite(lat) or not math.isfinite(lon) or not (-90 <= lat <= 90 and -180 <= lon <= 180):
                 raise ValueError("patch_center_outside_wgs84_bounds")
+            if not (south <= lat <= north and west <= lon <= east):
+                raise ValueError("patch_center_outside_site_bbox")
+            coordinate_key = (lat, lon)
+            if coordinate_key in seen_centers:
+                raise ValueError("duplicate_patch_centers_within_site")
+            seen_centers.add(coordinate_key)
         total_patches += len(centers)
     if len(groups) != len(set(groups)):
         raise ValueError("split_group_ids_must_be_unique_across_independent_aois")
