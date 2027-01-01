@@ -48,6 +48,6 @@ The report records footprint intersection and a conservative target-scale screen
 
 ## Urban context metadata extension
 
-Evidence records may carry an optional `urban_context` object. When supplied it must include a source identifier, classification status and native spatial resolution. It may preserve target/context fractions and valid-observation coverage for building, road, impervious surface, vegetation, water and construction-change masks, plus explicit confounder flags (for example building scattering, layover, shadow, road traffic or construction change).
+Evidence records may carry an optional `urban_context` object. When supplied it must include a source identifier, classification status and native spatial resolution. A status of `validation_documented` additionally requires a validation reference. It may preserve target/context fractions and valid-observation coverage for building, road, impervious surface, vegetation, water and construction-change masks, plus explicit confounder flags (for example building scattering, layover, shadow, road traffic or construction change).
 
 Fractions and coverage values are constrained to [0,1]. Missing observations remain null rather than being interpreted as zero. The ledger preserves this information as descriptive context and counts how many evidence records contain it; it does not add the values to a score, infer subsurface utilities, or change detection probability. A screening-only urban class remains screening-only regardless of how many sensor records repeat it.
