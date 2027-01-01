@@ -114,3 +114,41 @@ overlapping slices: they are not causal effects, independent samples, or
 estimates of real-world confounder impact. Pixel counts accompany every score;
 empty slices are reported as null rather than zero. The global test metrics
 remain the primary summary.
+
+
+## Paired nuisance sensitivity and ablation experiments (v1.2)
+
+The generator can now produce paired variants of each base scene under nine
+scenarios: `baseline`, one `*_only` scenario for each of the seven nuisance
+factors, and `combined`. Each variant uses the same base surface labels and
+seed. Independent deterministic random streams keep factor-specific perturbations
+reproducible when scenarios are toggled. All variants of one base scene share
+the same `split_group` and split; the evaluator rejects any group spanning
+train, validation, and test.
+
+Run the complete paired experiment:
+
+```bash
+python scripts/generate-synthetic-earth.py \
+  --output /tmp/synthetic-earth-ablation \
+  --seed 20270101 --scenes 12 --scenarios baseline vegetation_phenology_only surface_moisture_only construction_disturbance_only road_traffic_only building_shadow_proxy_only radiometric_drift_only coregistration_shift_only combined
+python scripts/evaluate-synthetic-surface.py \
+  --manifest /tmp/synthetic-earth-ablation/synthetic-manifest.jsonl \
+  --output /tmp/synthetic-earth-ablation/ablation-report.json
+```
+
+The evaluator reports descriptive accuracy/error by scenario using one shared
+nearest-class-mean model fitted only on training base-scene groups. The validation
+groups remain unused. Scenario variants are intentionally kept together across
+splits to prevent paired-scene leakage. The scenario comparison is conditional
+on this generator and model; it is not a causal estimate, a calibrated sensitivity
+curve, or a real-world error rate. Pixel slices remain potentially overlapping.
+
+To run a smaller scenario subset, pass `--scenarios baseline vegetation_phenology_only combined`.
+The `--scenes` value counts base scenes, not generated variants.
+
+**Interpretation boundary:** the factors remain abstract, unitless perturbations.
+This experiment tests software behavior and sensitivity within the synthetic
+generator only. It does not validate Sentinel-1/Sentinel-2 physics, urban
+backscatter, layover, double bounce, atmospheric effects, subsurface propagation,
+cavity or metal observability, or depth.
