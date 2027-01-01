@@ -81,17 +81,17 @@ def classify_product_raster(path):
 def parse_pair_metadata(text_files):
     reference_raw = []
     secondary_raw = []
-    timestamp_pattern = re.compile(r"(?<!\\d)(\\d{8})T(\\d{6})(?!\\d)")
+    timestamp_pattern = re.compile(r"(?<!\d)(\d{8})T(\d{6})(?!\d)")
     for path in text_files:
         try:
             content = Path(path).read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
         for line in content.splitlines():
-            match = re.match(r"\\s*Reference Granule\\s*[:=]\\s*(.*?)\\s*$", line, re.IGNORECASE)
+            match = re.match(r"\s*Reference Granule\s*[:=]\s*(.*?)\s*$", line, re.IGNORECASE)
             if match and match.group(1):
                 reference_raw.append(match.group(1))
-            match = re.match(r"\\s*Secondary Granule\\s*[:=]\\s*(.*?)\\s*$", line, re.IGNORECASE)
+            match = re.match(r"\s*Secondary Granule\s*[:=]\s*(.*?)\s*$", line, re.IGNORECASE)
             if match and match.group(1):
                 secondary_raw.append(match.group(1))
     def extract(raw_values):
