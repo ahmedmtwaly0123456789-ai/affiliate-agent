@@ -73,7 +73,8 @@ class SyntheticSurfaceBenchmarkTests(unittest.TestCase):
             arrays["confounder_masks"][invalid_time, 0, y, x] = True
             np.savez_compressed(asset, **arrays)
             _, _, masks = benchmark._load_scene(row, root)
-            flat_index = int(np.flatnonzero(valid.any(axis=0).ravel() == True)[np.flatnonzero(valid.any(axis=0).ravel() == True).tolist().index(y * valid.shape[2] + x)])
+            usable_flat_indices = np.flatnonzero(valid.any(axis=0).ravel())
+            flat_index = int(np.flatnonzero(usable_flat_indices == y * valid.shape[2] + x)[0])
             self.assertFalse(masks[flat_index, 0])
 
     def test_empty_scenario_selection_is_rejected(self):
