@@ -89,7 +89,8 @@ def evaluate(manifest_path, output_path=None):
         elif row["split"] == "test":
             test_features.append(features)
             test_labels.append(labels)
-            test_confounders.append(confounders)\n            test_scenarios.extend([row.get("scenario", "legacy_combined")] * len(labels))
+            test_confounders.append(confounders)
+            test_scenarios.extend([row.get("scenario", "legacy_combined")] * len(labels))
     if not train_features or not test_features:
         raise ValueError("train_and_test_samples_required")
     x_train, y_train = np.concatenate(train_features), np.concatenate(train_labels)
@@ -159,7 +160,8 @@ def evaluate(manifest_path, output_path=None):
         "synthetic_only": True,
         "model": "nearest_training_class_mean_euclidean",
         "split_unit": "independent_base_scene_group_all_scenario_variants_kept_together",
-        "scene_counts": scene_counts,\n        "base_scene_counts": {name: len({row.get("split_group") for row in rows if row["split"] == name}) for name in ("train", "validation", "test")},\n        "scenario_metrics": scenario_metrics,
+        "scene_counts": scene_counts,
+        "base_scene_counts": {name: len({row.get("split_group") for row in rows if row["split"] == name}) for name in ("train", "validation", "test")},\n        "scenario_metrics": scenario_metrics,
         "train_pixel_count": int(len(y_train)),
         "test_pixel_count": int(len(y_test)),
         "accuracy": float((predictions == y_test).mean()),
