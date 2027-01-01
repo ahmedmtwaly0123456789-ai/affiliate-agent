@@ -74,6 +74,13 @@ class SurfaceAnomalyReviewTests(unittest.TestCase):
         self.assertEqual(result["results"][0]["status"], MODULE.BLOCKED)
         self.assertIn("unknown_evidence_id:missing", result["results"][0]["blocking_reasons"])
 
+    def test_incomplete_confounder_factor_set_blocks_candidate(self):
+        evidence, temporal, candidates = fixture()
+        del evidence["evidence"][0]["surface_confounders"]["factors"]["layover"]
+        result = MODULE.review_candidates(evidence, temporal, candidates)
+        self.assertEqual(result["results"][0]["status"], MODULE.BLOCKED)
+        self.assertIn("surface_confounder_factor_set_incomplete_or_invalid:primary", result["results"][0]["blocking_reasons"])
+
     def test_duplicate_candidate_ids_rejected(self):
         evidence, temporal, candidates = fixture()
         candidates.append(dict(candidates[0]))
