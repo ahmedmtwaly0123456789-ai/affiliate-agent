@@ -108,10 +108,36 @@ async function main() {
     type: "urban_sar_surface_quality", value: urbanSarQuality, methodVersion: "urban-sar-quality-masks-v1"
   });
 
+  const timeSeriesManifest = readJson("sentinel2-timeseries/manifest.json");
+  const timeSeriesSummary = readJson("sentinel2-timeseries/historical-urban-timeseries.json");
+  let timeSeriesAssets = 0;
+  for (const scene of timeSeriesManifest.scenes || []) {
+    const sceneAssetId = await upsertSource(sql, {
+      areaId, sensor: "Sentinel-2 MSI L2A", collectionId: "sentinel-2-l2a",
+      itemId: scene.catalog_item_id, bands: ["B02", "B03", "B04", "B08", "B11", "SCL"],
+      metadata: {
+        catalog_item_id: scene.catalog_item_id, acquisition_datetime_utc: scene.datetime,
+        mgrs_tile: scene.mgrs_tile, scene_cloud_cover_percent: scene.cloud_cover_percent,
+        local_raster: scene.raster, source_manifest: "sentinel2-timeseries/manifest.json"
+      }, resolutionM: null, footprint
+    });
+    await upsertObservation(sql, {
+      areaId, assetId: sceneAssetId, key: `${areaHash}:s2-urban-date:${scene.date}:${scene.catalog_item_id}`,
+      type: "urban_surface_context_multitemporal", value: scene.summary,
+      methodVersion: "sentinel2-multitemporal-urban-change-v1"
+    });
+    timeSeriesAssets += 1;
+  }
+  await upsertObservation(sql, {
+    areaId, assetId: opticalAssetId, key: `${areaHash}:s2-urban-change:${startDate}:${endDate}`,
+    type: "urban_surface_change_timeseries", value: timeSeriesSummary,
+    methodVersion: "sentinel2-multitemporal-urban-change-v1"
+  });
+
   console.log(JSON.stringify({
     ok: true, area_id: areaId, area_key: areaName,
-    source_assets_upserted: 2, observations_upserted: 4,
-    stored: ["optical_surface_indices", "sar_backscatter_context", "urban_surface_context_classes", "urban_sar_surface_quality"],
+    source_assets_upserted: 2 + timeSeriesAssets, observations_upserted: 5 + timeSeriesAssets,
+    stored: ["optical_surface_indices", "sar_backscatter_context", "urban_surface_context_classes", "urban_sar_surface_quality", "urban_surface_context_multitemporal", "urban_surface_change_timeseries"],
     note: "Surface observations and quality metadata only; no cavity confirmation or depth estimate."
   }));
 }
