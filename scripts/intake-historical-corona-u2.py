@@ -79,7 +79,10 @@ def inspect_geotiff_metadata(path, target_geom):
                 return {"status": "blocked", "reason": "degenerate_affine_transform",
                         "scientific_eligibility": "blocked"}
             gcps, _ = ds.gcps
-            if tr == rasterio.Affine.identity() and not gcps and not ds.rpcs:
+            # RPC/GCP metadata cannot be used by this affine-only pixel-grid
+            # calculation. Never treat Rasterio's identity fallback as a real
+            # geotransform, even when alternative georeferencing metadata exists.
+            if tr == rasterio.Affine.identity():
                 return {"status": "blocked", "reason": "missing_affine_georeferencing",
                         "scientific_eligibility": "blocked"}
             if ds.width <= 0 or ds.height <= 0 or ds.count < 1:
