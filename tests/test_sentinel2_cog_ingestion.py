@@ -16,7 +16,19 @@ class Sentinel2CogIngestionTests(unittest.TestCase):
 
     def test_rejects_untrusted_asset_host(self):
         with self.assertRaisesRegex(ValueError, "unsigned_sentinel2_blob_url"):
-            ingest.signed_href("https://example.test/band.tif", "sv=token")
+            ingest.signed_href("https://example.test/sentinel2-l2/B02.tif", "sv=token")
+
+    def test_rejects_raw_and_percent_encoded_path_traversal(self):
+        base = "https://sentinel2l2a01.blob.core.windows.net"
+        for path in (
+            "/sentinel2-l2/../other-container/B02.tif",
+            "/sentinel2-l2/%2e%2e/other-container/B02.tif",
+            "/sentinel2-l2/%252e%252e/other-container/B02.tif",
+            "/sentinel2-l2/%2e%2e%2fother-container/B02.tif",
+        ):
+            with self.subTest(path=path):
+                with self.assertRaisesRegex(ValueError, "unsigned_sentinel2_blob_url"):
+                    ingest.signed_href(base + path, "sv=token")
 
     def test_rejects_non_https_asset_url(self):
         with self.assertRaisesRegex(ValueError, "unsigned_sentinel2_blob_url"):
