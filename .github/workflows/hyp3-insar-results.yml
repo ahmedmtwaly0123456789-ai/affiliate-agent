@@ -12,14 +12,6 @@ on:
         required: true
         default: "10"
         type: string
-      target_bbox:
-        description: "Optional target bbox west,south,east,north in WGS84"
-        required: false
-        type: string
-      context_bbox:
-        description: "Optional surrounding context bbox west,south,east,north in WGS84"
-        required: false
-        type: string
       confirm_download:
         description: "Download the completed HyP3 product (default OFF)"
         required: true
@@ -63,8 +55,8 @@ jobs:
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
           JOB_ID: ${{ inputs.job_id }}
           TARGET_SIDE_M: ${{ inputs.target_side_m }}
-          TARGET_BBOX: ${{ inputs.target_bbox }}
-          CONTEXT_BBOX: ${{ inputs.context_bbox }}
+          TARGET_BBOX: ${{ secrets.SATELLITE_AOI_TARGET_BBOX }}
+          CONTEXT_BBOX: ${{ secrets.SATELLITE_AOI_CONTEXT_BBOX }}
         run: |
           if [ -z "$EARTHDATA_TOKEN" ]; then
             echo "EARTHDATA_TOKEN repository secret is required. No download was performed."
@@ -75,13 +67,3 @@ jobs:
           if [ -n "$CONTEXT_BBOX" ]; then ARGS+=(--context-bbox "$CONTEXT_BBOX"); fi
           python scripts/fetch-hyp3-insar-results.py "${ARGS[@]}"
 
-      - name: Upload HyP3 job report and product files
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: hyp3-insar-results
-          retention-days: 30
-          if-no-files-found: warn
-          path: |
-            hyp3-insar-results.json
-            hyp3-results/
