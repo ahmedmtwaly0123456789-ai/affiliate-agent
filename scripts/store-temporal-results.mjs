@@ -27,7 +27,7 @@ for(const period of report.period_results){
  const assetIds={};
  for(const src of srcs){
   const rows=await sql.query(
-   "INSERT INTO satellite_research.source_assets (provider,collection_id,item_id,sensor,bands,resolution_m,footprint_geojson,asset_metadata,license) VALUES ('Copernicus Sentinel Hub Process API',$1,$2,$3,$4::jsonb,10,$5::jsonb,$6::jsonb,'review_required') ON CONFLICT(provider,collection_id,item_id) DO UPDATE SET asset_metadata=EXCLUDED.asset_metadata RETURNING asset_id",
+   "INSERT INTO satellite_research.source_assets (provider,collection_id,item_id,sensor,bands,resolution_m,footprint_geojson,asset_metadata,license) VALUES ('Copernicus Sentinel Hub Process API',$1,$2,$3,$4::jsonb,NULL,$5::jsonb,$6::jsonb,'review_required') ON CONFLICT(provider,collection_id,item_id) DO UPDATE SET asset_metadata=EXCLUDED.asset_metadata RETURNING asset_id",
    [src.collection,id+"-"+src.suffix,src.sensor,JSON.stringify(src.bands),JSON.stringify(footprint),JSON.stringify(src.metadata)]
   );
   assetIds[src.suffix]=rows[0].asset_id;assetCount++;
