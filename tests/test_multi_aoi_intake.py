@@ -80,6 +80,20 @@ class MultiAoiIntakeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "patch_dimensions_must_be_2_to_256"):
             orchestrator.parse_config(json.dumps(cfg))
 
+    def test_validate_only_returns_safe_summary_without_coordinates(self):
+        cfg = self.config()
+        result = orchestrator.validate_config_only(json.dumps(cfg))
+        self.assertEqual(result["status"], "configuration_valid")
+        self.assertEqual(result["site_count"], 1)
+        self.assertEqual(result["requested_patch_count"], 1)
+        self.assertFalse(result["coordinates_written_to_log"])
+        self.assertNotIn("bbox", json.dumps(result))
+        self.assertNotIn("center_wgs84", json.dumps(result))
+
+    def test_validate_only_rejects_invalid_json(self):
+        with self.assertRaises(json.JSONDecodeError):
+            orchestrator.validate_config_only('{"sites": [}')
+
     def test_today_is_resolved_to_utc_calendar_date(self):
         self.assertRegex(orchestrator.effective_date("today"), r"^\d{4}-\d{2}-\d{2}$")
 
