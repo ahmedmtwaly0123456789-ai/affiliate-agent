@@ -116,7 +116,7 @@ empty slices are reported as null rather than zero. The global test metrics
 remain the primary summary.
 
 
-## Paired nuisance sensitivity and ablation experiments (v1.2)
+## Paired nuisance sensitivity and ablation experiments (v1.4)
 
 The generator can now produce paired variants of each base scene under nine
 scenarios: `baseline`, one `*_only` scenario for each of the seven nuisance
