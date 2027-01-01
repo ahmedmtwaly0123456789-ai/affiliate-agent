@@ -83,6 +83,15 @@ class MultiAoiIntakeTests(unittest.TestCase):
     def test_today_is_resolved_to_utc_calendar_date(self):
         self.assertRegex(orchestrator.effective_date("today"), r"^\d{4}-\d{2}-\d{2}$")
 
+    def test_target_dimensions_are_validated(self):
+        cfg = self.config()
+        cfg["sites"][0]["target_width_m"] = 10
+        cfg["sites"][0]["target_height_m"] = 12
+        orchestrator.parse_config(json.dumps(cfg))
+        cfg["sites"][0]["target_width_m"] = 0
+        with self.assertRaisesRegex(ValueError, "target_width_m_must_be_between_1_and_1000"):
+            orchestrator.parse_config(json.dumps(cfg))
+
     def test_calibration_fallbacks_are_optional(self):
         cfg = self.config()
         parsed, *_ = orchestrator.parse_config(json.dumps(cfg))
