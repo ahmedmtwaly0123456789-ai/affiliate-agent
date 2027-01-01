@@ -87,6 +87,34 @@ class HistoricalIntakeTests(unittest.TestCase):
         self.assertNotIn("private response text", json.dumps(report))
         self.assertEqual(report["sources"]["Brown_U2"]["status"], "completed")
 
+    def test_corona_catalog_falls_back_when_gwc_returns_html(self):
+        class Response:
+            def __init__(self, content):
+                self.content = content
+            def raise_for_status(self):
+                return None
+
+        xml = (b'<WMT_MS_Capabilities><Capability><Layer>'
+               b'<Layer><Name>corona:fixture</Name>'
+               b'<LatLonBoundingBox minx="30" miny="26" maxx="32" maxy="28"/>'
+               b'</Layer></Layer></Capability></WMT_MS_Capabilities>')
+
+        class Session:
+            def __init__(self):
+                self.calls = []
+            def get(self, url, **kwargs):
+                self.calls.append((url, kwargs))
+                if len(self.calls) == 1:
+                    return Response(b'<html>temporary proxy response</html>')
+                return Response(xml)
+
+        session = Session()
+        layers = module.corona_catalog(session)
+        self.assertEqual(layers, [("fixture", (30.0, 26.0, 32.0, 28.0))])
+        self.assertEqual(len(session.calls), 2)
+        self.assertEqual(session.calls[1][0], module.WMS)
+        self.assertEqual(session.calls[1][1]["params"]["request"], "GetCapabilities")
+
 
 if __name__ == "__main__":
     unittest.main()
