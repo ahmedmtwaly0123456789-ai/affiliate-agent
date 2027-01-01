@@ -99,3 +99,13 @@ The research objective of a satellite-only detection of a target at or below 100
 ## Next action
 
 The immediate blocker is the private JSON secret, not Sentinel-2 science or the database schema. After the secret is corrected, repeat the intake and verify every downstream gate from run logs, manifests, immutable release metadata and database records before declaring Stage 3 complete.
+
+
+## Historical CORONA and U-2 intake implementation (2027-01-01)
+
+- Added a manual private workflow and source adapter in PR branch `feat/automated-corona-u2-historical-intake`.
+- CORONA discovery reads CAST WMS GetCapabilities, uses layer bounds only for candidate selection, then requires non-zero GetFeatureInfo pixels at the private target centre. A WCS GeoTIFF download is attempted only after that pixel check and retained only after TIFF signature validation.
+- Brown U-2 discovery uses the published geolocated image-footprint GeoJSON and Brown Digital Repository item API. Flight paths and archaeological site points are not accepted as coverage evidence.
+- The workflow uses the existing `SATELLITE_AOI_CONFIG_JSON` secret; no new API keys are required. Coordinates are not written to logs or report JSON. Reports and verified TIFFs are short-retention Actions artifacts. No Neon writes occur.
+- Historical imagery is isolated from modern sensor datasets and current training releases. Successful download does not establish orthorectification, positional accuracy, calibration, or target pixel eligibility.
+- Implementation status remains `partially_verified` until the workflow is run and source-specific assets, checksums, dates, licensing, georeferencing and quality are reviewed. No claim of AOI coverage or successful download is made by code presence alone.
