@@ -79,8 +79,10 @@ def corona_pixel_at_point(session,name,lon,lat):
     features=get(session,WMS,params=p).json().get("features",[])
     return any((f.get("properties") or {}).get("GRAY_INDEX",0) not in (0,None) for f in features)
 
-def run_corona(session,targets,outdir):
-    layers=corona_catalog(session); candidates=[]; downloaded=[]
+def run_corona(session,targets,outdir,state=None):
+    state = state if state is not None else {"confirmed": [], "downloads": []}
+    candidates = state["confirmed"]; downloaded = state["downloads"]
+    layers=corona_catalog(session);
     for t in targets:
         lon,lat=t["geom"].centroid.x,t["geom"].centroid.y
         for name,b in layers:
@@ -103,12 +105,21 @@ def run_corona(session,targets,outdir):
     return {"catalogue_layer_count":len(layers),"bbox_candidates":sum(1 for t in targets for _,b in layers if box(*b).intersects(t["geom"])),
             "pixel_confirmed_count":len(candidates),"confirmed":candidates,"downloads":downloaded}
 
-def run_u2(session,targets,outdir):
-    fc=get(session,U2_INDEX).json(); confirmed=[]; downloaded=[]; overlaps=0
+def run_u2(session,targets,outdir,state=None):
+    state = state if state is not None else {"confirmed": [], "downloads": [], "footprint_intersection_count": 0}
+    confirmed = state["confirmed"]; downloaded = state["downloads"]
+    fc=get(session,U2_INDEX).json(); overlaps=0
     for f in fc.get("features",[]):
-        if not f.get("geometry"): continue
-        footprint=shape(f["geometry"])
-        if not any(footprint.intersects(t["geom"]) for t in targets): continue
+        if not f.get("geometry"):
+            continue
+        try:
+            footprint = shape(f["geometry"])
+            if footprint.is_empty or not footprint.is_valid:
+                continue
+        except (TypeError, ValueError, KeyError):
+            continue
+        if not any(footprint.intersects(t["geom"]) for t in targets):
+            continue
         overlaps+=1; p=f.get("properties") or {}; pid=p.get("pid")
         rec={"frame_id":p.get("Frame"),"canister":p.get("Canister"),"pid":pid,
              "historical_period":"1959","coverage_status":"published_geolocated_footprint_intersects_target",
@@ -128,11 +139,14 @@ def run_u2(session,targets,outdir):
             except requests.RequestException: rec["download_status"]="download_failed"
         else: rec["download_status"]="no_public_highres_datastream"
         rec["public_item_metadata_resolved"]=bool(item.get("pid")); confirmed.append(rec)
+    state["footprint_intersection_count"] = overlaps
     return {"published_geolocated_frame_count":len(fc.get("features",[])),"footprint_intersection_count":overlaps,
             "confirmed":confirmed,"downloads":downloaded}
 
 def safe_failure_code(source, exc):
     """Return a non-sensitive diagnostic code; never include URLs, coordinates or response bodies."""
+    if isinstance(exc, (requests.exceptions.JSONDecodeError, json.JSONDecodeError, UnicodeDecodeError)):
+        return source.lower()+"_json_parse_error"
     if isinstance(exc, requests.Timeout):
         return source.lower()+"_network_timeout"
     if isinstance(exc, requests.HTTPError):
@@ -141,8 +155,6 @@ def safe_failure_code(source, exc):
         return source.lower()+"_network_error"
     if isinstance(exc, ET.ParseError):
         return source.lower()+"_xml_parse_error"
-    if isinstance(exc, (json.JSONDecodeError, UnicodeDecodeError)):
-        return source.lower()+"_json_parse_error"
     if isinstance(exc, (KeyError, TypeError, AttributeError)):
         return source.lower()+"_response_schema_error"
     if isinstance(exc, ValueError):
@@ -157,20 +169,24 @@ def main():
         targets = targets_from_secret(os.environ.get("SATELLITE_AOI_CONFIG_JSON", ""))
         s = requests.Session()
         s.headers.update({"User-Agent": "Satellite-Research-Historical-Intake/1.0"})
+        corona_state = {"confirmed": [], "downloads": []}
         stage = "corona_cast"
         try:
-            corona = run_corona(s, targets, out)
+            corona = run_corona(s, targets, out, state=corona_state)
             corona["status"] = "completed"
         except Exception as exc:
             corona = {"status": "failed", "error_code": safe_failure_code("corona_cast", exc),
-                      "confirmed": [], "downloads": [], "pixel_confirmed_count": 0}
+                      "confirmed": corona_state["confirmed"], "downloads": corona_state["downloads"],
+                      "pixel_confirmed_count": len(corona_state["confirmed"])}
+        u2_state = {"confirmed": [], "downloads": [], "footprint_intersection_count": 0}
         stage = "brown_u2"
         try:
-            u2 = run_u2(s, targets, out)
+            u2 = run_u2(s, targets, out, state=u2_state)
             u2["status"] = "completed"
         except Exception as exc:
             u2 = {"status": "failed", "error_code": safe_failure_code("brown_u2", exc),
-                  "confirmed": [], "downloads": [], "footprint_intersection_count": 0}
+                  "confirmed": u2_state["confirmed"], "downloads": u2_state["downloads"],
+                  "footprint_intersection_count": u2_state["footprint_intersection_count"]}
         out.mkdir(parents=True, exist_ok=True)
         downloaded_count = len(corona.get("downloads", [])) + len(u2.get("downloads", []))
         sources_ok = corona["status"] == "completed" and u2["status"] == "completed"
