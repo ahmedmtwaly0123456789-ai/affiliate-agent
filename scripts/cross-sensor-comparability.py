@@ -50,6 +50,16 @@ def assess_pair(left,right,temporal_window_hours,minimum_elements_per_axis=3.0):
         label,detail=missing[0]
         out.update(status="insufficient_evidence",reason=label+":"+str(detail))
         return out
+    left_family,right_family=left.get("sensor_family"),right.get("sensor_family")
+    if left_family and right_family and left_family==right_family:
+        out.update(status="not_comparable",reason="observations_share_sensor_family_not_independent_cross_sensor_evidence")
+        out["gates"]["sensor_family_independence"]={"status":"fail","sensor_family":left_family}
+        return out
+    left_group,right_group=left.get("dependency_group"),right.get("dependency_group")
+    if left_group and right_group and left_group==right_group:
+        out.update(status="not_comparable",reason="observations_share_dependency_group")
+        out["gates"]["acquisition_dependency"]={"status":"fail","dependency_group":left_group}
+        return out
     try: delta=abs((parse_time(left.get("acquired_at"))-parse_time(right.get("acquired_at"))).total_seconds())/3600
     except (ValueError,TypeError) as e: out.update(status="not_comparable",reason="invalid_acquisition_time:"+str(e)); return out
     out["gates"]["temporal_alignment"]={"status":"pass" if delta<=temporal_window_hours else "fail","absolute_difference_hours":delta,"declared_window_hours":float(temporal_window_hours)}

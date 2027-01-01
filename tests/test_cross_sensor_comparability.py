@@ -27,6 +27,18 @@ class Tests(unittest.TestCase):
   too_coarse=obs("coarse","2025-01-02T10:00:00Z",20)
   self.assertEqual(m.assess_pair(unknown,too_coarse,48)["status"],"not_observable")
   self.assertEqual(m.assess_pair(too_coarse,unknown,48)["status"],"not_observable")
+ def test_same_sensor_family_is_not_cross_sensor_confirmation(self):
+  a,b=obs("Sentinel-1 GRD","2025-01-01T10:00:00Z",2),obs("Sentinel-1 InSAR","2025-01-02T10:00:00Z",2)
+  a["sensor_family"]=b["sensor_family"]="sentinel-1"
+  r=m.assess_pair(a,b,48,3)
+  self.assertEqual(r["status"],"not_comparable")
+  self.assertEqual(r["reason"],"observations_share_sensor_family_not_independent_cross_sensor_evidence")
+ def test_shared_dependency_group_is_not_independent_comparison(self):
+  a,b=obs("Sentinel-2","2025-01-01T10:00:00Z",2),obs("Sentinel-1","2025-01-01T10:00:00Z",2)
+  a["dependency_group"]=b["dependency_group"]="joint-acquisition-fixture"
+  r=m.assess_pair(a,b,48,3)
+  self.assertEqual(r["status"],"not_comparable")
+  self.assertEqual(r["reason"],"observations_share_dependency_group")
  def test_zero_hour_window_allows_exact_simultaneous_acquisitions(self):
   a=obs("a","2025-01-01T10:00:00Z",2); b=obs("b","2025-01-01T10:00:00Z",2)
   self.assertEqual(m.assess_pair(a,b,0,3)["status"],"concordant_surface_only")

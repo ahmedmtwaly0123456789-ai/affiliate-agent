@@ -5,6 +5,7 @@ from collections import defaultdict
 from datetime import datetime
 
 FAMILIES=("optical","sar_backscatter","insar_deformation")
+SENSOR_FAMILY_BY_EVIDENCE={"optical":"sentinel-2","sar_backscatter":"sentinel-1","insar_deformation":"sentinel-1"}
 
 def finite(x):
     return isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x)
@@ -81,9 +82,16 @@ def build_ledger(payload):
                 "acquired_at":item.get("acquired_at"),"acquisition_window":item.get("acquisition_window")
             }
             identity="obs-"+hashlib.sha256(json.dumps(identity_source,sort_keys=True,separators=(",",":"),default=str).encode()).hexdigest()[:16]
+        sensor_family=item.get("sensor_family") or SENSOR_FAMILY_BY_EVIDENCE[family]
+        dependency_group=item.get("dependency_group")
+        if not dependency_group:
+            dependency_basis=item.get("source_product") or item.get("acquired_at") or item.get("acquisition_window") or "unknown-acquisition"
+            dependency_group=f"{sensor_family}:{dependency_basis}"
         groups[family].append({
           "observation_id":identity,
-          "sensor":item["sensor"],"indicator":item["indicator"],"acquired_at":item.get("acquired_at"),
+          "sensor":item["sensor"],"sensor_family":sensor_family,"dependency_group":dependency_group,
+          "independence_class":"dependent_within_dependency_group",
+          "indicator":item["indicator"],"acquired_at":item.get("acquired_at"),
           "acquisition_window":item.get("acquisition_window"),
           "target_side_m":item["target_side_m"],"effective_resolution_m":item["effective_resolution_m"],
           "pixel_spacing_m":item.get("pixel_spacing_m"),"quality_status":item.get("quality_status","unknown"),
