@@ -21,7 +21,7 @@ import rasterio
 import requests
 from rasterio.enums import Resampling
 from rasterio.windows import Window, from_bounds, window_bounds
-from rasterio.warp import transform_bounds
+from rasterio.warp import transform, transform_bounds
 
 COLLECTION = "sentinel-2-l2a"
 TOKEN_URL = "https://planetarycomputer.microsoft.com/api/sas/v1/token/" + COLLECTION
@@ -143,7 +143,7 @@ def ingest(config_path, session=None):
                     raise ValueError("spectral_asset_missing_crs_or_band")
                 if current_grid is None:
                     current_grid = (src.width, src.height, str(src.crs), tuple(src.transform), tuple(src.res))
-                    xs, ys = rasterio.warp.transform("EPSG:4326", src.crs, [lon], [lat])
+                    xs, ys = transform("EPSG:4326", src.crs, [lon], [lat])
                     row, col = rasterio.transform.rowcol(src.transform, xs[0], ys[0])
                     current_window = Window(int(col) - patch_w // 2, int(row) - patch_h // 2, patch_w, patch_h)
                     if current_window.col_off < 0 or current_window.row_off < 0 or current_window.col_off + patch_w > src.width or current_window.row_off + patch_h > src.height:
