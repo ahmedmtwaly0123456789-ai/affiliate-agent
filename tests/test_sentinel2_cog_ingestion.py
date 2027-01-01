@@ -32,6 +32,25 @@ class Sentinel2CogIngestionTests(unittest.TestCase):
     def test_band_order_is_native_10m_only(self):
         self.assertEqual(ingest.BANDS, ("B02", "B03", "B04", "B08"))
 
+    def test_target_footprint_is_separate_from_context_window(self):
+        from rasterio.crs import CRS
+        from rasterio.transform import from_origin
+        from rasterio.windows import Window
+        geometry = ingest.build_target_context_geometry(1160.0, 840.0, CRS.from_epsg(32631),
+            from_origin(1000.0, 1000.0, 10.0, 10.0), Window(0, 0, 32, 32), 32, 32, 10.0, 10.0)
+        self.assertEqual(geometry["target_width_m"], 10.0)
+        self.assertEqual(geometry["target_height_m"], 10.0)
+        self.assertAlmostEqual(geometry["nominal_target_pixel_span"][0], 1.0)
+        self.assertAlmostEqual(geometry["nominal_target_pixel_span"][1], 1.0)
+
+    def test_target_footprint_must_fit_inside_context(self):
+        from rasterio.crs import CRS
+        from rasterio.transform import from_origin
+        from rasterio.windows import Window
+        with self.assertRaisesRegex(ValueError, "target_footprint_outside_context_window"):
+            ingest.build_target_context_geometry(1000.0, 1000.0, CRS.from_epsg(32631),
+                from_origin(1000.0, 1000.0, 10.0, 10.0), Window(0, 0, 32, 32), 32, 32, 10.0, 10.0)
+
     def test_uses_stac_scale_and_offset(self):
         result = ingest.resolve_reflectance_calibration(
             {"raster:bands": [{"scale": 0.0002, "offset": -0.01}]}, {}, "B02")
