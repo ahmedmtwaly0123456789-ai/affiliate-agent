@@ -78,6 +78,9 @@ def plan(payload, target_side_m=None, max_jobs=1, looks="5x1"):
             "full_burst_id": pair["full_burst_id"],
             "polarization": pair["polarization"],
             "flight_direction": pair["flight_direction"],
+            "parent_slc_baseline_status": pair.get("parent_slc_baseline_status", "not_checked"),
+            "parent_slc_baseline": pair.get("parent_slc_baseline"),
+            "baseline_scope_note": "Parent-SLC baseline is screening metadata only; it is not burst-specific verification.",
             "perpendicular_baseline_verified": False,
             "submission_performed": False
         })
