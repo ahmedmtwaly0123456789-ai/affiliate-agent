@@ -52,7 +52,7 @@ def make_pair(root, index, ref, sec, coherence=0.8, origin_x=500000):
 class CommonReferenceTests(unittest.TestCase):
     def setUp(self):
         self.reference = {
-            "longitude_wgs84": 33.0, "latitude_wgs84": 0.008,
+            "longitude_wgs84": 33.0, "latitude_wgs84": 0.009,
             "status": "independently_verified_stable",
             "evidence_reference": "survey-or-reference-study-001",
             "verification_method": "independent long-term stable-area assessment"
@@ -92,7 +92,7 @@ class CommonReferenceTests(unittest.TestCase):
 
     def test_requires_operator_attestation_and_evidence_reference(self):
         with self.assertRaisesRegex(ValueError, "independently verified stable"):
-            module.validate_reference({"longitude_wgs84": 33.0, "latitude_wgs84": 0.008})
+            module.validate_reference({"longitude_wgs84": 33.0, "latitude_wgs84": 0.009})
         invalid = dict(self.reference)
         invalid["evidence_reference"] = ""
         with self.assertRaisesRegex(ValueError, "evidence_reference"):
