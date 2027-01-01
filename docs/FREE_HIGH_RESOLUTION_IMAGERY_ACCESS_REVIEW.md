@@ -101,6 +101,21 @@ Required repository secret: SKYFI_API_KEY. API keys are available to free SkyFi 
 
 ## Current status and next operation
 
-Status: free_candidate_identified_exact_AOI_unverified.
+Status: public_Satellogic_free_sample_offer_confirmed; exact_AOI_search_returned_zero_candidates; sample_entitlement_access_unresolved.
 
-Public research has identified a free high-resolution sample offer; exact AOI coverage remains unverified. The private API search has been implemented but cannot run until SKYFI_API_KEY is present in GitHub Secrets. Keep the AOI and nine-native-pixel gate unchanged. Do not buy imagery, place an archive order or request paid tasking without a separate explicit decision.
+The user added the private GitHub Actions secret `SKYFI_API_KEY`. Manual discovery run `53197651445` completed successfully on 2027-01-01:
+- Both private credential-presence checks passed.
+- SkyFi API request completed without authentication or HTTP errors.
+- `catalogue_item_count=0` and `free_suitable_candidate_count=0` for the exact target query.
+- No image download, order, tasking, or Neon insertion occurred.
+- The report artifact is `free-high-resolution-archive-discovery-53197651445` (7-day retention).
+
+This result only establishes that the current API query returned no records. It does not establish that the separate Satellogic Free Sample Data offer is unavailable. SkyFi's current Open Data product page explicitly lists Satellogic Free Sample Data at roughly 1 m over more than 30 million km² and links to an Explore Satellogic experience. This is distinct from treating all results as ordinary Sentinel Open Data. The official page and sample-access links must be checked in an authenticated SkyFi session; the public web crawler cannot inspect the app's dynamic, account-specific results.
+
+Next operation:
+1. In SkyFi, open the official Satellogic exploration entry from https://skyfi.com/en/products/open-data (the "Explore Satellogic" link), search the study location, and inspect whether free sample scenes are listed. Do not add anything to a cart or submit an order.
+2. If no eligible scene appears, ask SkyFi support to clarify how the separately advertised non-commercial sample allocation (up to 50 scenes) is claimed, whether the Egypt study area is covered, and whether a research/academic use licence permits thesis analysis and private database storage. The official contact form is https://skyfi.com/en/contact; API support documentation also lists api@skyfi.com.
+3. Record support response, eligibility, scene IDs, footprints, acquisition dates, native GSD, product level, calibration, geolocation accuracy, co-registration, and licence before any download.
+4. Keep the exact AOI and nine-valid-native-pixel-centres gate unchanged. Do not buy imagery, place an archive order, or request paid tasking without a separate explicit user decision.
+
+SkyFi's current product page: https://skyfi.com/en/products/open-data. The public page states that Satellogic Free Sample Data is approximately 1 m and spans more than 30 million km², and provides an Explore Satellogic link. This is a provider/platform claim, not proof of scene coverage at the private AOI or proof of positional accuracy.
