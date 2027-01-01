@@ -52,6 +52,41 @@ class HistoricalIntakeTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertEqual(reason, "response_not_verified_tiff")
 
+    def test_json_decode_error_is_not_reported_as_network_error(self):
+        exc = module.requests.exceptions.JSONDecodeError("bad json", "{", 0)
+        self.assertEqual(module.safe_failure_code("brown_u2", exc), "brown_u2_json_parse_error")
+
+    def test_partial_source_results_survive_later_failure(self):
+        from unittest.mock import patch
+        import os
+        import tempfile
+
+        def corona_then_fail(session, targets, outdir, state=None):
+            state["confirmed"].append({"layer_id": "fixture", "coverage_status": "pixel_confirmed"})
+            state["downloads"].append({"download_status": "downloaded_tiff",
+                                       "download_info": {"sha256": "abc", "bytes": 4}})
+            raise RuntimeError("private response text must not appear")
+
+        def u2_ok(session, targets, outdir, state=None):
+            state["footprint_intersection_count"] = 0
+            return {"footprint_intersection_count": 0, "confirmed": state["confirmed"],
+                    "downloads": state["downloads"]}
+
+        raw = json.dumps({"sites": [{"center_wgs84": {"latitude": 27.0, "longitude": 31.0},
+                                     "target_width_m": 10, "target_height_m": 10}]})
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+            "SATELLITE_AOI_CONFIG_JSON": raw, "HISTORICAL_OUTPUT_DIR": tmp
+        }), patch.object(module, "run_corona", side_effect=corona_then_fail), patch.object(module, "run_u2", side_effect=u2_ok):
+            self.assertEqual(module.main(), 1)
+            report = json.loads((Path(tmp) / "historical-imagery-report.json").read_text())
+        corona = report["sources"]["CORONA_CAST"]
+        self.assertEqual(corona["status"], "failed")
+        self.assertEqual(len(corona["confirmed"]), 1)
+        self.assertEqual(len(corona["downloads"]), 1)
+        self.assertEqual(report["downloaded_file_count"], 1)
+        self.assertNotIn("private response text", json.dumps(report))
+        self.assertEqual(report["sources"]["Brown_U2"]["status"], "completed")
+
 
 if __name__ == "__main__":
     unittest.main()

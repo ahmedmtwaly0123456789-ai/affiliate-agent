@@ -79,8 +79,10 @@ def corona_pixel_at_point(session,name,lon,lat):
     features=get(session,WMS,params=p).json().get("features",[])
     return any((f.get("properties") or {}).get("GRAY_INDEX",0) not in (0,None) for f in features)
 
-def run_corona(session,targets,outdir):
-    layers=corona_catalog(session); candidates=[]; downloaded=[]
+def run_corona(session,targets,outdir,state=None):
+    state = state if state is not None else {"confirmed": [], "downloads": []}
+    candidates = state["confirmed"]; downloaded = state["downloads"]
+    layers=corona_catalog(session);
     for t in targets:
         lon,lat=t["geom"].centroid.x,t["geom"].centroid.y
         for name,b in layers:
@@ -103,12 +105,21 @@ def run_corona(session,targets,outdir):
     return {"catalogue_layer_count":len(layers),"bbox_candidates":sum(1 for t in targets for _,b in layers if box(*b).intersects(t["geom"])),
             "pixel_confirmed_count":len(candidates),"confirmed":candidates,"downloads":downloaded}
 
-def run_u2(session,targets,outdir):
-    fc=get(session,U2_INDEX).json(); confirmed=[]; downloaded=[]; overlaps=0
+def run_u2(session,targets,outdir,state=None):
+    state = state if state is not None else {"confirmed": [], "downloads": [], "footprint_intersection_count": 0}
+    confirmed = state["confirmed"]; downloaded = state["downloads"]
+    fc=get(session,U2_INDEX).json(); overlaps=0
     for f in fc.get("features",[]):
-        if not f.get("geometry"): continue
-        footprint=shape(f["geometry"])
-        if not any(footprint.intersects(t["geom"]) for t in targets): continue
+        if not f.get("geometry"):
+            continue
+        try:
+            footprint = shape(f["geometry"])
+            if footprint.is_empty or not footprint.is_valid:
+                continue
+        except (TypeError, ValueError, KeyError):
+            continue
+        if not any(footprint.intersects(t["geom"]) for t in targets):
+            continue
         overlaps+=1; p=f.get("properties") or {}; pid=p.get("pid")
         rec={"frame_id":p.get("Frame"),"canister":p.get("Canister"),"pid":pid,
              "historical_period":"1959","coverage_status":"published_geolocated_footprint_intersects_target",
@@ -128,32 +139,83 @@ def run_u2(session,targets,outdir):
             except requests.RequestException: rec["download_status"]="download_failed"
         else: rec["download_status"]="no_public_highres_datastream"
         rec["public_item_metadata_resolved"]=bool(item.get("pid")); confirmed.append(rec)
+    state["footprint_intersection_count"] = overlaps
     return {"published_geolocated_frame_count":len(fc.get("features",[])),"footprint_intersection_count":overlaps,
             "confirmed":confirmed,"downloads":downloaded}
 
+def safe_failure_code(source, exc):
+    """Return a non-sensitive diagnostic code; never include URLs, coordinates or response bodies."""
+    if isinstance(exc, (requests.exceptions.JSONDecodeError, json.JSONDecodeError, UnicodeDecodeError)):
+        return source.lower()+"_json_parse_error"
+    if isinstance(exc, requests.Timeout):
+        return source.lower()+"_network_timeout"
+    if isinstance(exc, requests.HTTPError):
+        return source.lower()+"_http_error"
+    if isinstance(exc, requests.RequestException):
+        return source.lower()+"_network_error"
+    if isinstance(exc, ET.ParseError):
+        return source.lower()+"_xml_parse_error"
+    if isinstance(exc, (KeyError, TypeError, AttributeError)):
+        return source.lower()+"_response_schema_error"
+    if isinstance(exc, ValueError):
+        return source.lower()+"_invalid_response"
+    return source.lower()+"_unexpected_"+type(exc).__name__.lower()
+
+
 def main():
+    stage = "configuration"
+    out = Path(os.environ.get("HISTORICAL_OUTPUT_DIR", "historical-imagery"))
     try:
-        targets=targets_from_secret(os.environ.get("SATELLITE_AOI_CONFIG_JSON",""))
-        out=Path(os.environ.get("HISTORICAL_OUTPUT_DIR","historical-imagery"))
-        s=requests.Session(); s.headers.update({"User-Agent":"Satellite-Research-Historical-Intake/1.0"})
-        corona=run_corona(s,targets,out); u2=run_u2(s,targets,out)
-        report={"schema_version":"1.0","status":"completed","classification":"historical_imagery_only",
-          "sources":{"CORONA_CAST":corona,"Brown_U2":u2},
-          "downloaded_file_count":len(corona["downloads"])+len(u2["downloads"]),
-          "separation_policy":"Historical images are excluded from modern sensor tables and current training releases.",
-          "limitations":["CORONA requires non-zero GetFeatureInfo pixels; WCS TIFF is retained only after TIFF signature validation.",
+        targets = targets_from_secret(os.environ.get("SATELLITE_AOI_CONFIG_JSON", ""))
+        s = requests.Session()
+        s.headers.update({"User-Agent": "Satellite-Research-Historical-Intake/1.0"})
+        corona_state = {"confirmed": [], "downloads": []}
+        stage = "corona_cast"
+        try:
+            corona = run_corona(s, targets, out, state=corona_state)
+            corona["status"] = "completed"
+        except Exception as exc:
+            corona = {"status": "failed", "error_code": safe_failure_code("corona_cast", exc),
+                      "confirmed": corona_state["confirmed"], "downloads": corona_state["downloads"],
+                      "pixel_confirmed_count": len(corona_state["confirmed"])}
+        u2_state = {"confirmed": [], "downloads": [], "footprint_intersection_count": 0}
+        stage = "brown_u2"
+        try:
+            u2 = run_u2(s, targets, out, state=u2_state)
+            u2["status"] = "completed"
+        except Exception as exc:
+            u2 = {"status": "failed", "error_code": safe_failure_code("brown_u2", exc),
+                  "confirmed": u2_state["confirmed"], "downloads": u2_state["downloads"],
+                  "footprint_intersection_count": u2_state["footprint_intersection_count"]}
+        out.mkdir(parents=True, exist_ok=True)
+        downloaded_count = len(corona.get("downloads", [])) + len(u2.get("downloads", []))
+        sources_ok = corona["status"] == "completed" and u2["status"] == "completed"
+        report = {"schema_version": "1.1", "status": "completed" if sources_ok else "partial",
+          "classification": "historical_imagery_only",
+          "sources": {"CORONA_CAST": corona, "Brown_U2": u2},
+          "downloaded_file_count": downloaded_count,
+          "separation_policy": "Historical images are excluded from modern sensor tables and current training releases.",
+          "limitations": ["CORONA requires non-zero GetFeatureInfo pixels; WCS TIFF is retained only after TIFF signature validation.",
           "U-2 requires an actual published geolocated image-footprint intersection, not a flight path or nearby site point.",
           "TIFF signature alone does not establish orthorectification, positional accuracy, calibration, or native-pixel eligibility.",
           "CORONA CAST notes original NITF/RPC products may be unorthorectified; WCS TIFF is not assumed to be the original master.",
           "Historical imagery is not evidence of present-day subsurface conditions or depth."]}
-        out.mkdir(parents=True,exist_ok=True); (out/"historical-imagery-report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
-        print(json.dumps({"status":"completed","target_count":len(targets),"corona_pixel_confirmed":corona["pixel_confirmed_count"],
-          "u2_geolocated_intersections":u2["footprint_intersection_count"],"downloaded_file_count":report["downloaded_file_count"],
-          "coordinates_written_to_logs":False,"report_path":str(out/"historical-imagery-report.json")}))
-        return 0
-    except Exception as e:
-        msg=str(e); allowed=("SATELLITE_AOI_CONFIG_JSON_secret_missing","SATELLITE_AOI_CONFIG_JSON_invalid","sites_missing_or_invalid","site_centers_missing","target_dimensions_must_remain_at_most_10m","center_outside_supported_wgs84_bounds")
-        code=msg if msg in allowed else "historical_intake_failed"
-        print(json.dumps({"status":"failed","error_code":code,"coordinates_written_to_logs":False}),file=sys.stderr); return 2
+        report_path = out / "historical-imagery-report.json"
+        report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        print(json.dumps({"status": report["status"], "target_count": len(targets),
+          "corona_pixel_confirmed": corona.get("pixel_confirmed_count", 0),
+          "u2_geolocated_intersections": u2.get("footprint_intersection_count", 0),
+          "downloaded_file_count": downloaded_count, "coordinates_written_to_logs": False,
+          "report_path": str(report_path)}))
+        return 0 if sources_ok else 1
+    except Exception as exc:
+        msg = str(exc)
+        allowed = ("SATELLITE_AOI_CONFIG_JSON_secret_missing", "SATELLITE_AOI_CONFIG_JSON_invalid",
+          "sites_missing_or_invalid", "site_centers_missing", "target_dimensions_must_remain_at_most_10m",
+          "center_outside_supported_wgs84_bounds")
+        code = msg if msg in allowed else safe_failure_code(stage, exc)
+        print(json.dumps({"status": "failed", "stage": stage, "error_code": code,
+          "coordinates_written_to_logs": False}), file=sys.stderr)
+        return 2
 
 if __name__=="__main__": raise SystemExit(main())
