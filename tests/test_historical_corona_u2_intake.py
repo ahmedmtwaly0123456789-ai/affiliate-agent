@@ -115,6 +115,17 @@ class HistoricalIntakeTests(unittest.TestCase):
         self.assertEqual(session.calls[1][0], module.WMS)
         self.assertEqual(session.calls[1][1]["params"]["request"], "GetCapabilities")
 
+    def test_corona_gwc_tileset_parser_handles_non_wms_layer_document(self):
+        # GWC capabilities are indexed by TileSet/ Layers records, not WMS Layer nodes.
+        # Deliberately omit the outer closing tags: the TileSet records remain parseable.
+        content = (b'<WMT_MS_Capabilities><TileSet><Layers>corona:fixture</Layers>'
+                   b'<BoundingBox SRS="EPSG:4326" minx="20" miny="10" maxx="40" maxy="30"/>'
+                   b'</TileSet><TileSet><Layers>corona:fixture</Layers>'
+                   b'<BoundingBox SRS="EPSG:4326" minx="30" miny="20" maxx="31" maxy="21"/>'
+                   b'</TileSet>')
+        layers = module.parse_gwc_capabilities(content)
+        self.assertEqual(layers, [("fixture", (30.0, 20.0, 31.0, 21.0))])
+
 
 if __name__ == "__main__":
     unittest.main()
