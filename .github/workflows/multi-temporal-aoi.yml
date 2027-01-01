@@ -92,7 +92,11 @@ jobs:
         run: python scripts/temporal-evidence-quality.py --input temporal-report.json --output temporal-evidence-quality.json
       - name: Build multimodal satellite evidence ledger
         run: |
-          python scripts/prepare-multimodal-evidence.py --report temporal-report.json --quality temporal-evidence-quality.json --output multimodal-evidence-input.json
+          insar_args=()
+          if [ -f hyp3-insar-results.json ]; then
+            insar_args+=(--insar-results hyp3-insar-results.json)
+          fi
+          python scripts/prepare-multimodal-evidence.py --report temporal-report.json --quality temporal-evidence-quality.json "${insar_args[@]}" --output multimodal-evidence-input.json
           python scripts/multimodal-satellite-evidence.py --input multimodal-evidence-input.json --output multimodal-evidence-ledger.json
       - name: Discover Sentinel-1 SLC InSAR pair candidates
         env:

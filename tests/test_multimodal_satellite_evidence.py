@@ -161,6 +161,33 @@ class MultimodalEvidenceTests(unittest.TestCase):
         ids_two = {x["sensor"]: x["observation_id"] for family in two["evidence_families"].values() for x in family["observations"]}
         self.assertEqual(ids_one, ids_two)
 
+    def test_hyp3_processing_provenance_is_preserved_but_never_counted_as_evidence(self):
+        product = {
+            "method_version": "hyp3-insar-results-v1", "job_id": "job-123",
+            "job_status": "SUCCEEDED", "download_performed": True,
+            "downloaded_file_count": 1, "downloaded_files": ["wrapped_phase.tif"],
+            "product_summary": {"effective_resolution_m": 40, "target_side_m": 10,
+                "target_observability": "not_observable_at_target_scale",
+                "rasters": [{"file": "wrapped_phase.tif", "pixel_spacing_m": [20, 20]}]}
+        }
+        result = module.build_ledger({"observations": [], "insar_processing_products": [product]})
+        provenance = result["insar_processing_products"]
+        self.assertEqual(provenance["product_count"], 1)
+        self.assertEqual(provenance["evidence_vote_count"], 0)
+        self.assertEqual(provenance["products"][0]["job_id"], "job-123")
+        self.assertEqual(result["evidence_family_count"], 0)
+        self.assertIsNone(result["fusion_policy"]["cavity_probability"])
+        self.assertIsNone(result["fusion_policy"]["depth_estimate_m"])
+
+    def test_unverified_hyp3_result_is_rejected_from_provenance_inventory(self):
+        result = module.build_ledger({"observations": [], "insar_processing_products": [{
+            "method_version": "hyp3-insar-results-v1", "job_id": "job-123",
+            "download_performed": False, "status": "job_not_complete"
+        }]})
+        self.assertEqual(result["insar_processing_products"]["product_count"], 0)
+        self.assertEqual(result["insar_processing_products"]["rejected_records"][0]["reason"],
+                         "missing_verified_download_or_job_id")
+
     def test_unknown_family_is_rejected(self):
         result = module.build_ledger({"observations": [{"family": "thermal_uav"}]})
         self.assertEqual(result["rejected_observations"][0]["reason"], "unsupported_or_missing_family")

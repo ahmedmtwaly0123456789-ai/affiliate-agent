@@ -46,6 +46,42 @@ class PrepareMultimodalEvidenceTests(unittest.TestCase):
         self.assertEqual(optical["acquisition_window"], ["2025-01-01", "2025-03-31"])
         self.assertEqual(radar["acquisition_window"], ["2025-01-01", "2025-03-31"])
 
+    def test_accepts_completed_hyp3_inventory_without_turning_it_into_an_observation(self):
+        import tempfile, json, os
+        product = {
+            "method_version": "hyp3-insar-results-v1", "status": "downloaded_and_summarized",
+            "job_id": "job-123", "job_status": "SUCCEEDED", "download_performed": True,
+            "downloaded_file_count": 2, "downloaded_files": ["wrapped_phase.tif", "corr.tif"],
+            "product_summary": {"effective_resolution_m": 40, "target_side_m": 10,
+                "target_observability": "not_observable_at_target_scale",
+                "rasters": [{"file": "wrapped_phase.tif", "pixel_spacing_m": [20, 20],
+                    "target_aoi": {"observability": "not_observable_at_target_scale"}}]}
+        }
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", encoding="utf-8", delete=False) as handle:
+            json.dump(product, handle)
+            path = handle.name
+        try:
+            result = module.build({"aoi": {"target_side_meters": 10}, "period_results": []}, {}, [path])
+        finally:
+            os.unlink(path)
+        self.assertEqual(result["insar_processing_products"][0]["job_id"], "job-123")
+        self.assertEqual(result["insar_processing_products"][0]["product_summary"]["effective_resolution_m"], 40)
+        self.assertEqual(result["observations"], [])
+        self.assertIn("no deformation signal", result["adapter_notes"][3].lower())
+
+    def test_rejects_hyp3_job_that_was_not_downloaded(self):
+        import tempfile, json, os
+        product = {"method_version": "hyp3-insar-results-v1", "status": "job_not_complete",
+                   "job_id": "job-pending", "download_performed": False}
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", encoding="utf-8", delete=False) as handle:
+            json.dump(product, handle)
+            path = handle.name
+        try:
+            with self.assertRaisesRegex(ValueError, "Only explicitly downloaded"):
+                module.build({"period_results": []}, {}, [path])
+        finally:
+            os.unlink(path)
+
     def test_does_not_invent_native_resolution_if_metadata_absent(self):
         result = module.build({"aoi": {"target_side_meters": 10}, "period_results": [{
             "sentinel2_metadata": {}, "sentinel1_metadata": {},
