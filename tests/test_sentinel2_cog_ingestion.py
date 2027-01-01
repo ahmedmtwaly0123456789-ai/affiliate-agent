@@ -83,6 +83,20 @@ class Sentinel2CogIngestionTests(unittest.TestCase):
                 cube, np.ones((1, 4, 4), dtype=bool),
                 {"max_out_of_range_fraction": 0.1, "minimum_valid_pixel_fraction": 0.99})
 
+    def test_quality_gate_rejects_zero_minimum_coverage_threshold(self):
+        cube = np.full((1, 4, 2, 2), 0.25, dtype=np.float32)
+        mask = np.ones((1, 2, 2), dtype=bool)
+        with self.assertRaisesRegex(ValueError, "quality_thresholds_invalid"):
+            ingest.validate_reflectance_quality(
+                cube, mask, {"minimum_valid_pixel_fraction": 0.0})
+
+    def test_quality_gate_rejects_empty_post_screening_selection(self):
+        cube = np.full((1, 4, 2, 2), 2.0, dtype=np.float32)
+        mask = np.ones((1, 2, 2), dtype=bool)
+        with self.assertRaisesRegex(ValueError, "valid_pixel_fraction_below_minimum"):
+            ingest.validate_reflectance_quality(
+                cube, mask, {"max_out_of_range_fraction": 1.0})
+
     def test_quality_gate_rejects_incompatible_shapes(self):
         with self.assertRaisesRegex(ValueError, "quality_tensor_and_mask_shapes_incompatible"):
             ingest.validate_reflectance_quality(np.zeros((2, 4, 4, 4)), np.ones((1, 4, 4)), {})
