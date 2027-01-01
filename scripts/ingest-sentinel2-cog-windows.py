@@ -20,7 +20,7 @@ import numpy as np
 import rasterio
 import requests
 from rasterio.enums import Resampling
-from rasterio.windows import Window, from_bounds, window_bounds
+from rasterio.windows import Window, bounds as window_bounds, from_bounds
 from rasterio.warp import transform, transform_bounds
 
 COLLECTION = "sentinel-2-l2a"
