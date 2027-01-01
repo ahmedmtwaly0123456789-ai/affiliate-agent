@@ -29,7 +29,7 @@ class LearningFoundationTests(unittest.TestCase):
             root = Path(tmp)
             (root / "sample.npz").touch()
             manifest = root / "manifest.jsonl"
-            manifest.write_text("".join(json.dumps(x) + "\\n" for x in rows), encoding="utf-8")
+            manifest.write_text("".join(json.dumps(x) + "\n" for x in rows), encoding="utf-8")
             return validator.validate_manifest(manifest)
 
     def test_synthetic_is_not_real_ground_truth(self):
@@ -63,7 +63,7 @@ class LearningFoundationTests(unittest.TestCase):
             source = root / "input.jsonl"
             output = root / "output.jsonl"
             rows = [self.row("sample-" + str(i), "site-" + str(i)) for i in range(3)]
-            source.write_text("".join(json.dumps(x) + "\\n" for x in rows), encoding="utf-8")
+            source.write_text("".join(json.dumps(x) + "\n" for x in rows), encoding="utf-8")
             result = splitter.build(source, output, 20270101)
             self.assertEqual(result["status"], "ready_for_split_review")
             written = [json.loads(x) for x in output.read_text(encoding="utf-8").splitlines()]
