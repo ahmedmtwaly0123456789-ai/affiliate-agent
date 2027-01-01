@@ -199,7 +199,7 @@ def main():
     try:
         manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
         report = apply_common_reference(manifest, args.output_dir)
-        Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)+"\\n", encoding="utf-8")
+        Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)+"\n", encoding="utf-8")
         print(json.dumps({"status": report["status"], "pair_count": report["pair_count"],
                           "rejected_pair_count": report["rejected_pair_count"], "output": args.output}))
         return 0 if report["status"] == "common_reference_applied" else 2
