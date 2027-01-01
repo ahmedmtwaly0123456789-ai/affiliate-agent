@@ -54,6 +54,28 @@ class SyntheticSurfaceBenchmarkTests(unittest.TestCase):
                 for labels in variants[1:]:
                     self.assertTrue(__import__("numpy").array_equal(variants[0], labels))
 
+    def test_nuisance_masks_ignore_invalid_acquisitions(self):
+        import numpy as np
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            generator.generate(root, scenes=3, height=16, width=16, scenarios=["baseline"])
+            row = json.loads((root / "synthetic-manifest.jsonl").read_text().splitlines()[0])
+            asset = root / row["asset_path"]
+            with np.load(asset, allow_pickle=False) as data:
+                arrays = {key: data[key].copy() for key in data.files}
+            valid = arrays["valid_mask"]
+            # Find a pixel with at least one usable acquisition and one invalid one.
+            candidates = np.argwhere((valid.any(axis=0)) & (~valid).any(axis=0))
+            self.assertGreater(len(candidates), 0)
+            y, x = candidates[0]
+            invalid_time = int(np.flatnonzero(~valid[:, y, x])[0])
+            arrays["confounder_masks"][:] = False
+            arrays["confounder_masks"][invalid_time, 0, y, x] = True
+            np.savez_compressed(asset, **arrays)
+            _, _, masks = benchmark._load_scene(row, root)
+            flat_index = int(np.flatnonzero(valid.any(axis=0).ravel() == True)[np.flatnonzero(valid.any(axis=0).ravel() == True).tolist().index(y * valid.shape[2] + x)])
+            self.assertFalse(masks[flat_index, 0])
+
     def test_empty_scenario_selection_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "invalid_or_duplicate_confounder_scenario"):
