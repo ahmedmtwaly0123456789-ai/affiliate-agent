@@ -1,5 +1,6 @@
 import importlib.util
 import unittest
+import numpy as np
 
 ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("sentinel2_cog_ingest", ROOT / "scripts/ingest-sentinel2-cog-windows.py")
@@ -55,6 +56,36 @@ class Sentinel2CogIngestionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "reflectance_offset_outside_plausible_range_for_B02"):
             ingest.resolve_reflectance_calibration(
                 {"raster:bands": [{"scale": 0.0001, "offset": 2.0}]}, {}, "B02")
+
+    def test_quality_gate_reports_percentiles_and_valid_fraction(self):
+        cube = np.full((2, 4, 4, 4), 0.25, dtype=np.float32)
+        mask = np.ones((2, 4, 4), dtype=bool)
+        result_mask, report = ingest.validate_reflectance_quality(cube, mask, {})
+        self.assertTrue(result_mask.all())
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["scene_reports"][0]["bands"]["B02"]["percentiles"]["p50"], 0.25)
+
+    def test_quality_gate_rejects_excessive_out_of_range_reflectance(self):
+        cube = np.full((1, 4, 4, 4), 0.25, dtype=np.float32)
+        cube[0, 0, 0, 0] = 2.0
+        with self.assertRaisesRegex(ValueError, "reflectance_out_of_range_fraction_exceeds_limit"):
+            ingest.validate_reflectance_quality(cube, np.ones((1, 4, 4), dtype=bool), {})
+
+    def test_quality_gate_masks_outliers_and_enforces_coverage(self):
+        cube = np.full((1, 4, 4, 4), 0.25, dtype=np.float32)
+        cube[0, 0, 0, 0] = 2.0
+        mask, report = ingest.validate_reflectance_quality(
+            cube, np.ones((1, 4, 4), dtype=bool), {"max_out_of_range_fraction": 0.1})
+        self.assertFalse(mask[0, 0, 0])
+        self.assertEqual(report["scene_reports"][0]["valid_pixel_count_after_reflectance_gate"], 15)
+        with self.assertRaisesRegex(ValueError, "valid_pixel_fraction_below_minimum"):
+            ingest.validate_reflectance_quality(
+                cube, np.ones((1, 4, 4), dtype=bool),
+                {"max_out_of_range_fraction": 0.1, "minimum_valid_pixel_fraction": 0.99})
+
+    def test_quality_gate_rejects_incompatible_shapes(self):
+        with self.assertRaisesRegex(ValueError, "quality_tensor_and_mask_shapes_incompatible"):
+            ingest.validate_reflectance_quality(np.zeros((2, 4, 4, 4)), np.ones((1, 4, 4)), {})
 
     def test_error_code_does_not_echo_signed_urls_or_query_tokens(self):
         exc = RuntimeError("GET https://example.test/band.tif?sig=very-secret-token failed")

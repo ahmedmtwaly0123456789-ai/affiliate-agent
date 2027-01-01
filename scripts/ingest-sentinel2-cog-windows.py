@@ -48,6 +48,20 @@ def load_config(path):
             valid = math.isfinite(value) and (0.0 < value <= 1.0 if key == "reflectance_scale_factor" else -1.0 <= value <= 1.0)
             if not valid:
                 raise ValueError(key + "_outside_plausible_range")
+    quality_values = {}
+    for key, default in (("reflectance_min_value", -0.2), ("reflectance_max_value", 1.6),
+                         ("max_out_of_range_fraction", 0.05), ("minimum_valid_pixel_fraction", 0.25)):
+        try:
+            quality_values[key] = float(cfg.get(key, default))
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("quality_" + key + "_must_be_numeric")
+        if not math.isfinite(quality_values[key]):
+            raise ValueError("quality_" + key + "_must_be_finite")
+    if quality_values["reflectance_min_value"] >= quality_values["reflectance_max_value"]:
+        raise ValueError("quality_reflectance_bounds_invalid")
+    for key in ("max_out_of_range_fraction", "minimum_valid_pixel_fraction"):
+        if not 0.0 <= quality_values[key] <= 1.0:
+            raise ValueError("quality_" + key + "_must_be_0_to_1")
     group = cfg.get("split_group")
     if not isinstance(group, str) or not group.strip():
         raise ValueError("split_group_required_and_must_be_nonempty")
@@ -138,6 +152,73 @@ def resolve_reflectance_calibration(asset, cfg, band):
         result[field] = value
         result[field + "_source"] = source
     return result
+
+
+
+
+def validate_reflectance_quality(cube, valid_mask, cfg):
+    """Apply conservative surface-reflectance sanity gates; not a geology classifier."""
+    cube = np.asarray(cube, dtype=np.float32)
+    mask = np.asarray(valid_mask, dtype=bool).copy()
+    if cube.ndim != 4 or mask.ndim != 3 or cube.shape[0] != mask.shape[0] or cube.shape[2:] != mask.shape[1:]:
+        raise ValueError("quality_tensor_and_mask_shapes_incompatible")
+    lower = float(cfg.get("reflectance_min_value", -0.2))
+    upper = float(cfg.get("reflectance_max_value", 1.6))
+    max_bad_fraction = float(cfg.get("max_out_of_range_fraction", 0.05))
+    min_valid_fraction = float(cfg.get("minimum_valid_pixel_fraction", 0.25))
+    if not all(math.isfinite(x) for x in (lower, upper, max_bad_fraction, min_valid_fraction)):
+        raise ValueError("quality_thresholds_must_be_finite")
+    if lower >= upper or not 0 <= max_bad_fraction <= 1 or not 0 <= min_valid_fraction <= 1:
+        raise ValueError("quality_thresholds_invalid")
+    height, width = mask.shape[1:]
+    reports = []
+    for time_index in range(cube.shape[0]):
+        initial = mask[time_index].copy()
+        initial_count = int(initial.sum())
+        if initial_count == 0:
+            raise ValueError("no_valid_pixels_after_spectral_and_SCL_masks")
+        combined = initial.copy()
+        band_reports = {}
+        for channel_index, band in enumerate(BANDS):
+            values = cube[time_index, channel_index]
+            in_range = np.isfinite(values) & (values >= lower) & (values <= upper)
+            bad_count = int((initial & ~in_range).sum())
+            bad_fraction = bad_count / initial_count
+            if bad_fraction > max_bad_fraction:
+                raise ValueError("reflectance_out_of_range_fraction_exceeds_limit")
+            combined &= in_range
+            band_reports[band] = {
+                "out_of_range_pixel_count": bad_count,
+                "out_of_range_fraction_of_pre_quality_valid_pixels": bad_fraction,
+            }
+        valid_count = int(combined.sum())
+        valid_fraction = valid_count / float(height * width)
+        if valid_fraction < min_valid_fraction:
+            raise ValueError("valid_pixel_fraction_below_minimum")
+        for channel_index, band in enumerate(BANDS):
+            selected = cube[time_index, channel_index][combined]
+            band_reports[band]["percentiles"] = {
+                "p02": float(np.percentile(selected, 2)),
+                "p50": float(np.percentile(selected, 50)),
+                "p98": float(np.percentile(selected, 98)),
+            }
+            band_reports[band]["minimum"] = float(selected.min())
+            band_reports[band]["maximum"] = float(selected.max())
+        mask[time_index] = combined
+        reports.append({
+            "valid_pixel_count_before_reflectance_gate": initial_count,
+            "valid_pixel_count_after_reflectance_gate": valid_count,
+            "valid_pixel_fraction_of_patch": valid_fraction,
+            "bands": band_reports,
+        })
+    return mask, {
+        "status": "passed",
+        "reflectance_bounds": [lower, upper],
+        "maximum_out_of_range_fraction_per_band": max_bad_fraction,
+        "minimum_valid_pixel_fraction_per_acquisition": min_valid_fraction,
+        "scene_reports": reports,
+        "interpretation_limit": "Broad numerical sanity screening only; not atmospheric validation, land-cover validation or subsurface evidence.",
+    }
 
 
 def ingest(config_path, session=None):
@@ -233,6 +314,12 @@ def ingest(config_path, session=None):
         raise ValueError("scene_dates_must_be_unique_and_chronological")
     cube = np.stack(cube_scenes, axis=0).astype(np.float32)
     mask = np.stack(validity, axis=0).astype(bool)
+    mask, quality_report = validate_reflectance_quality(cube, mask, cfg)
+    for time_index in range(cube.shape[0]):
+        cube[time_index, :, ~mask[time_index]] = 0.0
+        lineage[time_index]["valid_pixel_count_before_reflectance_gate"] = quality_report["scene_reports"][time_index]["valid_pixel_count_before_reflectance_gate"]
+        lineage[time_index]["valid_pixel_count"] = int(mask[time_index].sum())
+        lineage[time_index]["reflectance_quality"] = quality_report["scene_reports"][time_index]
     if not mask.any():
         raise ValueError("no_valid_pixels_after_spectral_and_SCL_masks")
     sample_id = hashlib.sha256((group + "|" + tile + "|" + "|".join(dates) + "|" +
@@ -252,6 +339,7 @@ def ingest(config_path, session=None):
         "band_order": list(BANDS), "tensor_shape": list(cube.shape),
         "valid_pixel_count_by_date": [int(x.sum()) for x in mask],
         "scenes": lineage,
+        "reflectance_quality_control": quality_report,
         "sas_token_expiry_utc": expiry,
         "sas_token_persisted": False,
         "qa_resampling_notice": "Only the categorical 20 m SCL quality mask is nearest-neighbour mapped to the 10 m spectral pixel window; no spectral band is resampled.",
@@ -265,7 +353,8 @@ def ingest(config_path, session=None):
         "native_crs": reference_crs,
         "native_pixel_size_crs_units": metadata["native_pixel_size_crs_units"],
         "band_order": list(BANDS), "synthetic": False,
-        "quality": {"scene_count": len(dates), "valid_pixel_fraction": float(mask.mean())}
+        "quality": {"scene_count": len(dates), "valid_pixel_fraction": float(mask.mean()),
+                    "reflectance_quality_status": quality_report["status"]}
     }
     with tempfile.TemporaryDirectory(dir=output) as temp_dir:
         temp = Path(temp_dir)
@@ -279,7 +368,8 @@ def ingest(config_path, session=None):
     return {"status": "sample_ingested", "sample_id": sample_id, "scene_count": len(dates),
             "tensor_shape": list(cube.shape), "valid_pixel_count_by_date": [int(x.sum()) for x in mask],
             "manifest": str(manifest), "sas_token_persisted": False,
-            "scientific_limit": "Surface reflectance sample only; no underground detection or depth inference."}
+            "scientific_limit": "Surface reflectance sample only; no underground detection or depth inference.",
+            "reflectance_quality_status": quality_report["status"]}
 
 
 SAFE_VALIDATION_CODES = {
@@ -314,6 +404,11 @@ SAFE_VALIDATION_CODES = {
     "insufficient_acquisitions_for_temporal_sample",
     "scene_dates_must_be_unique_and_chronological",
     "no_valid_pixels_after_spectral_and_SCL_masks",
+    "reflectance_out_of_range_fraction_exceeds_limit",
+    "valid_pixel_fraction_below_minimum",
+    "quality_tensor_and_mask_shapes_incompatible",
+    "quality_thresholds_must_be_finite",
+    "quality_thresholds_invalid",
 }
 
 

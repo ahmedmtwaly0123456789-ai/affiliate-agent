@@ -50,6 +50,21 @@ small patches and a bounded scene count. The default cap is 24 acquisitions.
 - Calibration values and provenance are recorded per band and acquisition. The source is
   recorded as `stac_raster_bands` or `explicit_config_fallback`; implausible values fail closed.
 
+## Reflectance and coverage quality gate
+
+Before a sample is written, each acquisition is checked after calibration and SCL masking.
+The default broad sanity interval is -0.2 to 1.6 reflectance units; it is a screening
+threshold, not a universal physical guarantee. At most 5% of pre-gate valid pixels per band
+may fall outside this interval, and at least 25% of the patch must remain valid in every
+acquisition. These values are configurable in the private AOI JSON using
+`reflectance_min_value`, `reflectance_max_value`, `max_out_of_range_fraction` and
+`minimum_valid_pixel_fraction`. Outliers are removed from the valid mask; a scene that
+exceeds the outlier or minimum-coverage limits rejects the sample. Per-scene and per-band
+valid counts and p02/p50/p98 statistics are stored in metadata.
+
+This is a conservative numeric QA gate only. It does not verify atmospheric correction,
+land-cover suitability, urban multipath, geologic interpretation or subsurface targets.
+
 ## Outputs
 
 - `*.npz`: `x=[T,C,H,W]` float32 and `valid_mask=[T,H,W]` boolean.

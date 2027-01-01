@@ -7,6 +7,10 @@
   "minimum_scenes": 3,
   "reflectance_scale_factor": 0.0001,
   "reflectance_offset": 0.0,
+  "reflectance_min_value": -0.2,
+  "reflectance_max_value": 1.6,
+  "max_out_of_range_fraction": 0.05,
+  "minimum_valid_pixel_fraction": 0.25,
   "output_dir": "../data/learning",
   "_calibration_note": "Illustrative fallback only; verify against the exact asset metadata. Omit fallback keys when STAC provides both values."
 }
