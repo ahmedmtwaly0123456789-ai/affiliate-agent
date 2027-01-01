@@ -19,6 +19,8 @@ class LearningFoundationTests(unittest.TestCase):
     def row(self, sample, group, split=None):
         row = {"sample_id": sample, "split_group": group, "modality": "sentinel2",
                "acquisition_date": "2026-01-01", "asset_path": "sample.npz",
+               "metadata_path": sample + ".metadata.json",
+               "quality": {"scene_count": 1, "valid_pixel_fraction": 1.0, "reflectance_quality_status": "passed"},
                "source": "ESA:Copernicus", "label": {"type": "none"}}
         if split:
             row["split"] = split
@@ -29,6 +31,24 @@ class LearningFoundationTests(unittest.TestCase):
             root = Path(tmp)
             (root / "sample.npz").touch()
             manifest = root / "manifest.jsonl"
+            for row in rows:
+                band_stats = {band: {"out_of_range_pixel_count": 0,
+                                     "out_of_range_fraction_of_pre_quality_valid_pixels": 0.0,
+                                     "percentiles": {"p02": 0.1, "p50": 0.2, "p98": 0.3},
+                                     "minimum": 0.05, "maximum": 0.4}
+                              for band in ("B02", "B03", "B04", "B08")}
+                calibration = {band: {"scale": 0.0001, "offset": 0.0,
+                                      "scale_source": "stac_raster_bands",
+                                      "offset_source": "stac_raster_bands"}
+                               for band in ("B02", "B03", "B04", "B08")}
+                metadata = {"sample_id": row["sample_id"], "scenes": [
+                    {"reflectance_calibration_by_band": calibration}],
+                    "reflectance_quality_control": {
+                        "status": "passed", "reflectance_bounds": [-0.2, 1.6],
+                        "maximum_out_of_range_fraction_per_band": 0.05,
+                        "minimum_valid_pixel_fraction_per_acquisition": 0.25,
+                        "scene_reports": [{"valid_pixel_fraction_of_patch": 1.0, "bands": band_stats}]}}
+                (root / row["metadata_path"]).write_text(json.dumps(metadata), encoding="utf-8")
             manifest.write_text("".join(json.dumps(x) + "\n" for x in rows), encoding="utf-8")
             return validator.validate_manifest(manifest)
 
@@ -49,6 +69,46 @@ class LearningFoundationTests(unittest.TestCase):
         row["label"] = {"type": "independent_observation", "provenance": "survey"}
         result = self.validate_rows([row])
         self.assertIn("independent_label_requires_independent_validation_flag", result["issues"][0]["errors"])
+
+    def test_sentinel2_requires_passed_quality_metadata(self):
+        row = self.row("a", "site-a")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sample.npz").touch()
+            row["metadata_path"] = "bad.metadata.json"
+            (root / "bad.metadata.json").write_text(json.dumps({
+                "sample_id": "a", "scenes": [],
+                "reflectance_quality_control": {"status": "failed"}}), encoding="utf-8")
+            manifest = root / "manifest.jsonl"
+            manifest.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            result = validator.validate_manifest(manifest)
+        errors = result["issues"][0]["errors"]
+        self.assertIn("sentinel2_reflectance_quality_not_passed", errors)
+
+    def test_sentinel2_rejects_missing_calibration_provenance(self):
+        row = self.row("a", "site-a")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sample.npz").touch()
+            row["metadata_path"] = "sample.metadata.json"
+            calibration = {band: {"scale": 0.0001, "offset": 0.0,
+                                  "scale_source": "unknown", "offset_source": "stac_raster_bands"}
+                           for band in ("B02", "B03", "B04", "B08")}
+            band_stats = {band: {"out_of_range_fraction_of_pre_quality_valid_pixels": 0.0,
+                                 "percentiles": {"p02": 0.1, "p50": 0.2, "p98": 0.3},
+                                 "minimum": 0.05, "maximum": 0.4}
+                          for band in ("B02", "B03", "B04", "B08")}
+            metadata = {"sample_id": "a", "scenes": [{"reflectance_calibration_by_band": calibration}],
+                        "reflectance_quality_control": {"status": "passed", "reflectance_bounds": [-0.2, 1.6],
+                        "maximum_out_of_range_fraction_per_band": 0.05,
+                        "minimum_valid_pixel_fraction_per_acquisition": 0.25,
+                        "scene_reports": [{"valid_pixel_fraction_of_patch": 1.0, "bands": band_stats}]}}
+            (root / row["metadata_path"]).write_text(json.dumps(metadata), encoding="utf-8")
+            manifest = root / "manifest.jsonl"
+            manifest.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            result = validator.validate_manifest(manifest)
+        self.assertTrue(any("sentinel2_calibration_provenance_missing_B02" in e
+                            for issue in result["issues"] for e in issue["errors"]))
 
     def test_group_split_is_deterministic(self):
         self.assertEqual(splitter.group_split("site-42", 17), splitter.group_split("site-42", 17))

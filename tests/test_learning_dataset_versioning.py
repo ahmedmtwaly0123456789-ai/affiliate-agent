@@ -14,7 +14,7 @@ class DatasetVersioningTests(unittest.TestCase):
                             valid_mask=np.ones((2, 8, 8), dtype=bool))
         (root / "sample.metadata.json").write_text(json.dumps({"sample_id": "sample-1"}), encoding="utf-8")
         row = {"sample_id": "sample-1", "split_group": "site-1", "split": "train",
-               "modality": "sentinel2", "acquisition_date": "2026-01-01",
+               "modality": "derived", "acquisition_date": "2026-01-01",
                "asset_path": "sample.npz", "metadata_path": "sample.metadata.json",
                "source": "ESA:scene-1", "label": {"type": "none"}}
         manifest = root / "manifest.jsonl"
