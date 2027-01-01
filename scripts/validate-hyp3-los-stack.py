@@ -163,7 +163,7 @@ def validate(manifest):
     )
     return {
         "method_version": "hyp3-insar-los-stack-validation-v1",
-        "status": "eligible_for_independent_time_series_inversion" if eligible else "not_eligible_for_time_series_inversion",
+        "status": ("eligible_for_context_time_series_only" if eligible and not all_target_observable else "eligible_for_target_and_context_time_series" if eligible else "not_eligible_for_time_series_inversion"),
         "pair_count": len(accepted), "rejected_pair_count": len(rejected),
         "unique_acquisition_count": acquisition_count, "network_connected": connected,
         "common_grid": common_grid, "effective_resolution_m": common_resolution,
