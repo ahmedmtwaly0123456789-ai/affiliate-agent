@@ -49,6 +49,9 @@ class UrbanResidentialRAGTests(unittest.TestCase):
             "diem-2024-global-urban-heat-remote-sensing-review",
             "zhou-2019-global-surface-urban-heat-review",
             "wang-2026-global-urban-subsidence-465-cities",
+            "liu-2024-global-urban-rural-settlement-gurs",
+            "chakraborty-2024-global-urban-land-product-disagreement",
+            "li-2025-multisource-multitemporal-urban-rural-settlements-qinghai-tibet",
         }
         self.assertTrue(global_ids.issubset(docs))
         self.assertEqual(len(data["records"]), 123)
