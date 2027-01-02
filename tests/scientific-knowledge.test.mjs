@@ -415,9 +415,9 @@ test("scientific search retrieves traceable passages from the versioned chunk in
   assert.ok(study.matched_chunks.length > 0);
   assert.ok(study.matched_chunks.every(chunk => chunk.chunk_id.startsWith(study.id + ":")));
   assert.ok(study.matched_sections.includes("findings") || study.matched_sections.includes("methodology"));
-  assert.equal(result.total_chunks, 658);
+  assert.equal(result.total_chunks, 664);
   assert.equal(scientificKnowledgeStats().total_chunks, 658);
-  assert.equal(scientificKnowledgeStats().registry_coverage, 130);
+  assert.equal(scientificKnowledgeStats().registry_coverage, 131);
 });
 
 
@@ -484,7 +484,8 @@ test("global residential RAG regression benchmark retrieves expected sources wit
     ["multi-city remote sensing diverse urban environments urban heat islands transferability", "chen-2024-multicity-urban-remote-sensing-review"],
     ["sub Saharan Africa slum mapping 529 cities 10m 2016 2022", "buttner-2025-sub-saharan-africa-slum-mapping-529-cities"],
     ["Africa 10m urban rural settlement map Landsat VIIRS DHS 2016 2022", "kakooei-2026-africa-high-resolution-urban-rural-settlement-map"],
-    ["Global South informal settlement 12 cities DINOv2 teacher student mIoU", "he-2026-global-south-label-efficient-informal-settlement-mapping"]
+    ["Global South informal settlement 12 cities DINOv2 teacher student mIoU", "he-2026-global-south-label-efficient-informal-settlement-mapping"],
+    ["China 106 cities Sentinel-1 Sentinel-2 building height volume 2018 2023", "papini-2025-evolving-cityscape-china-building-volume-panel"]
   ];
   const misses = [];
   for (const [query,expectedId] of cases) {
