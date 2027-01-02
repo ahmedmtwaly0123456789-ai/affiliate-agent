@@ -5436,16 +5436,20 @@
       "year": 2024,
       "title": "GLAMOUR: GLobAl building MOrphology dataset for URban hydroclimate modelling",
       "authors": [
-        "Authors as listed in the published article; verify full author metadata before bibliographic export"
+        "Ruidong Li",
+        "Ting Sun",
+        "Saman Ghaffarian",
+        "Michel Tsamados",
+        "Guangheng Ni"
       ],
       "doi": "10.1038/s41597-024-03446-2",
       "url": "https://doi.org/10.1038/s41597-024-03446-2",
       "platform": "spaceborne optical satellite imagery",
-      "sensor": "Sentinel optical imagery and machine-learning-derived morphology layers",
-      "region": "13,189 urban areas worldwide; validation in 18 cities",
+      "sensor": "Sentinel-1 GRD VV/VH, Sentinel-2 BOA RGB/NIR, and elevation/DSM covariates; input modalities must be kept distinct",
+      "region": "13,189 urbanized areas worldwide; validation in 18 cities across China, Rwanda and Europe, with examples including Cairo, London, New York, Sao Paulo and Jakarta",
       "target": "Average building footprint and building height for urban morphology and hydroclimate modelling",
       "evidence_class": "measured_dataset",
-      "result": "Introduces global average building-footprint and height layers at 0.0009 degree resolution across 13,189 urban areas, validated in 18 cities. Reported median RMSE values are 7.5 m for building height and 0.14 for footprint estimates.",
+      "result": "Produces global average building footprint and area-weighted average building height at 0.0009 degrees (about 100 m at the equator). Validation in 18 cities reports median RMSE of 7.5 m for height and 0.14 for footprint fraction.",
       "abstract_summary": "GLAMOUR provides global urban building morphology layers derived from open Sentinel imagery. It supports city-scale built-form and hydroclimate analyses, but its grid-scale averages are not individual building measurements.",
       "methodology": [
         "Use open-source Sentinel satellite imagery to derive urban building morphology",
@@ -5458,9 +5462,10 @@
         "Median RMSE values reported are 7.5 m for building height and 0.14 for footprint estimates"
       ],
       "limitations": [
-        "Grid spacing is approximately 100 m and cannot resolve individual buildings",
-        "Validation in 18 cities does not establish uniform accuracy across all global urban morphologies",
-        "Mean footprint and height are aggregated morphology measures",
+        "Output is approximately 100 m grid spacing and represents average morphology, not individual buildings",
+        "Validation is limited to 18 cities and performance is weaker in some complex settings such as Hong Kong and Valletta",
+        "Sentinel-1, Sentinel-2 and DEM covariates are combined; do not attribute the product to a single sensor",
+        "Global urbanized-area coverage does not imply equal local accuracy or completeness",
         "No evidence for underground cavity detection or depth estimation"
       ],
       "integration_tags": [
@@ -5505,25 +5510,26 @@
       "url": "https://doi.org/10.1016/j.rse.2023.113758",
       "platform": "spaceborne very-high-resolution optical satellite imagery",
       "sensor": "Very-high-resolution optical satellite imagery; source-specific native resolution must be checked for each benchmark and city",
-      "region": "Global urban scene dataset covering 227 cities; refined mapping demonstrated for four megacities",
+      "region": "Global; detailed article text reports 226 cities across six continents (43 Europe, 47 Asia, 23 Africa, 12 North America, 14 South America, 2 Oceania); article highlights state 227, a source-internal count discrepancy",
       "target": "Urban functional land-use parcels, residential/non-residential patterns and multi-city urban land-use mapping",
       "evidence_class": "measured",
-      "result": "Constructs a global urban scene dataset covering 227 cities and proposes an automatic multi-city land-use mapping framework. Refined land-use maps were produced for four megacities, with applications including functional-center identification.",
-      "abstract_summary": "Global multi-city benchmark and mapping framework for urban land-use parcels using very-high-resolution satellite imagery. Its cross-city benchmark is relevant to residential and functional urban mapping but requires attention to city-specific labels and imagery differences.",
+      "result": "Constructs the GlobalUrbanNet dataset with 1,846,151 samples and 42 urban land-use categories, derived from approximately 0.5 m VHR imagery. Detailed article text reports 226 cities across six continents (the highlights state 227). GAMMA applications map eight megacities spanning Asia, Europe, Africa, North America, South America and Oceania.",
+      "abstract_summary": "Global multi-city benchmark and mapping framework for urban land-use parcels using approximately 0.5 m very-high-resolution imagery. The dataset contains 1,846,151 samples and 42 categories; the article body reports 226 cities while its highlights say 227. Eight city mapping examples span six continents. City-specific labels and imagery differences remain important.",
       "methodology": [
         "Construct a global urban scene dataset spanning 227 cities",
         "Develop a multi-city automatic land-use mapping framework using high-resolution imagery",
         "Generate refined land-use maps for four megacities and evaluate functional-center identification"
       ],
       "key_findings": [
-        "The benchmark spans 227 cities",
-        "The proposed framework generates land-use parcels for multi-city applications",
-        "The study demonstrates refined mapping for four megacities"
+        "The detailed article text reports 226 cities in six continents, while its highlights report 227; retain this discrepancy rather than silently choosing one",
+        "The GUN dataset contains 1,846,151 samples and 42 land-use categories",
+        "Eight megacity applications include Shanghai, Wuhan, Chengdu, Helsinki, Nairobi, New York, Rio de Janeiro and Sydney"
       ],
       "limitations": [
-        "A 227-city benchmark does not imply uniform global coverage of every city or settlement type",
-        "Very-high-resolution imagery sources, acquisition dates and licenses may vary",
-        "Land-use parcel labels and transfer performance require local validation",
+        "The source contains an internal 226-versus-227 city count discrepancy",
+        "VHR source imagery and OSM-derived parcel boundaries introduce heterogeneous coverage and label provenance",
+        "Global sample coverage does not imply all urban parcels or all residential classes are represented",
+        "Transferability requires city-specific validation; the paper notes cultural and regional differences in morphology",
         "No evidence for underground cavity detection or depth estimation"
       ],
       "integration_tags": [
