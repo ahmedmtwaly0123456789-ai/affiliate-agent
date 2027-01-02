@@ -1,0 +1,43 @@
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = ROOT / "data/research/satellite_literature_registry.json"
+CHUNKS = ROOT / "data/research/scientific_knowledge_chunks.jsonl"
+
+class UrbanResidentialRAGTests(unittest.TestCase):
+    def test_urban_residential_literature_tranche_is_registered(self):
+        data = json.loads(REGISTRY.read_text(encoding="utf-8"))
+        records = {r["id"]: r for r in data["records"]}
+        expected = {
+            "guzder-williams-2023-global-intraurban-residential-landuse",
+            "phiri-2020-sentinel2-landcover-review-urban",
+            "wentz-2014-urban-remote-sensing-global-change-review",
+            "patino-duque-2013-urban-regional-satellite-review",
+        }
+        self.assertTrue(expected.issubset(records))
+        for key in expected:
+            r = records[key]
+            self.assertTrue(r.get("doi") or r.get("url"))
+            self.assertTrue(r["limitations"])
+            self.assertTrue(r["integration_tags"])
+            self.assertEqual(r["training_use"], "retrieval_only_no_direct_subsurface_supervised_labels")
+
+    def test_chunk_index_matches_registry_and_preserves_citations(self):
+        data = json.loads(REGISTRY.read_text(encoding="utf-8"))
+        rows = [json.loads(line) for line in CHUNKS.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual({x["document_id"] for x in rows}, {x["id"] for x in data["records"]})
+        self.assertTrue(all(x["citation_required"] and x["citation_url"] for x in rows))
+        self.assertEqual(len(rows), 544)
+
+    def test_new_residential_records_are_retrievable_in_chunks(self):
+        rows = [json.loads(line) for line in CHUNKS.read_text(encoding="utf-8").splitlines()]
+        docs = {x["document_id"] for x in rows}
+        self.assertIn("guzder-williams-2023-global-intraurban-residential-landuse", docs)
+        residential = next(x for x in rows if x["document_id"] == "guzder-williams-2023-global-intraurban-residential-landuse" and x["section"] == "overview")
+        self.assertIn("residential", residential["text"].lower())
+        self.assertIn("Sentinel-2", residential["text"])
+
+if __name__ == "__main__":
+    unittest.main()
