@@ -5997,6 +5997,223 @@
       "full_text_url": "https://www.mdpi.com/2072-4292/17/3/401",
       "citation_required": true,
       "operational_satellite_evidence": true
+    },
+    {
+      "id": "oostwegel-2025-openbuildingmap-global-semantic-footprints",
+      "year": 2025,
+      "title": "From Footprints to Functions: A Comprehensive Global and Semantic Building Footprint Dataset",
+      "authors": [
+        "Laurens J. N. Oostwegel",
+        "Danijel Schorlemmer",
+        "Philippe Guéguen"
+      ],
+      "doi": "10.1038/s41597-025-06132-z",
+      "url": "https://doi.org/10.1038/s41597-025-06132-z",
+      "source_type": "global_semantic_building_dataset",
+      "platform": "global multi-source building-footprint conflation; not satellite-only",
+      "sensor": "OpenStreetMap, Google Open Buildings, Microsoft Global ML Building Footprints, GHSL ancillary height classes",
+      "region": "Global; cadastral validation examples in Greece and Slovenia",
+      "target": "Building footprints, occupancy type, height/story estimates and floorspace",
+      "evidence_class": "modelled",
+      "result": "OpenBuildingMap combines approximately 2.7 billion building footprints from OSM, Google and Microsoft, and assigns occupancy, height/story and floorspace attributes. Occupancy is inferred primarily from OSM building tags, land-use tags and points of interest; height is drawn from source attributes or GHSL classes.",
+      "abstract_summary": "Global semantic building-footprint dataset that conflates OSM, Google and Microsoft building layers, then derives occupancy, height/story and floorspace attributes. It includes residential, commercial/public, mixed, industrial, agricultural, assembly, government and education occupancy classes.",
+      "methodology": [
+        "Conflate OSM, Google and Microsoft building footprints using source precedence and duplicate filtering",
+        "Derive occupancy type from building tags, surrounding OSM land-use tags and points of interest",
+        "Use source height attributes or GHSL 10 m height classes where building heights are missing",
+        "Estimate floorspace from footprint area and story estimates",
+        "Assess completeness against GHSL and compare selected attributes with cadaster data in Greece and Slovenia"
+      ],
+      "key_findings": [
+        "The dataset contains approximately 2.7 billion global building footprints",
+        "Occupancy categories include residential and non-residential building types",
+        "The height attribute may be an estimate or a broad GHSL class, not an exact measured height",
+        "Cadastral comparisons are reported for selected Greek and Slovene locations"
+      ],
+      "limitations": [
+        "The product is multi-source and crowd-sourced, not direct satellite imagery or a single sensor product",
+        "Occupancy classification depends on OSM tags and nearby POIs, whose completeness varies geographically",
+        "Building footprint geometries were not independently quality-tested in the study",
+        "Cadastral validation is geographically limited and may be biased toward areas with stronger mapping coverage",
+        "GHSL height classes are broad ranges and may not accurately represent each building",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "building_footprints",
+        "residential",
+        "occupancy",
+        "OpenBuildingMap",
+        "OSM",
+        "Google_Open_Buildings",
+        "Microsoft",
+        "GHSL",
+        "2.7_billion",
+        "semantic",
+        "floorspace",
+        "height",
+        "story_count",
+        "multi_source",
+        "building_taxonomy"
+      ],
+      "use_in_system": [
+        "Use as a multi-source building and occupancy reference, preserving the provenance of each source",
+        "Treat residential occupancy as inferred from OSM attributes/POIs, not direct satellite classification",
+        "Do not treat height classes or footprints as underground evidence"
+      ],
+      "training_use": "retrieval_only_multisource_building_reference_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12559435/",
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "pesaresi-2024-ghsl-earth-observation-population-survey",
+      "year": 2024,
+      "title": "Advances on the Global Human Settlement Layer by joint assessment of Earth Observation and population survey data",
+      "authors": [
+        "Martino Pesaresi",
+        "Marcello Schiavina",
+        "Panagiotis Politis",
+        "Sergio Freire",
+        "Katarzyna Krasnodębska",
+        "Johannes H. Uhl",
+        "Alessandra Carioli",
+        "Christina Corbane",
+        "Lewis Dijkstra",
+        "Pietro Florio",
+        "Hannah K. Friedrich",
+        "Jing Gao",
+        "Stefan Leyk",
+        "Linlin Lu",
+        "Luca Maffenini",
+        "Ines Mari-Rivero",
+        "Michele Melchiorri",
+        "Vasileios Syrris",
+        "Jamon Van Den Hoek",
+        "Thomas Kemper"
+      ],
+      "doi": "10.1080/17538947.2024.2390454",
+      "url": "https://doi.org/10.1080/17538947.2024.2390454",
+      "source_type": "global_settlement_methodology",
+      "platform": "global Earth Observation and population-survey integrated settlement products",
+      "sensor": "Sentinel-2-derived built-up characteristics, Landsat time series, Earth Observation products, census and population-survey references",
+      "region": "Global; GHSL R2023A",
+      "target": "Global built-up surface, building height/volume, residential versus non-residential function, population and settlement classes",
+      "evidence_class": "methodological",
+      "result": "The 2023 GHSL edition introduces 10 m sub-pixel built-up surface estimation, global building-height and volume estimates, and residential/non-residential settlement classification, assessed jointly with Earth Observation and population census/survey information.",
+      "abstract_summary": "Methodological synthesis of GHSL R2023A, combining Earth Observation with population census and survey data. It describes global 10 m built-up characteristics, building height and volume estimates, and residential/non-residential functional classification.",
+      "methodology": [
+        "Combine satellite Earth Observation inputs with population census and survey references",
+        "Use symbolic machine-learning approaches for built-up surface, building height/volume and functional classification",
+        "Assess GHSL products with novel reference data and population datasets"
+      ],
+      "key_findings": [
+        "GHSL R2023A provides 10 m built-up characteristics and residential/non-residential functional classes",
+        "Global building height and volume are estimated products, not direct measurements for each building",
+        "The framework integrates Earth Observation and population/census information rather than satellite imagery alone"
+      ],
+      "limitations": [
+        "10 m output grid does not imply every cell is an independent native Sentinel-2 measurement",
+        "Residential/non-residential labels are model-derived functional classes, not verified cadastral occupancy for every building",
+        "Global products combine satellite data and population survey/census information; preserve each input lineage",
+        "Scale, temporal epoch and product version must be retained when comparing GHSL layers",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "GHSL",
+        "global",
+        "residential",
+        "non_residential",
+        "built_up",
+        "built_characteristics",
+        "10m",
+        "building_height",
+        "building_volume",
+        "population",
+        "census",
+        "Sentinel-2",
+        "Landsat",
+        "R2023A",
+        "symbolic_machine_learning",
+        "settlement"
+      ],
+      "use_in_system": [
+        "Use GHSL residential/non-residential classes as global-scale functional context only",
+        "Keep product version, epoch and native/derived grid information explicit",
+        "Do not treat derived functional classes as direct proof of occupancy or subsurface structure"
+      ],
+      "training_use": "retrieval_only_global_built_function_context_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://udspace.udel.edu/server/api/core/bitstreams/3ddfb429-b71b-4ec7-afd0-8c3e183ec5b3/content",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "dlr-2026-world-settlement-footprint-tracker-global",
+      "year": 2026,
+      "title": "World Settlement Footprint Tracker - Global, 2016-2026",
+      "authors": [
+        "German Aerospace Center (DLR)",
+        "MindEarth"
+      ],
+      "doi": "10.15489/3fa4d2j0tk78",
+      "url": "https://doi.org/10.15489/3fa4d2j0tk78",
+      "source_type": "global_satellite_dataset",
+      "platform": "spaceborne Sentinel-1 SAR and Sentinel-2 optical imagery with auxiliary elevation and road-network data",
+      "sensor": "Sentinel-1 SAR; Sentinel-2 MSI; DEM/elevation models; road networks",
+      "region": "Global coverage from 60 degrees south to 78 degrees north; 2016-06 to 2026-01",
+      "target": "Biannual 10 m global settlement extent and built-up area change",
+      "evidence_class": "modelled",
+      "result": "WSF Tracker provides globally consistent settlement extent updates every six months at 10 m resolution from July 2016 through January 2026, using Sentinel-1 and Sentinel-2 imagery with auxiliary elevation and road-network data.",
+      "abstract_summary": "DLR global settlement monitoring product with biannual updates at 10 m from 2016 to 2026. It combines Sentinel-1 SAR, Sentinel-2 optical imagery and auxiliary geospatial data to map settlement extent and change.",
+      "methodology": [
+        "Analyze Sentinel-1 radar and Sentinel-2 multispectral satellite observations",
+        "Combine satellite imagery with elevation models and road-network auxiliary geoinformation",
+        "Generate global settlement-extent snapshots every six months at a 10 m output grid"
+      ],
+      "key_findings": [
+        "Global coverage spans latitudes 60 degrees south to 78 degrees north",
+        "Temporal coverage runs from June 2016 to January 2026 with biannual updates",
+        "The product is available as Cloud-Optimized GeoTIFF and uses CC BY 4.0 licensing"
+      ],
+      "limitations": [
+        "The 10 m grid is a derived settlement product, not a claim that every output cell is a native independent observation from both sensors",
+        "The mapped class is settlement/built-up extent, not residential occupancy or individual building function",
+        "Auxiliary elevation and road-network data contribute to the product; it is not a pure Sentinel-1/2-only measurement",
+        "Global coverage excludes polar regions beyond the stated latitude bounds",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "WSF",
+        "WSF_Tracker",
+        "global",
+        "settlement",
+        "urban",
+        "built_up",
+        "Sentinel-1",
+        "Sentinel-2",
+        "SAR",
+        "optical",
+        "10m",
+        "biannual",
+        "2016",
+        "2026",
+        "DLR",
+        "MindEarth",
+        "change_detection",
+        "COG"
+      ],
+      "use_in_system": [
+        "Use as a high-frequency global settlement-change context layer",
+        "Keep the six-month temporal cadence, latitude coverage and auxiliary data provenance explicit",
+        "Do not equate settlement extent with residential land use or subsurface evidence"
+      ],
+      "training_use": "retrieval_only_global_settlement_change_no_subsurface_labels",
+      "full_text_status": "dataset_metadata",
+      "full_text_url": "https://geoservice.dlr.de/data-assets/3fa4d2j0tk78.html",
+      "citation_required": true,
+      "operational_satellite_evidence": true
     }
   ],
   "knowledge_policy": {
