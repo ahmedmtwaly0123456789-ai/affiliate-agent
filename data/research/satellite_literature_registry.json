@@ -6491,6 +6491,80 @@
       "full_text_status": "metadata_or_abstract_only",
       "citation_required": true,
       "operational_satellite_evidence": true
+    },
+    {
+      "id": "papini-2025-evolving-cityscape-china-building-volume-panel",
+      "year": 2025,
+      "title": "Evolving Cityscape: A Dataset for Building Footprints and Heights from Satellite Imagery in China",
+      "authors": [
+        "Sebastiano Papini",
+        "Susie Xi Rao",
+        "Peter H. Egger"
+      ],
+      "doi": "10.1038/s41597-025-05971-0",
+      "url": "https://doi.org/10.1038/s41597-025-05971-0",
+      "source_type": "regional_multitemporal_building_volume_dataset",
+      "platform": "spaceborne Sentinel-1 SAR and Sentinel-2 optical satellite imagery with 3D reference data",
+      "sensor": "Sentinel-1 C-band SAR VV/VH ascending and descending; Sentinel-2 L2A optical B2/B3/B4/B8",
+      "region": "106 Chinese cities; 2018–2023; 3D reference data from 40 cities",
+      "target": "Building footprints, estimated height and volume on an approximately 10 m grid",
+      "evidence_class": "modelled",
+      "result": "A multi-task computer-vision pipeline predicts building footprints and height/volume from Sentinel-1 and Sentinel-2 imagery for 106 Chinese cities over 2018–2023. The model uses 3D reference data from 40 cities and is evaluated in out-of-sample cities. In Shenzhen, the model explains about 31% of building-height variation at approximately 10 m grid scale and over 80% after aggregation to approximately 200 m.",
+      "abstract_summary": "Longitudinal building footprint and height/volume prediction dataset for 106 Chinese cities over six years (2018–2023), using Sentinel-1 SAR and Sentinel-2 optical imagery. It provides a key example of how aggregation scale affects the reliability of satellite-derived building morphology.",
+      "methodology": [
+        "Collect Sentinel-1 VV/VH and Sentinel-2 L2A imagery and 3D building reference data from 40 cities",
+        "Train a multi-task model to predict building footprint classification and building height/volume regression jointly",
+        "Use a 2019 training sample and test generalization in Shenzhen and 15 additional out-of-sample cities",
+        "Produce annual GeoTIFF predictions for 106 Chinese cities from 2018 to 2023",
+        "Evaluate height/volume predictions at pixel and aggregated spatial scales"
+      ],
+      "key_findings": [
+        "Provides annual building footprint and height/volume predictions for 106 Chinese cities from 2018 to 2023",
+        "Uses both Sentinel-1 SAR and Sentinel-2 optical imagery",
+        "In Shenzhen, approximately 10 m grid predictions explain about 31% of the variation in reference building heights",
+        "At approximately 200 m aggregation, explanatory power exceeds 80% in the reported Shenzhen analysis",
+        "The paper reports that 91% of buildings in its Shenzhen reference area are less than 10 m from their nearest neighbour"
+      ],
+      "limitations": [
+        "The model is trained and tested specifically on Chinese cities; authors advise against application outside China without new validation",
+        "At approximately 10 m grid scale, height prediction explains only about 31% of reference variation in the Shenzhen case",
+        "Model explanatory power improves substantially after aggregation to approximately 200 m; 30 m AOI conclusions should not assume building-height precision",
+        "Sentinel-1 and Sentinel-2 inputs are combined; retain sensor-specific lineage and do not infer independent 10 m SAR resolution",
+        "Building height and volume are model predictions, not direct measurements for each building",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "China",
+        "106_cities",
+        "building_footprints",
+        "building_height",
+        "building_volume",
+        "Sentinel-1",
+        "Sentinel-2",
+        "SAR",
+        "optical",
+        "VV",
+        "VH",
+        "10m",
+        "200m",
+        "2018",
+        "2023",
+        "multi_task_learning",
+        "Swin_Transformer",
+        "U-Net",
+        "modelled",
+        "urban_morphology"
+      ],
+      "use_in_system": [
+        "Use as a China-specific temporal building morphology reference and scale-sensitivity case",
+        "Do not transfer its model to Egypt or other regions without local independent validation",
+        "At small AOIs, retain the paper's aggregation-scale warning and avoid interpreting 10 m pixels as precise individual-building heights"
+      ],
+      "training_use": "retrieval_only_china_modelled_building_morphology_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12550035/",
+      "citation_required": true,
+      "operational_satellite_evidence": true
     }
   ],
   "knowledge_policy": {
