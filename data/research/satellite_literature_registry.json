@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors. Added a dedicated 2027 urban/residential evidence review covering Giza, the Egyptian Delta, Buto, residential tunnel PS-InSAR, and karst DInSAR; all surface-deformation and archaeological proxy evidence is explicitly not a deep-cavity label. Expanded with additional 2023–2024 residential/urban collapse, East Cairo and Port Said InSAR, urban SAR geometry/layover, WorldView-3 Egyptian archaeology and Greater Cairo thermal-confounder studies. These additions remain surface, archaeological-proxy or methodological evidence and do not validate satellite-only deep-cavity detection. Additional urban evidence tranche added 2027-01-01: downtown excavation multi-platform InSAR (spaceborne plus airborne, explicitly mixed), multi-decadal urban PS-InSAR and vulnerability integration in Rome/Bologna/Florence, and high-resolution InSAR building-layover geometry. These are urban surface-deformation/context and above-ground confounder references, not direct underground-cavity evidence. Added 2022-2023 peer-reviewed Sentinel-1/Sentinel-2 urban change studies to guide surface-only multimodal modelling, label-scarcity handling and independent urban-change validation; these do not provide evidence for deep subsurface detection.",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors. Added a dedicated 2027 urban/residential evidence review covering Giza, the Egyptian Delta, Buto, residential tunnel PS-InSAR, and karst DInSAR; all surface-deformation and archaeological proxy evidence is explicitly not a deep-cavity label. Expanded with additional 2023–2024 residential/urban collapse, East Cairo and Port Said InSAR, urban SAR geometry/layover, WorldView-3 Egyptian archaeology and Greater Cairo thermal-confounder studies. These additions remain surface, archaeological-proxy or methodological evidence and do not validate satellite-only deep-cavity detection. Additional urban evidence tranche added 2027-01-01: downtown excavation multi-platform InSAR (spaceborne plus airborne, explicitly mixed), multi-decadal urban PS-InSAR and vulnerability integration in Rome/Bologna/Florence, and high-resolution InSAR building-layover geometry. These are urban surface-deformation/context and above-ground confounder references, not direct underground-cavity evidence. Added 2022-2023 peer-reviewed Sentinel-1/Sentinel-2 urban change studies to guide surface-only multimodal modelling, label-scarcity handling and independent urban-change validation; these do not provide evidence for deep subsurface detection. Expanded in Phase 2 with a dedicated urban/residential remote-sensing evidence tranche and explicit separation of surface urban-context evidence from subsurface claims.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -4924,6 +4924,241 @@
         "Independent reference layers are necessary to validate detected urban changes",
         "The study identified 21 change locations in Bochum, not underground anomalies"
       ]
+    },
+    {
+      "id": "guzder-williams-2023-global-intraurban-residential-landuse",
+      "year": 2023,
+      "title": "Intra-urban land use maps for a global sample of cities from Sentinel-2 satellite imagery and computer vision",
+      "authors": [
+        "Brookie Guzder-Williams",
+        "Eric Mackres",
+        "Shlomo Angel",
+        "Alejandro M. Blei",
+        "Patrick Lamson-Hall"
+      ],
+      "doi": "10.1016/j.compenvurbsys.2022.101917",
+      "platform": "spaceborne satellite imagery",
+      "sensor": "Sentinel-2 MSI mosaics; model output at 5 m is a derived map, not native sensor resolution",
+      "region": "Global stratified sample of 200 cities across 78 countries",
+      "target": "Intra-urban residential land-use typologies, built-up patterns, roads and informal-settlement morphology",
+      "evidence_class": "measured",
+      "result": "A computer-vision workflow generated intra-urban land-use maps from cloud-free Sentinel-2 mosaics for 200 cities. The study reports a hierarchical land-use taxonomy and classification performance varying by class level; an informal-settlement classifier reported 87% accuracy in the study setting.",
+      "abstract_summary": "Global multi-city study using Sentinel-2 mosaics and computer vision to classify urban land use, including residential and informal residential morphology. The reported 5 m output is a model-derived map and must not be misrepresented as Sentinel-2 native spatial resolution.",
+      "methodology": [
+        "Build cloud-free Sentinel-2 mosaics and train a compact neural network for intra-urban land-use mapping",
+        "Use a hierarchical taxonomy separating open space, built-up, residential and non-residential classes, with further residential morphology classes",
+        "Evaluate outputs against reference labels and compare road mapping with external data"
+      ],
+      "key_findings": [
+        "Reported tier-1 and tier-2 accuracies were 86% and 79%; detailed residential tiers were 75% and 71%",
+        "The paper demonstrates city-scale residential morphology mapping from satellite-derived features, not building-level ground truth everywhere",
+        "An informal-settlement classifier reported 87% accuracy in the evaluated setting"
+      ],
+      "limitations": [
+        "A 5 m output grid is derived from Sentinel-2 inputs and does not create 5 m native information",
+        "Accuracy depends on reference-label quality, city sampling and transfer to local urban morphology",
+        "Residential form is not equivalent to occupancy, tenure, building condition or subsurface structure",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "urban",
+        "residential",
+        "housing",
+        "informal_settlement",
+        "settlement_morphology",
+        "sentinel2",
+        "optical",
+        "land_use",
+        "built_up",
+        "roads",
+        "computer_vision",
+        "classification",
+        "global_cities"
+      ],
+      "use_in_system": [
+        "Use as a reference for a dedicated residential morphology taxonomy and label design",
+        "Keep native sensor resolution distinct from model output grid size",
+        "Require local validation in Egyptian cities before applying the classifier",
+        "Use only for surface urban context, not cavity or depth labels"
+      ],
+      "training_use": "retrieval_only_no_direct_subsurface_supervised_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "phiri-2020-sentinel2-landcover-review-urban",
+      "year": 2020,
+      "title": "Sentinel-2 Data for Land Cover/Use Mapping: A Review",
+      "authors": [
+        "Darius Phiri",
+        "Matamyo Simwanda",
+        "Serajis Salekin",
+        "Vincent R. Nyirenda",
+        "Yuji Murayama",
+        "Manjula Ranagalage"
+      ],
+      "doi": "10.3390/rs12142291",
+      "platform": "review of spaceborne satellite optical data",
+      "sensor": "Sentinel-2 MSI",
+      "region": "Global; includes urban and African land-cover applications",
+      "target": "Urban land cover/use, urban expansion, informal settlements, vegetation, water and built-up mapping",
+      "evidence_class": "review",
+      "abstract_summary": "Review of Sentinel-2 land-cover and land-use classification research, including urban expansion, urban heat island, rural-urban transition, informal settlements, urban ecosystems and urban surface water. It notes that Sentinel-1 and Sentinel-2 combinations can improve some urban mapping applications.",
+      "methodology": [
+        "Reviews Sentinel-2 multispectral land-cover/use classification studies and applications",
+        "Compares classification approaches and application domains across land-cover classes"
+      ],
+      "key_findings": [
+        "Sentinel-2 is used in urban expansion, informal-settlement, green-space and surface-water mapping",
+        "Optical and SAR combinations are used in some studies to improve urban mapping",
+        "Band resolution, mixed pixels, class definitions and local conditions constrain transferability"
+      ],
+      "limitations": [
+        "A literature review is not a single operational validation experiment",
+        "10 m bands do not resolve individual small buildings or narrow streets reliably in all settings",
+        "Reported classification accuracy is dataset-, city- and class-dependent",
+        "No evidence for direct underground cavity detection"
+      ],
+      "integration_tags": [
+        "urban",
+        "residential",
+        "sentinel2",
+        "optical",
+        "land_cover",
+        "land_use",
+        "informal_settlement",
+        "urban_expansion",
+        "green_space",
+        "surface_water",
+        "review",
+        "multisensor"
+      ],
+      "use_in_system": [
+        "Use to design Sentinel-2 urban surface feature groups and quality masks",
+        "Use Sentinel-1 as complementary evidence, not as an automatic substitute for optical information",
+        "Require class-specific local validation and preserve native band resolution"
+      ],
+      "training_use": "retrieval_only_no_direct_subsurface_supervised_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs12142291",
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "wentz-2014-urban-remote-sensing-global-change-review",
+      "year": 2014,
+      "title": "Supporting Global Environmental Change Research: A Review of Trends and Knowledge Gaps in Urban Remote Sensing",
+      "authors": [
+        "Elizabeth A. Wentz",
+        "Sharolyn Anderson",
+        "Michail Fragkias",
+        "Maik Netzband",
+        "Victor Mesev",
+        "Soe W. Myint",
+        "Dale Quattrochi",
+        "Atiqur Rahman",
+        "Karen C. Seto"
+      ],
+      "doi": "10.3390/rs6053879",
+      "platform": "review of satellite and remote sensing applications",
+      "sensor": "Landsat, SPOT, IKONOS, QuickBird, SAR and other optical/thermal sensors",
+      "region": "Global urban environments",
+      "target": "Urban extent, land use/cover, population proxies, surface temperature, air quality, vegetation, imperviousness and urban change",
+      "evidence_class": "review",
+      "abstract_summary": "Review of urban remote sensing for mapping, indices and modelling. It covers urban boundaries, land use/cover, population, temperature and air quality, and highlights mixed pixels, scale, local class definitions and validation as important limitations.",
+      "methodology": [
+        "Synthesizes urban mapping, spectral indices and model-input applications across multiple remote-sensing platforms",
+        "Reviews optical, SAR, thermal and ancillary data use for urban environmental and socioeconomic indicators"
+      ],
+      "key_findings": [
+        "Satellite imagery supports urban extent, land-cover/use, population proxy, temperature and air-quality mapping",
+        "Residential morphology can be inferred from combinations of building patterns, vegetation, impervious surfaces and road texture",
+        "Neighborhood/block-scale applications may be feasible while detailed street-level planning can exceed medium-resolution sensor capability"
+      ],
+      "limitations": [
+        "Urban classes and morphology vary by location, scale and sensor",
+        "Population and socioeconomic variables are indirect estimates requiring census or survey calibration",
+        "Mixed pixels and inconsistent definitions reduce transferability",
+        "Surface indicators do not directly measure underground structures"
+      ],
+      "integration_tags": [
+        "urban",
+        "residential",
+        "housing",
+        "built_up",
+        "land_cover",
+        "land_use",
+        "population_proxy",
+        "thermal",
+        "vegetation",
+        "impervious_surface",
+        "urban_indices",
+        "mixed_pixels",
+        "review"
+      ],
+      "use_in_system": [
+        "Build a surface-only urban feature taxonomy: built-up, vegetation, imperviousness, water, thermal and morphology",
+        "Keep socioeconomic inference separate from direct satellite measurements",
+        "Use neighborhood-scale validation and local calibration"
+      ],
+      "training_use": "retrieval_only_no_direct_subsurface_supervised_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs6053879",
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "patino-duque-2013-urban-regional-satellite-review",
+      "year": 2013,
+      "title": "A review of regional science applications of satellite remote sensing in urban settings",
+      "authors": [
+        "Jorge E. Patino",
+        "Juan C. Duque"
+      ],
+      "doi": "10.1016/j.compenvurbsys.2012.06.003",
+      "platform": "review of satellite remote sensing",
+      "sensor": "Landsat, SPOT, ASTER, IRS, IKONOS, QuickBird and other medium-to-very-high-resolution imagery",
+      "region": "Global urban settings",
+      "target": "Urban growth, deprivation hot spots, quality-of-life proxies, property values, population and social vulnerability",
+      "evidence_class": "review",
+      "abstract_summary": "Review of satellite remote-sensing applications in urban regional science. It identifies urban growth, population estimation, deprivation and vulnerability mapping, and emphasizes local research and validation for socio-spatial interpretation.",
+      "methodology": [
+        "Reviews satellite-based urban composition and change analysis using spectral mixture, object-based classification and texture methods",
+        "Synthesizes studies relating remotely sensed vegetation and built-environment proxies to census and field-survey variables"
+      ],
+      "key_findings": [
+        "Satellite imagery can map urban composition and temporal change",
+        "Remote-sensing proxies have been related to socioeconomic variables in some study areas",
+        "Local validation is necessary because relationships and urban morphology differ between cities"
+      ],
+      "limitations": [
+        "Socioeconomic variables are inferred proxies rather than direct satellite measurements",
+        "Transferability across cities and settlement types is limited without local calibration",
+        "The review does not validate subsurface or cavity detection"
+      ],
+      "integration_tags": [
+        "urban",
+        "residential",
+        "settlement",
+        "urban_growth",
+        "population",
+        "social_vulnerability",
+        "deprivation",
+        "texture",
+        "object_based",
+        "spectral_mixture",
+        "review"
+      ],
+      "use_in_system": [
+        "Keep social and demographic proxies in a separate contextual layer",
+        "Require census/field reference data for population or socioeconomic estimates",
+        "Use the review to guide local validation and transferability checks"
+      ],
+      "training_use": "retrieval_only_no_direct_subsurface_supervised_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "citation_required": true,
+      "operational_satellite_evidence": false
     }
   ],
   "knowledge_policy": {
