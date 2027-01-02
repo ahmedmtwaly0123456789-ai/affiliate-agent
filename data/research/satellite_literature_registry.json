@@ -5241,7 +5241,7 @@
       "sensor": "QuickBird, GeoEye and WorldView very-high-resolution optical satellite imagery; approximately 0.5 m GSD in source imagery",
       "region": "44 poverty-area sites in 35 cities across Africa, Asia, North America, South America and Europe",
       "target": "Building footprints, block morphology and multitemporal physical patterns in complex poverty and informal-settlement areas",
-      "evidence_class": "measured_dataset",
+      "evidence_class": "measured",
       "result": "Provides manually interpreted footprints for 321,075 buildings and 4,661 building blocks across 44 areas in 35 cities. Sixteen areas include multitemporal information. The dataset documents interpreter uncertainty and supplies interpretation guidelines.",
       "abstract_summary": "Global manually interpreted building-footprint dataset for complex urban poverty areas, derived from very-high-resolution satellite imagery. It supports comparative morphology and validation of automated building mapping, while the mapped roof/building shapes are physical proxies rather than direct socioeconomic labels.",
       "methodology": [
@@ -5307,7 +5307,7 @@
       "sensor": "PlanetScope Surface Reflectance optical imagery at approximately 3 m; aerial LiDAR used for reference/training in covered regions",
       "region": "Global; training and evaluation regions distributed across continents",
       "target": "Global building polygons, building heights, building volumes and LoD1 3D building stock",
-      "evidence_class": "measured_dataset",
+      "evidence_class": "measured",
       "result": "Introduces a global building atlas with approximately 2.75 billion building polygons, 2.68 billion LoD1 building instances and 3 m gridded building-height estimates. Reported LoD1 height RMSE varies from 1.5 to 8.9 m across continents.",
       "abstract_summary": "GlobalBuildingAtlas combines satellite-derived building polygons and height estimates with quality-based fusion of existing open building footprints. It offers global building-stock morphology, but completeness and height accuracy vary geographically and are not equivalent to a uniform ground survey.",
       "methodology": [
@@ -5383,7 +5383,7 @@
       "sensor": "GEDI spaceborne lidar; Landsat-8, Sentinel-2 MSI, Sentinel-1 SAR and ASTER GDEM",
       "region": "Global urban areas; validation references from North America, Europe, China, Brazil and New Zealand",
       "target": "Urban building height and three-dimensional built-form distribution",
-      "evidence_class": "measured_dataset",
+      "evidence_class": "measured",
       "result": "Produces a global urban building-height dataset around 2020 at 150 m grid spacing. Reported map validation is Pearson r=0.71 and RMSE=4.73 m; performance varies regionally and tall buildings are sometimes underestimated.",
       "abstract_summary": "Global urban building-height product combining GEDI lidar samples with Landsat, Sentinel-2, Sentinel-1 and topographic features. The 150 m cells represent aggregated mean building height, not individual building heights.",
       "methodology": [
@@ -5448,7 +5448,7 @@
       "sensor": "Sentinel-1 GRD VV/VH, Sentinel-2 BOA RGB/NIR, and elevation/DSM covariates; input modalities must be kept distinct",
       "region": "13,189 urbanized areas worldwide; validation in 18 cities across China, Rwanda and Europe, with examples including Cairo, London, New York, Sao Paulo and Jakarta",
       "target": "Average building footprint and building height for urban morphology and hydroclimate modelling",
-      "evidence_class": "measured_dataset",
+      "evidence_class": "measured",
       "result": "Produces global average building footprint and area-weighted average building height at 0.0009 degrees (about 100 m at the equator). Validation in 18 cities reports median RMSE of 7.5 m for height and 0.14 for footprint fraction.",
       "abstract_summary": "GLAMOUR provides global urban building morphology layers derived from open Sentinel imagery. It supports city-scale built-form and hydroclimate analyses, but its grid-scale averages are not individual building measurements.",
       "methodology": [
