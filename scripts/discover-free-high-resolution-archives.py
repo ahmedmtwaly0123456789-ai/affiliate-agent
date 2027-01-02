@@ -296,6 +296,8 @@ def main():
                 "status": "diagnosis_completed", "target_count": len(targets),
                 "report_path": str(out), "coordinates_written_to_log": False,
                 "orders_placed": 0, "downloads_started": 0,
+                # Counts and field names only (see summarise_items); safe for logs.
+                "probes_per_target": diagnosis["probes_per_target"],
             }, sort_keys=True))
             return 0
         results = []
