@@ -49,7 +49,7 @@ The existing corpus also includes East Cairo Sentinel-1 PSI with GNSS comparison
 
 - The live retriever searches the versioned JSONL chunks, not whole-record registry metadata.
 - Question-derived substantive terms are mandatory. Background study context may enrich retrieval but cannot create relevance or displace question-relevant evidence before the result limit.
-- Exact named-dataset aliases (e.g. GlobalBuildingAtlas, GURS, GHSL and WSF Tracker) receive priority when the user explicitly names that source.
+- Exact named-dataset aliases (e.g. GlobalBuildingAtlas, GBA, GLAMOUR, GURS, GHSL and WSF Tracker) receive priority only when the source is named in the research question itself; background-context mentions cannot override the requested source. Alias-only questions return the source overview passage and citation.
 - Generic English/Arabic scaffolding, negation and generic data words cannot satisfy the evidence gate.
 - Arabic query handling normalizes diacritics and recognized attached articles/conjunctions, and supports city/country aliases. Accented sensor names such as Pléiades are normalized.
 - Mixed-source products that use population surveys, OSM or road-network data (GURS, GHSL R2023A and WSF Tracker) remain available as contextual RAG evidence but are excluded from `include_context=false` satellite-only results.
