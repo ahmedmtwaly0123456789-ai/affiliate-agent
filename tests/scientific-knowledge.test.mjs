@@ -469,3 +469,24 @@ test("global building-function and settlement monitoring sources are retrievable
   assert.ok(wsfStudy);
   assert.ok(wsfStudy.limitations.some(x => /not residential occupancy/i.test(x)));
 });
+
+ 
+test("global residential RAG regression benchmark retrieves expected sources within top 12", () => {
+  const cases = [
+    ["GURS global urban rural settlements 100m VIIRS OpenStreetMap", "liu-2024-global-urban-rural-settlement-gurs"],
+    ["global urban land product disagreement resolution definitions", "chakraborty-2024-global-urban-land-product-disagreement"],
+    ["WSF Tracker global Sentinel-1 Sentinel-2 biannual 10m", "dlr-2026-world-settlement-footprint-tracker-global"],
+    ["OpenBuildingMap global residential occupancy 2.7 billion OSM Google Microsoft", "oostwegel-2025-openbuildingmap-global-semantic-footprints"],
+    ["GHSL R2023A 10m residential non-residential built characteristics", "pesaresi-2024-ghsl-earth-observation-population-survey"],
+    ["GlobalBuildingAtlas PlanetScope predicted building heights", "zhu-2025-globalbuildingatlas"],
+    ["global informal settlements satellite remote sensing review", "fan-2026-global-informal-settlement-remote-sensing-review"],
+    ["global Sentinel-2 urban residential land use mapping cities", "guzder-williams-2023-global-intraurban-residential-landuse"],
+    ["global urban heat multi-city satellite remote sensing review", "chen-2024-multicity-urban-remote-sensing-review"]
+  ];
+  const misses = [];
+  for (const [query,expectedId] of cases) {
+    const result = searchScientificKnowledge(query, {limit:12});
+    if (!result.results.some(record => record.id === expectedId)) misses.push({query,expectedId});
+  }
+  assert.deepEqual(misses, []);
+});
