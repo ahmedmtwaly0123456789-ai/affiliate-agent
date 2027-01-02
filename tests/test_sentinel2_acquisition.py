@@ -25,6 +25,11 @@ class Sentinel2AcquisitionTests(unittest.TestCase):
         self.assertEqual(width, 22)
         self.assertAlmostEqual(spacing, 213 / 22, places=6)
 
+    def test_output_grid_spacing_accepts_thirty_metre_target(self):
+        width, spacing = MODULE.output_grid_dimensions(30, 0)
+        self.assertEqual(width, 3)
+        self.assertAlmostEqual(spacing, 10, places=6)
+
     def test_output_grid_spacing_handles_one_metre_target_without_buffer(self):
         width, spacing = MODULE.output_grid_dimensions(1, 0)
         self.assertEqual(width, 1)
