@@ -5355,7 +5355,12 @@
       "full_text_status": "open_access_full_text",
       "full_text_url": "https://essd.copernicus.org/articles/17/6647/2025/",
       "citation_required": true,
-      "operational_satellite_evidence": true
+      "operational_satellite_evidence": true,
+      "source_aliases": [
+        "GlobalBuildingAtlas",
+        "Global Building Atlas",
+        "GBA"
+      ]
     },
     {
       "id": "ma-2024-global-urban-building-height-gedi",
@@ -5850,10 +5855,14 @@
       "full_text_status": "open_access_full_text",
       "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11655987/",
       "citation_required": true,
-      "operational_satellite_evidence": true,
+      "operational_satellite_evidence": false,
       "correction_doi": "10.1038/s41597-025-04499-7",
       "correction_url": "https://doi.org/10.1038/s41597-025-04499-7",
-      "data_url": "https://zenodo.org/records/15558540"
+      "data_url": "https://zenodo.org/records/15558540",
+      "source_aliases": [
+        "GURS",
+        "Global Urban and Rural Settlement dataset"
+      ]
     },
     {
       "id": "chakraborty-2024-global-urban-land-product-disagreement",
@@ -6147,7 +6156,12 @@
       "full_text_status": "open_access_full_text",
       "full_text_url": "https://udspace.udel.edu/server/api/core/bitstreams/3ddfb429-b71b-4ec7-afd0-8c3e183ec5b3/content",
       "citation_required": true,
-      "operational_satellite_evidence": true
+      "operational_satellite_evidence": false,
+      "source_aliases": [
+        "GHSL",
+        "Global Human Settlement Layer",
+        "GHSL R2023A"
+      ]
     },
     {
       "id": "dlr-2026-world-settlement-footprint-tracker-global",
@@ -6213,7 +6227,11 @@
       "full_text_status": "dataset_metadata",
       "full_text_url": "https://geoservice.dlr.de/data-assets/3fa4d2j0tk78.html",
       "citation_required": true,
-      "operational_satellite_evidence": true
+      "operational_satellite_evidence": false,
+      "source_aliases": [
+        "WSF Tracker",
+        "World Settlement Footprint Tracker"
+      ]
     },
     {
       "id": "chen-2024-multicity-urban-remote-sensing-review",
