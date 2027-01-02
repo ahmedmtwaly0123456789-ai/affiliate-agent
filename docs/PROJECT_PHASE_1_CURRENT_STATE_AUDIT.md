@@ -262,3 +262,22 @@ The 900 m² UI/API inconsistency has been remediated on the Phase 1 review branc
 - CORONA/U-2 successful retry: https://github.com/ahmedmtwaly0123456789-ai/affiliate-agent/actions/runs/53295742869
 - High-resolution discovery: https://github.com/ahmedmtwaly0123456789-ai/affiliate-agent/actions/runs/53295610940
 - Approved target specification: https://github.com/ahmedmtwaly0123456789-ai/affiliate-agent/blob/main/docs/research/target-specification-900m2-10m.md
+
+
+## 10. Follow-up correction identified during Phase 2 (2027-01-02)
+
+The Phase 2 independent review found two Phase 1 RAG-foundation gaps that were not visible in the original static audit:
+
+1. The JSONL chunk corpus was complete as a generated artefact, but the live search implementation still ranked whole registry records rather than retrieving the stored passages.
+2. The analysis evidence gate searched a combined question/background query and could accept incidental generic-word overlap or allow unrelated background context to displace question-relevant sources before the result limit.
+
+These are corrective changes to the Phase 1 foundation and are included in [PR #213](https://github.com/ahmedmtwaly0123456789-ai/affiliate-agent/pull/213), not deferred to a later phase:
+- Live retrieval now reads the versioned JSONL chunk index and returns matched chunk IDs, sections and passage text tied to registry citations.
+- Question-derived substantive terms are required before a source can enter the scientific analysis context; study context and observations can enrich retrieval but cannot create relevance.
+- Candidate filtering occurs before the final result limit.
+- Generic English and Arabic question scaffolding, negation and generic data terms are excluded from the relevance gate.
+- No relevant citable evidence means the analysis is blocked before any external model provider call.
+- Global building-height/morphology predictions are classified as modelled, with validation samples kept distinct.
+- Arabic satellite terminology and phrase-level retrieval tests were expanded.
+
+The corrected Phase 2 branch currently contains 126 registry records and 634 chunks. The test suite and independent reviews remain required merge gates. This addendum does not change the historical Phase 1 audit snapshot or imply that global residential literature collection is exhaustive.
