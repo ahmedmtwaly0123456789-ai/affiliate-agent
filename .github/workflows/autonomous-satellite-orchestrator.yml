@@ -64,7 +64,7 @@ jobs:
               let activeCorrelation = null;
               try {
                 for (let attempt = 1; attempt <= 2; attempt++) {
-                  const correlationId = \`\${context.runId}-\${source.workflow.replace(/[^a-zA-Z0-9]/g, \"\")}-\${attempt}\`;
+                  const correlationId = \`\${context.runId}-run${context.runAttempt}-\${source.workflow.replace(/[^a-zA-Z0-9]/g, \"\")}-\${attempt}\`;
                   activeCorrelation = correlationId;
                   core.info(\`Dispatching \${source.label} (attempt \${attempt}/2; correlation \${correlationId})\`);
                   await github.rest.actions.createWorkflowDispatch({
