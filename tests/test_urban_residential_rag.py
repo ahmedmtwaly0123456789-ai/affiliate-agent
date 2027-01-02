@@ -29,7 +29,7 @@ class UrbanResidentialRAGTests(unittest.TestCase):
         rows = [json.loads(line) for line in CHUNKS.read_text(encoding="utf-8").splitlines()]
         self.assertEqual({x["document_id"] for x in rows}, {x["id"] for x in data["records"]})
         self.assertTrue(all(x["citation_required"] and x["citation_url"] for x in rows))
-        self.assertEqual(len(rows), 658)
+        self.assertEqual(len(rows), 664)
 
     def test_new_residential_records_are_retrievable_in_chunks(self):
         data = json.loads(REGISTRY.read_text(encoding="utf-8"))
@@ -59,9 +59,10 @@ class UrbanResidentialRAGTests(unittest.TestCase):
             "buttner-2025-sub-saharan-africa-slum-mapping-529-cities",
             "kakooei-2026-africa-high-resolution-urban-rural-settlement-map",
             "he-2026-global-south-label-efficient-informal-settlement-mapping",
+            "papini-2025-evolving-cityscape-china-building-volume-panel",
         }
         self.assertTrue(global_ids.issubset(docs))
-        self.assertEqual(len(data["records"]), 130)
+        self.assertEqual(len(data["records"]), 131)
 
 if __name__ == "__main__":
     unittest.main()
