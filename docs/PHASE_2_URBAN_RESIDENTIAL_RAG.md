@@ -122,3 +122,8 @@ A deterministic thirteen-query top-12 regression set now checks retrieval of glo
 
 
 - **Evolving Cityscape (Papini et al., 2025):** a 2018–2023 Sentinel-1/Sentinel-2 building-footprint and height/volume prediction panel for 106 Chinese cities. The source reports only about 31% explained building-height variation at ~10 m in Shenzhen, rising above 80% at ~200 m aggregation; the model is explicitly not transferable outside China without validation.
+
+
+## Source identity and satellite-only filtering
+
+Exact named-dataset aliases (for example GlobalBuildingAtlas, GURS, GHSL and WSF Tracker) receive priority when explicitly named in a research question, so generic method terms cannot displace the requested source. Products that combine satellite inputs with population surveys, OpenStreetMap or road-network ancillary data (GURS, GHSL R2023A and WSF Tracker) remain available as contextual RAG evidence but are excluded from `include_context=false` satellite-only results.
