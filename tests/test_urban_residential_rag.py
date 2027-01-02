@@ -29,7 +29,7 @@ class UrbanResidentialRAGTests(unittest.TestCase):
         rows = [json.loads(line) for line in CHUNKS.read_text(encoding="utf-8").splitlines()]
         self.assertEqual({x["document_id"] for x in rows}, {x["id"] for x in data["records"]})
         self.assertTrue(all(x["citation_required"] and x["citation_url"] for x in rows))
-        self.assertEqual(len(rows), 544)
+        self.assertEqual(len(rows), 598)
 
     def test_new_residential_records_are_retrievable_in_chunks(self):
         rows = [json.loads(line) for line in CHUNKS.read_text(encoding="utf-8").splitlines()]
@@ -38,6 +38,19 @@ class UrbanResidentialRAGTests(unittest.TestCase):
         residential = next(x for x in rows if x["document_id"] == "guzder-williams-2023-global-intraurban-residential-landuse" and x["section"] == "overview")
         self.assertIn("residential", residential["text"].lower())
         self.assertIn("Sentinel-2", residential["text"])
+        global_ids = {
+            "fan-2026-global-informal-settlement-remote-sensing-review",
+            "kraff-2026-global-poverty-area-building-footprints",
+            "zhu-2025-globalbuildingatlas",
+            "ma-2024-global-urban-building-height-gedi",
+            "glamour-2024-global-building-morphology",
+            "zhong-2023-global-urban-landuse-227-cities",
+            "diem-2024-global-urban-heat-remote-sensing-review",
+            "zhou-2019-global-surface-urban-heat-review",
+            "wang-2026-global-urban-subsidence-465-cities",
+        }
+        self.assertTrue(global_ids.issubset(docs))
+        self.assertEqual(len(data["records"]), 120)
 
 if __name__ == "__main__":
     unittest.main()
