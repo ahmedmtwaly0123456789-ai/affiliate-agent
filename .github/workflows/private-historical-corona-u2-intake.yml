@@ -1,13 +1,13 @@
 name: Private historical CORONA and U-2 imagery intake
+run-name: Historical CORONA/U-2 ${{ inputs.orchestration_id || github.run_id }}
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/intake-historical-corona-u2.py"
-      - ".github/workflows/private-historical-corona-u2-intake.yml"
-  schedule:
-    - cron: '17 2 1 * *'
+    inputs:
+      orchestration_id:
+        description: Internal coordinator correlation ID
+        type: string
+        required: false
+        default: ""
 permissions:
   contents: read
 concurrency:

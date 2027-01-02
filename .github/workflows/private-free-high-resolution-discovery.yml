@@ -1,7 +1,13 @@
 name: Private free high-resolution archive discovery
+run-name: High-resolution archive discovery ${{ inputs.orchestration_id || github.run_id }}
 on:
   workflow_dispatch:
     inputs:
+      orchestration_id:
+        description: Internal coordinator correlation ID
+        type: string
+        required: false
+        default: ""
       diagnose:
         description: "Run metadata-only diagnostic probes to explain a zero-result catalogue (no orders, no coordinates logged)"
         type: boolean

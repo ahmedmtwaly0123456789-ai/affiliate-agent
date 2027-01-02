@@ -1,0 +1,169 @@
+name: Autonomous satellite research orchestrator
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily at 03:15 UTC (05:15 Egypt winter time); free archive API is not polled more often.
+    - cron: "15 3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/autonomous-satellite-orchestrator.yml"
+      - ".github/workflows/private-historical-corona-u2-intake.yml"
+      - ".github/workflows/private-sentinel2-learning-intake.yml"
+      - "scripts/intake-historical-corona-u2.py"
+      - "scripts/run-sentinel2-multi-aoi-intake.py"
+      - "scripts/discover-sentinel2-scenes.py"
+      - "scripts/ingest-sentinel2-cog-windows.py"
+      - "scripts/discover-free-high-resolution-archives.py"
+      - "requirements-research.txt"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: autonomous-satellite-research-orchestrator
+  cancel-in-progress: false
+
+jobs:
+  orchestrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 190
+    steps:
+      - name: Dispatch, monitor, and retry source workflows
+        uses: actions/github-script@v7
+        env:
+          SKYFI_API_KEY: ${{ secrets.SKYFI_API_KEY }}
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+            const sources = [
+              { label: "Historical CORONA/U-2", workflow: "private-historical-corona-u2-intake.yml", inputs: {} },
+              { label: "Sentinel-2 evidence-tier A", workflow: "private-sentinel2-learning-intake.yml", inputs: { minimum_evidence_tier: "A" } },
+            ];
+            const skippedSources = [];
+            if (process.env.SKYFI_API_KEY) {
+              sources.push({
+                label: "Free high-resolution archive discovery",
+                workflow: "private-free-high-resolution-discovery.yml",
+                inputs: { diagnose: "false" },
+              });
+            } else {
+              core.notice("High-resolution archive discovery skipped: SKYFI_API_KEY is not configured. No secret values are logged.");
+              skippedSources.push({
+                label: "Free high-resolution archive discovery",
+                conclusion: "skipped_missing_credential",
+                attempts: 0
+              });
+            }
+
+            async function runSource(source) {
+              let attempts = 0;
+              let perAttemptRun = null;
+              let dispatchAccepted = false;
+              let activeCorrelation = null;
+              try {
+                for (let attempt = 1; attempt <= 2; attempt++) {
+                  const correlationId = `${context.runId}-run${process.env.GITHUB_RUN_ATTEMPT}-${source.workflow.replace(/[^a-zA-Z0-9]/g, "")}-${attempt}`;
+                  activeCorrelation = correlationId;
+                  perAttemptRun = null;
+                  dispatchAccepted = false;
+                  core.info(`Dispatching ${source.label} (attempt ${attempt}/2; correlation ${correlationId})`);
+                  attempts++;
+                  await github.rest.actions.createWorkflowDispatch({
+                    owner, repo, workflow_id: source.workflow, ref: "main",
+                    inputs: { ...source.inputs, orchestration_id: correlationId }
+                  });
+                  dispatchAccepted = true;
+
+                  let run = null;
+                  for (let i = 0; i < 36 && !run; i++) {
+                    const listed = await github.rest.actions.listWorkflowRuns({
+                      owner, repo, workflow_id: source.workflow, branch: "main",
+                      event: "workflow_dispatch", per_page: 50
+                    });
+                    run = listed.data.workflow_runs.find(item =>
+                      item.head_branch === "main" &&
+                      (item.display_title || "").includes(correlationId)
+                    ) || null;
+                    if (!run) await sleep(10000);
+                  }
+                  if (!run) {
+                    const result = { label: source.label, conclusion: "run_not_found", attempts: attempt, correlation_id: correlationId };
+                    if (attempt === 2) return result;
+                    // The dispatch was accepted but its run could not be correlated.
+                    // Do not redispatch: that could duplicate a live data collection.
+                    return result;
+                  }
+                  perAttemptRun = { id: run.id, url: run.html_url };
+                  core.info(`Monitoring ${source.label}; run ID ${run.id}`);
+                  const deadline = Date.now() + 75 * 60 * 1000;
+                  while (Date.now() < deadline) {
+                    const current = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: run.id });
+                    if (current.data.status === "completed") {
+                      const conclusion = current.data.conclusion || "unknown";
+                      core.info(`${source.label} completed: ${conclusion} (run ${run.id})`);
+                      if (conclusion === "success" || attempt === 2) {
+                        return { label: source.label, conclusion, run_id: run.id, url: current.data.html_url, attempts: attempt, correlation_id: correlationId };
+                      }
+                      break;
+                    }
+                    await sleep(20000);
+                  }
+                  if (Date.now() >= deadline) {
+                    core.warning(`${source.label} exceeded the monitoring deadline; leaving the active child run untouched to avoid duplicate collection.`);
+                    return { label: source.label, conclusion: "monitor_timeout", run_id: run.id, url: run.html_url, attempts: attempt, correlation_id: correlationId };
+                  }
+                }
+                return { label: source.label, conclusion: "unknown", run_id: perAttemptRun?.id, url: perAttemptRun?.url, attempts, correlation_id: activeCorrelation };
+              } catch (error) {
+                const message = String(error?.message || error).slice(0, 500);
+                core.error(`${source.label} orchestration error: ${message}`);
+                return {
+                  label: source.label,
+                  conclusion: dispatchAccepted ? "api_error_after_dispatch" : "dispatch_error",
+                  run_id: perAttemptRun?.id,
+                  url: perAttemptRun?.url,
+                  attempts,
+                  correlation_id: activeCorrelation,
+                  error: message
+                };
+              }
+            }
+
+            const settled = await Promise.all(sources.map(source => runSource(source)));
+            const results = [...settled, ...skippedSources];
+            const report = {
+              schema_version: 1,
+              orchestrator_run_id: context.runId,
+              created_at: new Date().toISOString(),
+              policy: "Source workflows are retried once; no source output is automatically promoted to scientifically eligible training data.",
+              results
+            };
+            require("fs").writeFileSync("orchestration-report.json", JSON.stringify(report, null, 2));
+            await core.summary
+              .addHeading("Autonomous satellite research cycle")
+              .addTable([
+                [{data:"Source",header:true},{data:"Result",header:true},{data:"Attempts",header:true},{data:"Run",header:true}],
+                ...results.map(item => [
+                  item.label, item.conclusion, String(item.attempts),
+                  item.url ? `<a href="${item.url}">Open run</a>` : "—"
+                ])
+              ])
+              .addRaw("The coordinator does not override source-specific scientific eligibility gates. A failed or partial source remains failed or partial.")
+              .write();
+            core.setOutput("failed_sources", String(results.filter(item => item.conclusion !== "success" && !item.conclusion.startsWith("skipped_")).length));
+            if (results.some(item => item.conclusion !== "success" && !item.conclusion.startsWith("skipped_"))) {
+              core.setFailed("One or more satellite source workflows did not complete successfully. See orchestration report and child run links.");
+            }
+      - name: Upload orchestration audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: satellite-orchestration-${{ github.run_id }}
+          path: orchestration-report.json
+          if-no-files-found: warn
+          retention-days: 30
