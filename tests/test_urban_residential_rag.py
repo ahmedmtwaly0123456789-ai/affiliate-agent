@@ -32,6 +32,7 @@ class UrbanResidentialRAGTests(unittest.TestCase):
         self.assertEqual(len(rows), 598)
 
     def test_new_residential_records_are_retrievable_in_chunks(self):
+        data = json.loads(REGISTRY.read_text(encoding="utf-8"))
         rows = [json.loads(line) for line in CHUNKS.read_text(encoding="utf-8").splitlines()]
         docs = {x["document_id"] for x in rows}
         self.assertIn("guzder-williams-2023-global-intraurban-residential-landuse", docs)
