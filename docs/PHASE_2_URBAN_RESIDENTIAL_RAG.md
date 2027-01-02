@@ -84,7 +84,7 @@ Both corrections are included here:
 ## 6. Verification and completion gates
 
 - Current corpus: **131 records / 664 chunks**.
-- Latest verified CI run: **108 Node tests passed; 470 Python tests passed; zero failures** (run 53310171560).
+- Latest verified CI run: **111 Node tests passed; 470 Python tests passed; zero failures** (run 53310615321).
 - PR #213: open, unmerged, mergeable. CodeRabbit and Devin review must finish; any new actionable findings must be addressed and re-tested before merge.
 - Registry/chunk ID coverage and citations must remain consistent.
 - The project must not claim exhaustive global literature coverage. Additional studies and datasets should continue to be ingested with source provenance, regional coverage, validation scope and limitations.
