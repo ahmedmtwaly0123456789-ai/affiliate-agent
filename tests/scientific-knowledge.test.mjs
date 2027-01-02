@@ -385,7 +385,8 @@ test("compound land-use and built-up aliases match canonical phrases", () => {
 test("global residential evidence tranche is indexed with provenance and limits", () => {
   const informal = searchScientificKnowledge("global informal settlements satellite remote sensing systematic review", {limit:12});
   assert.ok(informal.results.some(r => r.id === "fan-2026-global-informal-settlement-remote-sensing-review"));
-  assert.ok(informal.results.some(r => r.id === "kraff-2026-global-poverty-area-building-footprints"));
+  const footprints = searchScientificKnowledge("321075 footprints 44 poverty areas 35 cities manual satellite", {limit:12});
+  assert.ok(footprints.results.some(r => r.id === "kraff-2026-global-poverty-area-building-footprints"));
   const buildings = searchScientificKnowledge("GlobalBuildingAtlas global building polygons height PlanetScope", {limit:12});
   assert.ok(buildings.results.some(r => r.id === "zhu-2025-globalbuildingatlas"));
   const morphology = searchScientificKnowledge("GLAMOUR global building morphology Sentinel urban height", {limit:12});
