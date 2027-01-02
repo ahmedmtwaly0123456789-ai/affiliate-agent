@@ -98,5 +98,7 @@ test("analysis instructions explicitly classify literature reviews as synthesis 
   assert.equal(review.evidence_class, "review");
   assert.equal(review.operational_satellite_evidence, false);
   assert.match(result.analysis_instructions, /literature reviews or syntheses/i);
+  assert.match(result.analysis_instructions, /only permitted scientific evidence/i);
+  assert.match(result.analysis_instructions, /block the proposed scientific action or recommendation/i);
   assert.match(result.analysis_instructions, /review\/synthesis findings/i);
 });
