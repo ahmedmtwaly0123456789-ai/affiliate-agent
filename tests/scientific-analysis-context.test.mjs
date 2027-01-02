@@ -151,3 +151,12 @@ test("Arabic scientific terms are preserved while Arabic question scaffolding is
   const result = buildScientificAnalysisContext({ question: "رادار الأقمار الصناعية SAR" });
   assert.ok(result.references.length > 0);
 });
+
+
+test("named dataset evidence is retained when generic method terms are also present", () => {
+  const result = buildScientificAnalysisContext({
+    question: "What is GlobalBuildingAtlas and how does it predict building height?",
+    limit: 1
+  });
+  assert.equal(result.references[0]?.id, "zhu-2025-globalbuildingatlas");
+});
