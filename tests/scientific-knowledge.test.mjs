@@ -431,3 +431,26 @@ test("global settlement datasets and scale-comparison evidence are searchable", 
   assert.ok(study);
   assert.ok(study.limitations.some(x => /resampled to 30 m/i.test(x)));
 });
+
+ 
+test("global building-height and morphology predictions remain classified as modelled", () => {
+  for (const id of [
+    "zhu-2025-globalbuildingatlas",
+    "ma-2024-global-urban-building-height-gedi",
+    "glamour-2024-global-building-morphology"
+  ]) {
+    const result = searchScientificKnowledge(id, {limit:12});
+    const study = result.results.find(r => r.id === id);
+    assert.ok(study);
+    assert.equal(study.evidence_class, "modelled");
+  }
+});
+
+test("GURS retrieval retains global sampling, OSM and nighttime-light limitations", () => {
+  const result = searchScientificKnowledge("GURS global urban rural settlement OSM Global North nighttime light bias correction", {limit:12});
+  const study = result.results.find(r => r.id === "liu-2024-global-urban-rural-settlement-gurs");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => /Global North/i.test(x)));
+  assert.ok(study.limitations.some(x => /lights switched off/i.test(x)));
+  assert.equal(study.correction_doi, "10.1038/s41597-025-04499-7");
+});
