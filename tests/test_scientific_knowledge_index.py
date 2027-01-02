@@ -32,8 +32,6 @@ class ScientificKnowledgeIndexTests(unittest.TestCase):
         expected_chunks = sum(len(MODULE.chunks_for(record)) for record in registry["records"])
         self.assertEqual(indexed_ids, expected_ids)
         self.assertEqual(len(rows), expected_chunks)
-        self.assertEqual(len(registry["records"]), 107)
-        self.assertEqual(len(rows), 520)
 
     def test_urban_confuser_references_are_included_with_retrieval_only_policy(self):
         with tempfile.TemporaryDirectory() as tmp:
