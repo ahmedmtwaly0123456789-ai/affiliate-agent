@@ -8,7 +8,9 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/**"
+      - ".github/workflows/autonomous-satellite-orchestrator.yml"
+      - ".github/workflows/private-historical-corona-u2-intake.yml"
+      - ".github/workflows/private-sentinel2-learning-intake.yml"
       - "scripts/intake-historical-corona-u2.py"
       - "scripts/run-sentinel2-multi-aoi-intake.py"
       - "scripts/discover-sentinel2-scenes.py"
@@ -153,7 +155,7 @@ jobs:
               ])
               .addRaw("The coordinator does not override source-specific scientific eligibility gates. A failed or partial source remains failed or partial.")
               .write();
-            core.setOutput("failed_sources", String(results.filter(item => item.conclusion !== "success" && item.conclusion !== "skipped").length));
+            core.setOutput("failed_sources", String(results.filter(item => item.conclusion !== "success" && !item.conclusion.startsWith("skipped_")).length));
             if (results.some(item => item.conclusion !== "success" && !item.conclusion.startsWith("skipped_"))) {
               core.setFailed("One or more satellite source workflows did not complete successfully. See orchestration report and child run links.");
             }
