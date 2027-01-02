@@ -5307,14 +5307,15 @@
       "sensor": "PlanetScope Surface Reflectance optical imagery at approximately 3 m; aerial LiDAR used for reference/training in covered regions",
       "region": "Global; training and evaluation regions distributed across continents",
       "target": "Global building polygons, building heights, building volumes and LoD1 3D building stock",
-      "evidence_class": "measured",
+      "evidence_class": "modelled",
       "result": "Introduces a global building atlas with approximately 2.75 billion building polygons, 2.68 billion LoD1 building instances and 3 m gridded building-height estimates. Reported LoD1 height RMSE varies from 1.5 to 8.9 m across continents.",
       "abstract_summary": "GlobalBuildingAtlas combines satellite-derived building polygons and height estimates with quality-based fusion of existing open building footprints. It offers global building-stock morphology, but completeness and height accuracy vary geographically and are not equivalent to a uniform ground survey.",
       "methodology": [
         "Process approximately 800,000 PlanetScope scenes at about 3 m spatial resolution",
         "Train building extraction and height-estimation models using globally distributed regions and reference annotations",
         "Fuse generated polygons with existing building datasets using quality assessment",
-        "Generate LoD1 building models and validate against available LiDAR and other reference datasets"
+        "Generate LoD1 building models and validate against available LiDAR and other reference datasets",
+        "The reported global height/morphology layer is model-derived; reference measurements and validation samples are separate from the predicted product values."
       ],
       "key_findings": [
         "The dataset reports approximately 2.75 billion building polygons worldwide",
@@ -5383,14 +5384,15 @@
       "sensor": "GEDI spaceborne lidar; Landsat-8, Sentinel-2 MSI, Sentinel-1 SAR and ASTER GDEM",
       "region": "Global urban areas; validation references from North America, Europe, China, Brazil and New Zealand",
       "target": "Urban building height and three-dimensional built-form distribution",
-      "evidence_class": "measured",
+      "evidence_class": "modelled",
       "result": "Produces a global urban building-height dataset around 2020 at 150 m grid spacing. Reported map validation is Pearson r=0.71 and RMSE=4.73 m; performance varies regionally and tall buildings are sometimes underestimated.",
       "abstract_summary": "Global urban building-height product combining GEDI lidar samples with Landsat, Sentinel-2, Sentinel-1 and topographic features. The 150 m cells represent aggregated mean building height, not individual building heights.",
       "methodology": [
         "Derive building-height samples from GEDI waveform metrics and reference building data",
         "Construct satellite time-series and topographic predictors from Landsat-8, Sentinel-2, Sentinel-1 and ASTER",
         "Train regional Random Forest models for 68 subregions",
-        "Validate using building-height references across 39 cities and multiple continents"
+        "Validate using building-height references across 39 cities and multiple continents",
+        "The reported global height/morphology layer is model-derived; reference measurements and validation samples are separate from the predicted product values."
       ],
       "key_findings": [
         "The final product has 150 m spatial grid spacing",
@@ -5444,17 +5446,18 @@
       ],
       "doi": "10.1038/s41597-024-03446-2",
       "url": "https://doi.org/10.1038/s41597-024-03446-2",
-      "platform": "spaceborne optical satellite imagery",
+      "platform": "spaceborne Sentinel-1 SAR and Sentinel-2 optical imagery with elevation covariates",
       "sensor": "Sentinel-1 GRD VV/VH, Sentinel-2 BOA RGB/NIR, and elevation/DSM covariates; input modalities must be kept distinct",
       "region": "13,189 urbanized areas worldwide; validation in 18 cities across China, Rwanda and Europe, with examples including Cairo, London, New York, Sao Paulo and Jakarta",
       "target": "Average building footprint and building height for urban morphology and hydroclimate modelling",
-      "evidence_class": "measured",
+      "evidence_class": "modelled",
       "result": "Produces global average building footprint and area-weighted average building height at 0.0009 degrees (about 100 m at the equator). Validation in 18 cities reports median RMSE of 7.5 m for height and 0.14 for footprint fraction.",
       "abstract_summary": "GLAMOUR provides global urban building morphology layers derived from open Sentinel imagery. It supports city-scale built-form and hydroclimate analyses, but its grid-scale averages are not individual building measurements.",
       "methodology": [
         "Use open-source Sentinel satellite imagery to derive urban building morphology",
         "Train multi-task deep-learning models to estimate average building footprint and height",
-        "Validate the global product against reference data in 18 cities"
+        "Validate the global product against reference data in 18 cities",
+        "The reported global height/morphology layer is model-derived; reference measurements and validation samples are separate from the predicted product values."
       ],
       "key_findings": [
         "Coverage spans 13,189 urban areas globally",
@@ -5510,20 +5513,20 @@
       "url": "https://doi.org/10.1016/j.rse.2023.113758",
       "platform": "spaceborne very-high-resolution optical satellite imagery",
       "sensor": "Very-high-resolution optical satellite imagery; source-specific native resolution must be checked for each benchmark and city",
-      "region": "Global; detailed article text reports 226 cities across six continents (43 Europe, 47 Asia, 23 Africa, 12 North America, 14 South America, 2 Oceania); article highlights state 227, a source-internal count discrepancy",
+      "region": "Global; the paper's highlights state 227 cities while detailed article text reports 226. The six continental figures sum to 141 and are omitted here because their relationship to the stated total is not established.",
       "target": "Urban functional land-use parcels, residential/non-residential patterns and multi-city urban land-use mapping",
       "evidence_class": "measured",
       "result": "Constructs the GlobalUrbanNet dataset with 1,846,151 samples and 42 urban land-use categories, derived from approximately 0.5 m VHR imagery. Detailed article text reports 226 cities across six continents (the highlights state 227). GAMMA applications map eight megacities spanning Asia, Europe, Africa, North America, South America and Oceania.",
       "abstract_summary": "Global multi-city benchmark and mapping framework for urban land-use parcels using approximately 0.5 m very-high-resolution imagery. The dataset contains 1,846,151 samples and 42 categories; the article body reports 226 cities while its highlights say 227. Eight city mapping examples span six continents. City-specific labels and imagery differences remain important.",
       "methodology": [
-        "Construct a global urban scene dataset spanning 227 cities",
+        "Construct a global urban scene dataset; source sections differ on whether the total is 226 or 227 cities.",
         "Develop a multi-city automatic land-use mapping framework using high-resolution imagery",
         "Generate refined land-use maps for four megacities and evaluate functional-center identification"
       ],
       "key_findings": [
         "The detailed article text reports 226 cities in six continents, while its highlights report 227; retain this discrepancy rather than silently choosing one",
         "The GUN dataset contains 1,846,151 samples and 42 land-use categories",
-        "Eight megacity applications include Shanghai, Wuhan, Chengdu, Helsinki, Nairobi, New York, Rio de Janeiro and Sydney"
+        "The paper demonstrates refined mapping in eight megacity examples: Shanghai, Wuhan, Chengdu, Helsinki, Nairobi, New York, Rio de Janeiro and Sydney."
       ],
       "limitations": [
         "The source contains an internal 226-versus-227 city count discrepancy",
