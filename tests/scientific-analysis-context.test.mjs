@@ -125,3 +125,29 @@ test("accented sensor names and partial compound terms preserve global retrieval
   const land = searchScientificKnowledge("land classification", { limit: 12 });
   assert.ok(land.results.some(r => r.id === "zhong-2023-global-urban-landuse-227-cities"));
 });
+
+
+test("question-matched evidence survives unrelated study context and result limiting", () => {
+  const result = buildScientificAnalysisContext({
+    question: "What is GlobalBuildingAtlas?",
+    study_context: "Unrelated urban residential land use in Cairo and Sentinel-1 deformation",
+    limit: 1
+  });
+  assert.ok(result.references.some(item => item.id === "zhu-2025-globalbuildingatlas"));
+});
+
+test("incidental negation and generic data words cannot satisfy the evidence gate", () => {
+  for (const question of [
+    "Can I use a seismograph or not?",
+    "Can a seismograph produce data?",
+    "Can I use a seismograph for information?"
+  ]) {
+    assert.throws(() => buildScientificAnalysisContext({ question }), /RAG evidence gate/);
+  }
+});
+
+test("Arabic scientific terms are preserved while Arabic question scaffolding is ignored", () => {
+  assert.throws(() => buildScientificAnalysisContext({ question: "هل يمكن استخدام جهاز سيزموجراف؟" }), /RAG evidence gate/);
+  const result = buildScientificAnalysisContext({ question: "رادار الأقمار الصناعية SAR" });
+  assert.ok(result.references.length > 0);
+});
