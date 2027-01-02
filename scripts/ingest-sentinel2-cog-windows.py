@@ -410,8 +410,8 @@ def build_target_context_geometry(center_x, center_y, crs, affine, window,
     corners = [(center_x-half_x, center_y-half_y), (center_x+half_x, center_y-half_y),
                (center_x+half_x, center_y+half_y), (center_x-half_x, center_y+half_y)]
     inverse = ~affine
-    relative = [[float((inverse * point)[0] - window.col_off),
-                 float((inverse * point)[1] - window.row_off)] for point in corners]
+    relative = [[float((inverse @ point)[0] - window.col_off),
+                 float((inverse @ point)[1] - window.row_off)] for point in corners]
     cols, rows = [v[0] for v in relative], [v[1] for v in relative]
     bounds = [min(cols), min(rows), max(cols), max(rows)]
     tolerance = 1e-7
