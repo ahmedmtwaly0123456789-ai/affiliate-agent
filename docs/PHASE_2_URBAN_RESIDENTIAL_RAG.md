@@ -74,7 +74,7 @@ The current retrieval engine remains a lightweight lexical RAG with synonym expa
 ## 8. Completion gates
 
 Phase 2 can be declared complete only after:
-- Registry and checked-in chunk index match exactly. Current target after this tranche: **120 records and 634 citation-preserving chunks**.
+- Registry and checked-in chunk index match exactly. Current target after this tranche: **120 records and 640 citation-preserving chunks**.
 - New urban records have unique IDs and traceable DOI/URL.
 - Arabic and English urban/residential queries retrieve relevant records, including diacritic/prefix variants and compound phrases, without unrelated place matches.\n- Every scientific project operation is retrieval-gated: source citations and limitations are present, and unsupported claims/actions are rejected or marked unknown.
 - Existing scientific-knowledge tests and full CI pass.
