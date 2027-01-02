@@ -7,13 +7,6 @@ on:
         type: choice
         options: ["A", "B", "C"]
         default: "A"
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/private-sentinel2-learning-intake.yml"
-      - "scripts/run-sentinel2-multi-aoi-intake.py"
-      - "scripts/discover-sentinel2-scenes.py"
-      - "scripts/ingest-sentinel2-cog-windows.py"
 permissions:
   contents: read
 concurrency:
