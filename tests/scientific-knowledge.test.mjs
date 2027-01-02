@@ -380,3 +380,28 @@ test("compound land-use and built-up aliases match canonical phrases", () => {
   const landUse = searchScientificKnowledge("land use", {limit:12});
   assert.ok(landUse.results.some(r => /land.?use/i.test([r.title,r.target,r.abstract_summary].join(" "))));
 });
+
+
+test("global residential evidence tranche is indexed with provenance and limits", () => {
+  const informal = searchScientificKnowledge("global informal settlements satellite remote sensing systematic review", {limit:12});
+  assert.ok(informal.results.some(r => r.id === "fan-2026-global-informal-settlement-remote-sensing-review"));
+  assert.ok(informal.results.some(r => r.id === "kraff-2026-global-poverty-area-building-footprints"));
+  const buildings = searchScientificKnowledge("GlobalBuildingAtlas global building polygons height PlanetScope", {limit:12});
+  assert.ok(buildings.results.some(r => r.id === "zhu-2025-globalbuildingatlas"));
+  const morphology = searchScientificKnowledge("GLAMOUR global building morphology Sentinel urban height", {limit:12});
+  assert.ok(morphology.results.some(r => r.id === "glamour-2024-global-building-morphology"));
+  const subsidence = searchScientificKnowledge("465 cities global urban InSAR land subsidence", {limit:12});
+  const study = subsidence.results.find(r => r.id === "wang-2026-global-urban-subsidence-465-cities");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => /not.*cavity|no direct evidence/i.test(x)));
+  const thermal = searchScientificKnowledge("global satellite urban heat island thermal review", {limit:12});
+  assert.ok(thermal.results.some(r => r.id === "diem-2024-global-urban-heat-remote-sensing-review" || r.id === "zhou-2019-global-surface-urban-heat-review"));
+});
+
+test("global urban benchmark preserves city-count discrepancy and geographic scope", () => {
+  const result = searchScientificKnowledge("GlobalUrbanNet GUN 42 land use categories six continents 226 227 cities", {limit:12});
+  const study = result.results.find(r => r.id === "zhong-2023-global-urban-landuse-227-cities");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => /226-versus-227/.test(x)));
+  assert.ok(study.key_findings.some(x => /eight megacity/i.test(x)));
+});
