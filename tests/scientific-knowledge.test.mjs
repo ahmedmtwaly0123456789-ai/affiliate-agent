@@ -455,3 +455,17 @@ test("GURS retrieval retains global sampling, OSM and nighttime-light limitation
   assert.ok(study.limitations.some(x => /lights switched off/i.test(x)));
   assert.equal(study.correction_doi, "10.1038/s41597-025-04499-7");
 });
+
+ 
+test("global building-function and settlement monitoring sources are retrievable", () => {
+  const obm = searchScientificKnowledge("OpenBuildingMap global residential occupancy 2.7 billion OSM Google Microsoft", {limit:12});
+  const obmStudy = obm.results.find(r => r.id === "oostwegel-2025-openbuildingmap-global-semantic-footprints");
+  assert.ok(obmStudy);
+  assert.ok(obmStudy.limitations.some(x => /OSM tags/i.test(x)));
+  const ghsl = searchScientificKnowledge("GHSL R2023A 10m residential non-residential built characteristics", {limit:12});
+  assert.ok(ghsl.results.some(r => r.id === "pesaresi-2024-ghsl-earth-observation-population-survey"));
+  const wsf = searchScientificKnowledge("WSF Tracker global Sentinel-1 Sentinel-2 biannual 10m 2016 2026", {limit:12});
+  const wsfStudy = wsf.results.find(r => r.id === "dlr-2026-world-settlement-footprint-tracker-global");
+  assert.ok(wsfStudy);
+  assert.ok(wsfStudy.limitations.some(x => /not residential occupancy/i.test(x)));
+});
