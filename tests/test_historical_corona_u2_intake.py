@@ -15,18 +15,20 @@ class HistoricalIntakeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "SATELLITE_AOI_CONFIG_JSON_secret_missing"):
             module.targets_from_secret("")
 
-    def test_target_geometry_keeps_ten_metre_limit(self):
+    def test_target_geometry_accepts_900_square_metres(self):
         raw = json.dumps({"sites": [{"center_wgs84": {"latitude": 27.0, "longitude": 31.0},
-                                     "target_width_m": 10, "target_height_m": 10}]})
+                                     "target_width_m": 30, "target_height_m": 30}]})
         targets = module.targets_from_secret(raw)
         self.assertEqual(len(targets), 1)
         self.assertTrue(targets[0]["geom"].is_valid)
-        self.assertLess(targets[0]["geom"].area, 0.00001)
+        geom = targets[0]["geom"]
+        self.assertAlmostEqual((geom.bounds[2] - geom.bounds[0]) * 111320 * __import__("math").cos(__import__("math").radians(27)), 30, places=3)
+        self.assertAlmostEqual((geom.bounds[3] - geom.bounds[1]) * 111320, 30, places=3)
 
     def test_larger_target_is_rejected(self):
         raw = json.dumps({"sites": [{"center_wgs84": {"latitude": 27.0, "longitude": 31.0},
-                                     "target_width_m": 10.1, "target_height_m": 10}]})
-        with self.assertRaisesRegex(ValueError, "target_dimensions_must_remain_at_most_10m"):
+                                     "target_width_m": 30.1, "target_height_m": 30}]})
+        with self.assertRaisesRegex(ValueError, "target_area_must_not_exceed_900m2"):
             module.targets_from_secret(raw)
 
     def test_bbox_overlap_is_only_candidate(self):
@@ -250,6 +252,88 @@ class HistoricalIntakeTests(unittest.TestCase):
         self.assertEqual(result["pixel_limit"], module.MAX_INSPECTION_PIXELS)
         self.assertGreater(result["raster_pixel_count"], result["pixel_limit"])
         self.assertEqual(result["scientific_eligibility"], "blocked")
+
+
+
+
+    def test_wcs_axis_labels_are_case_insensitive_and_preserve_axis_order(self):
+        xml = b'<CoverageDescription><boundedBy><Envelope axisLabels="Long Lat"/></boundedBy></CoverageDescription>'
+        self.assertEqual(module.parse_wcs_axis_labels(xml), ("Lat", "Long"))
+        xml = b'<CoverageDescription><boundedBy><Envelope axisLabels="latitude longitude"/></boundedBy></CoverageDescription>'
+        self.assertEqual(module.parse_wcs_axis_labels(xml), ("latitude", "longitude"))
+
+    def test_wcs_axis_labels_reject_unknown_axes(self):
+        xml = b'<CoverageDescription><boundedBy><Envelope axisLabels="x y"/></boundedBy></CoverageDescription>'
+        with self.assertRaisesRegex(ValueError, "wcs_lat_lon_axis_labels_unavailable"):
+            module.parse_wcs_axis_labels(xml)
+
+    def test_wcs_bounded_coverage_uses_500m_context_buffer(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        import math
+        target = box(31.0, 27.0, 31.0002, 27.0002)
+        xml = b'<CoverageDescription><boundedBy><Envelope axisLabels="Lat Long"/></boundedBy></CoverageDescription>'
+        with patch.object(module, "get", return_value=SimpleNamespace(content=xml)):
+            params = module.wcs_bounded_coverage_params(object(), "frame001", target)
+        lat_bounds = [float(v) for v in params["subset"][0].split("(")[1].rstrip(")").split(",")]
+        lon_bounds = [float(v) for v in params["subset"][1].split("(")[1].rstrip(")").split(",")]
+        expected_lat_buffer = 500.0 / 111320.0
+        expected_lon_buffer = 500.0 / (111320.0 * math.cos(math.radians(27.0001)))
+        self.assertAlmostEqual(lat_bounds[0], 27.0 - expected_lat_buffer, places=7)
+        self.assertAlmostEqual(lat_bounds[1], 27.0002 + expected_lat_buffer, places=7)
+        self.assertAlmostEqual(lon_bounds[0], 31.0 - expected_lon_buffer, places=7)
+        self.assertAlmostEqual(lon_bounds[1], 31.0002 + expected_lon_buffer, places=7)
+
+    def test_geotiff_counts_only_target_pixel_centres_and_excludes_nodata(self):
+        import tempfile
+        import numpy as np
+        import rasterio
+        from rasterio.transform import Affine
+        transform = Affine(0.0001, 0, 31.0, 0, -0.0001, 27.001)
+        values = np.ones((10, 10), dtype=np.uint8)
+        values[2, 2] = 255
+        values[3, 3] = 255
+        target = box(31.0002, 27.00045, 31.0006, 27.00085)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "counts.tif"
+            with rasterio.open(path, "w", driver="GTiff", width=10, height=10,
+                               count=1, dtype="uint8", crs="EPSG:4326",
+                               transform=transform, nodata=255) as ds:
+                ds.write(values, 1)
+            result = module.inspect_geotiff_metadata(path, target)
+        self.assertEqual(result["target_grid_pixel_centres"], 16)
+        self.assertEqual(result["target_non_nodata_grid_centres"], 14)
+        self.assertEqual(result["scientific_eligibility"],
+                         "blocked_pending_independent_geolocation_calibration_and_registration_review")
+
+    def test_two_targets_sharing_corona_frame_keep_distinct_artifacts(self):
+        from unittest.mock import patch
+        import tempfile
+        import requests
+        raw = json.dumps({"sites": [{
+            "patch_centers": [{"latitude": 27.0, "longitude": 31.0},
+                              {"latitude": 27.001, "longitude": 31.001}],
+            "target_width_m": 30, "target_height_m": 30
+        }]})
+        targets = module.targets_from_secret(raw)
+        bbox = (30.0, 26.0, 32.0, 28.0)
+        catalogue = [("1046-1015Fore", bbox), ("1046-1015df015", bbox)]
+        def write_tiff(session, url, path):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"II*\\x00fixture")
+            return True, {"bytes": path.stat().st_size, "sha256": "fixture"}
+        with tempfile.TemporaryDirectory() as tmp, \\
+             patch.object(module, "corona_catalog", return_value=catalogue), \\
+             patch.object(module, "corona_layer_has_pixels", side_effect=lambda name, lon, lat, headers: (name, True, None)), \\
+             patch.object(module, "wcs_bounded_coverage_params", return_value={"service": "WCS", "subset": []}), \\
+             patch.object(module, "verified_tiff_download", side_effect=write_tiff), \\
+             patch.object(module, "inspect_geotiff_metadata", return_value={"status": "blocked"}):
+            result = module.run_corona(requests.Session(), targets, Path(tmp))
+            self.assertEqual(len(result["downloads"]), 2)
+            paths = [record["artifact_relative_path"] for record in result["downloads"]]
+            self.assertEqual(len(set(paths)), 2)
+            for relative_path in paths:
+                self.assertTrue((Path(tmp) / relative_path).is_file())
 
 
 if __name__ == "__main__":
