@@ -107,3 +107,8 @@ This is a corrective extension to the Phase 1 evidence-control foundation, not a
 - **OpenBuildingMap (Oostwegel et al., 2025):** a 2.7-billion-building multi-source global footprint dataset with inferred occupancy, height/story and floorspace attributes; occupancy relies substantially on OSM tags and POIs, with limited cadastral validation.
 - **GHSL R2023A (Pesaresi et al., 2024):** global 10 m built characteristics, residential/non-residential functional classes and modelled building-height/volume context, integrating EO and population-survey information.
 - **WSF Tracker (DLR, 2026):** global 10 m settlement extent with biannual updates from 2016 to 2026, combining Sentinel-1, Sentinel-2, elevation and road-network data. Settlement extent is not equivalent to residential occupancy.
+
+
+## Retrieval regression coverage
+
+A deterministic nine-query top-12 regression set now checks retrieval of global urban/rural settlement layers, urban-product comparisons, WSF Tracker, OpenBuildingMap, GHSL, GlobalBuildingAtlas, informal-settlement review literature, global Sentinel-2 residential land-use mapping and multi-city urban remote-sensing synthesis. This is a targeted regression suite, not a comprehensive retrieval-quality benchmark or proof of exhaustive global literature coverage.
