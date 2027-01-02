@@ -494,3 +494,21 @@ test("global residential RAG regression benchmark retrieves expected sources wit
   }
   assert.deepEqual(misses, []);
 });
+
+
+test("Arabic clitics, diacritics, place names and accented sensor names normalize safely", () => {
+  const radar = searchScientificKnowledge("الرادار", {limit:8});
+  assert.ok(radar.results.length > 0);
+  const residential = searchScientificKnowledge("السَّكنية", {limit:8});
+  assert.ok(residential.results.some(r => r.id === "guzder-williams-2023-global-intraurban-residential-landuse"));
+  const attached = searchScientificKnowledge("وبالمباني", {limit:8});
+  assert.ok(attached.results.length > 0);
+  const cairo = searchScientificKnowledge("القاهرة", {limit:8});
+  assert.ok(cairo.results.some(r => /cairo/i.test([r.title,r.region].join(" "))));
+  assert.ok(!cairo.results.some(r => r.id === "lenardon-2024-italian-cities-urban-vulnerability-psinsar"));
+  const egypt = searchScientificKnowledge("مصر", {limit:8});
+  assert.ok(egypt.results.some(r => /egypt|cairo/i.test([r.title,r.region].join(" "))));
+  assert.ok(!egypt.results.some(r => r.id === "lenardon-2024-italian-cities-urban-vulnerability-psinsar"));
+  const pleiades = searchScientificKnowledge("Pléiades", {limit:8});
+  assert.ok(pleiades.results.some(r => r.id === "alrabayah-2024-dead-sea-sinkhole-dl" || r.id === "stewart-2018-qasrawet"));
+});
