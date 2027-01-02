@@ -80,3 +80,18 @@ Phase 2 can be declared complete only after:
 - Existing scientific-knowledge tests and full CI pass.
 - PR review is resolved and merged.
 - No operational claim is made from literature ingestion alone.
+
+
+## Phase 1 foundational correction included in this PR
+
+The Phase 2 independent review exposed a Phase 1 gap: the analysis-context builder could retrieve by a combined question/background query and then accept incidental generic-word matches. This could allow an unrelated paper into a model context, or allow background context to displace a question-relevant paper before the result limit.
+
+The correction is included here because Phase 2 depends on the Phase 1 RAG foundation:
+- Question-derived substantive terms are now mandatory; study context and observations can enrich retrieval but cannot create relevance.
+- Candidate filtering happens before the result limit, so unrelated background terms cannot crowd out relevant evidence.
+- Generic English scaffolding, negation and generic data words are excluded from the evidence gate; Arabic question scaffolding is also excluded while Arabic scientific terms are expanded.
+- If no relevant citable record exists, analysis stops before any external model request.
+- Global building-height and morphology predictions are classified as modelled, not measured; GLAMOUR's SAR, optical and elevation inputs are represented consistently.
+- GlobalUrbanNet's unresolved city-count discrepancy is retained without presenting the unexplained continental subtotal as the global total.
+
+This is a corrective extension to the Phase 1 evidence-control foundation, not a claim that the entire literature universe has been exhaustively collected.
