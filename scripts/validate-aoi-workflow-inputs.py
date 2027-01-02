@@ -28,8 +28,8 @@ def validate_aoi_inputs(center_lat, center_lon, side_meters, buffer_meters,
         raise ValueError("CENTER_LAT must be between -89.9 and 89.9 degrees.")
     if not -180 <= lon <= 180:
         raise ValueError("CENTER_LON must be between -180 and 180 degrees.")
-    if not 1 <= side <= 10:
-        raise ValueError("SIDE_METERS must be between 1 and 10 metres (maximum target area 100 m²).")
+    if not 1 <= side <= 30:
+        raise ValueError("SIDE_METERS must be between 1 and 30 metres (maximum target area 900 m²).")
     if not 0 <= buffer <= 1000:
         raise ValueError("BUFFER_METERS must be between 0 and 1000 metres.")
     try:
