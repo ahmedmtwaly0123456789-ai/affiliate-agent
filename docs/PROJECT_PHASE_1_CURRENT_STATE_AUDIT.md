@@ -199,8 +199,8 @@ The approved target specification defines a 30 m × 30 m (900 m²) footprint. Th
 
 ### Finding C — MEDIUM: project-stage and literature documentation are inconsistent/stale
 
-- `README.md` described the project as being in “Phase 1” of foundational setup and reported 52 literature records / 249 chunks; the README has now been updated to the current 107 records / 472 chunks.
-- The current registry has 107 records and the chunk file has 472 chunks.
+- `README.md` described the project as being in “Phase 1” of foundational setup and reported 52 literature records / 249 chunks; the README has now been updated to the current 107 records / 520 chunks.
+- The current registry has 107 records and the rebuilt chunk file has 520 chunks.
 - `docs/SCIENTIFIC_AUDIT_PHASE_1.md` reports 99 records, so it is stale relative to the current registry.
 - `docs/VERIFIED_PROJECT_STAGE_REGISTER.md` lists 12 technical workstreams and older run states; this is not the same as the agreed ten main project phases.
 - The agreed ten-phase roadmap must remain the main project roadmap. Technical workstreams and numbered scientific sub-audits must not be confused with its phase numbering.
@@ -226,14 +226,14 @@ Update GitHub Actions dependencies away from deprecated Node 20 runtimes when ap
 
 | Component | Status | Evidence / remaining gap |
 |---|---|---|
-| Existing surface anomaly algorithms | Implemented, exploratory | 84 Node + 466 Python tests pass; no subsurface labels |
+| Existing surface anomaly algorithms | Implemented, exploratory | 84 Node + 467 Python tests pass on the Phase 1 review branch; no subsurface labels |
 | Evidence ledger / provenance | Partial-to-implemented | Modules and tests exist; end-to-end fusion not fully verified |
 | Sentinel-2 intake | Execution verified | Private run succeeded and persisted unlabelled samples |
 | Sentinel-1 / HyP3 | Partial | Planning and retrieval code; no verified AOI product/time series |
 | CORONA historical intake | Acquisition verified, eligibility blocked | Three TIFFs; geolocation/calibration/registration unresolved |
 | Brown U-2 | No AOI hit | Zero published-footprint intersections |
 | Free high-resolution archive | Search verified, no candidates | Zero catalogue items; no download |
-| Scientific RAG | Implemented, lexical | 107 records / 472 chunks; 45 metadata/abstract-only |
+| Scientific RAG | Implemented, lexical | 107 records / 520 complete chunks; 45 metadata/abstract-only |
 | Prithvi | Preparation implemented, inference not run | Smoke test pending; no real feature artifact |
 | Physics simulator | Partial screening only | No finite 3-D cavity or satellite forward model |
 | Synthetic Earth | Surface-only synthetic benchmark | No subsurface cavity/metal ground truth |
@@ -241,7 +241,7 @@ Update GitHub Actions dependencies away from deprecated Node 20 runtimes when ap
 | Three environment tracks | Partial | Urban-focused modules; no three validated tracks |
 | Final map/application/agents | Foundation only | Basic dashboard; no full spatial UI or completed agent workflow |
 | Private AOI security | Platform-protected on current aliases; app-level ownership absent | Vercel SSO enabled for all current `*.vercel.app` aliases; custom domains are excluded from SSO |
-| 900 m² public AOI support | Remediation committed; CI pending | UI/API/tests/docs aligned to 30 m maximum on review branch |
+| 900 m² public AOI support | Remediation committed; CI passed | UI/API/tests/docs aligned to 30 m maximum; 84 Node + 467 Python tests pass on review branch |
 
 ## 7. Phase 1 completion decision
 
@@ -249,9 +249,9 @@ Update GitHub Actions dependencies away from deprecated Node 20 runtimes when ap
 
 The repository, agreed PR range (#99–#112), test inventory, CI execution, scripts, algorithms, workflows, data/RAG registry, application, database schema and scientific/operational status have been inventoried. Existing functionality and missing work are explicitly separated. No existing anomaly algorithm has been proposed for duplication.
 
-The 900 m² UI/API inconsistency has been remediated on the Phase 1 review branch and awaits full CI verification. The current Vercel SSO protection was checked and the earlier public-exposure finding has been downgraded to a residual application-level ownership limitation; current configured aliases are SSO-protected.
+The 900 m² UI/API inconsistency has been remediated on the Phase 1 review branch. CI run 53301787719 passed: 84 Node tests and 467 Python tests, including the new full-corpus coverage test. The current Vercel SSO protection was checked and the earlier public-exposure finding has been downgraded to a residual application-level ownership limitation; current configured aliases are SSO-protected.
 
-**No Phase 2 work has been started.** No production database rows, secrets, environment variables, AOI coordinates, or model weights were changed. Phase 1 remains open until the remediation CI passes and the report/PR checks are resolved.
+**No Phase 2 work has been started.** No production database rows, secrets, environment variables, AOI coordinates, or model weights were changed. Phase 1 remains open until the final PR review checks are resolved and the remediation is merged into main.
 
 ## 8. Evidence links
 
