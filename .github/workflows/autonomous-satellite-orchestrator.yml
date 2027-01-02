@@ -98,8 +98,8 @@ jobs:
                   await sleep(20000);
                 }
                 if (Date.now() >= deadline) {
-                  core.warning(`${source.label} exceeded the monitoring deadline.`);
-                  if (attempt === 2) return { label: source.label, conclusion: "monitor_timeout", run_id: run.id, url: run.html_url, attempts: attempt };
+                  core.warning(`${source.label} exceeded the monitoring deadline; leaving the active child run untouched to avoid duplicate collection.`);
+                  return { label: source.label, conclusion: "monitor_timeout", run_id: run.id, url: run.html_url, attempts: attempt };
                 }
               }
               return { label: source.label, conclusion: "unknown", attempts: 2 };
