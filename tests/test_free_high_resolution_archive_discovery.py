@@ -113,12 +113,12 @@ class FreeArchiveDiscoveryTests(unittest.TestCase):
             "to_date": "2026-12-31T00:00:00+00:00",
         }
         report = MODULE.diagnose_target(session, "dummy-key", target)
-        self.assertEqual(len(session.calls), 8)
+        self.assertEqual(len(session.calls), 7)
         self.assertEqual(
             set(report),
             {"baseline_as_production", "target_no_overlap_filter", "target_no_open_data_filter",
              "context_1km_open_data", "context_1km_all_satellogic", "context_1km_wide_dates",
-             "region_100km_satellogic_wide_dates", "region_100km_any_provider_wide_dates"},
+             "region_100km_satellogic_wide_dates"},
         )
         bodies = [c[1]["json"] for c in session.calls]
         self.assertIn("minOverlapRatio", bodies[0])
@@ -126,7 +126,7 @@ class FreeArchiveDiscoveryTests(unittest.TestCase):
         self.assertNotIn("openData", bodies[2])
         self.assertEqual(bodies[3]["aoi"], target["context_wkt"])
         self.assertEqual(bodies[5]["fromDate"], MODULE.WIDE_FROM_DATE)
-        self.assertNotIn("providers", bodies[7])
+        self.assertEqual(bodies[6]["aoi"], target["region_wkt"])
         self.assertEqual(bodies[0]["providers"], ["SATELLOGIC"])
         self.assertEqual(report["baseline_as_production"]["item_count"], 4)
         self.assertIn("openData", report["baseline_as_production"]["item_field_names"])

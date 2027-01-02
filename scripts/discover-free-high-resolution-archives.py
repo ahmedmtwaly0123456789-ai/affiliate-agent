@@ -254,9 +254,6 @@ def diagnose_target(session, api_key, target, max_pages=DIAGNOSTIC_MAX_PAGES):
         "region_100km_satellogic_wide_dates": build_search_body(
             target, open_data=False, overlap=False, wkt=target["region_wkt"], wide_dates=True
         ),
-        "region_100km_any_provider_wide_dates": build_search_body(
-            target, open_data=False, overlap=False, wkt=target["region_wkt"], providers=None, wide_dates=True
-        ),
     }
     report = {}
     for name, body in probes.items():
@@ -300,8 +297,7 @@ def main():
                     "context_1km_all_satellogic 0: no Satellogic archive scene near the site at all.",
                     "free_item_count > 0 only in *_no_open_data_filter probes: the free sample is not exposed via openData.",
                     "context_1km_wide_dates > 0 but context_1km_all_satellogic = 0: the configured date window is too narrow.",
-                    "region_100km_satellogic_wide_dates = 0 but region_100km_any_provider_wide_dates > 0: key works; no Satellogic coverage in the region.",
-                    "all region probes 0: key/plan/AOI problem, not coverage.",
+                    "region_100km_satellogic_wide_dates = 0: no Satellogic archive scene within 100 km since 2015 as visible to this key (providers is mandatory; omitting it returns HTTP 422).",
                     "item_field_names lacks openData: the openData filter must not be required on results.",
                 ],
             }
