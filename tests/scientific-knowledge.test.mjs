@@ -434,12 +434,13 @@ test("global settlement datasets and scale-comparison evidence are searchable", 
 
  
 test("global building-height and morphology predictions remain classified as modelled", () => {
-  for (const id of [
-    "zhu-2025-globalbuildingatlas",
-    "ma-2024-global-urban-building-height-gedi",
-    "glamour-2024-global-building-morphology"
-  ]) {
-    const result = searchScientificKnowledge(id, {limit:12});
+  const cases = [
+    ["GlobalBuildingAtlas PlanetScope predicted building heights", "zhu-2025-globalbuildingatlas"],
+    ["GEDI 150 m global urban building height random forest", "ma-2024-global-urban-building-height-gedi"],
+    ["GLAMOUR Sentinel-1 Sentinel-2 global building morphology", "glamour-2024-global-building-morphology"]
+  ];
+  for (const [query,id] of cases) {
+    const result = searchScientificKnowledge(query, {limit:12});
     const study = result.results.find(r => r.id === id);
     assert.ok(study);
     assert.equal(study.evidence_class, "modelled");
