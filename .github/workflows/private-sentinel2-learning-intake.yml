@@ -1,7 +1,13 @@
 name: Private Sentinel-2 learning sample intake
+run-name: Sentinel-2 intake ${{ inputs.orchestration_id || github.run_id }}
 on:
   workflow_dispatch:
     inputs:
+      orchestration_id:
+        description: Internal coordinator correlation ID
+        type: string
+        required: false
+        default: ""
       minimum_evidence_tier:
         description: "Minimum evidence tier (A: 9+ native target pixels, default; B: 4+, exploratory; C: 1+, mixed-pixel time series). B/C samples are never training-eligible. A tier set in the private config overrides this."
         type: choice
