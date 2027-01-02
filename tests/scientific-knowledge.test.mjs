@@ -406,3 +406,14 @@ test("global urban benchmark preserves city-count discrepancy and geographic sco
   assert.ok(study.limitations.some(x => /226-versus-227/.test(x)));
   assert.ok(study.key_findings.some(x => /eight megacity/i.test(x)));
 });
+
+
+test("scientific search retrieves traceable passages from the versioned chunk index", () => {
+  const result = searchScientificKnowledge("GlobalBuildingAtlas PlanetScope building height RMSE", { limit: 8 });
+  const study = result.results.find(r => r.id === "zhu-2025-globalbuildingatlas");
+  assert.ok(study);
+  assert.ok(study.matched_chunks.length > 0);
+  assert.ok(study.matched_chunks.every(chunk => chunk.chunk_id.startsWith(study.id + ":")));
+  assert.ok(study.matched_sections.includes("findings") || study.matched_sections.includes("methodology"));
+  assert.equal(result.total_chunks, 598);
+});
