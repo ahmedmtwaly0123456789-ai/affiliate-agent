@@ -1,6 +1,6 @@
 # Project Phase 1 — Current-State Audit Report
 
-**Status:** COMPLETE — audit and inventory only  
+**Status:** AUDIT COMPLETE; Phase 1 REMEDIATION IN PROGRESS  
 **Audit date:** 2027-01-02  
 **Audited branch:** `main`  
 **Audited commit:** `7b4669fb2c624b96a58782db9786c55766c66742`  
@@ -180,29 +180,25 @@ It is not yet the final map-centric application: no map library/rendered spatial
 
 ## 5. Confirmed discrepancies and risks found during the audit
 
-### Finding A — HIGH: study-area coordinate privacy is not protected in the visible API code
+### Finding A — MEDIUM: application-level AOI ownership is absent; deployment SSO currently mitigates external access
 
-The public API handler exposes `GET /api/satellite/overview` data including `geometry_geojson` for saved study areas. The corresponding `POST /api/satellite/areas` path has no visible user authentication/ownership check, and the database's `study_areas` table has no owner/user access-control column. Vercel configuration contains security headers but no application authentication middleware.
+The API handler returns saved study-area geometry and related observations from `GET /api/satellite/overview`, and the database table has no owner/user access-control column. The API itself does not implement per-record authorization.
 
-If this deployment is publicly reachable with the configured database, an unauthenticated visitor may be able to read saved study-area geometry/coordinates. This conflicts with the project's private-AOI handling policy.
+However, a live Vercel project inspection on 2027-01-02 found `ssoProtection.enabled = true` with `deploymentType = all_except_custom_domains`. All three configured aliases are `*.vercel.app`; no custom domain is currently configured. Therefore the available evidence does **not** support the earlier claim that the current deployment is publicly readable by unauthenticated visitors: Vercel SSO is the active outer access control for the current aliases.
 
-**Required disposition:** treat as a privacy/security blocker before saving real private AOIs in the public dashboard. Add authenticated ownership/authorization and ensure overview responses expose only records the caller is permitted to see. This audit did not change the API or access policy.
+Residual risk: if a custom domain is added, this protection mode excludes custom domains. Application-level user identity/ownership isolation is also not implemented, so the dashboard should not be opened on an unprotected custom domain or repurposed for multiple users without adding authorization and ownership checks.
 
-### Finding B — HIGH: the 900 m² target specification conflicts with the public application
+**Disposition:** no change to Vercel protection or secrets was made. Preserve the existing SSO setting; before adding a custom domain or multi-user access, enforce equivalent protection and per-user authorization.
 
-The approved target specification at `docs/research/target-specification-900m2-10m.md` defines a 30 m × 30 m (900 m²) footprint. However:
-- `public/index.html` constrains the target side to 1–10 m.
-- `lib/aoi-validation.js` accepts only 1–10 m.
-- `lib/api-handler.js` rejects values outside 1–10 m.
-- `tests/aoi-validation.test.mjs` codifies the 1–10 m limit.
-- `docs/AOI_WORKFLOW_INPUT_SECURITY_V1.md` still documents the 1–10 m limit.
-- The separate private workflow validator accepts up to 30 m.
+### Finding B — HIGH: 900 m² target support was inconsistent; remediation committed for verification
 
-Therefore the current public dashboard/API cannot create the approved 30 m × 30 m study target. This is an implementation/configuration inconsistency, not a scientific conclusion.
+The approved target specification defines a 30 m × 30 m (900 m²) footprint. The private workflow validator already accepted up to 30 m, while the public UI, JavaScript validator, API error contract, tests and AOI security documentation still capped the side at 10 m. This prevented the public dashboard from creating the approved study target.
+
+**Remediation now on the Phase 1 review branch:** the public UI default/max, JavaScript validation, API validation message, Node tests, Python boundary test and AOI input documentation have been aligned to 1–30 m (1–900 m²). The full CI run for this branch is still pending; do not mark the fix verified until it passes.
 
 ### Finding C — MEDIUM: project-stage and literature documentation are inconsistent/stale
 
-- `README.md` describes the project as being in “Phase 1” of foundational setup and still reports 52 literature records / 249 chunks.
+- `README.md` described the project as being in “Phase 1” of foundational setup and reported 52 literature records / 249 chunks; the README has now been updated to the current 107 records / 472 chunks.
 - The current registry has 107 records and the chunk file has 472 chunks.
 - `docs/SCIENTIFIC_AUDIT_PHASE_1.md` reports 99 records, so it is stale relative to the current registry.
 - `docs/VERIFIED_PROJECT_STAGE_REGISTER.md` lists 12 technical workstreams and older run states; this is not the same as the agreed ten main project phases.
@@ -243,16 +239,18 @@ Update GitHub Actions dependencies away from deprecated Node 20 runtimes when ap
 | Void/mineral/depth task models | Not implemented/validated | No independent labels or held-out evaluation |
 | Three environment tracks | Partial | Urban-focused modules; no three validated tracks |
 | Final map/application/agents | Foundation only | Basic dashboard; no full spatial UI or completed agent workflow |
-| Private AOI security | Blocked | Missing visible user authentication/record ownership |
-| 900 m² public AOI support | Blocked | UI/API/tests still cap side length at 10 m |
+| Private AOI security | Platform-protected on current aliases; app-level ownership absent | Vercel SSO enabled for all current `*.vercel.app` aliases; custom domains are excluded from SSO |
+| 900 m² public AOI support | Remediation committed; CI pending | UI/API/tests/docs aligned to 30 m maximum on review branch |
 
 ## 7. Phase 1 completion decision
 
-**Phase 1 — current-project audit: COMPLETE.**
+**Phase 1 audit/inventory: COMPLETE. Phase 1 as a whole: NOT YET CLOSED.**
 
-The repository, the agreed PR range (#99–#112), test inventory, CI execution, main scripts, algorithms, workflows, data/RAG registry, application, database schema and scientific/operational status have been inventoried. Existing functionality and missing work are explicitly separated. No existing anomaly algorithm has been proposed for duplication.
+The repository, agreed PR range (#99–#112), test inventory, CI execution, scripts, algorithms, workflows, data/RAG registry, application, database schema and scientific/operational status have been inventoried. Existing functionality and missing work are explicitly separated. No existing anomaly algorithm has been proposed for duplication.
 
-**No Phase 2 work has been started by this report.** No production code, database data, secrets, environment variables, AOI coordinates, or model weights were modified during this audit. The report records findings and remediation needs; fixes must be planned and verified as their own work items before any phase transition.
+The 900 m² UI/API inconsistency has been remediated on the Phase 1 review branch and awaits full CI verification. The current Vercel SSO protection was checked and the earlier public-exposure finding has been downgraded to a residual application-level ownership limitation; current configured aliases are SSO-protected.
+
+**No Phase 2 work has been started.** No production database rows, secrets, environment variables, AOI coordinates, or model weights were changed. Phase 1 remains open until the remediation CI passes and the report/PR checks are resolved.
 
 ## 8. Evidence links
 
