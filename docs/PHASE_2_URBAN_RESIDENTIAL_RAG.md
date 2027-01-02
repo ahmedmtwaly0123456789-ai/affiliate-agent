@@ -56,14 +56,14 @@ These records remain separately classified by evidence type and platform. A revi
 
 ## 6. Retrieval implementation
 
-The current retrieval engine remains a lightweight lexical RAG with synonym expansion, not a vector database or embedding-based semantic retriever. Phase 2 adds Arabic urban/residential query expansion but does not claim semantic retrieval equivalence. The chunk builder preserves source identity, DOI/URL, evidence class, platform, sensor, region, limitations and training-use policy in every chunk.
+The current retrieval engine remains a lightweight lexical RAG with synonym expansion, not a vector database or embedding-based semantic retriever. Phase 2 adds Arabic normalization, dictionary-checked prefix handling, and canonical compound-token matching for urban/residential queries; it does not claim semantic retrieval equivalence. **RAG-first operating rule:** every scientific analysis, feature decision, model choice, interpretation, and generated claim in this project must begin with retrieval from the versioned research corpus. Actions or claims unsupported by retrieved, cited evidence must be blocked or explicitly marked as unknown; external knowledge may be ingested only as a candidate source, validated and registered before it can guide project behavior. Retrieved evidence must carry its limitations into the decision context. The chunk builder preserves source identity, DOI/URL, evidence class, platform, sensor, region and training-use policy in sectioned chunks. Limitations are stored in a separate section linked to the same source document rather than duplicated in every finding or methodology chunk; live retrieval joins those limitations into `knowledge_context` for every returned record.
 
 ## 7. Completion gates
 
 Phase 2 can be declared complete only after:
 - Registry and checked-in chunk index match exactly.
 - New urban records have unique IDs and traceable DOI/URL.
-- Arabic and English urban/residential queries retrieve the new records.
+- Arabic and English urban/residential queries retrieve relevant records, including diacritic/prefix variants and compound phrases, without unrelated place matches.\n- Every scientific project operation is retrieval-gated: source citations and limitations are present, and unsupported claims/actions are rejected or marked unknown.
 - Existing scientific-knowledge tests and full CI pass.
 - PR review is resolved and merged.
 - No operational claim is made from literature ingestion alone.
