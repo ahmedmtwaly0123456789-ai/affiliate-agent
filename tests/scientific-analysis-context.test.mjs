@@ -59,13 +59,9 @@ test("explicit spaceborne contributions remain distinguishable in mixed-platform
   assert.match(mixedStudy.limitations.join(" "), /UAV/i);
 });
 
-test("unsearchable retrieval queries are rejected while searchable empty results remain valid", () => {
+test("RAG evidence gate blocks unsearchable queries and searchable queries with no cited evidence", () => {
   assert.throws(() => buildScientificAnalysisContext({ question: "???" }), /searchable scientific term/);
-  const empty = buildScientificAnalysisContext({ question: "zzzzzzzzzz" });
-  assert.equal(empty.ok, true);
-  assert.equal(empty.references.length, 0);
-  assert.ok(empty.retrieval.registry_version);
-  assert.ok(empty.retrieval.total_records > 0);
+  assert.throws(() => buildScientificAnalysisContext({ question: "zzzzzzzzzz" }), /RAG evidence gate/);
 });
 
 test("analysis context validates required fields and bounded input", () => {
@@ -88,6 +84,9 @@ test("analysis context API rejects invalid payloads", async () => {
   assert.equal(response.status, 400);
   const unsearchable = await invoke({ question: "???" });
   assert.equal(unsearchable.status, 400);
+  const noEvidence = await invoke({ question: "zzzzzzzzzz" });
+  assert.equal(noEvidence.status, 400);
+  assert.match(noEvidence.body.error, /RAG evidence gate/);
 });
 
 
@@ -99,5 +98,80 @@ test("analysis instructions explicitly classify literature reviews as synthesis 
   assert.equal(review.evidence_class, "review");
   assert.equal(review.operational_satellite_evidence, false);
   assert.match(result.analysis_instructions, /literature reviews or syntheses/i);
+  assert.match(result.analysis_instructions, /only permitted scientific evidence/i);
+  assert.match(result.analysis_instructions, /block the proposed scientific action or recommendation/i);
   assert.match(result.analysis_instructions, /review\/synthesis findings/i);
+});
+
+
+test("RAG relevance gate rejects incidental English question-word matches", () => {
+  assert.throws(
+    () => buildScientificAnalysisContext({ question: "Can I use a seismograph?" }),
+    /RAG evidence gate/
+  );
+});
+
+test("global residential RAG records remain retrievable through substantive terms", () => {
+  const result = buildScientificAnalysisContext({
+    question: "GlobalBuildingAtlas building polygons PlanetScope satellite"
+  });
+  assert.ok(result.references.some(item => item.id === "zhu-2025-globalbuildingatlas"));
+});
+
+test("accented sensor names and partial compound terms preserve global retrieval", async () => {
+  const { searchScientificKnowledge } = await import("../lib/scientific-knowledge.js");
+  const pleiades = searchScientificKnowledge("Pléiades", { limit: 12 });
+  assert.ok(pleiades.results.some(r => /pleiades/i.test([r.sensor,r.title,r.abstract_summary].join(" "))));
+  const land = searchScientificKnowledge("land classification", { limit: 12 });
+  assert.ok(land.results.some(r => r.id === "zhong-2023-global-urban-landuse-227-cities"));
+});
+
+
+test("question-matched evidence survives unrelated study context and result limiting", () => {
+  const result = buildScientificAnalysisContext({
+    question: "What is GlobalBuildingAtlas?",
+    study_context: "Unrelated urban residential land use in Cairo and Sentinel-1 deformation",
+    limit: 1
+  });
+  assert.ok(result.references.some(item => item.id === "zhu-2025-globalbuildingatlas"));
+});
+
+test("incidental negation and generic data words cannot satisfy the evidence gate", () => {
+  for (const question of [
+    "Can I use a seismograph or not?",
+    "Can a seismograph produce data?",
+    "Can I use a seismograph for information?"
+  ]) {
+    assert.throws(() => buildScientificAnalysisContext({ question }), /RAG evidence gate/);
+  }
+});
+
+test("Arabic scientific terms are preserved while Arabic question scaffolding is ignored", () => {
+  assert.throws(() => buildScientificAnalysisContext({ question: "هل يمكن استخدام جهاز سيزموجراف؟" }), /RAG evidence gate/);
+  const result = buildScientificAnalysisContext({ question: "رادار الأقمار الصناعية SAR" });
+  assert.ok(result.references.length > 0);
+});
+
+
+test("named dataset evidence is retained when generic method terms are also present", () => {
+  const result = buildScientificAnalysisContext({
+    question: "What is GlobalBuildingAtlas and how does it predict building height?",
+    limit: 1
+  });
+  assert.equal(result.references[0]?.id, "zhu-2025-globalbuildingatlas");
+});
+
+
+test("background dataset aliases cannot outrank the source named in the question", () => {
+  const result = buildScientificAnalysisContext({
+    question: "How does GLAMOUR estimate global building morphology?",
+    study_context: "Compare against GlobalBuildingAtlas.",
+    limit: 1
+  });
+  assert.equal(result.references[0]?.id, "glamour-2024-global-building-morphology");
+});
+
+test("acronym-only named source questions retrieve an overview citation", () => {
+  const result = buildScientificAnalysisContext({ question: "What is GBA?", limit: 1 });
+  assert.equal(result.references[0]?.id, "zhu-2025-globalbuildingatlas");
 });

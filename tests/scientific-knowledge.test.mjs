@@ -336,3 +336,206 @@ test("urban residential expansion corpus retrieves Tehran collapse and East Cair
   assert.ok(geometry.results.some(r => r.id === "gamba-2003-insar-builtup-layover-shadow"));
   assert.ok(geometry.results.some(r => r.limitations?.some(x => /not.*subsurface|not.*cavity/i.test(x))));
 });
+
+
+test("Arabic residential query expands to English urban literature", () => {
+  const result = searchScientificKnowledge("المناطق السكنية والمباني في القاهرة", {limit:12});
+  assert.equal(result.ok, true);
+  assert.ok(result.results.length > 0);
+  assert.ok(result.results.some(r => r.id === "guzder-williams-2023-global-intraurban-residential-landuse" ||
+    r.id === "nabil-2024-east-cairo-urban-psi-gnss" ||
+    r.id === "elfadaly-2024-giza-urban-satellite-change"));
+});
+
+test("new global residential land-use study retains output-resolution caveat", () => {
+  const result = searchScientificKnowledge("Sentinel-2 global intra-urban residential informal settlement morphology 200 cities", {limit:12});
+  const study = result.results.find(r => r.id === "guzder-williams-2023-global-intraurban-residential-landuse");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => /does not create 5 m native information/i.test(x)));
+  assert.equal(study.training_use, "retrieval_only_no_direct_subsurface_supervised_labels");
+});
+
+test("Arabic diacritics, definite articles and attached conjunctions preserve retrieval", () => {
+  for (const query of ["الرادار", "السَّكنية", "والسكنية", "المباني والتوسع العمراني"]) {
+    const result = searchScientificKnowledge(query, {limit:12});
+    assert.equal(result.ok, true, query);
+    assert.ok(result.results.length > 0, query);
+  }
+  const radar = searchScientificKnowledge("الرادار", {limit:12});
+  assert.ok(radar.results.some(r => /radar|sar|insar/i.test([r.title,r.sensor,r.platform].join(" "))));
+});
+test("Egyptian place aliases do not broaden to unrelated generic urban studies", () => {
+  const cairo = searchScientificKnowledge("القاهرة", {limit:12});
+  assert.ok(cairo.results.some(r => /cairo/i.test([r.title,r.region,r.target,r.abstract_summary].join(" "))));
+  assert.ok(!cairo.results.some(r => /italian cities/i.test(r.title)));
+  const egypt = searchScientificKnowledge("مصر", {limit:12});
+  assert.ok(egypt.results.some(r => /egypt|cairo|nile|farafra|sinai|port said/i.test([r.title,r.region,r.target,r.abstract_summary].join(" "))));
+});
+test("compound land-use and built-up aliases match canonical phrases", () => {
+  for (const query of ["التغير العمراني", "land-use", "land use", "built-up", "built_up"]) {
+    const result = searchScientificKnowledge(query, {limit:12});
+    assert.equal(result.ok, true, query);
+    assert.ok(result.results.length > 0, query);
+  }
+  const landUse = searchScientificKnowledge("land use", {limit:12});
+  assert.ok(landUse.results.some(r => /land.?use/i.test([r.title,r.target,r.abstract_summary].join(" "))));
+});
+
+
+test("global residential evidence tranche is indexed with provenance and limits", () => {
+  const informal = searchScientificKnowledge("global informal settlements satellite remote sensing systematic review", {limit:12});
+  assert.ok(informal.results.some(r => r.id === "fan-2026-global-informal-settlement-remote-sensing-review"));
+  const footprints = searchScientificKnowledge("321075 footprints 44 poverty areas 35 cities manual satellite", {limit:12});
+  assert.ok(footprints.results.some(r => r.id === "kraff-2026-global-poverty-area-building-footprints"));
+  const buildings = searchScientificKnowledge("GlobalBuildingAtlas global building polygons height PlanetScope", {limit:12});
+  assert.ok(buildings.results.some(r => r.id === "zhu-2025-globalbuildingatlas"));
+  const morphology = searchScientificKnowledge("GLAMOUR global building morphology Sentinel urban height", {limit:12});
+  assert.ok(morphology.results.some(r => r.id === "glamour-2024-global-building-morphology"));
+  const subsidence = searchScientificKnowledge("465 cities global urban InSAR land subsidence", {limit:12});
+  const study = subsidence.results.find(r => r.id === "wang-2026-global-urban-subsidence-465-cities");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => /not.*cavity|no direct evidence/i.test(x)));
+  const thermal = searchScientificKnowledge("global satellite urban heat island thermal review", {limit:12});
+  assert.ok(thermal.results.some(r => r.id === "diem-2024-global-urban-heat-remote-sensing-review" || r.id === "zhou-2019-global-surface-urban-heat-review"));
+});
+
+test("global urban benchmark preserves city-count discrepancy and geographic scope", () => {
+  const result = searchScientificKnowledge("GlobalUrbanNet GUN 42 land use categories six continents 226 227 cities", {limit:12});
+  const study = result.results.find(r => r.id === "zhong-2023-global-urban-landuse-227-cities");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => /226-versus-227/.test(x)));
+  assert.ok(study.key_findings.some(x => /eight megacity/i.test(x)));
+});
+
+
+test("scientific search retrieves traceable passages from the versioned chunk index", () => {
+  const result = searchScientificKnowledge("GlobalBuildingAtlas PlanetScope building height RMSE", { limit: 8 });
+  const study = result.results.find(r => r.id === "zhu-2025-globalbuildingatlas");
+  assert.ok(study);
+  assert.ok(study.matched_chunks.length > 0);
+  assert.ok(study.matched_chunks.every(chunk => chunk.chunk_id.startsWith(study.id + ":")));
+  assert.ok(study.matched_sections.includes("findings") || study.matched_sections.includes("methodology"));
+  assert.equal(result.total_chunks, 664);
+  assert.equal(scientificKnowledgeStats().total_chunks, 664);
+  assert.equal(scientificKnowledgeStats().registry_coverage, 131);
+});
+
+
+test("global settlement datasets and scale-comparison evidence are searchable", () => {
+  const gurs = searchScientificKnowledge("GURS global urban rural settlements 100m VIIRS OpenStreetMap", {limit:12});
+  assert.ok(gurs.results.some(r => r.id === "liu-2024-global-urban-rural-settlement-gurs"));
+  const disagreement = searchScientificKnowledge("global urban land product disagreements scale resolution definitions", {limit:12});
+  assert.ok(disagreement.results.some(r => r.id === "chakraborty-2024-global-urban-land-product-disagreement"));
+  const plateau = searchScientificKnowledge("Qinghai Tibetan Plateau CCDC Sentinel-1 Landsat 1985 2020 settlements", {limit:12});
+  const study = plateau.results.find(r => r.id === "li-2025-multisource-multitemporal-urban-rural-settlements-qinghai-tibet");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => /resampled to 30 m/i.test(x)));
+});
+
+ 
+test("global building-height and morphology predictions remain classified as modelled", () => {
+  const cases = [
+    ["GlobalBuildingAtlas PlanetScope predicted building heights", "zhu-2025-globalbuildingatlas"],
+    ["GEDI 150 m global urban building height random forest", "ma-2024-global-urban-building-height-gedi"],
+    ["GLAMOUR Sentinel-1 Sentinel-2 global building morphology", "glamour-2024-global-building-morphology"]
+  ];
+  for (const [query,id] of cases) {
+    const result = searchScientificKnowledge(query, {limit:12});
+    const study = result.results.find(r => r.id === id);
+    assert.ok(study);
+    assert.equal(study.evidence_class, "modelled");
+  }
+});
+
+test("GURS retrieval retains global sampling, OSM and nighttime-light limitations", () => {
+  const result = searchScientificKnowledge("GURS global urban rural settlement OSM Global North nighttime light bias correction", {limit:12});
+  const study = result.results.find(r => r.id === "liu-2024-global-urban-rural-settlement-gurs");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => /Global North/i.test(x)));
+  assert.ok(study.limitations.some(x => /lights switched off/i.test(x)));
+  assert.equal(study.correction_doi, "10.1038/s41597-025-04499-7");
+});
+
+ 
+test("global building-function and settlement monitoring sources are retrievable", () => {
+  const obm = searchScientificKnowledge("OpenBuildingMap global residential occupancy 2.7 billion OSM Google Microsoft", {limit:12});
+  const obmStudy = obm.results.find(r => r.id === "oostwegel-2025-openbuildingmap-global-semantic-footprints");
+  assert.ok(obmStudy);
+  assert.ok(obmStudy.limitations.some(x => /OSM tags/i.test(x)));
+  const ghsl = searchScientificKnowledge("GHSL R2023A 10m residential non-residential built characteristics", {limit:12});
+  assert.ok(ghsl.results.some(r => r.id === "pesaresi-2024-ghsl-earth-observation-population-survey"));
+  const wsf = searchScientificKnowledge("WSF Tracker global Sentinel-1 Sentinel-2 biannual 10m 2016 2026", {limit:12});
+  const wsfStudy = wsf.results.find(r => r.id === "dlr-2026-world-settlement-footprint-tracker-global");
+  assert.ok(wsfStudy);
+  assert.ok(wsfStudy.limitations.some(x => /not residential occupancy/i.test(x)));
+});
+
+ 
+test("global residential RAG regression benchmark retrieves expected sources within top 12", () => {
+  const cases = [
+    ["GURS global urban rural settlements 100m VIIRS OpenStreetMap", "liu-2024-global-urban-rural-settlement-gurs"],
+    ["global urban land product disagreement resolution definitions", "chakraborty-2024-global-urban-land-product-disagreement"],
+    ["WSF Tracker global Sentinel-1 Sentinel-2 biannual 10m", "dlr-2026-world-settlement-footprint-tracker-global"],
+    ["OpenBuildingMap global residential occupancy 2.7 billion OSM Google Microsoft", "oostwegel-2025-openbuildingmap-global-semantic-footprints"],
+    ["GHSL R2023A 10m residential non-residential built characteristics", "pesaresi-2024-ghsl-earth-observation-population-survey"],
+    ["GlobalBuildingAtlas PlanetScope predicted building heights", "zhu-2025-globalbuildingatlas"],
+    ["global informal settlements satellite remote sensing review", "fan-2026-global-informal-settlement-remote-sensing-review"],
+    ["global Sentinel-2 urban residential land use mapping cities", "guzder-williams-2023-global-intraurban-residential-landuse"],
+    ["multi-city remote sensing diverse urban environments urban heat islands transferability", "chen-2024-multicity-urban-remote-sensing-review"],
+    ["sub Saharan Africa slum mapping 529 cities 10m 2016 2022", "buttner-2025-sub-saharan-africa-slum-mapping-529-cities"],
+    ["Africa 10m urban rural settlement map Landsat VIIRS DHS 2016 2022", "kakooei-2026-africa-high-resolution-urban-rural-settlement-map"],
+    ["Global South informal settlement 12 cities DINOv2 teacher student mIoU", "he-2026-global-south-label-efficient-informal-settlement-mapping"],
+    ["China 106 cities Sentinel-1 Sentinel-2 building height volume 2018 2023", "papini-2025-evolving-cityscape-china-building-volume-panel"]
+  ];
+  const misses = [];
+  for (const [query,expectedId] of cases) {
+    const result = searchScientificKnowledge(query, {limit:12});
+    if (!result.results.some(record => record.id === expectedId)) misses.push({query,expectedId});
+  }
+  assert.deepEqual(misses, []);
+});
+
+
+test("Arabic clitics, diacritics, place names and accented sensor names normalize safely", () => {
+  const radar = searchScientificKnowledge("الرادار", {limit:8});
+  assert.ok(radar.results.length > 0);
+  const residential = searchScientificKnowledge("السَّكنية", {limit:8});
+  assert.ok(residential.results.some(r => r.id === "guzder-williams-2023-global-intraurban-residential-landuse"));
+  const attached = searchScientificKnowledge("وبالمباني", {limit:8});
+  assert.ok(attached.results.length > 0);
+  const cairo = searchScientificKnowledge("القاهرة", {limit:8});
+  assert.ok(cairo.results.some(r => /cairo/i.test([r.title,r.region].join(" "))));
+  assert.ok(!cairo.results.some(r => r.id === "lenardon-2024-italian-cities-urban-vulnerability-psinsar"));
+  const egypt = searchScientificKnowledge("مصر", {limit:8});
+  assert.ok(egypt.results.some(r => /egypt|cairo/i.test([r.title,r.region].join(" "))));
+  assert.ok(!egypt.results.some(r => r.id === "lenardon-2024-italian-cities-urban-vulnerability-psinsar"));
+  const pleiades = searchScientificKnowledge("Pléiades", {limit:8});
+  assert.ok(pleiades.results.some(r => r.id === "alrabayah-2024-dead-sea-sinkhole-dl" || r.id === "stewart-2018-qasrawet"));
+});
+
+
+test("named global datasets rank first for exact-name questions", () => {
+  const result = searchScientificKnowledge("What is GlobalBuildingAtlas and how does it predict building height?", {limit:1});
+  assert.equal(result.results[0]?.id, "zhu-2025-globalbuildingatlas");
+  assert.equal(result.results[0]?.named_source_match, true);
+});
+
+test("mixed-source settlement products are context-only, not satellite-only evidence", () => {
+  for (const [query,id] of [
+    ["GURS global urban rural settlement", "liu-2024-global-urban-rural-settlement-gurs"],
+    ["GHSL R2023A residential non-residential", "pesaresi-2024-ghsl-earth-observation-population-survey"],
+    ["WSF Tracker global settlement extent", "dlr-2026-world-settlement-footprint-tracker-global"]
+  ]) {
+    const withContext = searchScientificKnowledge(query, {limit:12,includeContext:true});
+    assert.ok(withContext.results.some(r => r.id === id));
+    const satelliteOnly = searchScientificKnowledge(query, {limit:12,includeContext:false});
+    assert.ok(!satelliteOnly.results.some(r => r.id === id));
+  }
+});
+
+
+test("acronym-only named dataset search resolves the cited source", () => {
+  const result = searchScientificKnowledge("GBA", {limit:1});
+  assert.equal(result.results[0]?.id, "zhu-2025-globalbuildingatlas");
+  assert.equal(result.results[0]?.named_source_match, true);
+});

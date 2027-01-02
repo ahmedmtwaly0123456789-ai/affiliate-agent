@@ -82,3 +82,22 @@ test.after(() => {
   if (originalSecret === undefined) delete process.env.ADMIN_SECRET;
   else process.env.ADMIN_SECRET = originalSecret;
 });
+
+
+test("RAG gate blocks unrelated incidental matches before external provider invocation", async () => {
+  process.env.SATELLITE_AI_ENABLED = "true";
+  process.env.ADMIN_SECRET = "test-secret";
+  let providerCalls = 0;
+  const fakeFetch = async () => {
+    providerCalls++;
+    return { ok: true, status: 200, async json() { return { choices: [{ message: { content: "unsupported" } }] }; } };
+  };
+  for (const question of ["Can I use a seismograph or not?", "Can a seismograph produce data?"]) {
+    await assert.rejects(
+      runScientificAnalysis({ question, allow_external_model_processing: true },
+        { "x-admin-secret": "test-secret", "x-vercel-oidc-token": "temporary-test-oidc" }, fakeFetch),
+      error => error instanceof RangeError && /RAG evidence gate/.test(error.message)
+    );
+  }
+  assert.equal(providerCalls, 0);
+});

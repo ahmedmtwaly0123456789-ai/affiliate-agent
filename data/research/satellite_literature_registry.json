@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors. Added a dedicated 2027 urban/residential evidence review covering Giza, the Egyptian Delta, Buto, residential tunnel PS-InSAR, and karst DInSAR; all surface-deformation and archaeological proxy evidence is explicitly not a deep-cavity label. Expanded with additional 2023–2024 residential/urban collapse, East Cairo and Port Said InSAR, urban SAR geometry/layover, WorldView-3 Egyptian archaeology and Greater Cairo thermal-confounder studies. These additions remain surface, archaeological-proxy or methodological evidence and do not validate satellite-only deep-cavity detection. Additional urban evidence tranche added 2027-01-01: downtown excavation multi-platform InSAR (spaceborne plus airborne, explicitly mixed), multi-decadal urban PS-InSAR and vulnerability integration in Rome/Bologna/Florence, and high-resolution InSAR building-layover geometry. These are urban surface-deformation/context and above-ground confounder references, not direct underground-cavity evidence. Added 2022-2023 peer-reviewed Sentinel-1/Sentinel-2 urban change studies to guide surface-only multimodal modelling, label-scarcity handling and independent urban-change validation; these do not provide evidence for deep subsurface detection.",
+  "purpose": "Curated, machine-readable evidence register for satellite-only research on indirect subsurface indicators. This is a discovery and method-design register, not a labelled cavity dataset. Expanded with 2024–2025 satellite sinkhole and surface-deformation studies; these remain surface-indicator references, not deep-cavity evidence. Expanded with 2026 spaceborne InSAR/deep-learning sinkhole monitoring and explicitly mixed-platform validation studies. Expanded with 2026 Dead Sea DS-InSAR methodology, a systematic karst remote-sensing review, and a low-confidence Giza VHR archaeological interpretation record with explicit validation caveats. Expanded with 2026 COSMO-SkyMed pre-failure deformation, Sentinel-2/GEDI surficial karst reconnaissance, X/L-band desert penetration comparison, and a clearly context-only SAR-TomoSAR plus GPR archaeology study. Expanded with 2024–2026 peer-reviewed evidence on Sentinel-1 soil-moisture confounders, InSAR error budgets, multi-sensor fusion preconditions, and optical-SAR vegetation effects; these records support quality gates and do not validate deep cavity detection. Expanded with 2021-2026 SAR-optical registration, optical-SAR fusion, satellite archaeological AI, multitemporal Mesopotamian landscape mapping, and satellite sinkhole surface screening; these support quality gates and surface mapping, not deep cavity detection. Added core Sarah Parcak and Lasaponara-Masini methodological references plus the 2026 S.A.D.A. platform study, including PCA, RX, Isolation Forest, LOF, one-class SVM, clustering and LISA; methods are references for surface-anomaly screening, not validated deep-cavity detectors. Added a dedicated 2027 urban/residential evidence review covering Giza, the Egyptian Delta, Buto, residential tunnel PS-InSAR, and karst DInSAR; all surface-deformation and archaeological proxy evidence is explicitly not a deep-cavity label. Expanded with additional 2023–2024 residential/urban collapse, East Cairo and Port Said InSAR, urban SAR geometry/layover, WorldView-3 Egyptian archaeology and Greater Cairo thermal-confounder studies. These additions remain surface, archaeological-proxy or methodological evidence and do not validate satellite-only deep-cavity detection. Additional urban evidence tranche added 2027-01-01: downtown excavation multi-platform InSAR (spaceborne plus airborne, explicitly mixed), multi-decadal urban PS-InSAR and vulnerability integration in Rome/Bologna/Florence, and high-resolution InSAR building-layover geometry. These are urban surface-deformation/context and above-ground confounder references, not direct underground-cavity evidence. Added 2022-2023 peer-reviewed Sentinel-1/Sentinel-2 urban change studies to guide surface-only multimodal modelling, label-scarcity handling and independent urban-change validation; these do not provide evidence for deep subsurface detection. Expanded in Phase 2 with a dedicated urban/residential remote-sensing evidence tranche and explicit separation of surface urban-context evidence from subsurface claims. Phase 2 global residential expansion: added global systematic informal-settlement review, manually interpreted satellite-derived building footprints from 44 poverty areas in 35 cities, global building-stock and height datasets, global multi-city land-use mapping, global thermal remote-sensing reviews, and 465-city InSAR subsidence evidence. These additions span Africa, Asia, Europe, North and South America and global urban datasets; coverage remains evidence-led and not an exhaustive census of every publication. All records retain modality, scale, geography, validation and transfer limitations; surface and above-ground morphology are not underground-cavity evidence.",
   "policy": {
     "satellite_only_operational_inputs": true,
     "airborne_ground_laboratory_studies_are_context_only": true,
@@ -4924,6 +4924,1669 @@
         "Independent reference layers are necessary to validate detected urban changes",
         "The study identified 21 change locations in Bochum, not underground anomalies"
       ]
+    },
+    {
+      "id": "guzder-williams-2023-global-intraurban-residential-landuse",
+      "year": 2023,
+      "title": "Intra-urban land use maps for a global sample of cities from Sentinel-2 satellite imagery and computer vision",
+      "authors": [
+        "Brookie Guzder-Williams",
+        "Eric Mackres",
+        "Shlomo Angel",
+        "Alejandro M. Blei",
+        "Patrick Lamson-Hall"
+      ],
+      "doi": "10.1016/j.compenvurbsys.2022.101917",
+      "platform": "spaceborne satellite imagery",
+      "sensor": "Sentinel-2 MSI mosaics; model output at 5 m is a derived map, not native sensor resolution",
+      "region": "Global stratified sample of 200 cities across 78 countries",
+      "target": "Intra-urban residential land-use typologies, built-up patterns, roads and informal-settlement morphology",
+      "evidence_class": "measured",
+      "result": "A computer-vision workflow generated intra-urban land-use maps from cloud-free Sentinel-2 mosaics for 200 cities. The study reports a hierarchical land-use taxonomy and classification performance varying by class level; an informal-settlement classifier reported 87% accuracy in the study setting.",
+      "abstract_summary": "Global multi-city study using Sentinel-2 mosaics and computer vision to classify urban land use, including residential and informal residential morphology. The reported 5 m output is a model-derived map and must not be misrepresented as Sentinel-2 native spatial resolution.",
+      "methodology": [
+        "Build cloud-free Sentinel-2 mosaics and train a compact neural network for intra-urban land-use mapping",
+        "Use a hierarchical taxonomy separating open space, built-up, residential and non-residential classes, with further residential morphology classes",
+        "Evaluate outputs against reference labels and compare road mapping with external data"
+      ],
+      "key_findings": [
+        "Reported tier-1 and tier-2 accuracies were 86% and 79%; detailed residential tiers were 75% and 71%",
+        "The paper demonstrates city-scale residential morphology mapping from satellite-derived features, not building-level ground truth everywhere",
+        "An informal-settlement classifier reported 87% accuracy in the evaluated setting"
+      ],
+      "limitations": [
+        "A 5 m output grid is derived from Sentinel-2 inputs and does not create 5 m native information",
+        "Accuracy depends on reference-label quality, city sampling and transfer to local urban morphology",
+        "Residential form is not equivalent to occupancy, tenure, building condition or subsurface structure",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "urban",
+        "residential",
+        "housing",
+        "informal_settlement",
+        "settlement_morphology",
+        "sentinel2",
+        "optical",
+        "land_use",
+        "built_up",
+        "roads",
+        "computer_vision",
+        "classification",
+        "global_cities"
+      ],
+      "use_in_system": [
+        "Use as a reference for a dedicated residential morphology taxonomy and label design",
+        "Keep native sensor resolution distinct from model output grid size",
+        "Require local validation in Egyptian cities before applying the classifier",
+        "Use only for surface urban context, not cavity or depth labels"
+      ],
+      "training_use": "retrieval_only_no_direct_subsurface_supervised_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "phiri-2020-sentinel2-landcover-review-urban",
+      "year": 2020,
+      "title": "Sentinel-2 Data for Land Cover/Use Mapping: A Review",
+      "authors": [
+        "Darius Phiri",
+        "Matamyo Simwanda",
+        "Serajis Salekin",
+        "Vincent R. Nyirenda",
+        "Yuji Murayama",
+        "Manjula Ranagalage"
+      ],
+      "doi": "10.3390/rs12142291",
+      "platform": "review of spaceborne satellite optical data",
+      "sensor": "Sentinel-2 MSI",
+      "region": "Global; includes urban and African land-cover applications",
+      "target": "Urban land cover/use, urban expansion, informal settlements, vegetation, water and built-up mapping",
+      "evidence_class": "review",
+      "abstract_summary": "Review of Sentinel-2 land-cover and land-use classification research, including urban expansion, urban heat island, rural-urban transition, informal settlements, urban ecosystems and urban surface water. It notes that Sentinel-1 and Sentinel-2 combinations can improve some urban mapping applications.",
+      "methodology": [
+        "Reviews Sentinel-2 multispectral land-cover/use classification studies and applications",
+        "Compares classification approaches and application domains across land-cover classes"
+      ],
+      "key_findings": [
+        "Sentinel-2 is used in urban expansion, informal-settlement, green-space and surface-water mapping",
+        "Optical and SAR combinations are used in some studies to improve urban mapping",
+        "Band resolution, mixed pixels, class definitions and local conditions constrain transferability"
+      ],
+      "limitations": [
+        "A literature review is not a single operational validation experiment",
+        "10 m bands do not resolve individual small buildings or narrow streets reliably in all settings",
+        "Reported classification accuracy is dataset-, city- and class-dependent",
+        "No evidence for direct underground cavity detection"
+      ],
+      "integration_tags": [
+        "urban",
+        "residential",
+        "sentinel2",
+        "optical",
+        "land_cover",
+        "land_use",
+        "informal_settlement",
+        "urban_expansion",
+        "green_space",
+        "surface_water",
+        "review",
+        "multisensor"
+      ],
+      "use_in_system": [
+        "Use to design Sentinel-2 urban surface feature groups and quality masks",
+        "Use Sentinel-1 as complementary evidence, not as an automatic substitute for optical information",
+        "Require class-specific local validation and preserve native band resolution"
+      ],
+      "training_use": "retrieval_only_no_direct_subsurface_supervised_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs12142291",
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "wentz-2014-urban-remote-sensing-global-change-review",
+      "year": 2014,
+      "title": "Supporting Global Environmental Change Research: A Review of Trends and Knowledge Gaps in Urban Remote Sensing",
+      "authors": [
+        "Elizabeth A. Wentz",
+        "Sharolyn Anderson",
+        "Michail Fragkias",
+        "Maik Netzband",
+        "Victor Mesev",
+        "Soe W. Myint",
+        "Dale Quattrochi",
+        "Atiqur Rahman",
+        "Karen C. Seto"
+      ],
+      "doi": "10.3390/rs6053879",
+      "platform": "review of satellite and remote sensing applications",
+      "sensor": "Landsat, SPOT, IKONOS, QuickBird, SAR and other optical/thermal sensors",
+      "region": "Global urban environments",
+      "target": "Urban extent, land use/cover, population proxies, surface temperature, air quality, vegetation, imperviousness and urban change",
+      "evidence_class": "review",
+      "abstract_summary": "Review of urban remote sensing for mapping, indices and modelling. It covers urban boundaries, land use/cover, population, temperature and air quality, and highlights mixed pixels, scale, local class definitions and validation as important limitations.",
+      "methodology": [
+        "Synthesizes urban mapping, spectral indices and model-input applications across multiple remote-sensing platforms",
+        "Reviews optical, SAR, thermal and ancillary data use for urban environmental and socioeconomic indicators"
+      ],
+      "key_findings": [
+        "Satellite imagery supports urban extent, land-cover/use, population proxy, temperature and air-quality mapping",
+        "Residential morphology can be inferred from combinations of building patterns, vegetation, impervious surfaces and road texture",
+        "Neighborhood/block-scale applications may be feasible while detailed street-level planning can exceed medium-resolution sensor capability"
+      ],
+      "limitations": [
+        "Urban classes and morphology vary by location, scale and sensor",
+        "Population and socioeconomic variables are indirect estimates requiring census or survey calibration",
+        "Mixed pixels and inconsistent definitions reduce transferability",
+        "Surface indicators do not directly measure underground structures"
+      ],
+      "integration_tags": [
+        "urban",
+        "residential",
+        "housing",
+        "built_up",
+        "land_cover",
+        "land_use",
+        "population_proxy",
+        "thermal",
+        "vegetation",
+        "impervious_surface",
+        "urban_indices",
+        "mixed_pixels",
+        "review"
+      ],
+      "use_in_system": [
+        "Build a surface-only urban feature taxonomy: built-up, vegetation, imperviousness, water, thermal and morphology",
+        "Keep socioeconomic inference separate from direct satellite measurements",
+        "Use neighborhood-scale validation and local calibration"
+      ],
+      "training_use": "retrieval_only_no_direct_subsurface_supervised_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://doi.org/10.3390/rs6053879",
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "patino-duque-2013-urban-regional-satellite-review",
+      "year": 2013,
+      "title": "A review of regional science applications of satellite remote sensing in urban settings",
+      "authors": [
+        "Jorge E. Patino",
+        "Juan C. Duque"
+      ],
+      "doi": "10.1016/j.compenvurbsys.2012.06.003",
+      "platform": "review of satellite remote sensing",
+      "sensor": "Landsat, SPOT, ASTER, IRS, IKONOS, QuickBird and other medium-to-very-high-resolution imagery",
+      "region": "Global urban settings",
+      "target": "Urban growth, deprivation hot spots, quality-of-life proxies, property values, population and social vulnerability",
+      "evidence_class": "review",
+      "abstract_summary": "Review of satellite remote-sensing applications in urban regional science. It identifies urban growth, population estimation, deprivation and vulnerability mapping, and emphasizes local research and validation for socio-spatial interpretation.",
+      "methodology": [
+        "Reviews satellite-based urban composition and change analysis using spectral mixture, object-based classification and texture methods",
+        "Synthesizes studies relating remotely sensed vegetation and built-environment proxies to census and field-survey variables"
+      ],
+      "key_findings": [
+        "Satellite imagery can map urban composition and temporal change",
+        "Remote-sensing proxies have been related to socioeconomic variables in some study areas",
+        "Local validation is necessary because relationships and urban morphology differ between cities"
+      ],
+      "limitations": [
+        "Socioeconomic variables are inferred proxies rather than direct satellite measurements",
+        "Transferability across cities and settlement types is limited without local calibration",
+        "The review does not validate subsurface or cavity detection"
+      ],
+      "integration_tags": [
+        "urban",
+        "residential",
+        "settlement",
+        "urban_growth",
+        "population",
+        "social_vulnerability",
+        "deprivation",
+        "texture",
+        "object_based",
+        "spectral_mixture",
+        "review"
+      ],
+      "use_in_system": [
+        "Keep social and demographic proxies in a separate contextual layer",
+        "Require census/field reference data for population or socioeconomic estimates",
+        "Use the review to guide local validation and transferability checks"
+      ],
+      "training_use": "retrieval_only_no_direct_subsurface_supervised_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "fan-2026-global-informal-settlement-remote-sensing-review",
+      "year": 2026,
+      "title": "Game-changers in global slum detection? A review of remote sensing for assessing complexity of informal settlements",
+      "authors": [
+        "Juzheng Fan",
+        "Janne Heiskanen",
+        "Jani Vuolteenaho",
+        "Haoxuan Sa"
+      ],
+      "doi": "10.1080/01431161.2026.2673192",
+      "url": "https://doi.org/10.1080/01431161.2026.2673192",
+      "platform": "review of satellite remote sensing studies",
+      "sensor": "Landsat, Sentinel and very-high-resolution optical satellite imagery across reviewed studies",
+      "region": "Global literature; strong representation of Africa and Asia / Global South",
+      "target": "Informal settlements, slums, urban villages, settlement morphology and mapping transferability",
+      "evidence_class": "review",
+      "result": "Systematic review of 53 peer-reviewed studies published 2000–2024, selected from 635 initially identified records. It reports increasing use of machine learning and deep learning, which represented 43% of reviewed studies, and identifies geographic bias, inconsistent validation reporting and limited cross-city transferability.",
+      "abstract_summary": "Global systematic review of remote-sensing methods for informal-settlement mapping. Medium-resolution Landsat/Sentinel support broad monitoring while very-high-resolution imagery is used for detailed morphology; physical image features alone cannot establish socioeconomic status or legal tenure.",
+      "methodology": [
+        "Search and screen literature on remote sensing of informal settlements; analyze 53 peer-reviewed papers from an initial 635 records",
+        "Compare pixel-based, object-based, machine-learning and deep-learning approaches and their geographic coverage",
+        "Assess accuracy reporting, sensor choices, transferability and socioeconomic interpretation limits"
+      ],
+      "key_findings": [
+        "Deep learning represented 43% of the reviewed studies",
+        "Reported high classification accuracies do not remove geographic transferability or validation-standardization problems",
+        "Research is geographically concentrated in Asia and Africa, with other regions less represented"
+      ],
+      "limitations": [
+        "A review synthesizes heterogeneous studies and is not a single globally validated classifier",
+        "Accuracy values are not directly comparable across datasets, classes, cities or validation protocols",
+        "Physical morphology is not a direct measurement of poverty, tenure, household conditions or social status",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "urban",
+        "residential",
+        "informal_settlement",
+        "slum",
+        "urban_village",
+        "settlement_morphology",
+        "remote_sensing",
+        "satellite",
+        "landsat",
+        "sentinel",
+        "deep_learning",
+        "machine_learning",
+        "systematic_review",
+        "transferability",
+        "global_south"
+      ],
+      "use_in_system": [
+        "Use as the global methods and bias review for informal-settlement evidence",
+        "Require city- and class-specific independent validation before transfer",
+        "Separate observable morphology from socioeconomic or legal-status claims",
+        "Use retrieval only; do not create subsurface labels"
+      ],
+      "training_use": "retrieval_only_no_direct_subsurface_supervised_labels",
+      "full_text_status": "author_manuscript_open_access",
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "kraff-2026-global-poverty-area-building-footprints",
+      "year": 2026,
+      "title": "A manually interpreted geo-dataset of building footprints in complex urban poverty areas across the globe",
+      "authors": [
+        "Nicolas J. Kraff",
+        "Michael Wurm",
+        "John Friesen",
+        "Henri Debray",
+        "Hannes Taubenböck"
+      ],
+      "doi": "10.1038/s41597-026-07945-2",
+      "url": "https://doi.org/10.1038/s41597-026-07945-2",
+      "platform": "spaceborne satellite optical imagery with manual visual interpretation; ancillary vector sources",
+      "sensor": "QuickBird, GeoEye and WorldView very-high-resolution optical satellite imagery; approximately 0.5 m GSD in source imagery",
+      "region": "44 poverty-area sites in 35 cities across Africa, Asia, North America, South America and Europe",
+      "target": "Building footprints, block morphology and multitemporal physical patterns in complex poverty and informal-settlement areas",
+      "evidence_class": "measured",
+      "result": "Provides manually interpreted footprints for 321,075 buildings and 4,661 building blocks across 44 areas in 35 cities. Sixteen areas include multitemporal information. The dataset documents interpreter uncertainty and supplies interpretation guidelines.",
+      "abstract_summary": "Global manually interpreted building-footprint dataset for complex urban poverty areas, derived from very-high-resolution satellite imagery. It supports comparative morphology and validation of automated building mapping, while the mapped roof/building shapes are physical proxies rather than direct socioeconomic labels.",
+      "methodology": [
+        "Manual visual interpretation of very-high-resolution optical satellite imagery, principally QuickBird, GeoEye and WorldView",
+        "Delineate individual buildings, building blocks and district-level areas",
+        "Derive morphology measures including building count, footprint size, orientation, density and built-up heterogeneity",
+        "Assess inter-interpreter uncertainty and provide interpretation guidance"
+      ],
+      "key_findings": [
+        "321,075 building polygons and 4,661 building-block polygons were mapped",
+        "Study sites cover 44 poverty areas in 35 cities across five broad world regions",
+        "Dense and irregular morphology varies substantially among sites and requires context-aware interpretation"
+      ],
+      "limitations": [
+        "Coverage is a curated sample of 44 poverty areas, not a census of all informal settlements worldwide",
+        "Imagery acquisition dates vary approximately from 2002 to 2017",
+        "Manual interpretation is time-consuming and subject to interpreter and boundary uncertainty",
+        "Roof morphology does not independently establish poverty, tenure, occupancy, structural condition or subsurface features",
+        "No evidence for cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "residential",
+        "informal_settlement",
+        "poverty_area",
+        "slum",
+        "building_footprints",
+        "building_density",
+        "morphology",
+        "very_high_resolution",
+        "quickbird",
+        "geoeye",
+        "worldview",
+        "multitemporal",
+        "manual_interpretation",
+        "satellite"
+      ],
+      "use_in_system": [
+        "Use as a reference dataset for building morphology and independent visual-validation design where licensing and site coverage permit",
+        "Preserve its sampling limits and imagery dates",
+        "Do not interpret physical morphology as a direct socioeconomic label or subsurface observation"
+      ],
+      "training_use": "retrieval_only_morphology_reference_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13434708/",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "zhu-2025-globalbuildingatlas",
+      "year": 2025,
+      "title": "GlobalBuildingAtlas: an open global and complete dataset of building polygons, heights and LoD1 3D models",
+      "authors": [
+        "Xiao Xiang Zhu",
+        "Sining Chen",
+        "Fahong Zhang",
+        "Yilei Shi",
+        "Yuanyuan Wang"
+      ],
+      "doi": "10.5194/essd-17-6647-2025",
+      "url": "https://doi.org/10.5194/essd-17-6647-2025",
+      "platform": "spaceborne satellite optical imagery with multi-source building-footprint fusion and LiDAR reference data",
+      "sensor": "PlanetScope Surface Reflectance optical imagery at approximately 3 m; aerial LiDAR used for reference/training in covered regions",
+      "region": "Global; training and evaluation regions distributed across continents",
+      "target": "Global building polygons, building heights, building volumes and LoD1 3D building stock",
+      "evidence_class": "modelled",
+      "result": "Introduces a global building atlas with approximately 2.75 billion building polygons, 2.68 billion LoD1 building instances and 3 m gridded building-height estimates. Reported LoD1 height RMSE varies from 1.5 to 8.9 m across continents.",
+      "abstract_summary": "GlobalBuildingAtlas combines satellite-derived building polygons and height estimates with quality-based fusion of existing open building footprints. It offers global building-stock morphology, but completeness and height accuracy vary geographically and are not equivalent to a uniform ground survey.",
+      "methodology": [
+        "Process approximately 800,000 PlanetScope scenes at about 3 m spatial resolution",
+        "Train building extraction and height-estimation models using globally distributed regions and reference annotations",
+        "Fuse generated polygons with existing building datasets using quality assessment",
+        "Generate LoD1 building models and validate against available LiDAR and other reference datasets",
+        "The reported global height/morphology layer is model-derived; reference measurements and validation samples are separate from the predicted product values."
+      ],
+      "key_findings": [
+        "The dataset reports approximately 2.75 billion building polygons worldwide",
+        "Approximately 2.68 billion LoD1 building instances have predicted heights",
+        "Reported building-height RMSE varies from 1.5 to 8.9 m across continents"
+      ],
+      "limitations": [
+        "Building polygons are produced through satellite inference and fusion with existing datasets, not direct field survey of every building",
+        "LiDAR reference coverage is geographically uneven and the paper notes absence of LiDAR observations in Africa",
+        "The 3 m height-map grid is not the same as 3 m independent vertical accuracy or building-level certainty",
+        "Building footprint and height are above-ground morphology, not underground structure observations",
+        "No evidence for cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "urban",
+        "residential",
+        "building_footprints",
+        "building_height",
+        "building_volume",
+        "lod1",
+        "3d_buildings",
+        "planetscope",
+        "optical",
+        "deep_learning",
+        "global_building_atlas",
+        "morphology",
+        "satellite"
+      ],
+      "use_in_system": [
+        "Use as a global building-stock reference layer subject to regional quality and provenance checks",
+        "Compare local building coverage and height estimates against independent local references",
+        "Keep source imagery resolution, output grid, polygon completeness and height error separate",
+        "Never use building height as a proxy for subsurface cavity depth"
+      ],
+      "training_use": "retrieval_only_above_ground_building_reference",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://essd.copernicus.org/articles/17/6647/2025/",
+      "citation_required": true,
+      "operational_satellite_evidence": true,
+      "source_aliases": [
+        "GlobalBuildingAtlas",
+        "Global Building Atlas",
+        "GBA"
+      ]
+    },
+    {
+      "id": "ma-2024-global-urban-building-height-gedi",
+      "year": 2024,
+      "title": "A global product of 150-m urban building height based on spaceborne lidar",
+      "authors": [
+        "Xiao Ma",
+        "Guang Zheng",
+        "Chi Xu",
+        "L. Monika Moskal",
+        "Peng Gong",
+        "Qinghua Guo",
+        "Huabing Huang",
+        "Xuecao Li",
+        "Xinlian Liang",
+        "Yong Pang",
+        "Cheng Wang",
+        "Huan Xie",
+        "Bailang Yu",
+        "Bo Zhao",
+        "Yuyu Zhou"
+      ],
+      "doi": "10.1038/s41597-024-04237-5",
+      "url": "https://doi.org/10.1038/s41597-024-04237-5",
+      "platform": "spaceborne lidar and optical/SAR satellite observations",
+      "sensor": "GEDI spaceborne lidar; Landsat-8, Sentinel-2 MSI, Sentinel-1 SAR and ASTER GDEM",
+      "region": "Global urban areas; validation references from North America, Europe, China, Brazil and New Zealand",
+      "target": "Urban building height and three-dimensional built-form distribution",
+      "evidence_class": "modelled",
+      "result": "Produces a global urban building-height dataset around 2020 at 150 m grid spacing. Reported map validation is Pearson r=0.71 and RMSE=4.73 m; performance varies regionally and tall buildings are sometimes underestimated.",
+      "abstract_summary": "Global urban building-height product combining GEDI lidar samples with Landsat, Sentinel-2, Sentinel-1 and topographic features. The 150 m cells represent aggregated mean building height, not individual building heights.",
+      "methodology": [
+        "Derive building-height samples from GEDI waveform metrics and reference building data",
+        "Construct satellite time-series and topographic predictors from Landsat-8, Sentinel-2, Sentinel-1 and ASTER",
+        "Train regional Random Forest models for 68 subregions",
+        "Validate using building-height references across 39 cities and multiple continents",
+        "The reported global height/morphology layer is model-derived; reference measurements and validation samples are separate from the predicted product values."
+      ],
+      "key_findings": [
+        "The final product has 150 m spatial grid spacing",
+        "Reported global validation correlation is 0.71 with RMSE 4.73 m",
+        "Tall-building estimates above 30 m show notable uncertainty and potential underestimation",
+        "GEDI coverage does not extend beyond approximately 51.6 degrees north; nearby regional models were used for northern areas"
+      ],
+      "limitations": [
+        "A 150 m grid cannot resolve individual small buildings or 30 m AOI detail",
+        "Regional GEDI sampling density and model transfer affect quality",
+        "The product is an estimate of above-ground building height, not a direct measurement at every building",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "urban",
+        "residential",
+        "building_height",
+        "gedi",
+        "spaceborne_lidar",
+        "landsat",
+        "sentinel1",
+        "sentinel2",
+        "aster",
+        "random_forest",
+        "150m",
+        "3d_morphology",
+        "satellite"
+      ],
+      "use_in_system": [
+        "Use only for broad urban-height context at its actual 150 m grid scale",
+        "Do not downscale or resample it to claim 30 m or building-level native information",
+        "Preserve regional uncertainty and high-latitude coverage caveats"
+      ],
+      "training_use": "retrieval_only_above_ground_building_reference",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://www.nature.com/articles/s41597-024-04237-5",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "glamour-2024-global-building-morphology",
+      "year": 2024,
+      "title": "GLAMOUR: GLobAl building MOrphology dataset for URban hydroclimate modelling",
+      "authors": [
+        "Ruidong Li",
+        "Ting Sun",
+        "Saman Ghaffarian",
+        "Michel Tsamados",
+        "Guangheng Ni"
+      ],
+      "doi": "10.1038/s41597-024-03446-2",
+      "url": "https://doi.org/10.1038/s41597-024-03446-2",
+      "platform": "spaceborne Sentinel-1 SAR and Sentinel-2 optical imagery with elevation covariates",
+      "sensor": "Sentinel-1 GRD VV/VH, Sentinel-2 BOA RGB/NIR, and elevation/DSM covariates; input modalities must be kept distinct",
+      "region": "13,189 urbanized areas worldwide; validation in 18 cities across China, Rwanda and Europe, with examples including Cairo, London, New York, Sao Paulo and Jakarta",
+      "target": "Average building footprint and building height for urban morphology and hydroclimate modelling",
+      "evidence_class": "modelled",
+      "result": "Produces global average building footprint and area-weighted average building height at 0.0009 degrees (about 100 m at the equator). Validation in 18 cities reports median RMSE of 7.5 m for height and 0.14 for footprint fraction.",
+      "abstract_summary": "GLAMOUR provides global urban building morphology layers derived from open Sentinel imagery. It supports city-scale built-form and hydroclimate analyses, but its grid-scale averages are not individual building measurements.",
+      "methodology": [
+        "Use open-source Sentinel satellite imagery to derive urban building morphology",
+        "Train multi-task deep-learning models to estimate average building footprint and height",
+        "Validate the global product against reference data in 18 cities",
+        "The reported global height/morphology layer is model-derived; reference measurements and validation samples are separate from the predicted product values."
+      ],
+      "key_findings": [
+        "Coverage spans 13,189 urban areas globally",
+        "Output resolution is 0.0009 degrees, approximately 100 m at the equator",
+        "Median RMSE values reported are 7.5 m for building height and 0.14 for footprint estimates"
+      ],
+      "limitations": [
+        "Output is approximately 100 m grid spacing and represents average morphology, not individual buildings",
+        "Validation is limited to 18 cities and performance is weaker in some complex settings such as Hong Kong and Valletta",
+        "Sentinel-1, Sentinel-2 and DEM covariates are combined; do not attribute the product to a single sensor",
+        "Global urbanized-area coverage does not imply equal local accuracy or completeness",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "urban",
+        "residential",
+        "building_morphology",
+        "building_height",
+        "building_footprint",
+        "sentinel",
+        "optical",
+        "deep_learning",
+        "hydroclimate",
+        "urban_form"
+      ],
+      "use_in_system": [
+        "Use for neighborhood/city-scale morphology context only",
+        "Keep the 0.0009 degree grid and reported validation uncertainty explicit",
+        "Do not infer individual-building or subsurface properties"
+      ],
+      "training_use": "retrieval_only_above_ground_building_reference",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11169488/",
+      "citation_required": true,
+      "operational_satellite_evidence": true,
+      "source_aliases": [
+        "GLAMOUR",
+        "Global building morphology GLAMOUR"
+      ]
+    },
+    {
+      "id": "zhong-2023-global-urban-landuse-227-cities",
+      "year": 2023,
+      "title": "Global urban high-resolution land-use mapping: From benchmarks to multi-megacity applications",
+      "authors": [
+        "Yanfei Zhong",
+        "Bowen Yan",
+        "Jingjun Yi",
+        "Ruiyi Yang",
+        "Mengzi Xu",
+        "Yu Su",
+        "Zhendong Zheng",
+        "Liangpei Zhang"
+      ],
+      "doi": "10.1016/j.rse.2023.113758",
+      "url": "https://doi.org/10.1016/j.rse.2023.113758",
+      "platform": "spaceborne very-high-resolution optical satellite imagery",
+      "sensor": "Very-high-resolution optical satellite imagery; source-specific native resolution must be checked for each benchmark and city",
+      "region": "Global; the paper's highlights state 227 cities while detailed article text reports 226. The six continental figures sum to 141 and are omitted here because their relationship to the stated total is not established.",
+      "target": "Urban functional land-use parcels, residential/non-residential patterns and multi-city urban land-use mapping",
+      "evidence_class": "measured",
+      "result": "Constructs the GlobalUrbanNet dataset with 1,846,151 samples and 42 urban land-use categories, derived from approximately 0.5 m VHR imagery. Detailed article text reports 226 cities across six continents (the highlights state 227). GAMMA applications map eight megacities spanning Asia, Europe, Africa, North America, South America and Oceania.",
+      "abstract_summary": "Global multi-city benchmark and mapping framework for urban land-use parcels using approximately 0.5 m very-high-resolution imagery. The dataset contains 1,846,151 samples and 42 categories; the article body reports 226 cities while its highlights say 227. Eight city mapping examples span six continents. City-specific labels and imagery differences remain important.",
+      "methodology": [
+        "Construct a global urban scene dataset; source sections differ on whether the total is 226 or 227 cities.",
+        "Develop a multi-city automatic land-use mapping framework using high-resolution imagery",
+        "Generate refined land-use maps for four megacities and evaluate functional-center identification"
+      ],
+      "key_findings": [
+        "The detailed article text reports 226 cities in six continents, while its highlights report 227; retain this discrepancy rather than silently choosing one",
+        "The GUN dataset contains 1,846,151 samples and 42 land-use categories",
+        "The paper demonstrates refined mapping in eight megacity examples: Shanghai, Wuhan, Chengdu, Helsinki, Nairobi, New York, Rio de Janeiro and Sydney."
+      ],
+      "limitations": [
+        "The source contains an internal 226-versus-227 city count discrepancy",
+        "VHR source imagery and OSM-derived parcel boundaries introduce heterogeneous coverage and label provenance",
+        "Global sample coverage does not imply all urban parcels or all residential classes are represented",
+        "Transferability requires city-specific validation; the paper notes cultural and regional differences in morphology",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "urban",
+        "residential",
+        "land_use",
+        "landuse",
+        "227_cities",
+        "megacities",
+        "very_high_resolution",
+        "optical",
+        "benchmark",
+        "functional_land_use",
+        "classification",
+        "satellite"
+      ],
+      "use_in_system": [
+        "Use as a multi-city land-use benchmark precedent",
+        "Record source sensor, city, acquisition date, class taxonomy and validation separately for each use",
+        "Require local validation before transferring parcel classes to Egypt or other regions"
+      ],
+      "training_use": "retrieval_only_surface_landuse_labels_no_subsurface_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "diem-2024-global-urban-heat-remote-sensing-review",
+      "year": 2024,
+      "title": "Remote sensing for urban heat island research: Progress, current issues, and perspectives",
+      "authors": [
+        "Phan Kieu Diem",
+        "Can Trong Nguyen",
+        "Nguyen Kieu Diem",
+        "Nguyen Thi Hong Diep",
+        "Pham Thi Bich Thao",
+        "Tran Gia Hong",
+        "Thanh Noi Phan"
+      ],
+      "doi": "10.1016/j.rsase.2023.101081",
+      "url": "https://doi.org/10.1016/j.rsase.2023.101081",
+      "platform": "review of satellite remote sensing",
+      "sensor": "Satellite thermal infrared and optical observations; sensor-specific products vary among reviewed studies",
+      "region": "Global urban heat-island literature",
+      "target": "Surface urban heat island, land-surface temperature, urban climate, heat exposure proxies and mitigation",
+      "evidence_class": "review",
+      "result": "Reviews global remote-sensing research on urban heat islands, synthesizing intensity measures, controlling factors, quantitative proxies, impacts, mitigation interventions and methodological uncertainties.",
+      "abstract_summary": "Global review of satellite remote sensing for urban heat-island research. It highlights inconsistent definitions of urban/rural reference areas, cloud handling and methodological choices as sources of uncertainty.",
+      "methodology": [
+        "Review and synthesize remote-sensing-based urban heat-island studies",
+        "Compare controlling factors, quantitative proxies, impacts and mitigation interventions",
+        "Identify methodological uncertainties and research gaps"
+      ],
+      "key_findings": [
+        "Satellite remote sensing supports spatiotemporal analysis of urban heat patterns",
+        "Vegetation, impervious surfaces, urban form and climate affect thermal patterns",
+        "Definitions of urban and rural reference areas and cloud treatment can change estimated intensity"
+      ],
+      "limitations": [
+        "Surface temperature is not equivalent to near-surface air temperature or direct human heat exposure",
+        "Thermal observations depend on acquisition time, season, weather, emissivity and spatial resolution",
+        "Review findings combine heterogeneous methods and cannot be treated as a single calibrated global model",
+        "No evidence for underground cavity detection"
+      ],
+      "integration_tags": [
+        "global",
+        "urban",
+        "residential",
+        "thermal",
+        "thermal_infrared",
+        "land_surface_temperature",
+        "lst",
+        "urban_heat_island",
+        "suhi",
+        "uhi",
+        "vegetation",
+        "impervious_surface",
+        "review",
+        "satellite"
+      ],
+      "use_in_system": [
+        "Use to design thermal-feature quality controls and urban heat confounder checks",
+        "Keep surface temperature separate from air temperature and subsurface temperature",
+        "Require acquisition-time and seasonal comparability"
+      ],
+      "training_use": "retrieval_only_surface_thermal_context",
+      "full_text_status": "metadata_or_abstract_only",
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "zhou-2019-global-surface-urban-heat-review",
+      "year": 2019,
+      "title": "Satellite Remote Sensing of Surface Urban Heat Islands: Progress, Challenges, and Perspectives",
+      "authors": [
+        "Decheng Zhou",
+        "Jingfeng Xiao",
+        "Stefania Bonafoni",
+        "Christian Berger",
+        "Kaveh Deilami",
+        "Yuyu Zhou",
+        "Steve Frolking",
+        "Rui Yao",
+        "Zhi Qiao",
+        "José A. Sobrino"
+      ],
+      "doi": "10.3390/rs11010048",
+      "url": "https://doi.org/10.3390/rs11010048",
+      "platform": "review of spaceborne thermal remote sensing",
+      "sensor": "Landsat TM/ETM+/TIRS, Terra/Aqua MODIS, ASTER and other satellite thermal observations",
+      "region": "Global literature; reviewed studies were geographically biased toward Asia, North America and Europe",
+      "target": "Surface urban heat island intensity, land-surface temperature and urban thermal variability",
+      "evidence_class": "review",
+      "result": "Systematic review of satellite-based surface urban heat-island studies from the early satellite era through 2018. It reports strong geographic and seasonal biases in the literature and identifies land cover, vegetation, imperviousness and landscape structure as key controls.",
+      "abstract_summary": "Systematic review of satellite-derived surface urban heat islands. The review documents sensor use and spatial/temporal variation while identifying underrepresented regions and the need for field observations and numeric modelling.",
+      "methodology": [
+        "Systematically review satellite-based SUHI publications and their sensors, methods and geographic distribution",
+        "Compare temporal, seasonal and geographic patterns in published SUHI research",
+        "Synthesize surface-cover controls and methodological challenges"
+      ],
+      "key_findings": [
+        "Landsat thermal sensors and MODIS account for a large share of reviewed publications",
+        "The reviewed literature is geographically imbalanced, with relatively fewer studies in Africa, South/Central America and Oceania",
+        "Impervious surface, vegetation, landscape structure and albedo contribute to SUHI variability"
+      ],
+      "limitations": [
+        "Review coverage reflects publication and geographic sampling biases",
+        "Satellite land-surface temperature is not direct air temperature or personal heat exposure",
+        "Urban/rural reference definitions, time of day and season affect SUHI estimates",
+        "No evidence for underground cavity detection"
+      ],
+      "integration_tags": [
+        "global",
+        "urban",
+        "residential",
+        "thermal",
+        "thermal_infrared",
+        "landsat",
+        "modis",
+        "aster",
+        "surface_urban_heat_island",
+        "suhi",
+        "land_surface_temperature",
+        "review",
+        "geographic_bias"
+      ],
+      "use_in_system": [
+        "Use as foundational thermal remote-sensing review and source of geographic-coverage warnings",
+        "Avoid treating absence of published studies as absence of thermal phenomena",
+        "Keep surface-temperature measurements separate from subsurface interpretation"
+      ],
+      "training_use": "retrieval_only_surface_thermal_context",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://www.mdpi.com/2072-4292/11/1/48",
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "wang-2026-global-urban-subsidence-465-cities",
+      "year": 2026,
+      "title": "A global view of urban land subsidence and its changing trajectories",
+      "authors": [
+        "Lijun Wang",
+        "Zurui Ao",
+        "Shengli Tao",
+        "Xie Hu",
+        "Xiaomei Hu",
+        "Yongxuan Ran",
+        "Guoquan Wang",
+        "Kefei Zhao",
+        "Hao Bai",
+        "Jingfeng Xiao",
+        "Baolin Xue",
+        "Xia Zhao",
+        "Fan Zhang",
+        "Kai Jiang",
+        "Yiming Lin",
+        "Yixuan Huang",
+        "Yaobin Gao",
+        "Tianci Jiang",
+        "Ziyang Peng",
+        "Jiangling Zhu",
+        "Shuqing Zhao",
+        "Shaopeng Wang",
+        "Biao Zhu",
+        "Zhiheng Wang",
+        "Hongyan Liu",
+        "Zhiyao Tang",
+        "Hanfa Xing",
+        "Yu Liu",
+        "Jingyun Fang"
+      ],
+      "doi": "10.1038/s44284-026-00527-8",
+      "url": "https://doi.org/10.1038/s44284-026-00527-8",
+      "platform": "spaceborne satellite radar interferometry",
+      "sensor": "Satellite InSAR time series; sensor constellation and processing details must be taken from the full paper before sensor-specific operational use",
+      "region": "465 cities worldwide with populations exceeding one million",
+      "target": "Relative local urban land subsidence and its temporal acceleration/deceleration",
+      "evidence_class": "measured",
+      "result": "Uses satellite InSAR data from 2014–2023 to map relative local subsidence in 465 large cities worldwide. It reports regional differences and temporal changes; referencing to a global vertical-land-motion product adds uncertainty.",
+      "abstract_summary": "Global multi-city InSAR study of urban land subsidence covering 465 cities. It is evidence of surface displacement patterns at city scales, not direct imaging of underground voids or a method for estimating cavity depth.",
+      "methodology": [
+        "Process satellite interferometric SAR observations from 2014 through 2023 across 465 cities",
+        "Estimate relative local land-subsidence rates and temporal trajectories",
+        "Compare regional patterns and examine reference to a global vertical-land-motion product"
+      ],
+      "key_findings": [
+        "The study covers 465 cities with populations exceeding one million",
+        "Subsidence is reported across Southeast Asia, West–Central Asia, North America and historically understudied regions including South America, Africa and Russia",
+        "Temporal trajectories include both deceleration and continued acceleration in different urban areas"
+      ],
+      "limitations": [
+        "Relative local subsidence is not absolute vertical motion unless an appropriate reference frame is established",
+        "Global vertical-land-motion correction introduces additional uncertainty",
+        "Urban InSAR results depend on coherence, atmospheric delay, reference selection, geometry and time-series processing",
+        "Subsidence is a surface-deformation observation and does not uniquely identify its cause",
+        "No direct evidence for underground cavity geometry, size or depth"
+      ],
+      "integration_tags": [
+        "global",
+        "urban",
+        "residential",
+        "subsidence",
+        "land_deformation",
+        "insar",
+        "sar",
+        "time_series",
+        "465_cities",
+        "ground_motion",
+        "surface_displacement",
+        "satellite"
+      ],
+      "use_in_system": [
+        "Use as a global urban surface-deformation reference and a source of regional context",
+        "Do not interpret a subsidence anomaly as a cavity without independent causal evidence",
+        "Preserve reference-frame, temporal, coherence and atmospheric uncertainty"
+      ],
+      "training_use": "retrieval_only_surface_deformation_no_cavity_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "liu-2024-global-urban-rural-settlement-gurs",
+      "year": 2024,
+      "title": "Global urban and rural settlement dataset from 2000 to 2020",
+      "authors": [
+        "Zhitao Liu",
+        "Sheng Huang",
+        "Chuanglin Fang",
+        "Luotong Guan",
+        "Menghang Liu"
+      ],
+      "doi": "10.1038/s41597-024-04195-y",
+      "url": "https://doi.org/10.1038/s41597-024-04195-y",
+      "platform": "global satellite-derived settlement dataset with ancillary geospatial data",
+      "sensor": "GHS-BUILT-S R2023A; NPP-VIIRS-like nighttime lights; OpenStreetMap; upstream Sentinel-2-derived built-up inputs",
+      "region": "Global; nine subregions defined using UN regional groupings; includes examples from Asia, Africa, Europe, the Americas and Oceania",
+      "target": "Urban and rural settlement patches and temporal change",
+      "evidence_class": "modelled",
+      "result": "GURS provides global urban and rural settlement maps at 100 m for five epochs from 2000 to 2020. Independent assessment over 44,474 samples reported overall accuracy 91.22% and kappa 0.85; urban-settlement F1 was 0.89.",
+      "abstract_summary": "Global urban-rural settlement product mapping both urban and rural patches. The 100 m maps integrate GHS-BUILT-S, nighttime lights and OpenStreetMap for five epochs from 2000 to 2020.",
+      "methodology": [
+        "Use GHS-BUILT-S R2023A as the 100 m settlement base layer",
+        "Aggregate adjacent built-up pixels into settlement patches and characterize patch area",
+        "Use nighttime-light brightness and dynamic thresholds to separate urban and rural settlement patches",
+        "Evaluate spatial accuracy using 44,474 independent samples and compare against nine multi-scale reference datasets"
+      ],
+      "key_findings": [
+        "Five global epochs are provided at 100 m in Mollweide projection",
+        "Reported overall accuracy is 91.22% and kappa is 0.85 over 44,474 validation samples",
+        "Urban settlement F1 score is reported as 0.89"
+      ],
+      "limitations": [
+        "100 m output cells cannot resolve a 30 m AOI or individual dwellings",
+        "The framework combines built-up extent with nighttime-light brightness and OSM; it is not satellite imagery alone",
+        "Urban/rural separation depends on patch-area and brightness definitions and can misclassify connected rural settlements",
+        "Aggregated accuracy does not imply equal performance in every country",
+        "OSM contributor density is regionally uneven, with stronger representation in the Global North; balanced subregion sampling does not eliminate label bias",
+        "Nighttime-light data can misclassify cities with lights switched off; NTL/GHS resolution and coverage mismatches also cause errors",
+        "The authors published a correction on 29 January 2025 (DOI 10.1038/s41597-025-04499-7); consult the corrected article and v2 dataset record",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "urban",
+        "rural",
+        "settlement",
+        "residential_context",
+        "GURS",
+        "100m",
+        "2000",
+        "2020",
+        "GHS-BUILT-S",
+        "VIIRS",
+        "nighttime_lights",
+        "OpenStreetMap",
+        "OSM",
+        "satellite",
+        "nine_subregions",
+        "OSM_bias",
+        "Global_North",
+        "Global_South",
+        "nighttime_light_bias",
+        "author_correction",
+        "Zenodo_v2"
+      ],
+      "use_in_system": [
+        "Use as coarse global settlement context and to distinguish urban from rural settlement zones",
+        "Retain nine-subregion sampling, OSM and nighttime-light provenance and known geographic biases",
+        "Keep its 100 m grid explicit; do not treat as building-level residential mapping or subsurface evidence"
+      ],
+      "training_use": "retrieval_only_global_settlement_labels_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11655987/",
+      "citation_required": true,
+      "operational_satellite_evidence": false,
+      "correction_doi": "10.1038/s41597-025-04499-7",
+      "correction_url": "https://doi.org/10.1038/s41597-025-04499-7",
+      "data_url": "https://zenodo.org/records/15558540",
+      "source_aliases": [
+        "GURS",
+        "Global Urban and Rural Settlement dataset"
+      ]
+    },
+    {
+      "id": "chakraborty-2024-global-urban-land-product-disagreement",
+      "year": 2024,
+      "title": "Large disagreements in estimates of urban land across scales and their implications",
+      "authors": [
+        "T. C. Chakraborty",
+        "Zander S. Venter",
+        "Matthias Demuzere",
+        "Wenfeng Zhan",
+        "Jing Gao",
+        "Lei Zhao",
+        "Yun Qian"
+      ],
+      "doi": "10.1038/s41467-024-52241-5",
+      "url": "https://doi.org/10.1038/s41467-024-52241-5",
+      "platform": "comparative analysis of global satellite-derived urban land products",
+      "sensor": "Primarily Landsat and Sentinel-2 products; comparison also includes MODIS and ESA CCI land-cover products",
+      "region": "Global, continental and country scales",
+      "target": "Differences among global urban land-cover products across spatial and temporal scales",
+      "evidence_class": "methodological",
+      "result": "The study finds substantial disagreement among global urban land products due to spatial resolution, differing urban definitions and methodology. The products collectively show nearly threefold growth in global urban land between 1985 and 2015, while absolute estimates vary substantially.",
+      "abstract_summary": "A cross-product assessment showing that global urban-land estimates depend strongly on resolution, urban definitions and methodology. It warns against treating global settlement products as interchangeable.",
+      "methodology": [
+        "Compare multiple global urban land-cover products across spatial and temporal scales",
+        "Focus primarily on products at 100 m or finer, while also considering MODIS 500 m and ESA CCI 300 m products",
+        "Process global products in Google Earth Engine and summarize country, regional and grid-scale differences"
+      ],
+      "key_findings": [
+        "Global urban land estimates differ substantially across products, scales and definitions",
+        "The paper reports nearly threefold growth in global urban land between 1985 and 2015 across the compared products",
+        "Product choice must be fit for purpose; datasets should not be merged as if their urban definitions were equivalent"
+      ],
+      "limitations": [
+        "The comparison excludes regional products and products released after 2021",
+        "Most compared high-resolution products are derived from Landsat or Sentinel-2; this is not an exhaustive review of every global settlement product",
+        "Urban land cover is not equivalent to residential land use or individual building footprints",
+        "Differences in output resolution and definitions prevent direct equivalence between products",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "urban",
+        "land",
+        "land_cover",
+        "urban_land",
+        "dataset_comparison",
+        "scale",
+        "resolution",
+        "definitions",
+        "Landsat",
+        "Sentinel-2",
+        "MODIS",
+        "ESA_CCI",
+        "Google_Earth_Engine",
+        "1985",
+        "2015",
+        "methodology"
+      ],
+      "use_in_system": [
+        "Use as a methodological warning when comparing or fusing global urban/settlement datasets",
+        "Record each product definition, native grid, date and source lineage separately",
+        "Do not infer building-level residential detail from urban land-cover products"
+      ],
+      "training_use": "retrieval_only_dataset_comparison_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11502887/",
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "li-2025-multisource-multitemporal-urban-rural-settlements-qinghai-tibet",
+      "year": 2025,
+      "title": "Multi-Source and Multitemporal Urban and Rural Settlement Mapping Under Spatial Constraint: Qinghai–Tibetan Plateau Case Study",
+      "authors": [
+        "Xiaopeng Li",
+        "Guangsheng Zhou",
+        "Li Zhou",
+        "Xiaomin Lv",
+        "Xiaohui He",
+        "Zhihui Tian"
+      ],
+      "doi": "10.3390/rs17030401",
+      "url": "https://doi.org/10.3390/rs17030401",
+      "platform": "spaceborne Landsat and Sentinel-1 satellite imagery with DEM and nighttime-light ancillary data",
+      "sensor": "Landsat 5/7/8 optical; Sentinel-1 C-band SAR VV/VH; NASADEM; DMSP/VIIRS-like nighttime lights",
+      "region": "Qinghai–Tibetan Plateau, China",
+      "target": "Urban and rural settlement extent and five-year expansion from 1985 to 2020",
+      "evidence_class": "modelled",
+      "result": "A multi-source and multitemporal method maps urban and rural settlements at 30 m every five years from 1985 to 2020. The study reports 97.79% area matching with its reference, average overall accuracy 93.25% and kappa 0.89 for its 1985–2020 confusion-matrix sample; the 2020 map reports overall accuracy 97.15% and kappa 0.93.",
+      "abstract_summary": "Regional case study using Landsat time series, Sentinel-1 VV/VH, topography and nighttime lights to map urban/rural settlements and expansion on the Qinghai–Tibetan Plateau from 1985 to 2020. It demonstrates multi-source temporal consistency but is not a global validation.",
+      "methodology": [
+        "Use Landsat 5/7/8 dense time series, Sentinel-1 VV/VH composites, NASADEM and nighttime lights",
+        "Apply CCDC breakpoint detection and random-forest classification under a 2020 spatial baseline constraint",
+        "Generate 30 m settlement maps at five-year intervals from 1985 to 2020",
+        "Validate with reference samples and compare against GURS, GAIA and GISD30 products"
+      ],
+      "key_findings": [
+        "Reported area matching with the reference is 97.79%",
+        "Average overall accuracy is 93.25% and kappa 0.89 for the 1985–2020 confusion-matrix sample",
+        "The 2020 map reports overall accuracy 97.15% and kappa 0.93",
+        "Abrupt spectral changes from urban renewal do not necessarily represent settlement-area expansion"
+      ],
+      "limitations": [
+        "This is a regional Qinghai–Tibetan Plateau case study, not a global performance estimate",
+        "Sentinel-1 VV/VH are resampled to 30 m for modeling; this does not create new native radar spatial information",
+        "The workflow depends on a 2020 spatial baseline and ancillary nighttime-light thresholds",
+        "Validation sample design and reference-product dependence affect reported accuracy",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "urban",
+        "rural",
+        "residential_context",
+        "settlement",
+        "multisource",
+        "multitemporal",
+        "Landsat",
+        "Sentinel-1",
+        "SAR",
+        "VV",
+        "VH",
+        "DEM",
+        "nighttime_lights",
+        "CCDC",
+        "random_forest",
+        "30m",
+        "1985",
+        "2020",
+        "Qinghai",
+        "Tibetan_Plateau",
+        "change_detection"
+      ],
+      "use_in_system": [
+        "Use as a regional methodological reference for long-term settlement mapping and change validation",
+        "Keep Sentinel-1 resampling distinct from native sensor resolution",
+        "Use as a regional transferability case, not as global accuracy evidence"
+      ],
+      "training_use": "retrieval_only_regional_settlement_labels_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://www.mdpi.com/2072-4292/17/3/401",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "oostwegel-2025-openbuildingmap-global-semantic-footprints",
+      "year": 2025,
+      "title": "From Footprints to Functions: A Comprehensive Global and Semantic Building Footprint Dataset",
+      "authors": [
+        "Laurens J. N. Oostwegel",
+        "Danijel Schorlemmer",
+        "Philippe Guéguen"
+      ],
+      "doi": "10.1038/s41597-025-06132-z",
+      "url": "https://doi.org/10.1038/s41597-025-06132-z",
+      "source_type": "global_semantic_building_dataset",
+      "platform": "global multi-source building-footprint conflation; not satellite-only",
+      "sensor": "OpenStreetMap, Google Open Buildings, Microsoft Global ML Building Footprints, GHSL ancillary height classes",
+      "region": "Global; cadastral validation examples in Greece and Slovenia",
+      "target": "Building footprints, occupancy type, height/story estimates and floorspace",
+      "evidence_class": "modelled",
+      "result": "OpenBuildingMap combines approximately 2.7 billion building footprints from OSM, Google and Microsoft, and assigns occupancy, height/story and floorspace attributes. Occupancy is inferred primarily from OSM building tags, land-use tags and points of interest; height is drawn from source attributes or GHSL classes.",
+      "abstract_summary": "Global semantic building-footprint dataset that conflates OSM, Google and Microsoft building layers, then derives occupancy, height/story and floorspace attributes. It includes residential, commercial/public, mixed, industrial, agricultural, assembly, government and education occupancy classes.",
+      "methodology": [
+        "Conflate OSM, Google and Microsoft building footprints using source precedence and duplicate filtering",
+        "Derive occupancy type from building tags, surrounding OSM land-use tags and points of interest",
+        "Use source height attributes or GHSL 10 m height classes where building heights are missing",
+        "Estimate floorspace from footprint area and story estimates",
+        "Assess completeness against GHSL and compare selected attributes with cadaster data in Greece and Slovenia"
+      ],
+      "key_findings": [
+        "The dataset contains approximately 2.7 billion global building footprints",
+        "Occupancy categories include residential and non-residential building types",
+        "The height attribute may be an estimate or a broad GHSL class, not an exact measured height",
+        "Cadastral comparisons are reported for selected Greek and Slovene locations"
+      ],
+      "limitations": [
+        "The product is multi-source and crowd-sourced, not direct satellite imagery or a single sensor product",
+        "Occupancy classification depends on OSM tags and nearby POIs, whose completeness varies geographically",
+        "Building footprint geometries were not independently quality-tested in the study",
+        "Cadastral validation is geographically limited and may be biased toward areas with stronger mapping coverage",
+        "GHSL height classes are broad ranges and may not accurately represent each building",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "building_footprints",
+        "residential",
+        "occupancy",
+        "OpenBuildingMap",
+        "OSM",
+        "Google_Open_Buildings",
+        "Microsoft",
+        "GHSL",
+        "2.7_billion",
+        "semantic",
+        "floorspace",
+        "height",
+        "story_count",
+        "multi_source",
+        "building_taxonomy"
+      ],
+      "use_in_system": [
+        "Use as a multi-source building and occupancy reference, preserving the provenance of each source",
+        "Treat residential occupancy as inferred from OSM attributes/POIs, not direct satellite classification",
+        "Do not treat height classes or footprints as underground evidence"
+      ],
+      "training_use": "retrieval_only_multisource_building_reference_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12559435/",
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "pesaresi-2024-ghsl-earth-observation-population-survey",
+      "year": 2024,
+      "title": "Advances on the Global Human Settlement Layer by joint assessment of Earth Observation and population survey data",
+      "authors": [
+        "Martino Pesaresi",
+        "Marcello Schiavina",
+        "Panagiotis Politis",
+        "Sergio Freire",
+        "Katarzyna Krasnodębska",
+        "Johannes H. Uhl",
+        "Alessandra Carioli",
+        "Christina Corbane",
+        "Lewis Dijkstra",
+        "Pietro Florio",
+        "Hannah K. Friedrich",
+        "Jing Gao",
+        "Stefan Leyk",
+        "Linlin Lu",
+        "Luca Maffenini",
+        "Ines Mari-Rivero",
+        "Michele Melchiorri",
+        "Vasileios Syrris",
+        "Jamon Van Den Hoek",
+        "Thomas Kemper"
+      ],
+      "doi": "10.1080/17538947.2024.2390454",
+      "url": "https://doi.org/10.1080/17538947.2024.2390454",
+      "source_type": "global_settlement_methodology",
+      "platform": "global Earth Observation and population-survey integrated settlement products",
+      "sensor": "Sentinel-2-derived built-up characteristics, Landsat time series, Earth Observation products, census and population-survey references",
+      "region": "Global; GHSL R2023A",
+      "target": "Global built-up surface, building height/volume, residential versus non-residential function, population and settlement classes",
+      "evidence_class": "methodological",
+      "result": "The 2023 GHSL edition introduces 10 m sub-pixel built-up surface estimation, global building-height and volume estimates, and residential/non-residential settlement classification, assessed jointly with Earth Observation and population census/survey information.",
+      "abstract_summary": "Methodological synthesis of GHSL R2023A, combining Earth Observation with population census and survey data. It describes global 10 m built-up characteristics, building height and volume estimates, and residential/non-residential functional classification.",
+      "methodology": [
+        "Combine satellite Earth Observation inputs with population census and survey references",
+        "Use symbolic machine-learning approaches for built-up surface, building height/volume and functional classification",
+        "Assess GHSL products with novel reference data and population datasets"
+      ],
+      "key_findings": [
+        "GHSL R2023A provides 10 m built-up characteristics and residential/non-residential functional classes",
+        "Global building height and volume are estimated products, not direct measurements for each building",
+        "The framework integrates Earth Observation and population/census information rather than satellite imagery alone"
+      ],
+      "limitations": [
+        "10 m output grid does not imply every cell is an independent native Sentinel-2 measurement",
+        "Residential/non-residential labels are model-derived functional classes, not verified cadastral occupancy for every building",
+        "Global products combine satellite data and population survey/census information; preserve each input lineage",
+        "Scale, temporal epoch and product version must be retained when comparing GHSL layers",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "GHSL",
+        "global",
+        "residential",
+        "non_residential",
+        "built_up",
+        "built_characteristics",
+        "10m",
+        "building_height",
+        "building_volume",
+        "population",
+        "census",
+        "Sentinel-2",
+        "Landsat",
+        "R2023A",
+        "symbolic_machine_learning",
+        "settlement"
+      ],
+      "use_in_system": [
+        "Use GHSL residential/non-residential classes as global-scale functional context only",
+        "Keep product version, epoch and native/derived grid information explicit",
+        "Do not treat derived functional classes as direct proof of occupancy or subsurface structure"
+      ],
+      "training_use": "retrieval_only_global_built_function_context_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://udspace.udel.edu/server/api/core/bitstreams/3ddfb429-b71b-4ec7-afd0-8c3e183ec5b3/content",
+      "citation_required": true,
+      "operational_satellite_evidence": false,
+      "source_aliases": [
+        "GHSL",
+        "Global Human Settlement Layer",
+        "GHSL R2023A"
+      ]
+    },
+    {
+      "id": "dlr-2026-world-settlement-footprint-tracker-global",
+      "year": 2026,
+      "title": "World Settlement Footprint Tracker - Global, 2016-2026",
+      "authors": [
+        "German Aerospace Center (DLR)",
+        "MindEarth"
+      ],
+      "doi": "10.15489/3fa4d2j0tk78",
+      "url": "https://doi.org/10.15489/3fa4d2j0tk78",
+      "source_type": "global_satellite_dataset",
+      "platform": "spaceborne Sentinel-1 SAR and Sentinel-2 optical imagery with auxiliary elevation and road-network data",
+      "sensor": "Sentinel-1 SAR; Sentinel-2 MSI; DEM/elevation models; road networks",
+      "region": "Global coverage from 60 degrees south to 78 degrees north; 2016-06 to 2026-01",
+      "target": "Biannual 10 m global settlement extent and built-up area change",
+      "evidence_class": "modelled",
+      "result": "WSF Tracker provides globally consistent settlement extent updates every six months at 10 m resolution from July 2016 through January 2026, using Sentinel-1 and Sentinel-2 imagery with auxiliary elevation and road-network data.",
+      "abstract_summary": "DLR global settlement monitoring product with biannual updates at 10 m from 2016 to 2026. It combines Sentinel-1 SAR, Sentinel-2 optical imagery and auxiliary geospatial data to map settlement extent and change.",
+      "methodology": [
+        "Analyze Sentinel-1 radar and Sentinel-2 multispectral satellite observations",
+        "Combine satellite imagery with elevation models and road-network auxiliary geoinformation",
+        "Generate global settlement-extent snapshots every six months at a 10 m output grid"
+      ],
+      "key_findings": [
+        "Global coverage spans latitudes 60 degrees south to 78 degrees north",
+        "Temporal coverage runs from June 2016 to January 2026 with biannual updates",
+        "The product is available as Cloud-Optimized GeoTIFF and uses CC BY 4.0 licensing"
+      ],
+      "limitations": [
+        "The 10 m grid is a derived settlement product, not a claim that every output cell is a native independent observation from both sensors",
+        "The mapped class is settlement/built-up extent, not residential occupancy or individual building function",
+        "Auxiliary elevation and road-network data contribute to the product; it is not a pure Sentinel-1/2-only measurement",
+        "Global coverage excludes polar regions beyond the stated latitude bounds",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "WSF",
+        "WSF_Tracker",
+        "global",
+        "settlement",
+        "urban",
+        "built_up",
+        "Sentinel-1",
+        "Sentinel-2",
+        "SAR",
+        "optical",
+        "10m",
+        "biannual",
+        "2016",
+        "2026",
+        "DLR",
+        "MindEarth",
+        "change_detection",
+        "COG"
+      ],
+      "use_in_system": [
+        "Use as a high-frequency global settlement-change context layer",
+        "Keep the six-month temporal cadence, latitude coverage and auxiliary data provenance explicit",
+        "Do not equate settlement extent with residential land use or subsurface evidence"
+      ],
+      "training_use": "retrieval_only_global_settlement_change_no_subsurface_labels",
+      "full_text_status": "dataset_metadata",
+      "full_text_url": "https://geoservice.dlr.de/data-assets/3fa4d2j0tk78.html",
+      "citation_required": true,
+      "operational_satellite_evidence": false,
+      "source_aliases": [
+        "WSF Tracker",
+        "World Settlement Footprint Tracker"
+      ]
+    },
+    {
+      "id": "chen-2024-multicity-urban-remote-sensing-review",
+      "year": 2024,
+      "title": "Remote sensing of diverse urban environments: From the single city to multiple cities",
+      "authors": [
+        "Gang Chen",
+        "Yuyu Zhou",
+        "James A. Voogt",
+        "Eleanor C. Stokes"
+      ],
+      "doi": "10.1016/j.rse.2024.114108",
+      "url": "https://doi.org/10.1016/j.rse.2024.114108",
+      "source_type": "multi_city_urban_remote_sensing_review",
+      "platform": "review synthesis of multi-city satellite remote sensing studies",
+      "sensor": "Multiple optical, thermal and SAR satellite missions represented across the reviewed studies",
+      "region": "Global multi-city literature; studies span diverse regional and global urban settings",
+      "target": "Urban land use/cover and change, vertical structure, heat islands, hazards, energy/emissions, air quality, carbon budgets and green space",
+      "evidence_class": "review",
+      "result": "This review synthesizes eight key multi-city urban remote-sensing fields and discusses city-selection criteria, societal applications, transferability and opportunities for globally representative urban science.",
+      "abstract_summary": "Comprehensive review of multi-city remote sensing that identifies eight fields: land use/land cover change, urban vertical structure, urban heat islands, hazards, energy use and emissions, air quality, carbon budgets and green space. It emphasizes that geographic diversity and city-selection design affect generalizability.",
+      "methodology": [
+        "Synthesize multi-city urban remote-sensing literature across eight research fields",
+        "Review the rationales and criteria used to select cities and assess societal applications",
+        "Identify opportunities and future directions for comparative and globally representative urban studies"
+      ],
+      "key_findings": [
+        "Multi-city remote sensing can improve transferability and generalizability compared with single-city case studies",
+        "The eight reviewed fields include urban heat islands and vertical structure as well as land use, hazards and environmental applications",
+        "The review notes that 79% of 644 urban remote-sensing papers from 1980 to 2020 focused on a single urban area or agglomeration",
+        "City sampling and geographic representativeness are essential for global inference"
+      ],
+      "limitations": [
+        "This is a review synthesis, not a single validated global dataset or independent sensor-performance experiment",
+        "The reviewed studies use heterogeneous sensors, scales, cities and reference data",
+        "A review of multi-city studies does not imply that all countries, informal settlements or residential typologies are equally represented",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "multi_city",
+        "urban",
+        "residential_context",
+        "remote_sensing",
+        "satellite",
+        "land_use",
+        "land_cover",
+        "urban_vertical_structure",
+        "urban_heat",
+        "heat_island",
+        "hazards",
+        "energy",
+        "air_quality",
+        "carbon",
+        "green_space",
+        "transferability",
+        "review"
+      ],
+      "use_in_system": [
+        "Use to structure global evidence coverage by application domain and geographic sampling",
+        "Track city and region representation rather than counting papers alone",
+        "Require domain- and city-specific validation before transferring models between cities"
+      ],
+      "training_use": "retrieval_only_review_context_no_subsurface_supervised_labels",
+      "full_text_status": "open_access_author_manuscript",
+      "full_text_url": "https://pages.charlotte.edu/gang-chen/wp-content/uploads/sites/184/2024/03/Chen-2024-Review-Multi-city-RS.pdf",
+      "citation_required": true,
+      "operational_satellite_evidence": false
+    },
+    {
+      "id": "buttner-2025-sub-saharan-africa-slum-mapping-529-cities",
+      "year": 2025,
+      "title": "Large-scale slum mapping in sub-Saharan Africa's major cities: Remote sensing and deep learning reveal strong slum growth in the urban periphery between 2016 and 2022",
+      "authors": [
+        "Nicolas Büttner",
+        "Steven Stalder",
+        "Michele Volpi",
+        "Esra Suel",
+        "Kenneth Harttgen"
+      ],
+      "doi": "10.1016/j.habitatint.2025.103403",
+      "url": "https://doi.org/10.1016/j.habitatint.2025.103403",
+      "source_type": "multi_city_informal_settlement_mapping",
+      "platform": "open-access satellite imagery with deep-learning-derived probability maps",
+      "sensor": "Open-access optical satellite imagery; exact sensor mix should be checked in full methods before sensor-specific reuse",
+      "region": "529 major cities across sub-Saharan Africa; 2016 and 2022",
+      "target": "Informal/slum settlement probability and temporal change",
+      "evidence_class": "modelled",
+      "result": "The study applies deep learning to open-access satellite imagery across 529 sub-Saharan African cities and produces 10 m slum-probability maps for 2016–2022. It reports that the estimated slum-dweller share exceeded 50% in 274 cities in 2022 and increased in 84% of cities, with growth concentrated in urban peripheries.",
+      "abstract_summary": "Large-scale multi-city informal-settlement mapping across sub-Saharan Africa, using open satellite imagery and deep learning to produce 10 m probability maps and track changes from 2016 to 2022.",
+      "methodology": [
+        "Apply deep learning to open-access satellite imagery across 529 major sub-Saharan African cities",
+        "Generate 10 m informal-settlement probability maps for 2016 and 2022",
+        "Analyze city-level estimated slum-dweller shares and spatial growth patterns"
+      ],
+      "key_findings": [
+        "Coverage includes 529 major cities across sub-Saharan Africa",
+        "10 m probability maps are produced for 2016 and 2022",
+        "Estimated slum-dweller share exceeded 50% in 274 cities in 2022",
+        "The estimated share increased in 84% of cities, with growth especially in Middle and West Africa",
+        "Mapped growth is concentrated in urban peripheries, which survey-only monitoring may miss"
+      ],
+      "limitations": [
+        "The output is a model-derived probability surface, not direct enumeration of households or residents",
+        "A 10 m output grid does not imply building-level ground truth or native sensor resolution",
+        "City-level population-share estimates depend on the study's population and classification assumptions",
+        "Sub-Saharan African coverage should not be generalized to all global regions without transfer validation",
+        "Exact sensor composition and model performance must be taken from the full methods before sensor-specific application",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "Africa",
+        "sub-Saharan_Africa",
+        "urban",
+        "residential",
+        "informal_settlements",
+        "slums",
+        "529_cities",
+        "deep_learning",
+        "10m",
+        "2016",
+        "2022",
+        "urban_periphery",
+        "probability_map",
+        "multi_city",
+        "satellite"
+      ],
+      "use_in_system": [
+        "Use as a major African multi-city informal-settlement evidence source",
+        "Keep probability maps distinct from direct household counts and census ground truth",
+        "Use its peripheral-growth findings as study-specific evidence, not a universal rule"
+      ],
+      "training_use": "retrieval_only_modelled_informal_settlement_probabilities_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://www.research-collection.ethz.ch/entities/publication/6945e9f2-a12d-4c67-a12e-61f3715c87d3",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "kakooei-2026-africa-high-resolution-urban-rural-settlement-map",
+      "year": 2026,
+      "title": "A high resolution urban and rural settlement map of Africa using deep learning and satellite imagery",
+      "authors": [
+        "Mohammad Kakooei",
+        "James Bailie",
+        "Markus B. Pettersson",
+        "Albin Söderberg",
+        "Albin Becevic",
+        "Adel Daoud"
+      ],
+      "doi": "10.1038/s41598-025-34295-7",
+      "url": "https://doi.org/10.1038/s41598-025-34295-7",
+      "source_type": "continental_urban_rural_settlement_dataset",
+      "platform": "Landsat-8 satellite imagery combined with VIIRS, ESRI LULC and GHSL-SMOD ancillary labels",
+      "sensor": "Landsat-8; VIIRS nighttime lights; ESRI LULC; GHS-SMOD",
+      "region": "African continent; annual coverage 2016–2022",
+      "target": "Urban, rural and non-human-settlement classes at 10 m",
+      "evidence_class": "modelled",
+      "result": "A DeepLabV3-based multi-source framework produces a 10 m urban-rural settlement map for Africa from 2016 to 2022. It reports continental overall accuracy of 65% and kappa 0.47 against DHS survey-based urban-rural labels.",
+      "abstract_summary": "Continental African urban-rural settlement mapping using Landsat-8, VIIRS nighttime lights, ESRI LULC and GHS-SMOD. The product provides 10 m maps for 2016–2022 and validates against DHS cluster labels while accounting for coordinate displacement.",
+      "methodology": [
+        "Use Landsat-8 as core imagery with VIIRS nightlights, ESRI LULC and GHS-SMOD ancillary inputs",
+        "Train a DeepLabV3 semantic-segmentation model using intermediate urban-rural labels",
+        "Generate annual 10 m maps for 2016–2022",
+        "Validate against DHS survey clusters using multiple imputation to account for intentional coordinate displacement"
+      ],
+      "key_findings": [
+        "Provides 10 m urban-rural settlement maps across Africa for 2016–2022",
+        "Reports continental overall accuracy 65% and kappa 0.47 against DHS-based labels",
+        "Uses DHS cluster coordinate uncertainty and 20 multiple-imputation realizations",
+        "Demonstrates that fine output grids do not automatically imply high classification accuracy"
+      ],
+      "limitations": [
+        "Continental overall accuracy is moderate (65%; kappa 0.47) and must not be presented as high-confidence pixel truth",
+        "Training labels include ESRI LULC and GHS-SMOD model outputs, which are intermediate labels rather than definitive ground truth",
+        "DHS cluster coordinates are deliberately displaced, up to 2 km for urban and 5 km for rural samples; validation uses imputation",
+        "Binary urban-rural labels do not explicitly resolve peri-urban, semi-dense or mixed-use settlement typologies",
+        "10 m output resolution is model-derived and not equivalent to native independent sensor resolution",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "Africa",
+        "urban",
+        "rural",
+        "settlement",
+        "residential_context",
+        "10m",
+        "2016",
+        "2022",
+        "Landsat-8",
+        "VIIRS",
+        "ESRI_LULC",
+        "GHSL-SMOD",
+        "DeepLabV3",
+        "DHS",
+        "validation_uncertainty",
+        "modelled_labels"
+      ],
+      "use_in_system": [
+        "Use as a continental African settlement reference with its moderate accuracy clearly attached",
+        "Do not use its intermediate training labels as independent ground truth",
+        "Retain DHS displacement uncertainty and the lack of peri-urban classes"
+      ],
+      "training_use": "retrieval_only_modelled_urban_rural_labels_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12774906/",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "he-2026-global-south-label-efficient-informal-settlement-mapping",
+      "year": 2026,
+      "title": "A label-efficient semi-supervised framework for high-resolution informal settlement mapping across Global South cities",
+      "authors": [
+        "Zhenglong He",
+        "Guangdong Li",
+        "Xiaoting Li",
+        "Yue Cao",
+        "Luhan Li"
+      ],
+      "doi": "10.1016/j.compenvurbsys.2026.102556",
+      "url": "https://doi.org/10.1016/j.compenvurbsys.2026.102556",
+      "source_type": "cross_city_informal_settlement_method",
+      "platform": "high-resolution satellite imagery with teacher-student semi-supervised learning",
+      "sensor": "High-resolution satellite imagery; exact mission mix should be taken from full methods before sensor-specific reuse",
+      "region": "12 cities across Asia, Africa and Latin America; transfer tests in three unseen target cities",
+      "target": "Pixel-level informal-settlement mapping and cross-city transferability",
+      "evidence_class": "modelled",
+      "result": "A teacher-student framework combining DINOv2 and a CNN branch achieves average mIoU 80.08% across 12 Global South cities using 20% labelled training imagery, and above 70% mIoU in three unseen target cities without fine-tuning.",
+      "abstract_summary": "Cross-city informal-settlement mapping framework for 12 cities across Asia, Africa and Latin America. It uses DINOv2 and a CNN branch with semi-supervised teacher-student learning, testing transfer to three unseen cities.",
+      "methodology": [
+        "Compile high-resolution satellite image datasets for 12 cities across Asia, Africa and Latin America",
+        "Use teacher-student semi-supervised learning with a DINOv2 backbone and CNN boundary-detail branch",
+        "Train with 20% labelled imagery and unlabeled image samples",
+        "Evaluate cross-city transfer in three unseen target cities without fine-tuning",
+        "Compare mapped informal-settlement proportions with household wealth indicators from DHS"
+      ],
+      "key_findings": [
+        "Average mIoU is 80.08% across 12 cities using 20% labelled imagery",
+        "The model exceeds 80% mIoU in seven cities",
+        "Transfer to three unseen cities across Africa, Asia and Latin America achieves mIoU above 70% without fine-tuning",
+        "Mapped informal-settlement proportions are generally associated with lower household wealth, with strength varying by city"
+      ],
+      "limitations": [
+        "Results are based on 12 selected cities and three transfer targets, not a globally exhaustive validation",
+        "The output is a model segmentation, not direct socioeconomic measurement or household enumeration",
+        "High-resolution imagery mission mix and per-city resolution must be retained from the full methods",
+        "Transfer performance varies by target morphology and must not be generalized to every city",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global_south",
+        "Asia",
+        "Africa",
+        "Latin_America",
+        "12_cities",
+        "informal_settlements",
+        "slums",
+        "DINOv2",
+        "CNN",
+        "teacher_student",
+        "semi_supervised",
+        "mIoU",
+        "cross_city_transfer",
+        "satellite_imagery",
+        "DHS",
+        "wealth"
+      ],
+      "use_in_system": [
+        "Use as evidence for cross-city transfer testing and label-efficient informal-settlement segmentation",
+        "Retain city-specific mIoU and transfer-target metrics separately",
+        "Do not generalize the 12-city result to untested geographies"
+      ],
+      "training_use": "retrieval_only_modelled_informal_settlement_masks_no_subsurface_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "papini-2025-evolving-cityscape-china-building-volume-panel",
+      "year": 2025,
+      "title": "Evolving Cityscape: A Dataset for Building Footprints and Heights from Satellite Imagery in China",
+      "authors": [
+        "Sebastiano Papini",
+        "Susie Xi Rao",
+        "Peter H. Egger"
+      ],
+      "doi": "10.1038/s41597-025-05971-0",
+      "url": "https://doi.org/10.1038/s41597-025-05971-0",
+      "source_type": "regional_multitemporal_building_volume_dataset",
+      "platform": "spaceborne Sentinel-1 SAR and Sentinel-2 optical satellite imagery with 3D reference data",
+      "sensor": "Sentinel-1 C-band SAR VV/VH ascending and descending; Sentinel-2 L2A optical B2/B3/B4/B8",
+      "region": "106 Chinese cities; 2018–2023; 3D reference data from 40 cities",
+      "target": "Building footprints, estimated height and volume on an approximately 10 m grid",
+      "evidence_class": "modelled",
+      "result": "A multi-task computer-vision pipeline predicts building footprints and height/volume from Sentinel-1 and Sentinel-2 imagery for 106 Chinese cities over 2018–2023. The model uses 3D reference data from 40 cities and is evaluated in out-of-sample cities. In Shenzhen, the model explains about 31% of building-height variation at approximately 10 m grid scale and over 80% after aggregation to approximately 200 m.",
+      "abstract_summary": "Longitudinal building footprint and height/volume prediction dataset for 106 Chinese cities over six years (2018–2023), using Sentinel-1 SAR and Sentinel-2 optical imagery. It provides a key example of how aggregation scale affects the reliability of satellite-derived building morphology.",
+      "methodology": [
+        "Collect Sentinel-1 VV/VH and Sentinel-2 L2A imagery and 3D building reference data from 40 cities",
+        "Train a multi-task model to predict building footprint classification and building height/volume regression jointly",
+        "Use a 2019 training sample and test generalization in Shenzhen and 15 additional out-of-sample cities",
+        "Produce annual GeoTIFF predictions for 106 Chinese cities from 2018 to 2023",
+        "Evaluate height/volume predictions at pixel and aggregated spatial scales"
+      ],
+      "key_findings": [
+        "Provides annual building footprint and height/volume predictions for 106 Chinese cities from 2018 to 2023",
+        "Uses both Sentinel-1 SAR and Sentinel-2 optical imagery",
+        "In Shenzhen, approximately 10 m grid predictions explain about 31% of the variation in reference building heights",
+        "At approximately 200 m aggregation, explanatory power exceeds 80% in the reported Shenzhen analysis",
+        "The paper reports that 91% of buildings in its Shenzhen reference area are less than 10 m from their nearest neighbour"
+      ],
+      "limitations": [
+        "The model is trained and tested specifically on Chinese cities; authors advise against application outside China without new validation",
+        "At approximately 10 m grid scale, height prediction explains only about 31% of reference variation in the Shenzhen case",
+        "Model explanatory power improves substantially after aggregation to approximately 200 m; 30 m AOI conclusions should not assume building-height precision",
+        "Sentinel-1 and Sentinel-2 inputs are combined; retain sensor-specific lineage and do not infer independent 10 m SAR resolution",
+        "Building height and volume are model predictions, not direct measurements for each building",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "China",
+        "106_cities",
+        "building_footprints",
+        "building_height",
+        "building_volume",
+        "Sentinel-1",
+        "Sentinel-2",
+        "SAR",
+        "optical",
+        "VV",
+        "VH",
+        "10m",
+        "200m",
+        "2018",
+        "2023",
+        "multi_task_learning",
+        "Swin_Transformer",
+        "U-Net",
+        "modelled",
+        "urban_morphology"
+      ],
+      "use_in_system": [
+        "Use as a China-specific temporal building morphology reference and scale-sensitivity case",
+        "Do not transfer its model to Egypt or other regions without local independent validation",
+        "At small AOIs, retain the paper's aggregation-scale warning and avoid interpreting 10 m pixels as precise individual-building heights"
+      ],
+      "training_use": "retrieval_only_china_modelled_building_morphology_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12550035/",
+      "citation_required": true,
+      "operational_satellite_evidence": true
     }
   ],
   "knowledge_policy": {
