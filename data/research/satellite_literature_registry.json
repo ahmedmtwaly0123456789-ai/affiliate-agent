@@ -6282,6 +6282,215 @@
       "full_text_url": "https://pages.charlotte.edu/gang-chen/wp-content/uploads/sites/184/2024/03/Chen-2024-Review-Multi-city-RS.pdf",
       "citation_required": true,
       "operational_satellite_evidence": false
+    },
+    {
+      "id": "buttner-2025-sub-saharan-africa-slum-mapping-529-cities",
+      "year": 2025,
+      "title": "Large-scale slum mapping in sub-Saharan Africa's major cities: Remote sensing and deep learning reveal strong slum growth in the urban periphery between 2016 and 2022",
+      "authors": [
+        "Nicolas Büttner",
+        "Steven Stalder",
+        "Michele Volpi",
+        "Esra Suel",
+        "Kenneth Harttgen"
+      ],
+      "doi": "10.1016/j.habitatint.2025.103403",
+      "url": "https://doi.org/10.1016/j.habitatint.2025.103403",
+      "source_type": "multi_city_informal_settlement_mapping",
+      "platform": "open-access satellite imagery with deep-learning-derived probability maps",
+      "sensor": "Open-access optical satellite imagery; exact sensor mix should be checked in full methods before sensor-specific reuse",
+      "region": "529 major cities across sub-Saharan Africa; 2016 and 2022",
+      "target": "Informal/slum settlement probability and temporal change",
+      "evidence_class": "modelled",
+      "result": "The study applies deep learning to open-access satellite imagery across 529 sub-Saharan African cities and produces 10 m slum-probability maps for 2016–2022. It reports that the estimated slum-dweller share exceeded 50% in 274 cities in 2022 and increased in 84% of cities, with growth concentrated in urban peripheries.",
+      "abstract_summary": "Large-scale multi-city informal-settlement mapping across sub-Saharan Africa, using open satellite imagery and deep learning to produce 10 m probability maps and track changes from 2016 to 2022.",
+      "methodology": [
+        "Apply deep learning to open-access satellite imagery across 529 major sub-Saharan African cities",
+        "Generate 10 m informal-settlement probability maps for 2016 and 2022",
+        "Analyze city-level estimated slum-dweller shares and spatial growth patterns"
+      ],
+      "key_findings": [
+        "Coverage includes 529 major cities across sub-Saharan Africa",
+        "10 m probability maps are produced for 2016 and 2022",
+        "Estimated slum-dweller share exceeded 50% in 274 cities in 2022",
+        "The estimated share increased in 84% of cities, with growth especially in Middle and West Africa",
+        "Mapped growth is concentrated in urban peripheries, which survey-only monitoring may miss"
+      ],
+      "limitations": [
+        "The output is a model-derived probability surface, not direct enumeration of households or residents",
+        "A 10 m output grid does not imply building-level ground truth or native sensor resolution",
+        "City-level population-share estimates depend on the study's population and classification assumptions",
+        "Sub-Saharan African coverage should not be generalized to all global regions without transfer validation",
+        "Exact sensor composition and model performance must be taken from the full methods before sensor-specific application",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "Africa",
+        "sub-Saharan_Africa",
+        "urban",
+        "residential",
+        "informal_settlements",
+        "slums",
+        "529_cities",
+        "deep_learning",
+        "10m",
+        "2016",
+        "2022",
+        "urban_periphery",
+        "probability_map",
+        "multi_city",
+        "satellite"
+      ],
+      "use_in_system": [
+        "Use as a major African multi-city informal-settlement evidence source",
+        "Keep probability maps distinct from direct household counts and census ground truth",
+        "Use its peripheral-growth findings as study-specific evidence, not a universal rule"
+      ],
+      "training_use": "retrieval_only_modelled_informal_settlement_probabilities_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://www.research-collection.ethz.ch/entities/publication/6945e9f2-a12d-4c67-a12e-61f3715c87d3",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "kakooei-2026-africa-high-resolution-urban-rural-settlement-map",
+      "year": 2026,
+      "title": "A high resolution urban and rural settlement map of Africa using deep learning and satellite imagery",
+      "authors": [
+        "Mohammad Kakooei",
+        "James Bailie",
+        "Markus B. Pettersson",
+        "Albin Söderberg",
+        "Albin Becevic",
+        "Adel Daoud"
+      ],
+      "doi": "10.1038/s41598-025-34295-7",
+      "url": "https://doi.org/10.1038/s41598-025-34295-7",
+      "source_type": "continental_urban_rural_settlement_dataset",
+      "platform": "Landsat-8 satellite imagery combined with VIIRS, ESRI LULC and GHSL-SMOD ancillary labels",
+      "sensor": "Landsat-8; VIIRS nighttime lights; ESRI LULC; GHS-SMOD",
+      "region": "African continent; annual coverage 2016–2022",
+      "target": "Urban, rural and non-human-settlement classes at 10 m",
+      "evidence_class": "modelled",
+      "result": "A DeepLabV3-based multi-source framework produces a 10 m urban-rural settlement map for Africa from 2016 to 2022. It reports continental overall accuracy of 65% and kappa 0.47 against DHS survey-based urban-rural labels.",
+      "abstract_summary": "Continental African urban-rural settlement mapping using Landsat-8, VIIRS nighttime lights, ESRI LULC and GHS-SMOD. The product provides 10 m maps for 2016–2022 and validates against DHS cluster labels while accounting for coordinate displacement.",
+      "methodology": [
+        "Use Landsat-8 as core imagery with VIIRS nightlights, ESRI LULC and GHS-SMOD ancillary inputs",
+        "Train a DeepLabV3 semantic-segmentation model using intermediate urban-rural labels",
+        "Generate annual 10 m maps for 2016–2022",
+        "Validate against DHS survey clusters using multiple imputation to account for intentional coordinate displacement"
+      ],
+      "key_findings": [
+        "Provides 10 m urban-rural settlement maps across Africa for 2016–2022",
+        "Reports continental overall accuracy 65% and kappa 0.47 against DHS-based labels",
+        "Uses DHS cluster coordinate uncertainty and 20 multiple-imputation realizations",
+        "Demonstrates that fine output grids do not automatically imply high classification accuracy"
+      ],
+      "limitations": [
+        "Continental overall accuracy is moderate (65%; kappa 0.47) and must not be presented as high-confidence pixel truth",
+        "Training labels include ESRI LULC and GHS-SMOD model outputs, which are intermediate labels rather than definitive ground truth",
+        "DHS cluster coordinates are deliberately displaced, up to 2 km for urban and 5 km for rural samples; validation uses imputation",
+        "Binary urban-rural labels do not explicitly resolve peri-urban, semi-dense or mixed-use settlement typologies",
+        "10 m output resolution is model-derived and not equivalent to native independent sensor resolution",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "Africa",
+        "urban",
+        "rural",
+        "settlement",
+        "residential_context",
+        "10m",
+        "2016",
+        "2022",
+        "Landsat-8",
+        "VIIRS",
+        "ESRI_LULC",
+        "GHSL-SMOD",
+        "DeepLabV3",
+        "DHS",
+        "validation_uncertainty",
+        "modelled_labels"
+      ],
+      "use_in_system": [
+        "Use as a continental African settlement reference with its moderate accuracy clearly attached",
+        "Do not use its intermediate training labels as independent ground truth",
+        "Retain DHS displacement uncertainty and the lack of peri-urban classes"
+      ],
+      "training_use": "retrieval_only_modelled_urban_rural_labels_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12774906/",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "he-2026-global-south-label-efficient-informal-settlement-mapping",
+      "year": 2026,
+      "title": "A label-efficient semi-supervised framework for high-resolution informal settlement mapping across Global South cities",
+      "authors": [
+        "Zhenglong He",
+        "Guangdong Li",
+        "Xiaoting Li",
+        "Yue Cao",
+        "Luhan Li"
+      ],
+      "doi": "10.1016/j.compenvurbsys.2026.102556",
+      "url": "https://doi.org/10.1016/j.compenvurbsys.2026.102556",
+      "source_type": "cross_city_informal_settlement_method",
+      "platform": "high-resolution satellite imagery with teacher-student semi-supervised learning",
+      "sensor": "High-resolution satellite imagery; exact mission mix should be taken from full methods before sensor-specific reuse",
+      "region": "12 cities across Asia, Africa and Latin America; transfer tests in three unseen target cities",
+      "target": "Pixel-level informal-settlement mapping and cross-city transferability",
+      "evidence_class": "modelled",
+      "result": "A teacher-student framework combining DINOv2 and a CNN branch achieves average mIoU 80.08% across 12 Global South cities using 20% labelled training imagery, and above 70% mIoU in three unseen target cities without fine-tuning.",
+      "abstract_summary": "Cross-city informal-settlement mapping framework for 12 cities across Asia, Africa and Latin America. It uses DINOv2 and a CNN branch with semi-supervised teacher-student learning, testing transfer to three unseen cities.",
+      "methodology": [
+        "Compile high-resolution satellite image datasets for 12 cities across Asia, Africa and Latin America",
+        "Use teacher-student semi-supervised learning with a DINOv2 backbone and CNN boundary-detail branch",
+        "Train with 20% labelled imagery and unlabeled image samples",
+        "Evaluate cross-city transfer in three unseen target cities without fine-tuning",
+        "Compare mapped informal-settlement proportions with household wealth indicators from DHS"
+      ],
+      "key_findings": [
+        "Average mIoU is 80.08% across 12 cities using 20% labelled imagery",
+        "The model exceeds 80% mIoU in seven cities",
+        "Transfer to three unseen cities across Africa, Asia and Latin America achieves mIoU above 70% without fine-tuning",
+        "Mapped informal-settlement proportions are generally associated with lower household wealth, with strength varying by city"
+      ],
+      "limitations": [
+        "Results are based on 12 selected cities and three transfer targets, not a globally exhaustive validation",
+        "The output is a model segmentation, not direct socioeconomic measurement or household enumeration",
+        "High-resolution imagery mission mix and per-city resolution must be retained from the full methods",
+        "Transfer performance varies by target morphology and must not be generalized to every city",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global_south",
+        "Asia",
+        "Africa",
+        "Latin_America",
+        "12_cities",
+        "informal_settlements",
+        "slums",
+        "DINOv2",
+        "CNN",
+        "teacher_student",
+        "semi_supervised",
+        "mIoU",
+        "cross_city_transfer",
+        "satellite_imagery",
+        "DHS",
+        "wealth"
+      ],
+      "use_in_system": [
+        "Use as evidence for cross-city transfer testing and label-efficient informal-settlement segmentation",
+        "Retain city-specific mIoU and transfer-target metrics separately",
+        "Do not generalize the 12-city result to untested geographies"
+      ],
+      "training_use": "retrieval_only_modelled_informal_settlement_masks_no_subsurface_labels",
+      "full_text_status": "metadata_or_abstract_only",
+      "citation_required": true,
+      "operational_satellite_evidence": true
     }
   ],
   "knowledge_policy": {
