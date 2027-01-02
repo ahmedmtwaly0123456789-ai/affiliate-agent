@@ -111,7 +111,7 @@ This is a corrective extension to the Phase 1 evidence-control foundation, not a
 
 ## Retrieval regression coverage
 
-A deterministic nine-query top-12 regression set now checks retrieval of global urban/rural settlement layers, urban-product comparisons, WSF Tracker, OpenBuildingMap, GHSL, GlobalBuildingAtlas, informal-settlement review literature, global Sentinel-2 residential land-use mapping and multi-city urban remote-sensing synthesis. This is a targeted regression suite, not a comprehensive retrieval-quality benchmark or proof of exhaustive global literature coverage.
+A deterministic twelve-query top-12 regression set now checks retrieval of global urban/rural settlement layers, urban-product comparisons, WSF Tracker, OpenBuildingMap, GHSL, GlobalBuildingAtlas, informal-settlement review literature, global Sentinel-2 residential land-use mapping and multi-city urban remote-sensing synthesis. This is a targeted regression suite, not a comprehensive retrieval-quality benchmark or proof of exhaustive global literature coverage.
 
 
 ## African and Global South residential evidence
