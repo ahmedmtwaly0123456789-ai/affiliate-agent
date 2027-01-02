@@ -26,8 +26,9 @@ class AoiWorkflowInputValidationTests(unittest.TestCase):
         self.assertEqual(result["target_area_m2"], 900)
         self.assertEqual(result["validation"], "passed")
 
-    def test_minimum_target_and_zero_buffer_are_valid(self):
+    def test_minimum_and_maximum_target_and_zero_buffer_are_valid(self):
         self.assertEqual(self.valid(side_meters="1", buffer_meters="0")["target_area_m2"], 1)
+        self.assertEqual(self.valid(side_meters="30", buffer_meters="0")["target_area_m2"], 900)
 
     def test_rejects_out_of_range_coordinates(self):
         for key, value in (("center_lat", "90"), ("center_lon", "181")):
