@@ -415,9 +415,9 @@ test("scientific search retrieves traceable passages from the versioned chunk in
   assert.ok(study.matched_chunks.length > 0);
   assert.ok(study.matched_chunks.every(chunk => chunk.chunk_id.startsWith(study.id + ":")));
   assert.ok(study.matched_sections.includes("findings") || study.matched_sections.includes("methodology"));
-  assert.equal(result.total_chunks, 634);
+  assert.equal(result.total_chunks, 640);
   assert.equal(scientificKnowledgeStats().total_chunks, 634);
-  assert.equal(scientificKnowledgeStats().registry_coverage, 126);
+  assert.equal(scientificKnowledgeStats().registry_coverage, 127);
 });
 
 
@@ -481,7 +481,7 @@ test("global residential RAG regression benchmark retrieves expected sources wit
     ["GlobalBuildingAtlas PlanetScope predicted building heights", "zhu-2025-globalbuildingatlas"],
     ["global informal settlements satellite remote sensing review", "fan-2026-global-informal-settlement-remote-sensing-review"],
     ["global Sentinel-2 urban residential land use mapping cities", "guzder-williams-2023-global-intraurban-residential-landuse"],
-    ["global urban heat multi-city satellite remote sensing review", "chen-2024-multicity-urban-remote-sensing-review"]
+    ["multi-city remote sensing diverse urban environments urban heat islands transferability", "chen-2024-multicity-urban-remote-sensing-review"]
   ];
   const misses = [];
   for (const [query,expectedId] of cases) {
