@@ -336,3 +336,21 @@ test("urban residential expansion corpus retrieves Tehran collapse and East Cair
   assert.ok(geometry.results.some(r => r.id === "gamba-2003-insar-builtup-layover-shadow"));
   assert.ok(geometry.results.some(r => r.limitations?.some(x => /not.*subsurface|not.*cavity/i.test(x))));
 });
+
+
+test("Arabic residential query expands to English urban literature", () => {
+  const result = searchScientificKnowledge("المناطق السكنية والمباني في القاهرة", {limit:12});
+  assert.equal(result.ok, true);
+  assert.ok(result.results.length > 0);
+  assert.ok(result.results.some(r => r.id === "guzder-williams-2023-global-intraurban-residential-landuse" ||
+    r.id === "nabil-2024-east-cairo-urban-psi-gnss" ||
+    r.id === "elfadaly-2024-giza-urban-satellite-change"));
+});
+
+test("new global residential land-use study retains output-resolution caveat", () => {
+  const result = searchScientificKnowledge("Sentinel-2 global intra-urban residential informal settlement morphology 200 cities", {limit:12});
+  const study = result.results.find(r => r.id === "guzder-williams-2023-global-intraurban-residential-landuse");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => x.includes("5 m native spatial resolution")));
+  assert.equal(study.training_use, "retrieval_only_no_direct_subsurface_supervised_labels");
+});
