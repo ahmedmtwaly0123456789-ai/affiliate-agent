@@ -5,8 +5,8 @@
 
 ## 1. Work completed in this branch
 
-- Expanded the curated research registry from 107 to **111 records** with four additional peer-reviewed records.
-- Rebuilt the citation-preserving retrieval corpus from **520 to 544 chunks** using the repository's deterministic builder logic.
+- Expanded the curated research registry from 107 to **120 records** with a globally distributed tranche of additional peer-reviewed studies and data descriptors.
+- Rebuilt the citation-preserving retrieval corpus from **520 to 598 chunks** using the repository's deterministic builder logic.
 - Added Arabic-to-English query expansion for common urban/residential terms (سكنية، سكني، مساكن، مباني، عمراني، القاهرة، مصر، هبوط، تشوه، حراري، رادار، تغير، توسع).
 - Added this domain-specific review and an automated regression test for the new evidence tranche.
 - Preserved the evidence policy: citations required; reviews and contextual sources are not converted to labels; no surface proxy may produce a cavity depth or cavity probability.
@@ -20,7 +20,19 @@
 | Wentz et al. (2014), DOI: 10.3390/rs6053879 | Urban mapping, land cover/use, population proxies, temperature, air quality, urban indices and modelling. | Mixed pixels, scale and local class definitions limit transferability; socioeconomic estimates need independent reference data. |
 | Patino & Duque (2013), DOI: 10.1016/j.compenvurbsys.2012.06.003 | Urban satellite applications for growth, population, deprivation and social vulnerability proxies. | Contextual proxies, not direct measurement of social conditions or underground structures. |
 
-## 3. Urban/residential evidence already present and retained
+## 3. Global expansion tranche
+
+The registry now includes the following additional global evidence families:
+
+- **Informal settlements and complex poverty areas:** Fan et al. (2026), systematic review of 53 peer-reviewed studies; Kraff et al. (2026), manually interpreted satellite-image footprints for 44 poverty areas in 35 cities across Africa, Asia, Europe, North and South America.
+- **Global building stock and 3D morphology:** Zhu et al. (2025), GlobalBuildingAtlas; Ma et al. (2024), GEDI plus Landsat/Sentinel global 150 m building-height product; GLAMOUR (2024), Sentinel-derived morphology for 13,189 urban areas.
+- **Multi-city land-use mapping:** Zhong et al. (2023), global benchmark spanning 227 cities and a multi-megacity mapping framework.
+- **Urban thermal remote sensing:** Diem et al. (2024) and Zhou et al. (2019), reviews of satellite-derived urban heat and surface-temperature methods.
+- **Urban surface deformation:** Wang et al. (2026), satellite InSAR assessment across 465 cities.
+
+The new tranche is geographically global but is not a census of every city or paper. Each study retains its actual spatial scale, sensor provenance, date range, validation scope and known geographic gaps. A global product's nominal coverage does not guarantee equal accuracy in every country or neighborhood.
+
+## 4. Urban/residential evidence already present and retained
 
 The existing registry already includes Egyptian and international urban studies, including:
 - East Cairo Sentinel-1 PSI with GNSS comparison (2015–2021).
@@ -34,17 +46,17 @@ The existing registry already includes Egyptian and international urban studies,
 
 These records remain separately classified by evidence type and platform. A review, airborne/ground study, or urban-building scattering paper is not promoted to operational evidence for deep underground targets.
 
-## 4. Domain taxonomy now represented in the corpus
+## 5. Domain taxonomy now represented in the corpus
 
-1. Residential morphology: planned/regular vs irregular settlement patterns, built-up density, roads and block structure.
+1. Residential morphology: planned/regular vs irregular settlement patterns, formal/informal morphology, building footprints, density, roads, block structure and 3D building stock.
 2. Land-cover/use: built-up, impervious surface, vegetation, bare soil and water.
 3. Surface deformation: PS-InSAR/SBAS/DInSAR time series, subsidence/uplift, excavation-related deformation and GNSS validation.
 4. SAR urban geometry: layover, shadow, double-bounce, coherence changes and building-height scattering.
 5. Thermal environment: land-surface temperature and urban heat-island variability.
 6. Urban change: multi-temporal optical/SAR change detection and reference-label validation.
-7. Contextual indicators: population/social vulnerability proxies, explicitly separated from direct measurements.
+7. Urban thermal environment: surface urban heat islands, land-surface temperature and thermal confounders.\n8. Contextual indicators: population/social vulnerability proxies, explicitly separated from direct measurements.\n9. Global and historical coverage: multi-city benchmarks, long-term building change, global building atlases and geographic sampling bias.
 
-## 5. Methodological rules for later modelling
+## 6. Methodological rules for later modelling
 
 - Keep native sensor resolution separate from resampled/model-output grid spacing.
 - Use Sentinel-2 optical bands for surface land-cover/morphology; do not claim that 10 m pixels resolve every building.
@@ -54,14 +66,14 @@ These records remain separately classified by evidence type and platform. A revi
 - Do not infer subsurface cavity depth, size or probability from urban surface proxies.
 - Validate Egyptian-city transfer using independent labels and field/geodetic evidence; do not assume global models transfer unchanged to Cairo, the Nile Delta or Assiut.
 
-## 6. Retrieval implementation
+## 7. Retrieval implementation
 
 The current retrieval engine remains a lightweight lexical RAG with synonym expansion, not a vector database or embedding-based semantic retriever. Phase 2 adds Arabic normalization, dictionary-checked prefix handling, and canonical compound-token matching for urban/residential queries; it does not claim semantic retrieval equivalence. **RAG-first operating rule:** every scientific analysis, feature decision, model choice, interpretation, and generated claim in this project must begin with retrieval from the versioned research corpus. Actions or claims unsupported by retrieved, cited evidence must be blocked or explicitly marked as unknown; external knowledge may be ingested only as a candidate source, validated and registered before it can guide project behavior. Retrieved evidence must carry its limitations into the decision context. The chunk builder preserves source identity, DOI/URL, evidence class, platform, sensor, region and training-use policy in sectioned chunks. Limitations are stored in a separate section linked to the same source document rather than duplicated in every finding or methodology chunk; live retrieval joins those limitations into `knowledge_context` for every returned record.
 
-## 7. Completion gates
+## 8. Completion gates
 
 Phase 2 can be declared complete only after:
-- Registry and checked-in chunk index match exactly.
+- Registry and checked-in chunk index match exactly. Current target after this tranche: **120 records and 598 citation-preserving chunks**.
 - New urban records have unique IDs and traceable DOI/URL.
 - Arabic and English urban/residential queries retrieve relevant records, including diacritic/prefix variants and compound phrases, without unrelated place matches.\n- Every scientific project operation is retrieval-gated: source citations and limitations are present, and unsupported claims/actions are rejected or marked unknown.
 - Existing scientific-knowledge tests and full CI pass.
