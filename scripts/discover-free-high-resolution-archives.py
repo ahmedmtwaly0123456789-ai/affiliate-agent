@@ -19,6 +19,8 @@ API_ROOT = "https://app.skyfi.com/platform-api"
 MAX_PAGES = 10
 MAX_RESULTS_PER_PAGE = 100
 TARGET_MAX_GSD_M = 1.5
+CONTEXT_SIZE_M = 1000.0
+DIAGNOSTIC_MAX_PAGES = 3
 
 
 def finite_positive(value, key):
@@ -96,6 +98,7 @@ def load_targets(raw):
                 "site_index": site_index,
                 "center_index": center_index,
                 "wkt": target_polygon_wkt(center, width, height),
+                "context_wkt": target_polygon_wkt(center, CONTEXT_SIZE_M, CONTEXT_SIZE_M),
                 "from_date": start,
                 "to_date": end,
                 "target_width_m": width,
@@ -117,19 +120,25 @@ def extract_archives(payload):
     return archives, payload.get("nextPage") or payload.get("next_page")
 
 
-def search_one_target(session, api_key, target, max_pages=MAX_PAGES):
+def build_search_body(target, *, open_data=True, overlap=True, wkt=None):
     body = {
-        "aoi": target["wkt"],
+        "aoi": wkt or target["wkt"],
         "fromDate": target["from_date"],
         "toDate": target["to_date"],
         "providers": ["SATELLOGIC"],
         "productTypes": ["DAY", "MULTISPECTRAL"],
-        "openData": True,
         "maxCloudCoveragePercent": 100,
         "maxOffNadirAngle": 45,
-        "minOverlapRatio": 0.95,
         "pageSize": MAX_RESULTS_PER_PAGE,
     }
+    if open_data:
+        body["openData"] = True
+    if overlap:
+        body["minOverlapRatio"] = 0.95
+    return body
+
+
+def fetch_archives(session, api_key, body, max_pages=MAX_PAGES):
     headers = {
         "Accept": "application/json",
         "Content-Type": "application/json",
@@ -137,6 +146,7 @@ def search_one_target(session, api_key, target, max_pages=MAX_PAGES):
     }
     url = API_ROOT + "/archives"
     all_items = []
+    next_page = None
     for page_number in range(max_pages):
         response = session.post(url, headers=headers, json=body, timeout=(10, 45)) if page_number == 0 else session.get(
             API_ROOT + "/archives?" + urlencode({"page": next_page}), headers=headers, timeout=(10, 45)
@@ -155,8 +165,11 @@ def search_one_target(session, api_key, target, max_pages=MAX_PAGES):
         all_items.extend(items)
         if not next_page:
             break
-    else:
-        next_page = next_page
+    return all_items
+
+
+def search_one_target(session, api_key, target, max_pages=MAX_PAGES):
+    all_items = fetch_archives(session, api_key, build_search_body(target), max_pages)
     # Keep only provider-confirmed free products and sufficiently fine GSD.
     qualified = []
     for item in all_items:
@@ -169,7 +182,9 @@ def search_one_target(session, api_key, target, max_pages=MAX_PAGES):
             continue
         if (
             item.get("provider") == "SATELLOGIC"
-            and item.get("openData") is True
+            # The request already filters openData=true server-side; some
+            # responses omit the field, so only an explicit False rejects.
+            and item.get("openData") is not False
             and price == 0
             and math.isfinite(gsd)
             and 0 < gsd <= TARGET_MAX_GSD_M
@@ -186,16 +201,69 @@ def search_one_target(session, api_key, target, max_pages=MAX_PAGES):
                 "off_nadir_angle_deg": item.get("offNadirAngle"),
                 "overlap_ratio": item.get("overlapRatio"),
                 "overlap_sqkm": item.get("overlapSqkm"),
-                "open_data": True,
+                "open_data": item.get("openData"),
                 "price_per_sqkm": price,
             })
     return qualified, len(all_items)
+
+
+def summarise_items(items):
+    """Counts and schema only: no identifiers, footprints or coordinates."""
+    dicts = [i for i in items if isinstance(i, dict)]
+    keys = sorted({k for i in dicts[:10] for k in i})
+    prices, gsds = [], []
+    for i in dicts:
+        for value, bucket in ((i.get("priceForOneSquareKm"), prices), (i.get("gsd"), gsds)):
+            try:
+                number = float(value)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if math.isfinite(number):
+                bucket.append(number)
+    providers = {}
+    for i in dicts:
+        name = str(i.get("provider"))
+        providers[name] = providers.get(name, 0) + 1
+    return {
+        "item_count": len(items),
+        "item_field_names": keys,
+        "provider_counts": providers,
+        "open_data_values": sorted({str(i.get("openData")) for i in dicts}),
+        "free_item_count": sum(1 for p in prices if p == 0),
+        "min_price_per_sqkm": min(prices) if prices else None,
+        "min_gsd_m": min(gsds) if gsds else None,
+    }
+
+
+def diagnose_target(session, api_key, target, max_pages=DIAGNOSTIC_MAX_PAGES):
+    probes = {
+        "baseline_as_production": build_search_body(target),
+        "target_no_overlap_filter": build_search_body(target, overlap=False),
+        "target_no_open_data_filter": build_search_body(target, open_data=False, overlap=False),
+        "context_1km_open_data": build_search_body(target, overlap=False, wkt=target["context_wkt"]),
+        "context_1km_all_satellogic": build_search_body(
+            target, open_data=False, overlap=False, wkt=target["context_wkt"]
+        ),
+    }
+    report = {}
+    for name, body in probes.items():
+        try:
+            report[name] = summarise_items(fetch_archives(session, api_key, body, max_pages))
+        except RuntimeError as exc:
+            code = str(exc)
+            ok = code.startswith("skyfi_")
+            report[name] = {"error_code": code if ok else "probe_failed"}
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="data/high-resolution/free-archive-discovery.json")
     parser.add_argument("--max-pages", type=int, default=MAX_PAGES)
+    parser.add_argument(
+        "--diagnose", action="store_true",
+        help="Run metadata-only probe searches that explain a zero-result catalogue; no coordinates are logged.",
+    )
     args = parser.parse_args()
     api_key = os.environ.get("SKYFI_API_KEY", "").strip()
     if not api_key:
@@ -207,6 +275,29 @@ def main():
     try:
         targets = load_targets(os.environ.get("SATELLITE_AOI_CONFIG_JSON", ""))
         session = requests.Session()
+        if args.diagnose:
+            diagnosis = {
+                "schema_version": "1.0",
+                "status": "diagnosis_completed",
+                "search_only_no_orders": True,
+                "probes_per_target": [diagnose_target(session, api_key, t) for t in targets],
+                "interpretation": [
+                    "baseline 0 but no_overlap_filter > 0: minOverlapRatio is the cause.",
+                    "target probes 0 but context_1km > 0: scenes exist nearby; the 10 m target footprint is not covered.",
+                    "context_1km_all_satellogic 0: no Satellogic archive scene near the site at all.",
+                    "free_item_count > 0 only in *_no_open_data_filter probes: the free sample is not exposed via openData.",
+                    "item_field_names lacks openData: the openData filter must not be required on results.",
+                ],
+            }
+            out = Path(args.output)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(diagnosis, indent=2, sort_keys=True), encoding="utf-8")
+            print(json.dumps({
+                "status": "diagnosis_completed", "target_count": len(targets),
+                "report_path": str(out), "coordinates_written_to_log": False,
+                "orders_placed": 0, "downloads_started": 0,
+            }, sort_keys=True))
+            return 0
         results = []
         total_catalogue_items = 0
         for target in targets:

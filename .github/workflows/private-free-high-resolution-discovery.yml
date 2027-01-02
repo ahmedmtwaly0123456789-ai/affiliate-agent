@@ -1,6 +1,11 @@
 name: Private free high-resolution archive discovery
 on:
   workflow_dispatch:
+    inputs:
+      diagnose:
+        description: "Run metadata-only diagnostic probes to explain a zero-result catalogue (no orders, no coordinates logged)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -28,8 +33,13 @@ jobs:
         env:
           SKYFI_API_KEY: ${{ secrets.SKYFI_API_KEY }}
           SATELLITE_AOI_CONFIG_JSON: ${{ secrets.SATELLITE_AOI_CONFIG_JSON }}
+          DIAGNOSE: ${{ inputs.diagnose }}
         run: |
-          python scripts/discover-free-high-resolution-archives.py --output data/high-resolution/free-archive-discovery.json
+          if [ "$DIAGNOSE" = "true" ]; then
+            python scripts/discover-free-high-resolution-archives.py --diagnose --output data/high-resolution/free-archive-discovery.json
+          else
+            python scripts/discover-free-high-resolution-archives.py --output data/high-resolution/free-archive-discovery.json
+          fi
       - name: Upload private discovery report
         uses: actions/upload-artifact@v4
         with:

@@ -85,6 +85,59 @@ class FreeArchiveDiscoveryTests(unittest.TestCase):
         self.assertEqual(session.calls[0][1]["json"]["providers"], ["SATELLOGIC"])
         self.assertEqual(session.calls[0][1]["headers"]["X-Skyfi-Api-Key"], "dummy-key")
 
+    def test_result_without_open_data_field_is_kept_when_server_filtered(self):
+        class NoFieldResponse(FakeResponse):
+            def json(self):
+                return {"archives": [
+                    {"archiveId": "a", "provider": "SATELLOGIC", "priceForOneSquareKm": 0, "gsd": 0.99},
+                    {"archiveId": "b", "provider": "SATELLOGIC", "openData": False, "priceForOneSquareKm": 0, "gsd": 0.99},
+                ]}
+
+        class NoFieldSession(FakeSession):
+            def post(self, url, **kwargs):
+                self.calls.append((url, kwargs))
+                return NoFieldResponse()
+
+        target = {"wkt": "POLYGON ((31 27, 31.1 27, 31.1 27.1, 31 27.1, 31 27))",
+                  "from_date": "2024-01-01T00:00:00+00:00", "to_date": "2026-12-31T00:00:00+00:00"}
+        matches, _ = MODULE.search_one_target(NoFieldSession(), "dummy-key", target)
+        self.assertEqual([m["archive_id"] for m in matches], ["a"])
+
+    def test_diagnosis_reports_counts_and_schema_without_identifiers_or_coordinates(self):
+        session = FakeSession()
+        target = {
+            "wkt": "POLYGON ((31 27, 31.1 27, 31.1 27.1, 31 27.1, 31 27))",
+            "context_wkt": "POLYGON ((30 26, 32 26, 32 28, 30 28, 30 26))",
+            "from_date": "2024-01-01T00:00:00+00:00",
+            "to_date": "2026-12-31T00:00:00+00:00",
+        }
+        report = MODULE.diagnose_target(session, "dummy-key", target)
+        self.assertEqual(len(session.calls), 5)
+        self.assertEqual(
+            set(report),
+            {"baseline_as_production", "target_no_overlap_filter", "target_no_open_data_filter",
+             "context_1km_open_data", "context_1km_all_satellogic"},
+        )
+        bodies = [c[1]["json"] for c in session.calls]
+        self.assertIn("minOverlapRatio", bodies[0])
+        self.assertNotIn("minOverlapRatio", bodies[1])
+        self.assertNotIn("openData", bodies[2])
+        self.assertEqual(bodies[3]["aoi"], target["context_wkt"])
+        self.assertEqual(report["baseline_as_production"]["item_count"], 4)
+        self.assertIn("openData", report["baseline_as_production"]["item_field_names"])
+        dumped = str(report)
+        for forbidden in ("free-1", "paid-1", "POLYGON", "31.1"):
+            self.assertNotIn(forbidden, dumped)
+
+    def test_config_builds_1km_context_polygon_without_keeping_the_centre(self):
+        targets = MODULE.load_targets(
+            '{"start_date":"2024-01-01","end_date":"today","sites":['
+            '{"center_wgs84":{"latitude":27.1,"longitude":31.2},'
+            '"target_width_m":10,"target_height_m":10}]}'
+        )
+        self.assertIn("context_wkt", targets[0])
+        self.assertNotIn("center", targets[0])
+
 
 if __name__ == "__main__":
     unittest.main()
