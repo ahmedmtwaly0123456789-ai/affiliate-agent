@@ -280,4 +280,4 @@ These are corrective changes to the Phase 1 foundation and are included in [PR #
 - Global building-height/morphology predictions are classified as modelled, with validation samples kept distinct.
 - Arabic satellite terminology and phrase-level retrieval tests were expanded.
 
-The corrected Phase 2 branch currently contains 126 registry records and 634 chunks. The test suite and independent reviews remain required merge gates. This addendum does not change the historical Phase 1 audit snapshot or imply that global residential literature collection is exhaustive.
+The corrected Phase 2 branch currently contains 127 registry records and 640 chunks. The test suite and independent reviews remain required merge gates. This addendum does not change the historical Phase 1 audit snapshot or imply that global residential literature collection is exhaustive.
