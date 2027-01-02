@@ -5791,7 +5791,7 @@
       "url": "https://doi.org/10.1038/s41597-024-04195-y",
       "platform": "global satellite-derived settlement dataset with ancillary geospatial data",
       "sensor": "GHS-BUILT-S R2023A; NPP-VIIRS-like nighttime lights; OpenStreetMap; upstream Sentinel-2-derived built-up inputs",
-      "region": "Global; five epochs 2000, 2005, 2010, 2015 and 2020",
+      "region": "Global; nine subregions defined using UN regional groupings; includes examples from Asia, Africa, Europe, the Americas and Oceania",
       "target": "Urban and rural settlement patches and temporal change",
       "evidence_class": "modelled",
       "result": "GURS provides global urban and rural settlement maps at 100 m for five epochs from 2000 to 2020. Independent assessment over 44,474 samples reported overall accuracy 91.22% and kappa 0.85; urban-settlement F1 was 0.89.",
@@ -5812,7 +5812,9 @@
         "The framework combines built-up extent with nighttime-light brightness and OSM; it is not satellite imagery alone",
         "Urban/rural separation depends on patch-area and brightness definitions and can misclassify connected rural settlements",
         "Aggregated accuracy does not imply equal performance in every country",
-        "An author correction was published on 29 January 2025; use corrected article/data",
+        "OSM contributor density is regionally uneven, with stronger representation in the Global North; balanced subregion sampling does not eliminate label bias",
+        "Nighttime-light data can misclassify cities with lights switched off; NTL/GHS resolution and coverage mismatches also cause errors",
+        "The authors published a correction on 29 January 2025 (DOI 10.1038/s41597-025-04499-7); consult the corrected article and v2 dataset record",
         "No evidence for underground cavity detection or depth estimation"
       ],
       "integration_tags": [
@@ -5830,18 +5832,28 @@
         "nighttime_lights",
         "OpenStreetMap",
         "OSM",
-        "satellite"
+        "satellite",
+        "nine_subregions",
+        "OSM_bias",
+        "Global_North",
+        "Global_South",
+        "nighttime_light_bias",
+        "author_correction",
+        "Zenodo_v2"
       ],
       "use_in_system": [
-        "Use as coarse global settlement context",
-        "Keep 100 m grid and ancillary data lineage explicit",
-        "Do not treat as building-level residential mapping or subsurface evidence"
+        "Use as coarse global settlement context and to distinguish urban from rural settlement zones",
+        "Retain nine-subregion sampling, OSM and nighttime-light provenance and known geographic biases",
+        "Keep its 100 m grid explicit; do not treat as building-level residential mapping or subsurface evidence"
       ],
       "training_use": "retrieval_only_global_settlement_labels_no_subsurface_labels",
       "full_text_status": "open_access_full_text",
       "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11655987/",
       "citation_required": true,
-      "operational_satellite_evidence": true
+      "operational_satellite_evidence": true,
+      "correction_doi": "10.1038/s41597-025-04499-7",
+      "correction_url": "https://doi.org/10.1038/s41597-025-04499-7",
+      "data_url": "https://zenodo.org/records/15558540"
     },
     {
       "id": "chakraborty-2024-global-urban-land-product-disagreement",
