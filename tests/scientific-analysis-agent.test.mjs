@@ -96,7 +96,7 @@ test("RAG gate blocks unrelated incidental matches before external provider invo
     await assert.rejects(
       runScientificAnalysis({ question, allow_external_model_processing: true },
         { "x-admin-secret": "test-secret", "x-vercel-oidc-token": "temporary-test-oidc" }, fakeFetch),
-      error => error.statusCode === 400 && /RAG evidence gate/.test(error.message)
+      error => error instanceof RangeError && /RAG evidence gate/.test(error.message)
     );
   }
   assert.equal(providerCalls, 0);
