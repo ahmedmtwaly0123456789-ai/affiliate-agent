@@ -5775,6 +5775,142 @@
       "full_text_status": "metadata_or_abstract_only",
       "citation_required": true,
       "operational_satellite_evidence": true
+    },
+    {
+      "id": "liu-2024-global-urban-rural-settlement-gurs",
+      "year": 2024,
+      "title": "Global urban and rural settlement dataset from 2000 to 2020",
+      "authors": [
+        "Zhitao Liu",
+        "Sheng Huang",
+        "Chuanglin Fang",
+        "Luotong Guan",
+        "Menghang Liu"
+      ],
+      "doi": "10.1038/s41597-024-04195-y",
+      "url": "https://doi.org/10.1038/s41597-024-04195-y",
+      "platform": "global satellite-derived settlement dataset with ancillary geospatial data",
+      "sensor": "GHS-BUILT-S R2023A; NPP-VIIRS-like nighttime lights; OpenStreetMap; upstream Sentinel-2-derived built-up inputs",
+      "region": "Global; five epochs 2000, 2005, 2010, 2015 and 2020",
+      "target": "Urban and rural settlement patches and temporal change",
+      "evidence_class": "modelled",
+      "result": "GURS provides global urban and rural settlement maps at 100 m for five epochs from 2000 to 2020. Independent assessment over 44,474 samples reported overall accuracy 91.22% and kappa 0.85; urban-settlement F1 was 0.89.",
+      "abstract_summary": "Global urban-rural settlement product mapping both urban and rural patches. The 100 m maps integrate GHS-BUILT-S, nighttime lights and OpenStreetMap for five epochs from 2000 to 2020.",
+      "methodology": [
+        "Use GHS-BUILT-S R2023A as the 100 m settlement base layer",
+        "Aggregate adjacent built-up pixels into settlement patches and characterize patch area",
+        "Use nighttime-light brightness and dynamic thresholds to separate urban and rural settlement patches",
+        "Evaluate spatial accuracy using 44,474 independent samples and compare against nine multi-scale reference datasets"
+      ],
+      "key_findings": [
+        "Five global epochs are provided at 100 m in Mollweide projection",
+        "Reported overall accuracy is 91.22% and kappa is 0.85 over 44,474 validation samples",
+        "Urban settlement F1 score is reported as 0.89"
+      ],
+      "limitations": [
+        "100 m output cells cannot resolve a 30 m AOI or individual dwellings",
+        "The framework combines built-up extent with nighttime-light brightness and OSM; it is not satellite imagery alone",
+        "Urban/rural separation depends on patch-area and brightness definitions and can misclassify connected rural settlements",
+        "Aggregated accuracy does not imply equal performance in every country",
+        "An author correction was published on 29 January 2025; use corrected article/data",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "urban",
+        "rural",
+        "settlement",
+        "residential_context",
+        "GURS",
+        "100m",
+        "2000",
+        "2020",
+        "GHS-BUILT-S",
+        "VIIRS",
+        "nighttime_lights",
+        "OpenStreetMap",
+        "OSM",
+        "satellite"
+      ],
+      "use_in_system": [
+        "Use as coarse global settlement context",
+        "Keep 100 m grid and ancillary data lineage explicit",
+        "Do not treat as building-level residential mapping or subsurface evidence"
+      ],
+      "training_use": "retrieval_only_global_settlement_labels_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11655987/",
+      "citation_required": true,
+      "operational_satellite_evidence": true
+    },
+    {
+      "id": "chakraborty-2024-global-urban-land-product-disagreement",
+      "year": 2024,
+      "title": "Large disagreements in estimates of urban land across scales and their implications",
+      "authors": [
+        "T. C. Chakraborty",
+        "Zander S. Venter",
+        "Matthias Demuzere",
+        "Wenfeng Zhan",
+        "Jing Gao",
+        "Lei Zhao",
+        "Yun Qian"
+      ],
+      "doi": "10.1038/s41467-024-52241-5",
+      "url": "https://doi.org/10.1038/s41467-024-52241-5",
+      "platform": "comparative analysis of global satellite-derived urban land products",
+      "sensor": "Primarily Landsat and Sentinel-2 products; comparison also includes MODIS and ESA CCI land-cover products",
+      "region": "Global, continental and country scales",
+      "target": "Differences among global urban land-cover products across spatial and temporal scales",
+      "evidence_class": "methodological",
+      "result": "The study finds substantial disagreement among global urban land products due to spatial resolution, differing urban definitions and methodology. The products collectively show nearly threefold growth in global urban land between 1985 and 2015, while absolute estimates vary substantially.",
+      "abstract_summary": "A cross-product assessment showing that global urban-land estimates depend strongly on resolution, urban definitions and methodology. It warns against treating global settlement products as interchangeable.",
+      "methodology": [
+        "Compare multiple global urban land-cover products across spatial and temporal scales",
+        "Focus primarily on products at 100 m or finer, while also considering MODIS 500 m and ESA CCI 300 m products",
+        "Process global products in Google Earth Engine and summarize country, regional and grid-scale differences"
+      ],
+      "key_findings": [
+        "Global urban land estimates differ substantially across products, scales and definitions",
+        "The paper reports nearly threefold growth in global urban land between 1985 and 2015 across the compared products",
+        "Product choice must be fit for purpose; datasets should not be merged as if their urban definitions were equivalent"
+      ],
+      "limitations": [
+        "The comparison excludes regional products and products released after 2021",
+        "Most compared high-resolution products are derived from Landsat or Sentinel-2; this is not an exhaustive review of every global settlement product",
+        "Urban land cover is not equivalent to residential land use or individual building footprints",
+        "Differences in output resolution and definitions prevent direct equivalence between products",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "urban",
+        "land",
+        "land_cover",
+        "urban_land",
+        "dataset_comparison",
+        "scale",
+        "resolution",
+        "definitions",
+        "Landsat",
+        "Sentinel-2",
+        "MODIS",
+        "ESA_CCI",
+        "Google_Earth_Engine",
+        "1985",
+        "2015",
+        "methodology"
+      ],
+      "use_in_system": [
+        "Use as a methodological warning when comparing or fusing global urban/settlement datasets",
+        "Record each product definition, native grid, date and source lineage separately",
+        "Do not infer building-level residential detail from urban land-cover products"
+      ],
+      "training_use": "retrieval_only_dataset_comparison_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11502887/",
+      "citation_required": true,
+      "operational_satellite_evidence": false
     }
   ],
   "knowledge_policy": {
