@@ -7,8 +7,6 @@ on:
         type: choice
         options: ["A", "B", "C"]
         default: "A"
-  schedule:
-    - cron: "15 3 * * *"
   push:
     branches: [main]
     paths:
