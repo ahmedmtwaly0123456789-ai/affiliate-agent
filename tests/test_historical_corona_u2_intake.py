@@ -322,12 +322,14 @@ class HistoricalIntakeTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"II*\\x00fixture")
             return True, {"bytes": path.stat().st_size, "sha256": "fixture"}
-        with tempfile.TemporaryDirectory() as tmp, \\
-             patch.object(module, "corona_catalog", return_value=catalogue), \\
-             patch.object(module, "corona_layer_has_pixels", side_effect=lambda name, lon, lat, headers: (name, True, None)), \\
-             patch.object(module, "wcs_bounded_coverage_params", return_value={"service": "WCS", "subset": []}), \\
-             patch.object(module, "verified_tiff_download", side_effect=write_tiff), \\
-             patch.object(module, "inspect_geotiff_metadata", return_value={"status": "blocked"}):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(module, "corona_catalog", return_value=catalogue),
+            patch.object(module, "corona_layer_has_pixels", side_effect=lambda name, lon, lat, headers: (name, True, None)),
+            patch.object(module, "wcs_bounded_coverage_params", return_value={"service": "WCS", "subset": []}),
+            patch.object(module, "verified_tiff_download", side_effect=write_tiff),
+            patch.object(module, "inspect_geotiff_metadata", return_value={"status": "blocked"}),
+        ):
             result = module.run_corona(requests.Session(), targets, Path(tmp))
             self.assertEqual(len(result["downloads"]), 2)
             paths = [record["artifact_relative_path"] for record in result["downloads"]]
