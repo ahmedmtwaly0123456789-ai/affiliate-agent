@@ -26,7 +26,7 @@ The registry now includes the following additional global evidence families:
 
 - **Informal settlements and complex poverty areas:** Fan et al. (2026), systematic review of 53 peer-reviewed studies; Kraff et al. (2026), manually interpreted satellite-image footprints for 44 poverty areas in 35 cities across Africa, Asia, Europe, North and South America.
 - **Global building stock and 3D morphology:** Zhu et al. (2025), GlobalBuildingAtlas; Ma et al. (2024), GEDI plus Landsat/Sentinel global 150 m building-height product; GLAMOUR (2024), Sentinel-derived morphology for 13,189 urban areas.
-- **Multi-city land-use mapping:** Zhong et al. (2023), global benchmark spanning 227 cities and a multi-megacity mapping framework.
+- **Multi-city land-use mapping:** Zhong et al. (2023), GlobalUrbanNet/GAMMA with 1,846,151 samples and 42 categories across six continents; the article body reports 226 cities while its highlights state 227, and it demonstrates mapping in eight cities.
 - **Urban thermal remote sensing:** Diem et al. (2024) and Zhou et al. (2019), reviews of satellite-derived urban heat and surface-temperature methods.
 - **Urban surface deformation:** Wang et al. (2026), satellite InSAR assessment across 465 cities.
 
