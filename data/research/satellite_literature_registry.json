@@ -5911,6 +5911,80 @@
       "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11502887/",
       "citation_required": true,
       "operational_satellite_evidence": false
+    },
+    {
+      "id": "li-2025-multisource-multitemporal-urban-rural-settlements-qinghai-tibet",
+      "year": 2025,
+      "title": "Multi-Source and Multitemporal Urban and Rural Settlement Mapping Under Spatial Constraint: Qinghai–Tibetan Plateau Case Study",
+      "authors": [
+        "Xiaopeng Li",
+        "Guangsheng Zhou",
+        "Li Zhou",
+        "Xiaomin Lv",
+        "Xiaohui He",
+        "Zhihui Tian"
+      ],
+      "doi": "10.3390/rs17030401",
+      "url": "https://doi.org/10.3390/rs17030401",
+      "platform": "spaceborne Landsat and Sentinel-1 satellite imagery with DEM and nighttime-light ancillary data",
+      "sensor": "Landsat 5/7/8 optical; Sentinel-1 C-band SAR VV/VH; NASADEM; DMSP/VIIRS-like nighttime lights",
+      "region": "Qinghai–Tibetan Plateau, China",
+      "target": "Urban and rural settlement extent and five-year expansion from 1985 to 2020",
+      "evidence_class": "modelled",
+      "result": "A multi-source and multitemporal method maps urban and rural settlements at 30 m every five years from 1985 to 2020. The study reports 97.79% area matching with its reference, average overall accuracy 93.25% and kappa 0.89 for its 1985–2020 confusion-matrix sample; the 2020 map reports overall accuracy 97.15% and kappa 0.93.",
+      "abstract_summary": "Regional case study using Landsat time series, Sentinel-1 VV/VH, topography and nighttime lights to map urban/rural settlements and expansion on the Qinghai–Tibetan Plateau from 1985 to 2020. It demonstrates multi-source temporal consistency but is not a global validation.",
+      "methodology": [
+        "Use Landsat 5/7/8 dense time series, Sentinel-1 VV/VH composites, NASADEM and nighttime lights",
+        "Apply CCDC breakpoint detection and random-forest classification under a 2020 spatial baseline constraint",
+        "Generate 30 m settlement maps at five-year intervals from 1985 to 2020",
+        "Validate with reference samples and compare against GURS, GAIA and GISD30 products"
+      ],
+      "key_findings": [
+        "Reported area matching with the reference is 97.79%",
+        "Average overall accuracy is 93.25% and kappa 0.89 for the 1985–2020 confusion-matrix sample",
+        "The 2020 map reports overall accuracy 97.15% and kappa 0.93",
+        "Abrupt spectral changes from urban renewal do not necessarily represent settlement-area expansion"
+      ],
+      "limitations": [
+        "This is a regional Qinghai–Tibetan Plateau case study, not a global performance estimate",
+        "Sentinel-1 VV/VH are resampled to 30 m for modeling; this does not create new native radar spatial information",
+        "The workflow depends on a 2020 spatial baseline and ancillary nighttime-light thresholds",
+        "Validation sample design and reference-product dependence affect reported accuracy",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "urban",
+        "rural",
+        "residential_context",
+        "settlement",
+        "multisource",
+        "multitemporal",
+        "Landsat",
+        "Sentinel-1",
+        "SAR",
+        "VV",
+        "VH",
+        "DEM",
+        "nighttime_lights",
+        "CCDC",
+        "random_forest",
+        "30m",
+        "1985",
+        "2020",
+        "Qinghai",
+        "Tibetan_Plateau",
+        "change_detection"
+      ],
+      "use_in_system": [
+        "Use as a regional methodological reference for long-term settlement mapping and change validation",
+        "Keep Sentinel-1 resampling distinct from native sensor resolution",
+        "Use as a regional transferability case, not as global accuracy evidence"
+      ],
+      "training_use": "retrieval_only_regional_settlement_labels_no_subsurface_labels",
+      "full_text_status": "open_access_full_text",
+      "full_text_url": "https://www.mdpi.com/2072-4292/17/3/401",
+      "citation_required": true,
+      "operational_satellite_evidence": true
     }
   ],
   "knowledge_policy": {
