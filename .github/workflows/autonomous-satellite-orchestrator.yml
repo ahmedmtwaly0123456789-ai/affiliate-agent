@@ -59,14 +59,17 @@ jobs:
             }
 
             async function runSource(source) {
-              let lastRun = null;
+              let attempts = 0;
+              let perAttemptRun = null;
               let dispatchAccepted = false;
               let activeCorrelation = null;
               try {
                 for (let attempt = 1; attempt <= 2; attempt++) {
-                  const correlationId = \`\${context.runId}-run${context.runAttempt}-\${source.workflow.replace(/[^a-zA-Z0-9]/g, \"\")}-\${attempt}\`;
+                  const correlationId = `${context.runId}-run${process.env.GITHUB_RUN_ATTEMPT}-${source.workflow.replace(/[^a-zA-Z0-9]/g, "")}-${attempt}`;
                   activeCorrelation = correlationId;
-                  core.info(\`Dispatching \${source.label} (attempt \${attempt}/2; correlation \${correlationId})\`);
+                  perAttemptRun = null;
+                  core.info(`Dispatching ${source.label} (attempt ${attempt}/2; correlation ${correlationId})`);
+                  attempts++;
                   await github.rest.actions.createWorkflowDispatch({
                     owner, repo, workflow_id: source.workflow, ref: "main",
                     inputs: { ...source.inputs, orchestration_id: correlationId }
@@ -92,14 +95,14 @@ jobs:
                     // Do not redispatch: that could duplicate a live data collection.
                     return result;
                   }
-                  lastRun = { id: run.id, url: run.html_url };
-                  core.info(\`Monitoring \${source.label}; run ID \${run.id}\`);
+                  perAttemptRun = { id: run.id, url: run.html_url };
+                  core.info(`Monitoring ${source.label}; run ID ${run.id}`);
                   const deadline = Date.now() + 75 * 60 * 1000;
                   while (Date.now() < deadline) {
                     const current = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: run.id });
                     if (current.data.status === "completed") {
                       const conclusion = current.data.conclusion || "unknown";
-                      core.info(\`\${source.label} completed: \${conclusion} (run \${run.id})\`);
+                      core.info(`${source.label} completed: ${conclusion} (run ${run.id})`);
                       if (conclusion === "success" || attempt === 2) {
                         return { label: source.label, conclusion, run_id: run.id, url: current.data.html_url, attempts: attempt, correlation_id: correlationId };
                       }
@@ -108,20 +111,20 @@ jobs:
                     await sleep(20000);
                   }
                   if (Date.now() >= deadline) {
-                    core.warning(\`\${source.label} exceeded the monitoring deadline; leaving the active child run untouched to avoid duplicate collection.\`);
+                    core.warning(`${source.label} exceeded the monitoring deadline; leaving the active child run untouched to avoid duplicate collection.`);
                     return { label: source.label, conclusion: "monitor_timeout", run_id: run.id, url: run.html_url, attempts: attempt, correlation_id: correlationId };
                   }
                 }
-                return { label: source.label, conclusion: "unknown", run_id: lastRun?.id, url: lastRun?.url, attempts: 2, correlation_id: activeCorrelation };
+                return { label: source.label, conclusion: "unknown", run_id: perAttemptRun?.id, url: perAttemptRun?.url, attempts, correlation_id: activeCorrelation };
               } catch (error) {
                 const message = String(error?.message || error).slice(0, 500);
-                core.error(\`\${source.label} orchestration error: \${message}\`);
+                core.error(`${source.label} orchestration error: ${message}`);
                 return {
                   label: source.label,
                   conclusion: dispatchAccepted ? "api_error_after_dispatch" : "dispatch_error",
-                  run_id: lastRun?.id,
-                  url: lastRun?.url,
-                  attempts: lastRun ? 1 : 0,
+                  run_id: perAttemptRun?.id,
+                  url: perAttemptRun?.url,
+                  attempts,
                   correlation_id: activeCorrelation,
                   error: message
                 };
@@ -144,7 +147,7 @@ jobs:
                 [{data:"Source",header:true},{data:"Result",header:true},{data:"Attempts",header:true},{data:"Run",header:true}],
                 ...results.map(item => [
                   item.label, item.conclusion, String(item.attempts),
-                  item.url ? `[Open run](${item.url})` : "—"
+                  item.url ? `<a href="${item.url}">Open run</a>` : "—"
                 ])
               ])
               .addRaw("The coordinator does not override source-specific scientific eligibility gates. A failed or partial source remains failed or partial.")
