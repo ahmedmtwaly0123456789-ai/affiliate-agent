@@ -9,17 +9,19 @@ test("rejects missing and non-numeric raw dimensions while preserving explicit z
   assert.equal(isValidRawDimension(0), true);
   assert.equal(isValidRawDimension("0"), true);
   assert.equal(isValidRawDimension("10"), true);
+  assert.equal(isValidRawDimension("30"), true);
 });
 
-test("accepts the requested 1–100 m² square target range", () => {
+test("accepts square targets from 1 m² through the approved 900 m² maximum", () => {
   assert.equal(validateSmallAoiDimensions(1, 0), true);
   assert.equal(validateSmallAoiDimensions(10, 1000), true);
+  assert.equal(validateSmallAoiDimensions(30, 1000), true);
   assert.equal(validateSmallAoiDimensions(5.5, 100), true);
 });
 
-test("rejects target dimensions outside the 1–10 m side limit", () => {
+test("rejects target dimensions outside the 1–30 m side limit", () => {
   assert.equal(validateSmallAoiDimensions(0.99, 100), false);
-  assert.equal(validateSmallAoiDimensions(10.01, 100), false);
+  assert.equal(validateSmallAoiDimensions(30.01, 100), false);
   assert.equal(validateSmallAoiDimensions(500, 100), false);
 });
 

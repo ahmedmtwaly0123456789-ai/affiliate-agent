@@ -9,7 +9,7 @@ This change hardens the manually triggered satellite AOI GitHub Actions workflow
 The workflow validates all user-controlled inputs before contacting Copernicus Data Space:
 
 - Latitude and longitude must be finite and within geographic bounds.
-- The target square side must be 1–10 m (1–100 m²).
+- The target square side must be 1–30 m (1–900 m²), matching the approved 30 m × 30 m study target.
 - The context buffer must be 0–1000 m per side.
 - The buffered approximate geographic footprint must not cross latitude or longitude coordinate limits.
 - Dates must be valid, canonical YYYY-MM-DD values, with start date no later than end date.

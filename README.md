@@ -50,17 +50,17 @@ Build the chunk file:
 python scripts/build-scientific-knowledge-index.py
 ```
 
-### Current evidence corpus (schema 1.7; proposed in PR #91)
-- 52 structured literature records and 249 citation-preserving retrieval chunks after the 2026 literature expansion.
+### Current evidence corpus (schema 2.0)
+- 107 structured literature records and 520 citation-preserving retrieval chunks (rebuilt on 2027-01-02; all 107 records represented). 45 records are metadata/abstract-only; registry presence does not imply full-text review.
 - Bibliography entries 91–101 include 2026 spaceborne InSAR/deep-learning studies, a systematic karst review, a negative/limiting PSI-InSAR result, a low-confidence Giza VHR claim, and four additional 2026 studies (entries 98–101).
 - Key methodological lesson: recent deep-learning papers segment *surface subsidence patterns* in interferograms; their labels are manually mapped surface-response polygons, not underground cavity geometry or depth.
 - The 2026 TerraSAR-X/Sentinel-1 fringe study reports a large subsidence area around a roughly 500 m diameter sinkhole (the diameter describes the sinkhole, not the subsidence footprint). Its 0.98/0.92 values are maximum weighted F1 scores across 12 interferograms; class-imbalance metrics are lower, and none of these scores transfer to a 100 m² target.
 - Mixed-platform studies retain explicit provenance for LiDAR, UAV, hydrochemical and field inputs; these are not operational satellite inputs in this project.
 - The Giza chamber interpretation is retained as an unverified hypothesis only; it is not a confirmed find or a training label. The provider-backed AI route is disabled by default and requires explicit external-processing consent and administrator authorization.
 
-## Small-target sampling policy (10 m × 10 m)
+## Separate 10 m × 10 m sampling stress case
 
-The multispectral screening code distinguishes *having a native sample* from having enough samples for a multi-pixel statistical summary. A 10 m Sentinel-2 pixel may intersect a 10 m × 10 m target only once (or not at all, depending on grid alignment and geolocation). The pipeline therefore reports:
+This section documents a deliberately smaller 100 m² sampling stress case; it is **not** the project's approved operating AOI. The approved study target is 30 m × 30 m (900 m²), as specified in `docs/research/target-specification-900m2-10m.md`. The multispectral screening code distinguishes *having a native sample* from having enough samples for a multi-pixel statistical summary. A 10 m Sentinel-2 pixel may intersect a 10 m × 10 m target only once (or not at all, depending on grid alignment and geolocation). The pipeline therefore reports:
 - `not_observable`: zero valid native pixels intersect the target.
 - `single_native_pixel_context_only`: one valid native pixel; retained and reported, but not treated as a reliable target statistic.
 - `sparse_native_sampling_context_only`: 2–8 valid pixels; retained as limited context evidence, not a target-detection result.

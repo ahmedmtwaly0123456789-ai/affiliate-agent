@@ -23,6 +23,16 @@ class ScientificKnowledgeIndexTests(unittest.TestCase):
             self.assertTrue(any(row["document_id"] == "mansour-2024-farafra" for row in rows))
             self.assertTrue(any(row["document_id"] == "zhu-2023-kufra-ml" and row["section"] == "limitations" for row in rows))
 
+    def test_checked_in_index_covers_every_registry_record(self):
+        registry = json.loads((ROOT / "data/research/satellite_literature_registry.json").read_text(encoding="utf-8"))
+        index_path = ROOT / "data/research/scientific_knowledge_chunks.jsonl"
+        rows = [json.loads(line) for line in index_path.read_text(encoding="utf-8").splitlines()]
+        expected_ids = {record["id"] for record in registry["records"]}
+        indexed_ids = {row["document_id"] for row in rows}
+        expected_chunks = sum(len(MODULE.chunks_for(record)) for record in registry["records"])
+        self.assertEqual(indexed_ids, expected_ids)
+        self.assertEqual(len(rows), expected_chunks)
+
     def test_urban_confuser_references_are_included_with_retrieval_only_policy(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "chunks.jsonl"
