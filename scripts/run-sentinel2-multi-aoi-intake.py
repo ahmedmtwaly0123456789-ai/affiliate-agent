@@ -65,6 +65,8 @@ def parse_config(raw):
     if not isinstance(raw, str) or not raw.strip():
         raise ValueError("SATELLITE_AOI_CONFIG_JSON_secret_missing")
     config = json.loads(raw)
+    # Precedence: site value > config (secret) value > MINIMUM_EVIDENCE_TIER env > "A".
+    config.setdefault("minimum_evidence_tier", (os.environ.get("MINIMUM_EVIDENCE_TIER") or "A").strip())
     sites = config.get("sites")
     if not isinstance(sites, list) or not 1 <= len(sites) <= 12:
         raise ValueError("sites_must_contain_1_to_12_independent_aois")
@@ -310,6 +312,7 @@ def run_intake(raw_config, output_dir):
         "independent_group_count": len(successful_groups),
         "max_scenes_per_site": max_scenes,
         "minimum_scenes": min_scenes,
+        "minimum_evidence_tier_default": config["minimum_evidence_tier"],
         "total_patch_count_requested": sum(x.get("requested_patch_count", 0) for x in results),
         "results": results,
         "coordinates_written_to_log": False,
@@ -333,6 +336,7 @@ def validate_config_only(raw_config):
         "minimum_scenes": min_scenes,
         "max_cloud_cover_percent": max_cloud,
         "max_items_per_site": max_items,
+        "minimum_evidence_tier_default": config["minimum_evidence_tier"],
         "coordinates_written_to_log": False,
     }
 
@@ -351,7 +355,8 @@ def main():
         report = run_intake(raw_config, args.output_dir)
         print(json.dumps({k: report[k] for k in (
             "status", "site_count", "successful_sample_count", "independent_group_count",
-            "total_patch_count_requested", "coordinates_written_to_log", "results"
+            "total_patch_count_requested", "minimum_evidence_tier_default",
+            "coordinates_written_to_log", "results"
         )}, ensure_ascii=False))
         return 0 if report["successful_sample_count"] else 2
     except json.JSONDecodeError as exc:

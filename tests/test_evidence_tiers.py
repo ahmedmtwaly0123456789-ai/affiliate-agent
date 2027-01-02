@@ -98,6 +98,22 @@ class EvidenceTierTests(unittest.TestCase):
     def test_intake_tier_c_is_accepted_only_when_explicitly_requested(self):
         self.assertTrue(INTAKE.parse_config(self._intake_config(minimum_evidence_tier="C")))
 
+    def test_env_default_applies_but_config_value_wins(self):
+        import os
+        from unittest.mock import patch
+        with patch.dict(os.environ, {"MINIMUM_EVIDENCE_TIER": "C"}):
+            self.assertTrue(INTAKE.parse_config(self._intake_config()))
+        with patch.dict(os.environ, {"MINIMUM_EVIDENCE_TIER": "C"}):
+            import json
+            cfg = json.loads(self._intake_config())
+            cfg["minimum_evidence_tier"] = "A"
+            with self.assertRaisesRegex(ValueError, "cannot_contain_9_native"):
+                INTAKE.parse_config(json.dumps(cfg))
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("MINIMUM_EVIDENCE_TIER", None)
+            with self.assertRaisesRegex(ValueError, "cannot_contain_9_native"):
+                INTAKE.parse_config(self._intake_config())
+
     def test_intake_rejects_unknown_tier(self):
         with self.assertRaisesRegex(ValueError, "minimum_evidence_tier_must_be_A_B_or_C"):
             INTAKE.parse_config(self._intake_config(minimum_evidence_tier="Z"))

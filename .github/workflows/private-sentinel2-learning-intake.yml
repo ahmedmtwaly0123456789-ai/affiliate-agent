@@ -1,6 +1,12 @@
 name: Private Sentinel-2 learning sample intake
 on:
   workflow_dispatch:
+    inputs:
+      minimum_evidence_tier:
+        description: "Minimum evidence tier (A: 9+ native target pixels, default; B: 4+, exploratory; C: 1+, mixed-pixel time series). B/C samples are never training-eligible. A tier set in the private config overrides this."
+        type: choice
+        options: ["A", "B", "C"]
+        default: "A"
   schedule:
     - cron: "15 3 * * *"
   push:
@@ -42,6 +48,7 @@ jobs:
       - name: Validate private AOI JSON before database or catalogue work
         env:
           SATELLITE_AOI_CONFIG_JSON: ${{ secrets.SATELLITE_AOI_CONFIG_JSON }}
+          MINIMUM_EVIDENCE_TIER: ${{ inputs.minimum_evidence_tier || 'A' }}
         run: python scripts/run-sentinel2-multi-aoi-intake.py --validate-only
       - name: Apply idempotent satellite schema
         env:
@@ -50,6 +57,7 @@ jobs:
       - name: Discover scenes and ingest bounded COG windows
         env:
           SATELLITE_AOI_CONFIG_JSON: ${{ secrets.SATELLITE_AOI_CONFIG_JSON }}
+          MINIMUM_EVIDENCE_TIER: ${{ inputs.minimum_evidence_tier || 'A' }}
         run: python scripts/run-sentinel2-multi-aoi-intake.py --output-dir data/learning
       - name: Validate learning dataset manifest
         run: |
