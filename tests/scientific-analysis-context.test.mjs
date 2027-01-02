@@ -160,3 +160,18 @@ test("named dataset evidence is retained when generic method terms are also pres
   });
   assert.equal(result.references[0]?.id, "zhu-2025-globalbuildingatlas");
 });
+
+
+test("background dataset aliases cannot outrank the source named in the question", () => {
+  const result = buildScientificAnalysisContext({
+    question: "How does GLAMOUR estimate global building morphology?",
+    study_context: "Compare against GlobalBuildingAtlas.",
+    limit: 1
+  });
+  assert.equal(result.references[0]?.id, "glamour-2024-global-building-morphology");
+});
+
+test("acronym-only named source questions retrieve an overview citation", () => {
+  const result = buildScientificAnalysisContext({ question: "What is GBA?", limit: 1 });
+  assert.equal(result.references[0]?.id, "zhu-2025-globalbuildingatlas");
+});
