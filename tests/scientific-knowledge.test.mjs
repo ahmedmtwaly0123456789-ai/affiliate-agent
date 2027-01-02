@@ -532,3 +532,10 @@ test("mixed-source settlement products are context-only, not satellite-only evid
     assert.ok(!satelliteOnly.results.some(r => r.id === id));
   }
 });
+
+
+test("acronym-only named dataset search resolves the cited source", () => {
+  const result = searchScientificKnowledge("GBA", {limit:1});
+  assert.equal(result.results[0]?.id, "zhu-2025-globalbuildingatlas");
+  assert.equal(result.results[0]?.named_source_match, true);
+});
