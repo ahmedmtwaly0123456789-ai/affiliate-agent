@@ -27,7 +27,8 @@ def targets_from_secret(raw):
         if not isinstance(centers,list) or not centers: raise ValueError("site_centers_missing")
         w=float(site.get("target_width_m",cfg.get("target_width_m",10)))
         h=float(site.get("target_height_m",cfg.get("target_height_m",10)))
-        if not (0<w<=10 and 0<h<=10): raise ValueError("target_dimensions_must_remain_at_most_10m")
+        if not (0<w<=30 and 0<h<=30 and w*h<=900):
+            raise ValueError("target_area_must_not_exceed_900m2")
         for ci,c in enumerate(centers):
             lat,lon=float(c["latitude"]),float(c["longitude"])
             if not (math.isfinite(lat) and math.isfinite(lon) and -89.9<=lat<=89.9 and -180<=lon<=180):
@@ -482,7 +483,7 @@ def main():
     except Exception as exc:
         msg = str(exc)
         allowed = ("SATELLITE_AOI_CONFIG_JSON_secret_missing", "SATELLITE_AOI_CONFIG_JSON_invalid",
-          "sites_missing_or_invalid", "site_centers_missing", "target_dimensions_must_remain_at_most_10m",
+          "sites_missing_or_invalid", "site_centers_missing", "target_dimensions_must_remain_at_most_10m", "target_area_must_not_exceed_900m2",
           "center_outside_supported_wgs84_bounds")
         code = msg if msg in allowed else safe_failure_code(stage, exc)
         print(json.dumps({"status": "failed", "stage": stage, "error_code": code,
