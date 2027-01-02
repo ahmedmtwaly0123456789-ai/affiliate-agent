@@ -512,3 +512,23 @@ test("Arabic clitics, diacritics, place names and accented sensor names normaliz
   const pleiades = searchScientificKnowledge("Pléiades", {limit:8});
   assert.ok(pleiades.results.some(r => r.id === "alrabayah-2024-dead-sea-sinkhole-dl" || r.id === "stewart-2018-qasrawet"));
 });
+
+
+test("named global datasets rank first for exact-name questions", () => {
+  const result = searchScientificKnowledge("What is GlobalBuildingAtlas and how does it predict building height?", {limit:1});
+  assert.equal(result.results[0]?.id, "zhu-2025-globalbuildingatlas");
+  assert.equal(result.results[0]?.named_source_match, true);
+});
+
+test("mixed-source settlement products are context-only, not satellite-only evidence", () => {
+  for (const [query,id] of [
+    ["GURS global urban rural settlement", "liu-2024-global-urban-rural-settlement-gurs"],
+    ["GHSL R2023A residential non-residential", "pesaresi-2024-ghsl-earth-observation-population-survey"],
+    ["WSF Tracker global settlement extent", "dlr-2026-world-settlement-footprint-tracker-global"]
+  ]) {
+    const withContext = searchScientificKnowledge(query, {limit:12,includeContext:true});
+    assert.ok(withContext.results.some(r => r.id === id));
+    const satelliteOnly = searchScientificKnowledge(query, {limit:12,includeContext:false});
+    assert.ok(!satelliteOnly.results.some(r => r.id === id));
+  }
+});
