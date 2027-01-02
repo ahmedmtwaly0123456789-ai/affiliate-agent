@@ -40,13 +40,13 @@ class Sentinel2AcquisitionTests(unittest.TestCase):
         self.assertEqual(MODULE.NATIVE_BAND_RESOLUTION_M["B11"], 20)
         self.assertEqual(MODULE.NATIVE_BAND_RESOLUTION_M["SCL"], 20)
 
-    def test_accepts_maximum_ten_metre_target(self):
-        west, south, east, north = MODULE.square_bbox(27.1, 31.2, 10)
-        self.assertAlmostEqual((north - south) * 111320, 10, places=2)
+    def test_accepts_maximum_thirty_metre_target(self):
+        west, south, east, north = MODULE.square_bbox(27.1, 31.2, 30)
+        self.assertAlmostEqual((north - south) * 111320, 30, places=2)
 
-    def test_rejects_targets_above_one_hundred_square_metres(self):
+    def test_rejects_targets_above_nine_hundred_square_metres(self):
         with self.assertRaises(ValueError):
-            MODULE.square_bbox(27.1, 31.2, 10.01)
+            MODULE.square_bbox(27.1, 31.2, 30.01)
         with self.assertRaises(ValueError):
             MODULE.buffered_bbox(27.1, 31.2, 100, 1001)
 
