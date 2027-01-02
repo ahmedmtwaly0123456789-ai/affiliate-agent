@@ -419,3 +419,15 @@ test("scientific search retrieves traceable passages from the versioned chunk in
   assert.equal(scientificKnowledgeStats().total_chunks, 598);
   assert.equal(scientificKnowledgeStats().registry_coverage, 120);
 });
+
+
+test("global settlement datasets and scale-comparison evidence are searchable", () => {
+  const gurs = searchScientificKnowledge("GURS global urban rural settlements 100m VIIRS OpenStreetMap", {limit:12});
+  assert.ok(gurs.results.some(r => r.id === "liu-2024-global-urban-rural-settlement-gurs"));
+  const disagreement = searchScientificKnowledge("global urban land product disagreements scale resolution definitions", {limit:12});
+  assert.ok(disagreement.results.some(r => r.id === "chakraborty-2024-global-urban-land-product-disagreement"));
+  const plateau = searchScientificKnowledge("Qinghai Tibetan Plateau CCDC Sentinel-1 Landsat 1985 2020 settlements", {limit:12});
+  const study = plateau.results.find(r => r.id === "li-2025-multisource-multitemporal-urban-rural-settlements-qinghai-tibet");
+  assert.ok(study);
+  assert.ok(study.limitations.some(x => /resampled to 30 m/i.test(x)));
+});
