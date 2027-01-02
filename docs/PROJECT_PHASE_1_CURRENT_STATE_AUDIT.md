@@ -185,11 +185,11 @@ It is not yet the final map-centric application: no map library/rendered spatial
 
 The API handler returns saved study-area geometry and related observations from `GET /api/satellite/overview`, and the database table has no owner/user access-control column. The API itself does not implement per-record authorization.
 
-However, a live Vercel project inspection on 2027-01-02 found `ssoProtection.enabled = true` with `deploymentType = all_except_custom_domains`. All three configured aliases are `*.vercel.app`; no custom domain is currently configured. Therefore the available evidence does **not** support the earlier claim that the current deployment is publicly readable by unauthenticated visitors: Vercel SSO is the active outer access control for the current aliases.
+However, a live Vercel project inspection on 2027-01-02 found `ssoProtection.enabled = true` with `deploymentType = all_except_custom_domains`. All three configured aliases were `*.vercel.app`; no custom domain was configured. This means the evidence did **not** support the earlier claim that the current deployment was publicly readable by unauthenticated visitors: Vercel SSO was already the outer access control for current aliases.
 
-Residual risk: if a custom domain is added, this protection mode excludes custom domains. Application-level user identity/ownership isolation is also not implemented, so the dashboard should not be opened on an unprotected custom domain or repurposed for multiple users without adding authorization and ownership checks.
+**Remediation applied:** I changed the Vercel project setting to `ssoProtection.enabled = true` with `deploymentType = all`, and re-read the project configuration to verify the new value. This extends SSO protection to any future custom domain as well as current deployment aliases. Application-level per-record ownership is still not implemented; if the dashboard is ever repurposed for multiple users, add explicit user identity and ownership checks in the API/database.
 
-**Disposition:** no change to Vercel protection or secrets was made. Preserve the existing SSO setting; before adding a custom domain or multi-user access, enforce equivalent protection and per-user authorization.
+No secrets, environment variables, or database rows were changed.
 
 ### Finding B — HIGH: 900 m² target support was inconsistent; remediation committed for verification
 
@@ -240,7 +240,7 @@ Update GitHub Actions dependencies away from deprecated Node 20 runtimes when ap
 | Void/mineral/depth task models | Not implemented/validated | No independent labels or held-out evaluation |
 | Three environment tracks | Partial | Urban-focused modules; no three validated tracks |
 | Final map/application/agents | Foundation only | Basic dashboard; no full spatial UI or completed agent workflow |
-| Private AOI security | Platform-protected on current aliases; app-level ownership absent | Vercel SSO enabled for all current `*.vercel.app` aliases; custom domains are excluded from SSO |
+| Private AOI security | Platform SSO protection enabled for all deployments | Vercel project verified with `ssoProtection.enabled=true`, `deploymentType=all`; API-level per-record ownership remains absent for any future multi-user use |
 | 900 m² public AOI support | Remediation committed; CI passed | UI/API/tests/docs aligned to 30 m maximum; 84 Node + 467 Python tests pass on review branch |
 
 ## 7. Phase 1 completion decision
@@ -249,7 +249,7 @@ Update GitHub Actions dependencies away from deprecated Node 20 runtimes when ap
 
 The repository, agreed PR range (#99–#112), test inventory, CI execution, scripts, algorithms, workflows, data/RAG registry, application, database schema and scientific/operational status have been inventoried. Existing functionality and missing work are explicitly separated. No existing anomaly algorithm has been proposed for duplication.
 
-The 900 m² UI/API inconsistency has been remediated on the Phase 1 review branch. CI run 53301787719 passed: 84 Node tests and 467 Python tests, including the new full-corpus coverage test. The current Vercel SSO protection was checked and the earlier public-exposure finding has been downgraded to a residual application-level ownership limitation; current configured aliases are SSO-protected.
+The 900 m² UI/API inconsistency has been remediated on the Phase 1 review branch. CI run 53301787719 passed: 84 Node tests and 467 Python tests, including the new full-corpus coverage test. The current Vercel SSO protection was strengthened from `all_except_custom_domains` to `all` and re-verified; all deployment URLs, including future custom domains, require Vercel SSO. API-level per-record ownership remains a future requirement only if multi-user access is introduced.
 
 **No Phase 2 work has been started.** No production database rows, secrets, environment variables, AOI coordinates, or model weights were changed. Phase 1 remains open until the final PR review checks are resolved and the remediation is merged into main.
 
