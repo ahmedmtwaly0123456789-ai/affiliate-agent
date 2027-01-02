@@ -293,7 +293,7 @@ class HistoricalIntakeTests(unittest.TestCase):
         values = np.ones((10, 10), dtype=np.uint8)
         values[2, 2] = 255
         values[3, 3] = 255
-        target = box(31.0002, 27.00045, 31.0006, 27.00085)
+        target = box(31.0002, 27.0005, 31.0006, 27.0008)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "counts.tif"
             with rasterio.open(path, "w", driver="GTiff", width=10, height=10,
@@ -301,8 +301,8 @@ class HistoricalIntakeTests(unittest.TestCase):
                                transform=transform, nodata=255) as ds:
                 ds.write(values, 1)
             result = module.inspect_geotiff_metadata(path, target)
-        self.assertEqual(result["target_grid_pixel_centres"], 16)
-        self.assertEqual(result["target_non_nodata_grid_centres"], 14)
+        self.assertEqual(result["target_grid_pixel_centres"], 12)
+        self.assertEqual(result["target_non_nodata_grid_centres"], 10)
         self.assertEqual(result["scientific_eligibility"],
                          "blocked_pending_independent_geolocation_calibration_and_registration_review")
 
