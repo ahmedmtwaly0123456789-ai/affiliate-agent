@@ -42,8 +42,8 @@ def bbox_from_center(lat, lon, side):
 
 def validate_target_and_buffer(side_meters, buffer_meters):
     side, buffer = float(side_meters), float(buffer_meters)
-    if not math.isfinite(side) or not 1 <= side <= 10:
-        raise ValueError("SIDE_METERS must be between 1 and 10 metres (maximum target area 100 m²).")
+    if not math.isfinite(side) or not 1 <= side <= 30:
+        raise ValueError("SIDE_METERS must be between 1 and 30 metres (maximum target area 900 m²).")
     if not math.isfinite(buffer) or not 0 <= buffer <= 1000:
         raise ValueError("BUFFER_METERS must be between 0 and 1000.")
     return side, buffer
