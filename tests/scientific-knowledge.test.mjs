@@ -416,4 +416,6 @@ test("scientific search retrieves traceable passages from the versioned chunk in
   assert.ok(study.matched_chunks.every(chunk => chunk.chunk_id.startsWith(study.id + ":")));
   assert.ok(study.matched_sections.includes("findings") || study.matched_sections.includes("methodology"));
   assert.equal(result.total_chunks, 598);
+  assert.equal(scientificKnowledgeStats().total_chunks, 598);
+  assert.equal(scientificKnowledgeStats().registry_coverage, 120);
 });
