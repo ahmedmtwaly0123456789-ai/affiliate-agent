@@ -74,7 +74,7 @@ The current retrieval engine remains a lightweight lexical RAG with synonym expa
 ## 8. Completion gates
 
 Phase 2 can be declared complete only after:
-- Registry and checked-in chunk index match exactly. Current target after this tranche: **120 records and 658 citation-preserving chunks**.
+- Registry and checked-in chunk index match exactly. Current target after this tranche: **120 records and 664 citation-preserving chunks**.
 - New urban records have unique IDs and traceable DOI/URL.
 - Arabic and English urban/residential queries retrieve relevant records, including diacritic/prefix variants and compound phrases, without unrelated place matches.\n- Every scientific project operation is retrieval-gated: source citations and limitations are present, and unsupported claims/actions are rejected or marked unknown.
 - Existing scientific-knowledge tests and full CI pass.
@@ -119,3 +119,6 @@ A deterministic twelve-query top-12 regression set now checks retrieval of globa
 - **Büttner et al. (2025):** 10 m model-derived slum-probability maps for 529 sub-Saharan African cities in 2016 and 2022, including urban-periphery growth analysis.
 - **Kakooei et al. (2026):** annual 10 m urban/rural outputs for Africa from 2016–2022, validated against DHS; continental accuracy (65%, kappa 0.47) is recorded as moderate, not high-confidence truth.
 - **He et al. (online 2026):** semi-supervised informal-settlement mapping across 12 cities in Asia, Africa and Latin America, with transfer tests in three unseen cities. The limited city sample and model-derived labels remain explicit.
+
+
+- **Evolving Cityscape (Papini et al., 2025):** a 2018–2023 Sentinel-1/Sentinel-2 building-footprint and height/volume prediction panel for 106 Chinese cities. The source reports only about 31% explained building-height variation at ~10 m in Shenzhen, rising above 80% at ~200 m aggregation; the model is explicitly not transferable outside China without validation.
