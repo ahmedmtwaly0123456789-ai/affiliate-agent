@@ -5498,7 +5498,11 @@
       "full_text_status": "open_access_full_text",
       "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11169488/",
       "citation_required": true,
-      "operational_satellite_evidence": true
+      "operational_satellite_evidence": true,
+      "source_aliases": [
+        "GLAMOUR",
+        "Global building morphology GLAMOUR"
+      ]
     },
     {
       "id": "zhong-2023-global-urban-landuse-227-cities",
