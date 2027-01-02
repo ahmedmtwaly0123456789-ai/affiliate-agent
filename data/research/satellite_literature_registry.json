@@ -6214,6 +6214,74 @@
       "full_text_url": "https://geoservice.dlr.de/data-assets/3fa4d2j0tk78.html",
       "citation_required": true,
       "operational_satellite_evidence": true
+    },
+    {
+      "id": "chen-2024-multicity-urban-remote-sensing-review",
+      "year": 2024,
+      "title": "Remote sensing of diverse urban environments: From the single city to multiple cities",
+      "authors": [
+        "Gang Chen",
+        "Yuyu Zhou",
+        "James A. Voogt",
+        "Eleanor C. Stokes"
+      ],
+      "doi": "10.1016/j.rse.2024.114108",
+      "url": "https://doi.org/10.1016/j.rse.2024.114108",
+      "source_type": "multi_city_urban_remote_sensing_review",
+      "platform": "review synthesis of multi-city satellite remote sensing studies",
+      "sensor": "Multiple optical, thermal and SAR satellite missions represented across the reviewed studies",
+      "region": "Global multi-city literature; studies span diverse regional and global urban settings",
+      "target": "Urban land use/cover and change, vertical structure, heat islands, hazards, energy/emissions, air quality, carbon budgets and green space",
+      "evidence_class": "review",
+      "result": "This review synthesizes eight key multi-city urban remote-sensing fields and discusses city-selection criteria, societal applications, transferability and opportunities for globally representative urban science.",
+      "abstract_summary": "Comprehensive review of multi-city remote sensing that identifies eight fields: land use/land cover change, urban vertical structure, urban heat islands, hazards, energy use and emissions, air quality, carbon budgets and green space. It emphasizes that geographic diversity and city-selection design affect generalizability.",
+      "methodology": [
+        "Synthesize multi-city urban remote-sensing literature across eight research fields",
+        "Review the rationales and criteria used to select cities and assess societal applications",
+        "Identify opportunities and future directions for comparative and globally representative urban studies"
+      ],
+      "key_findings": [
+        "Multi-city remote sensing can improve transferability and generalizability compared with single-city case studies",
+        "The eight reviewed fields include urban heat islands and vertical structure as well as land use, hazards and environmental applications",
+        "The review notes that 79% of 644 urban remote-sensing papers from 1980 to 2020 focused on a single urban area or agglomeration",
+        "City sampling and geographic representativeness are essential for global inference"
+      ],
+      "limitations": [
+        "This is a review synthesis, not a single validated global dataset or independent sensor-performance experiment",
+        "The reviewed studies use heterogeneous sensors, scales, cities and reference data",
+        "A review of multi-city studies does not imply that all countries, informal settlements or residential typologies are equally represented",
+        "No evidence for underground cavity detection or depth estimation"
+      ],
+      "integration_tags": [
+        "global",
+        "multi_city",
+        "urban",
+        "residential_context",
+        "remote_sensing",
+        "satellite",
+        "land_use",
+        "land_cover",
+        "urban_vertical_structure",
+        "urban_heat",
+        "heat_island",
+        "hazards",
+        "energy",
+        "air_quality",
+        "carbon",
+        "green_space",
+        "transferability",
+        "review"
+      ],
+      "use_in_system": [
+        "Use to structure global evidence coverage by application domain and geographic sampling",
+        "Track city and region representation rather than counting papers alone",
+        "Require domain- and city-specific validation before transferring models between cities"
+      ],
+      "training_use": "retrieval_only_review_context_no_subsurface_supervised_labels",
+      "full_text_status": "open_access_author_manuscript",
+      "full_text_url": "https://pages.charlotte.edu/gang-chen/wp-content/uploads/sites/184/2024/03/Chen-2024-Review-Multi-city-RS.pdf",
+      "citation_required": true,
+      "operational_satellite_evidence": false
     }
   ],
   "knowledge_policy": {
