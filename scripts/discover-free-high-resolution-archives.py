@@ -20,6 +20,8 @@ MAX_PAGES = 10
 MAX_RESULTS_PER_PAGE = 100
 TARGET_MAX_GSD_M = 1.5
 CONTEXT_SIZE_M = 1000.0
+REGION_SIZE_M = 100000.0
+WIDE_FROM_DATE = "2015-01-01T00:00:00+00:00"
 DIAGNOSTIC_MAX_PAGES = 3
 
 
@@ -99,6 +101,7 @@ def load_targets(raw):
                 "center_index": center_index,
                 "wkt": target_polygon_wkt(center, width, height),
                 "context_wkt": target_polygon_wkt(center, CONTEXT_SIZE_M, CONTEXT_SIZE_M),
+                "region_wkt": target_polygon_wkt(center, REGION_SIZE_M, REGION_SIZE_M),
                 "from_date": start,
                 "to_date": end,
                 "target_width_m": width,
@@ -120,17 +123,18 @@ def extract_archives(payload):
     return archives, payload.get("nextPage") or payload.get("next_page")
 
 
-def build_search_body(target, *, open_data=True, overlap=True, wkt=None):
+def build_search_body(target, *, open_data=True, overlap=True, wkt=None, providers=("SATELLOGIC",), wide_dates=False):
     body = {
         "aoi": wkt or target["wkt"],
-        "fromDate": target["from_date"],
+        "fromDate": WIDE_FROM_DATE if wide_dates else target["from_date"],
         "toDate": target["to_date"],
-        "providers": ["SATELLOGIC"],
         "productTypes": ["DAY", "MULTISPECTRAL"],
         "maxCloudCoveragePercent": 100,
         "maxOffNadirAngle": 45,
         "pageSize": MAX_RESULTS_PER_PAGE,
     }
+    if providers:
+        body["providers"] = list(providers)
     if open_data:
         body["openData"] = True
     if overlap:
@@ -244,6 +248,15 @@ def diagnose_target(session, api_key, target, max_pages=DIAGNOSTIC_MAX_PAGES):
         "context_1km_all_satellogic": build_search_body(
             target, open_data=False, overlap=False, wkt=target["context_wkt"]
         ),
+        "context_1km_wide_dates": build_search_body(
+            target, open_data=False, overlap=False, wkt=target["context_wkt"], wide_dates=True
+        ),
+        "region_100km_satellogic_wide_dates": build_search_body(
+            target, open_data=False, overlap=False, wkt=target["region_wkt"], wide_dates=True
+        ),
+        "region_100km_any_provider_wide_dates": build_search_body(
+            target, open_data=False, overlap=False, wkt=target["region_wkt"], providers=None, wide_dates=True
+        ),
     }
     report = {}
     for name, body in probes.items():
@@ -286,6 +299,9 @@ def main():
                     "target probes 0 but context_1km > 0: scenes exist nearby; the 10 m target footprint is not covered.",
                     "context_1km_all_satellogic 0: no Satellogic archive scene near the site at all.",
                     "free_item_count > 0 only in *_no_open_data_filter probes: the free sample is not exposed via openData.",
+                    "context_1km_wide_dates > 0 but context_1km_all_satellogic = 0: the configured date window is too narrow.",
+                    "region_100km_satellogic_wide_dates = 0 but region_100km_any_provider_wide_dates > 0: key works; no Satellogic coverage in the region.",
+                    "all region probes 0: key/plan/AOI problem, not coverage.",
                     "item_field_names lacks openData: the openData filter must not be required on results.",
                 ],
             }
