@@ -74,7 +74,7 @@ The current retrieval engine remains a lightweight lexical RAG with synonym expa
 ## 8. Completion gates
 
 Phase 2 can be declared complete only after:
-- Registry and checked-in chunk index match exactly. Current target after this tranche: **120 records and 598 citation-preserving chunks**.
+- Registry and checked-in chunk index match exactly. Current target after this tranche: **120 records and 616 citation-preserving chunks**.
 - New urban records have unique IDs and traceable DOI/URL.
 - Arabic and English urban/residential queries retrieve relevant records, including diacritic/prefix variants and compound phrases, without unrelated place matches.\n- Every scientific project operation is retrieval-gated: source citations and limitations are present, and unsupported claims/actions are rejected or marked unknown.
 - Existing scientific-knowledge tests and full CI pass.
@@ -95,3 +95,10 @@ The correction is included here because Phase 2 depends on the Phase 1 RAG found
 - GlobalUrbanNet's unresolved city-count discrepancy is retained without presenting the unexplained continental subtotal as the global total.
 
 This is a corrective extension to the Phase 1 evidence-control foundation, not a claim that the entire literature universe has been exhaustively collected.
+
+
+## Additional global and regional evidence
+
+- **Global urban-rural settlement (Liu et al., 2024):** GURS provides 100 m urban and rural settlement layers for five epochs from 2000–2020, with 44,474 independent validation samples. Its author correction is recorded.
+- **Cross-product consistency (Chakraborty et al., 2024):** a global comparison documents disagreements among urban-land products due to resolution, definitions and methods; this prevents unsafe fusion of incompatible global products.
+- **Regional long-term mapping (Li et al., 2025):** the Qinghai–Tibetan Plateau study adds a 1985–2020 multi-source time series, retained as regional evidence only; resampled Sentinel-1 outputs are not treated as native 30 m information.
