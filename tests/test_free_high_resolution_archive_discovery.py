@@ -53,7 +53,7 @@ class FakeSession:
 class FreeArchiveDiscoveryTests(unittest.TestCase):
     def test_private_target_polygon_preserves_southern_and_western_signs(self):
         wkt = MODULE.target_polygon_wkt(
-            {"latitude": -27.0, "longitude": -31.0}, 10, 10
+            {"latitude": -27.0, "longitude": -31.0}, 30, 30
         )
         self.assertIn("-27.", wkt)
         self.assertIn("-31.", wkt)
@@ -63,11 +63,11 @@ class FreeArchiveDiscoveryTests(unittest.TestCase):
         targets = MODULE.load_targets(
             '{"start_date":"2024-01-01","end_date":"today","sites":['
             '{"center_wgs84":{"latitude":27.1,"longitude":31.2},'
-            '"target_width_m":10,"target_height_m":10}]}'
+            '"target_width_m":30,"target_height_m":30}]}'
         )
         self.assertEqual(len(targets), 1)
-        self.assertEqual(targets[0]["target_width_m"], 10)
-        self.assertEqual(targets[0]["target_height_m"], 10)
+        self.assertEqual(targets[0]["target_width_m"], 30)
+        self.assertEqual(targets[0]["target_height_m"], 30)
         self.assertNotIn("bbox", targets[0])
 
     def test_only_free_suitable_satellogic_open_data_is_retained(self):
