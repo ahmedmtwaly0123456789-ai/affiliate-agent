@@ -102,3 +102,26 @@ test("analysis instructions explicitly classify literature reviews as synthesis 
   assert.match(result.analysis_instructions, /block the proposed scientific action or recommendation/i);
   assert.match(result.analysis_instructions, /review\/synthesis findings/i);
 });
+
+
+test("RAG relevance gate rejects incidental English question-word matches", () => {
+  assert.throws(
+    () => buildScientificAnalysisContext({ question: "Can I use a seismograph?" }),
+    /RAG evidence gate/
+  );
+});
+
+test("global residential RAG records remain retrievable through substantive terms", () => {
+  const result = buildScientificAnalysisContext({
+    question: "GlobalBuildingAtlas building polygons PlanetScope satellite"
+  });
+  assert.ok(result.references.some(item => item.id === "zhu-2025-globalbuildingatlas"));
+});
+
+test("accented sensor names and partial compound terms preserve global retrieval", async () => {
+  const { searchScientificKnowledge } = await import("../lib/scientific-knowledge.js");
+  const pleiades = searchScientificKnowledge("Pléiades", { limit: 12 });
+  assert.ok(pleiades.results.some(r => /pleiades/i.test([r.sensor,r.title,r.abstract_summary].join(" "))));
+  const land = searchScientificKnowledge("land classification", { limit: 12 });
+  assert.ok(land.results.some(r => r.id === "zhong-2023-global-urban-landuse-227-cities"));
+});
