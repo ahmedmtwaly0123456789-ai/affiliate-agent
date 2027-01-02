@@ -86,8 +86,8 @@ def load_targets(raw):
             raise ValueError("site_entry_invalid")
         width = finite_positive(site.get("target_width_m", config.get("target_width_m", 10)), "target_width_m")
         height = finite_positive(site.get("target_height_m", config.get("target_height_m", 10)), "target_height_m")
-        if width > 10 or height > 10:
-            raise ValueError("target_dimensions_must_remain_at_most_10m")
+        if width > 30 or height > 30 or width * height > 900:
+            raise ValueError("target_area_must_not_exceed_900m2")
         centers = site.get("patch_centers") or [site.get("center_wgs84")]
         if not isinstance(centers, list) or not centers:
             raise ValueError("site_centers_missing")
@@ -367,7 +367,7 @@ def main():
             "center_coordinates_must_be_numeric",
             "center_outside_supported_wgs84_bounds",
             "target_polygon_crosses_wgs84_boundary",
-            "target_dimensions_must_remain_at_most_10m",
+            "target_dimensions_must_remain_at_most_10m", "target_area_must_not_exceed_900m2",
             "site_date_must_be_iso_calendar_date",
             "target_width_m_must_be_numeric",
             "target_height_m_must_be_numeric",

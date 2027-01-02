@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       side_meters:
-        description: "Target square side in metres (1–10 m; maximum 100 m²)"
+        description: "Target square side in metres (1–30 m; maximum 900 m²)"
         required: true
-        default: "10"
+        default: "30"
         type: string
       buffer_meters:
         description: "Context buffer on each side, metres (0–1000)"

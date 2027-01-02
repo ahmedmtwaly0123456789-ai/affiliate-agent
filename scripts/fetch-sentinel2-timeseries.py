@@ -219,8 +219,8 @@ def main():
     try:
         if not (-90 <= args.center_lat <= 90 and -180 <= args.center_lon <= 180) or abs(args.center_lat) >= 89.9:
             raise ValueError("Invalid WGS84 AOI centre.")
-        if not (1 <= args.side_meters <= 10 and 0 <= args.buffer_meters <= 1000):
-            raise ValueError("Target side must be 1–10 m and context buffer 0–1000 m.")
+        if not (1 <= args.side_meters <= 30 and 0 <= args.buffer_meters <= 1000):
+            raise ValueError("Target side must be 1–30 m (maximum 900 m²) and context buffer 0–1000 m.")
         if not (0 <= args.max_cloud_cover <= 100):
             raise ValueError("Maximum cloud cover must be between 0 and 100.")
         start, end = date.fromisoformat(args.start_date), date.fromisoformat(args.end_date)

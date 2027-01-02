@@ -32,8 +32,8 @@ def square_bbox(latitude, longitude, side_m):
         raise ValueError("CENTER_LAT must be between -90 and 90.")
     if not math.isfinite(lon) or not -180 <= lon <= 180:
         raise ValueError("CENTER_LON must be between -180 and 180.")
-    if not math.isfinite(side) or not 1 <= side <= 10:
-        raise ValueError("SIDE_METERS must be between 1 and 10 metres (maximum target area 100 m²).")
+    if not math.isfinite(side) or not 1 <= side <= 30:
+        raise ValueError("SIDE_METERS must be between 1 and 30 metres (maximum target area 900 m²).")
     if abs(lat) >= 89.9:
         raise ValueError("AOI is too close to the poles.")
     half = side / 2
@@ -85,8 +85,8 @@ def output_grid_dimensions(side_meters, buffer_meters, nominal_spacing_m=10):
     side = float(side_meters)
     buffer = float(buffer_meters)
     spacing_target = float(nominal_spacing_m)
-    if not math.isfinite(side) or not 1 <= side <= 10:
-        raise ValueError("SIDE_METERS must be between 1 and 10 metres (maximum target area 100 m²).")
+    if not math.isfinite(side) or not 1 <= side <= 30:
+        raise ValueError("SIDE_METERS must be between 1 and 30 metres (maximum target area 900 m²).")
     if not math.isfinite(buffer) or not 0 <= buffer <= 1000:
         raise ValueError("BUFFER_METERS must be between 0 and 1000.")
     if not math.isfinite(spacing_target) or spacing_target <= 0:

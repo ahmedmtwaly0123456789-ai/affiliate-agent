@@ -9,11 +9,11 @@ SPEC.loader.exec_module(MODULE)
 
 
 class Sentinel1ResolutionMetadataTests(unittest.TestCase):
-    def test_small_target_limits_match_the_optical_pipeline(self):
-        self.assertEqual(MODULE.validate_target_and_buffer(10, 0), (10, 0))
+    def test_900_square_metre_target_limit_matches_the_optical_pipeline(self):
+        self.assertEqual(MODULE.validate_target_and_buffer(30, 0), (30, 0))
         self.assertEqual(MODULE.validate_target_and_buffer(1, 1000), (1, 1000))
         with self.assertRaises(ValueError):
-            MODULE.validate_target_and_buffer(10.01, 100)
+            MODULE.validate_target_and_buffer(30.01, 100)
         with self.assertRaises(ValueError):
             MODULE.validate_target_and_buffer(10, 1000.1)
 

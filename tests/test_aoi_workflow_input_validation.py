@@ -13,7 +13,7 @@ class AoiWorkflowInputValidationTests(unittest.TestCase):
     def valid(self, **overrides):
         values = {
             "center_lat": "27.2", "center_lon": "31.1",
-            "side_meters": "10", "buffer_meters": "100",
+            "side_meters": "30", "buffer_meters": "100",
             "start_date": "2025-01-01", "end_date": "2025-12-31",
             "country_code": "eg",
         }
@@ -23,7 +23,7 @@ class AoiWorkflowInputValidationTests(unittest.TestCase):
     def test_valid_inputs_are_normalized(self):
         result = self.valid()
         self.assertEqual(result["country_code"], "EG")
-        self.assertEqual(result["target_area_m2"], 100)
+        self.assertEqual(result["target_area_m2"], 900)
         self.assertEqual(result["validation"], "passed")
 
     def test_minimum_target_and_zero_buffer_are_valid(self):
@@ -40,7 +40,7 @@ class AoiWorkflowInputValidationTests(unittest.TestCase):
                 self.valid(center_lat=value)
 
     def test_rejects_invalid_target_and_buffer(self):
-        for key, value in (("side_meters", "0"), ("side_meters", "10.01"),
+        for key, value in (("side_meters", "0"), ("side_meters", "30.01"),
                            ("buffer_meters", "-1"), ("buffer_meters", "1000.1")):
             with self.subTest(key=key, value=value), self.assertRaises(ValueError):
                 self.valid(**{key: value})
