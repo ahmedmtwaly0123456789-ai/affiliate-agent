@@ -142,11 +142,12 @@ The metadata-only SkyFi/Satellogic discovery run [53295610940](https://github.co
 
 Current source files report:
 - Literature registry schema 2.0: **107 records**.
-- Retrieval corpus: **472 chunks**.
+- Retrieval corpus: **520 chunks**, rebuilt from all 107 registry records on the Phase 1 review branch.
+- The previous 472-chunk file covered only 99 records and omitted eight urban references; this index gap is now corrected in the review branch.
 - **45 records** are explicitly metadata/abstract-only.
 - Retrieval uses tokenization, fixed synonym expansion and weighted lexical field overlap.
 
-It does not currently implement embedding/vector semantic retrieval, a reranker, or a retrieval-quality benchmark. The record count must not be presented as 107 fully reviewed full texts. The RAG corpus is research context, not ground truth.
+It does not currently implement embedding/vector semantic retrieval, a reranker, or a retrieval-quality benchmark. Dashboard search still reads the registry directly; consumers of the chunk file now have complete record coverage after the Phase 1 rebuild. The record count must not be presented as 107 fully reviewed full texts. The RAG corpus is research context, not ground truth.
 
 ### 4.8 Prithvi and other foundation models — PARTIAL / NOT RUN
 
