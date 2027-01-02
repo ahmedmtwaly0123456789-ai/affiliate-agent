@@ -351,6 +351,32 @@ test("new global residential land-use study retains output-resolution caveat", (
   const result = searchScientificKnowledge("Sentinel-2 global intra-urban residential informal settlement morphology 200 cities", {limit:12});
   const study = result.results.find(r => r.id === "guzder-williams-2023-global-intraurban-residential-landuse");
   assert.ok(study);
-  assert.ok(study.limitations.some(x => x.includes("5 m native information")));
+  assert.ok(study.limitations.some(x => /does not create 5 m native information/i.test(x)));
   assert.equal(study.training_use, "retrieval_only_no_direct_subsurface_supervised_labels");
+});
+
+test("Arabic diacritics, definite articles and attached conjunctions preserve retrieval", () => {
+  for (const query of ["الرادار", "السَّكنية", "والسكنية", "المباني والتوسع العمراني"]) {
+    const result = searchScientificKnowledge(query, {limit:12});
+    assert.equal(result.ok, true, query);
+    assert.ok(result.results.length > 0, query);
+  }
+  const radar = searchScientificKnowledge("الرادار", {limit:12});
+  assert.ok(radar.results.some(r => /radar|sar|insar/i.test([r.title,r.sensor,r.platform].join(" "))));
+});
+test("Egyptian place aliases do not broaden to unrelated generic urban studies", () => {
+  const cairo = searchScientificKnowledge("القاهرة", {limit:12});
+  assert.ok(cairo.results.some(r => /cairo/i.test([r.title,r.region,r.target,r.abstract_summary].join(" "))));
+  assert.ok(!cairo.results.some(r => /italian cities/i.test(r.title)));
+  const egypt = searchScientificKnowledge("مصر", {limit:12});
+  assert.ok(egypt.results.some(r => /egypt|cairo|nile|farafra|sinai|port said/i.test([r.title,r.region,r.target,r.abstract_summary].join(" "))));
+});
+test("compound land-use and built-up aliases match canonical phrases", () => {
+  for (const query of ["التغير العمراني", "land-use", "land use", "built-up", "built_up"]) {
+    const result = searchScientificKnowledge(query, {limit:12});
+    assert.equal(result.ok, true, query);
+    assert.ok(result.results.length > 0, query);
+  }
+  const landUse = searchScientificKnowledge("land use", {limit:12});
+  assert.ok(landUse.results.some(r => /land.?use/i.test([r.title,r.target,r.abstract_summary].join(" "))));
 });
