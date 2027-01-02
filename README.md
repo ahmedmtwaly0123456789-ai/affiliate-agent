@@ -58,9 +58,9 @@ python scripts/build-scientific-knowledge-index.py
 - Mixed-platform studies retain explicit provenance for LiDAR, UAV, hydrochemical and field inputs; these are not operational satellite inputs in this project.
 - The Giza chamber interpretation is retained as an unverified hypothesis only; it is not a confirmed find or a training label. The provider-backed AI route is disabled by default and requires explicit external-processing consent and administrator authorization.
 
-## Small-target sampling policy (10 m × 10 m)
+## Separate 10 m × 10 m sampling stress case
 
-The multispectral screening code distinguishes *having a native sample* from having enough samples for a multi-pixel statistical summary. A 10 m Sentinel-2 pixel may intersect a 10 m × 10 m target only once (or not at all, depending on grid alignment and geolocation). The pipeline therefore reports:
+This section documents a deliberately smaller 100 m² sampling stress case; it is **not** the project's approved operating AOI. The approved study target is 30 m × 30 m (900 m²), as specified in `docs/research/target-specification-900m2-10m.md`. The multispectral screening code distinguishes *having a native sample* from having enough samples for a multi-pixel statistical summary. A 10 m Sentinel-2 pixel may intersect a 10 m × 10 m target only once (or not at all, depending on grid alignment and geolocation). The pipeline therefore reports:
 - `not_observable`: zero valid native pixels intersect the target.
 - `single_native_pixel_context_only`: one valid native pixel; retained and reported, but not treated as a reliable target statistic.
 - `sparse_native_sampling_context_only`: 2–8 valid pixels; retained as limited context evidence, not a target-detection result.
