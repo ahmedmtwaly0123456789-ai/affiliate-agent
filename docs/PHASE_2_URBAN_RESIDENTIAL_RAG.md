@@ -74,7 +74,7 @@ The current retrieval engine remains a lightweight lexical RAG with synonym expa
 ## 8. Completion gates
 
 Phase 2 can be declared complete only after:
-- Registry and checked-in chunk index match exactly. Current target after this tranche: **120 records and 616 citation-preserving chunks**.
+- Registry and checked-in chunk index match exactly. Current target after this tranche: **120 records and 634 citation-preserving chunks**.
 - New urban records have unique IDs and traceable DOI/URL.
 - Arabic and English urban/residential queries retrieve relevant records, including diacritic/prefix variants and compound phrases, without unrelated place matches.\n- Every scientific project operation is retrieval-gated: source citations and limitations are present, and unsupported claims/actions are rejected or marked unknown.
 - Existing scientific-knowledge tests and full CI pass.
@@ -102,3 +102,8 @@ This is a corrective extension to the Phase 1 evidence-control foundation, not a
 - **Global urban-rural settlement (Liu et al., 2024):** GURS provides 100 m urban and rural settlement layers for five epochs from 2000–2020, with 44,474 independent validation samples. Its author correction is recorded.
 - **Cross-product consistency (Chakraborty et al., 2024):** a global comparison documents disagreements among urban-land products due to resolution, definitions and methods; this prevents unsafe fusion of incompatible global products.
 - **Regional long-term mapping (Li et al., 2025):** the Qinghai–Tibetan Plateau study adds a 1985–2020 multi-source time series, retained as regional evidence only; resampled Sentinel-1 outputs are not treated as native 30 m information.
+
+ 
+- **OpenBuildingMap (Oostwegel et al., 2025):** a 2.7-billion-building multi-source global footprint dataset with inferred occupancy, height/story and floorspace attributes; occupancy relies substantially on OSM tags and POIs, with limited cadastral validation.
+- **GHSL R2023A (Pesaresi et al., 2024):** global 10 m built characteristics, residential/non-residential functional classes and modelled building-height/volume context, integrating EO and population-survey information.
+- **WSF Tracker (DLR, 2026):** global 10 m settlement extent with biannual updates from 2016 to 2026, combining Sentinel-1, Sentinel-2, elevation and road-network data. Settlement extent is not equivalent to residential occupancy.
