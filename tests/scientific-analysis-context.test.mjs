@@ -59,13 +59,9 @@ test("explicit spaceborne contributions remain distinguishable in mixed-platform
   assert.match(mixedStudy.limitations.join(" "), /UAV/i);
 });
 
-test("unsearchable retrieval queries are rejected while searchable empty results remain valid", () => {
+test("RAG evidence gate blocks unsearchable queries and searchable queries with no cited evidence", () => {
   assert.throws(() => buildScientificAnalysisContext({ question: "???" }), /searchable scientific term/);
-  const empty = buildScientificAnalysisContext({ question: "zzzzzzzzzz" });
-  assert.equal(empty.ok, true);
-  assert.equal(empty.references.length, 0);
-  assert.ok(empty.retrieval.registry_version);
-  assert.ok(empty.retrieval.total_records > 0);
+  assert.throws(() => buildScientificAnalysisContext({ question: "zzzzzzzzzz" }), /RAG evidence gate/);
 });
 
 test("analysis context validates required fields and bounded input", () => {
@@ -88,6 +84,9 @@ test("analysis context API rejects invalid payloads", async () => {
   assert.equal(response.status, 400);
   const unsearchable = await invoke({ question: "???" });
   assert.equal(unsearchable.status, 400);
+  const noEvidence = await invoke({ question: "zzzzzzzzzz" });
+  assert.equal(noEvidence.status, 400);
+  assert.match(noEvidence.body.error, /RAG evidence gate/);
 });
 
 
