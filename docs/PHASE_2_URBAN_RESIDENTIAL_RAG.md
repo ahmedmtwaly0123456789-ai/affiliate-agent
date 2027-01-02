@@ -54,7 +54,8 @@ These records remain separately classified by evidence type and platform. A revi
 4. SAR urban geometry: layover, shadow, double-bounce, coherence changes and building-height scattering.
 5. Thermal environment: land-surface temperature and urban heat-island variability.
 6. Urban change: multi-temporal optical/SAR change detection and reference-label validation.
-7. Urban thermal environment: surface urban heat islands, land-surface temperature and thermal confounders.\n8. Contextual indicators: population/social vulnerability proxies, explicitly separated from direct measurements.\n9. Global and historical coverage: multi-city benchmarks, long-term building change, global building atlases and geographic sampling bias.
+7. Contextual indicators: population/social vulnerability proxies, explicitly separated from direct measurements.
+8. Global and historical coverage: multi-city benchmarks, long-term building change, global building atlases and geographic sampling bias.
 
 ## 6. Methodological rules for later modelling
 
