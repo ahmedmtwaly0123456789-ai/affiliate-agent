@@ -351,6 +351,6 @@ test("new global residential land-use study retains output-resolution caveat", (
   const result = searchScientificKnowledge("Sentinel-2 global intra-urban residential informal settlement morphology 200 cities", {limit:12});
   const study = result.results.find(r => r.id === "guzder-williams-2023-global-intraurban-residential-landuse");
   assert.ok(study);
-  assert.ok(study.limitations.some(x => x.includes("5 m native spatial resolution")));
+  assert.ok(study.limitations.some(x => x.includes("5 m native information")));
   assert.equal(study.training_use, "retrieval_only_no_direct_subsurface_supervised_labels");
 });
