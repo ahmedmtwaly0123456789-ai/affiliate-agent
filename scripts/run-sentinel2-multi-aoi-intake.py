@@ -27,6 +27,7 @@ def load_module(name, filename):
 
 DISCOVERY = load_module("sentinel2_discovery", "discover-sentinel2-scenes.py")
 INGESTION = load_module("sentinel2_ingestion", "ingest-sentinel2-cog-windows.py")
+EVIDENCE_TIER = load_module("evidence_tier", "evidence_tier.py")
 GROUP_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 SENTINEL2_NATIVE_10M_PIXEL_SIZE_M = 10.0
 MINIMUM_VALID_NATIVE_PIXELS_INSIDE_TARGET = 9
@@ -128,8 +129,11 @@ def parse_config(raw):
             math.ceil(target_dimensions["target_width_m"] / SENTINEL2_NATIVE_10M_PIXEL_SIZE_M)
             * math.ceil(target_dimensions["target_height_m"] / SENTINEL2_NATIVE_10M_PIXEL_SIZE_M)
         )
-        if max_possible_native_centres < MINIMUM_VALID_NATIVE_PIXELS_INSIDE_TARGET:
-            raise ValueError("target_footprint_cannot_contain_9_native_sentinel2_pixels")
+        minimum_tier = str(site.get("minimum_evidence_tier", config.get("minimum_evidence_tier", "A")))
+        required_centres = EVIDENCE_TIER.minimum_pixels_for_tier(minimum_tier)
+        if max_possible_native_centres < required_centres:
+            raise ValueError(
+                "target_footprint_cannot_contain_%d_native_sentinel2_pixels" % required_centres)
 
         centers = site.get("patch_centers")
         if centers is None:
@@ -270,6 +274,8 @@ def run_intake(raw_config, output_dir):
                     "target_height_m": float(site.get("target_height_m", config.get("target_height_m", 10.0))),
                     "split_group": group, "minimum_scenes": min_scenes,
                     "output_dir": str(output),
+                    "minimum_evidence_tier": str(site.get(
+                        "minimum_evidence_tier", config.get("minimum_evidence_tier", "A"))),
                 }
                 for calibration_key in ("reflectance_scale_factor", "reflectance_offset",
                                         "reflectance_min_value", "reflectance_max_value",

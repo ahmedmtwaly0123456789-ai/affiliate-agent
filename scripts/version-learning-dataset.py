@@ -68,6 +68,19 @@ def freeze(manifest_path, output_root, version, max_total_bytes=250_000_000):
     rows = [json.loads(line) for line in manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
     if not rows:
         raise ValueError("empty_dataset_manifest")
+    # Tier B/C samples (fewer than nine native target pixels) are analysis-only.
+    excluded_not_training_eligible = 0
+    eligible_rows = []
+    for row in rows:
+        if row.get("metadata_path"):
+            recorded = json.loads(resolve_inside(base, row["metadata_path"]).read_text(encoding="utf-8"))
+            if recorded.get("training_eligible") is False:
+                excluded_not_training_eligible += 1
+                continue
+        eligible_rows.append(row)
+    rows = eligible_rows
+    if not rows:
+        raise ValueError("no_training_eligible_samples")
     ids = [row["sample_id"] for row in rows]
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate_sample_id")
@@ -141,6 +154,7 @@ def freeze(manifest_path, output_root, version, max_total_bytes=250_000_000):
             "modality_counts": dict(Counter(row["modality"] for row in rows)),
             "label_type_counts": validation["label_type_counts"],
             "split_counts": dict(Counter(row.get("split", "unassigned") for row in rows)),
+            "excluded_not_training_eligible_count": excluded_not_training_eligible,
             "split_group_count": len(group_splits), "asset_total_bytes": total_bytes,
             "max_total_bytes": max_total_bytes, "release_is_self_contained": True,
             "assets": asset_records,

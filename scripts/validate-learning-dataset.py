@@ -6,6 +6,18 @@ import zipfile
 from pathlib import Path
 from urllib.parse import urlparse
 
+
+def _load_evidence_tier():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "evidence_tier", Path(__file__).resolve().parent / "evidence_tier.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+EVIDENCE_TIER = _load_evidence_tier()
+
 SPLITS = {"train", "validation", "test"}
 MODALITIES = {"sentinel1_slc", "sentinel1_grd", "sentinel2", "hls", "dem", "derived"}
 LABEL_TYPES = {"none", "synthetic", "independent_observation", "expert_annotation"}
@@ -41,6 +53,34 @@ def count_valid_pixels_inside_target(valid_mask, corners):
         raise ValueError("target_footprint_valid_mask_shape_invalid")
     footprint = target_footprint_pixel_mask(mask.shape[1], mask.shape[2], corners)
     return [int(np.count_nonzero(scene_mask & footprint)) for scene_mask in mask]
+
+
+def check_target_pixel_provenance(actual_counts, metadata):
+    """Validate recorded target-pixel provenance against the recomputed counts.
+
+    Samples without an evidence_tier field predate the tier policy and must
+    still satisfy the original nine-native-pixel gate.
+    """
+    errors = []
+    recorded_min = metadata.get("minimum_valid_native_pixels_inside_target_per_acquisition")
+    recorded_counts = metadata.get("target_footprint_valid_native_pixel_count_by_date")
+    if "evidence_tier" not in metadata:
+        if any(count < 9 for count in actual_counts):
+            errors.append("sentinel2_target_has_fewer_than_9_valid_native_pixels")
+        if recorded_counts != actual_counts or recorded_min != 9:
+            errors.append("sentinel2_target_pixel_count_provenance_mismatch")
+        return errors
+    allowed_minimums = EVIDENCE_TIER.TIER_MINIMUM_NATIVE_PIXELS.values()
+    if recorded_min not in allowed_minimums or recorded_counts != actual_counts:
+        errors.append("sentinel2_target_pixel_count_provenance_mismatch")
+        return errors
+    if any(count < recorded_min for count in actual_counts):
+        errors.append("sentinel2_target_below_recorded_minimum_native_pixels")
+    expected_tier = EVIDENCE_TIER.lowest_tier(actual_counts)
+    if (metadata.get("evidence_tier") != expected_tier
+            or metadata.get("training_eligible") is not EVIDENCE_TIER.is_training_eligible(expected_tier)):
+        errors.append("sentinel2_evidence_tier_provenance_mismatch")
+    return errors
 
 
 def validate_sentinel2_metadata(row, base_dir):
@@ -132,11 +172,9 @@ def validate_sentinel2_metadata(row, base_dir):
                 actual_counts = count_valid_pixels_inside_target(
                     sample_asset["valid_mask"], corners
                 )
-            if len(actual_counts) != len(scenes) or any(count < 9 for count in actual_counts):
-                errors.append("sentinel2_target_has_fewer_than_9_valid_native_pixels")
-            recorded_counts = metadata.get("target_footprint_valid_native_pixel_count_by_date")
-            if recorded_counts != actual_counts or metadata.get("minimum_valid_native_pixels_inside_target_per_acquisition") != 9:
+            if len(actual_counts) != len(scenes):
                 errors.append("sentinel2_target_pixel_count_provenance_mismatch")
+            errors.extend(check_target_pixel_provenance(actual_counts, metadata))
         except (KeyError, TypeError, ValueError, OverflowError, OSError, EOFError, zipfile.BadZipFile):
             errors.append("sentinel2_target_context_geometry_invalid")
     expected_bands = ("B02", "B03", "B04", "B08")

@@ -24,6 +24,18 @@ from rasterio.enums import Resampling
 from rasterio.windows import Window, bounds as window_bounds, from_bounds
 from rasterio.warp import transform, transform_bounds
 
+
+def _load_evidence_tier():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "evidence_tier", Path(__file__).resolve().parent / "evidence_tier.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+EVIDENCE_TIER = _load_evidence_tier()
+
 COLLECTION = "sentinel-2-l2a"
 TOKEN_URL = "https://planetarycomputer.microsoft.com/api/sas/v1/token/" + COLLECTION
 BANDS = ("B02", "B03", "B04", "B08")
@@ -386,7 +398,9 @@ def count_valid_pixels_inside_target(valid_mask, corners):
 def enforce_minimum_target_pixels(valid_mask, corners, minimum=9):
     counts = count_valid_pixels_inside_target(valid_mask, corners)
     if not counts or any(count < int(minimum) for count in counts):
-        raise ValueError("target_footprint_has_fewer_than_9_valid_native_pixels")
+        if int(minimum) == 9:
+            raise ValueError("target_footprint_has_fewer_than_9_valid_native_pixels")
+        raise ValueError("target_footprint_below_minimum_evidence_tier")
     return counts
 
 
@@ -534,9 +548,12 @@ def ingest(config_path, session=None):
         reference_transform, reference_window, patch_w, patch_h,
         cfg["target_width_m"], cfg["target_height_m"])
     mask, quality_report = validate_reflectance_quality(cube, mask, cfg)
+    minimum_evidence_tier = str(cfg.get("minimum_evidence_tier", "A"))
+    minimum_target_pixels = EVIDENCE_TIER.minimum_pixels_for_tier(minimum_evidence_tier)
     target_valid_pixel_counts = enforce_minimum_target_pixels(
-        mask, target_context_geometry["corner_pixel_coordinates_relative_to_context"], 9
+        mask, target_context_geometry["corner_pixel_coordinates_relative_to_context"], minimum_target_pixels
     )
+    sample_evidence_tier = EVIDENCE_TIER.lowest_tier(target_valid_pixel_counts)
     for time_index in range(cube.shape[0]):
         cube[time_index, :, ~mask[time_index]] = 0.0
         lineage[time_index]["valid_pixel_count_before_reflectance_gate"] = quality_report["scene_reports"][time_index]["valid_pixel_count_before_reflectance_gate"]
@@ -566,7 +583,10 @@ def ingest(config_path, session=None):
         "band_order": list(BANDS), "tensor_shape": list(cube.shape),
         "valid_pixel_count_by_date": [int(x.sum()) for x in mask],
         "target_footprint_valid_native_pixel_count_by_date": target_valid_pixel_counts,
-        "minimum_valid_native_pixels_inside_target_per_acquisition": 9,
+        "minimum_valid_native_pixels_inside_target_per_acquisition": minimum_target_pixels,
+        "minimum_evidence_tier": minimum_evidence_tier,
+        "evidence_tier": sample_evidence_tier,
+        "training_eligible": EVIDENCE_TIER.is_training_eligible(sample_evidence_tier),
         "scenes": lineage,
         "reflectance_quality_control": quality_report,
         "sas_token_expiry_utc": expiry,
@@ -649,6 +669,8 @@ SAFE_VALIDATION_CODES = {
     "target_footprint_polygon_invalid",
     "target_footprint_valid_mask_shape_invalid",
     "target_footprint_has_fewer_than_9_valid_native_pixels",
+    "target_footprint_below_minimum_evidence_tier",
+    "minimum_evidence_tier_must_be_A_B_or_C",
     "quality_tensor_and_mask_shapes_incompatible",
     "quality_thresholds_must_be_finite",
     "quality_thresholds_invalid",

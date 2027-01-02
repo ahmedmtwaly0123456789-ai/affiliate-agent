@@ -10,3 +10,4 @@
 8. Model improvement is accepted only when the new version beats a baseline on the same untouched test set.
 9. Review data licenses and terms before redistribution or commercial sale.
 10. No claim of depth estimation is allowed unless independently supported by ground-truth depth records.
+11. Only evidence tier A samples (at least nine valid native pixel centres inside the target) may enter training releases. Tier B and C samples are analysis-only and must be labelled with their tier; see docs/EVIDENCE_TIERS.md.

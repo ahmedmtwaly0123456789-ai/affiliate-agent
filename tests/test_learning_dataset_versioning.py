@@ -38,6 +38,31 @@ class DatasetVersioningTests(unittest.TestCase):
             self.assertEqual(summary["sample_count"], 1)
             self.assertEqual(frozen["tensor_metadata"]["tensor_shape"], [2, 3, 8, 8])
 
+    def test_tier_b_and_c_samples_are_excluded_from_the_frozen_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest, row = self.fixture(root)
+            np.savez_compressed(root / "weak.npz", x=np.ones((2, 3, 8, 8), dtype=np.float32),
+                                valid_mask=np.ones((2, 8, 8), dtype=bool))
+            (root / "weak.metadata.json").write_text(json.dumps(
+                {"sample_id": "weak-1", "evidence_tier": "C", "training_eligible": False}), encoding="utf-8")
+            weak = dict(row, sample_id="weak-1", asset_path="weak.npz",
+                        metadata_path="weak.metadata.json", split_group="site-2")
+            manifest.write_text(json.dumps(row) + "\n" + json.dumps(weak) + "\n", encoding="utf-8")
+            versioner.freeze(manifest, root / "releases", "v1")
+            summary = json.loads((root / "releases" / "v1" / "dataset-version.json").read_text())
+            self.assertEqual(summary["sample_count"], 1)
+            self.assertEqual(summary["excluded_not_training_eligible_count"], 1)
+
+    def test_release_with_only_weak_samples_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest, _ = self.fixture(root)
+            (root / "sample.metadata.json").write_text(json.dumps(
+                {"sample_id": "sample-1", "evidence_tier": "C", "training_eligible": False}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "no_training_eligible_samples"):
+                versioner.freeze(manifest, root / "releases", "v1")
+
     def test_source_changes_do_not_change_frozen_assets(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
